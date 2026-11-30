@@ -631,6 +631,9 @@ export function applyTurn(state, ai) {
   const vagueField = !edit && !kind && !negative && askCount < 2 && followUp && followUp.needs(message, state.brief) ? lastAsked[0] : '';
   // Kunden vet inte: en enklare fråga om samma sak, en gång. Andra gången sparas "saknas" och teamet följer upp.
   const unsure = !edit && !helping && Boolean(lastAsked[0]) && (isUnsure(message) || kind === 'nonsense') && !asksUs(message);
+  // Ett svar som bara slutar med "?" räknas som osäkert för fält med en enklare fråga, men på andra fält
+  // kan det vara ett riktigt svar ("Är starkmedsara.se ledig?"). Där krävs ett tydligt "vet inte".
+  const givesUp = (field) => unsure && field === lastAsked[0] && (altQuestion(field) || isUnsure(message.replace(/\?\s*$/, '')));
   const altField = unsure && askCount < 2 && altQuestion(lastAsked[0]) && !hasValue(brief, lastAsked[0]) ? lastAsked[0] : '';
   // Det som sagts tidigare på samma fält får bara följa med om det var samma fråga.
   // Ett vagt första svar ("allt möjligt", "att tjäna pengar") följer inte med när kunden har gett ett bättre.
@@ -698,12 +701,14 @@ export function applyTurn(state, ai) {
       if (asksUsAgain) {
         accept(field, 'saknas');
         issues = cleanIssues([...issues, { topic: 'annat', text: `Kunden frågade "${message.slice(0, 120)}" i stället för att svara om ${FIELD[field].label.toLocaleLowerCase('sv-SE')}.` }]);
-      } else if ((negative || (unsure && field === lastAsked[0] && altQuestion(field))) && carryFor(field) && !isUnsure(carryFor(field))) {
+      } else if ((negative || givesUp(field)) && carryFor(field) && !isUnsure(carryFor(field))) {
         // "Nej" på en följdfråga (till exempel färgerna) tar inte bort det kunden redan svarat ("Exklusiv").
         accept(field, carryFor(field));
-      } else if (negative || (unsure && field === lastAsked[0] && altQuestion(field))) {
+      } else if (negative || givesUp(field)) {
+        // "Vet inte" blir "saknas" på alla fält, inte bara de som har en alternativ fråga.
+        // Annars sparades "idk, whatever" som sociala länkar (test med riktig AI, november).
         accept(field, field === 'referens_ok' ? 'Nej' : field === 'undvik' && NOTHING.test(message) ? 'Inget särskilt' : 'saknas');
-        if (unsure && altQuestion(field)) issues = cleanIssues([...issues, { topic: 'annat', text: `Kunden visste inte: ${FIELD[field].label.toLocaleLowerCase('sv-SE')}. Ta det i samtalet.` }]);
+        if (unsure) issues = cleanIssues([...issues, { topic: 'annat', text: `Kunden visste inte: ${FIELD[field].label.toLocaleLowerCase('sv-SE')}. Ta det i samtalet.` }]);
       }
       else if (kind && field === lastAsked[0]) {
         // Tredje gången utan svar: fältet sparas som "saknas" och teamet tar det i samtalet. Rå chattext sparas aldrig.
