@@ -192,7 +192,7 @@ export function profileOf(brief) {
     if (/andra företag|b2b|organisation|förening|klubb/.test(t)) return 'b2b';
     if (/nätet|online|webshop|webbshop|e-handel/.test(t)) return 'webshop';
     if (/hantverk|hos kunden|bygg|städ|flytt/.test(t)) return 'hantverk';
-    if (/butik|café|kafé|cafe|salong|restaurang|lokal|klinik|gym/.test(t)) return 'lokal';
+    if (/butik|café|kafé|cafe|kafe|fik(?![a-zåäö])|bageri|kondit|salong|frisör|restaurang|pizzeria|lokal|klinik|gym/.test(t)) return 'lokal';
   }
   if (isUF(b)) return 'uf';
   if (!hasAnswer(b, 'bransch')) return 'tjanst';
@@ -235,7 +235,8 @@ export function progressOf(brief) {
 }
 
 // Svar som betyder "jag vet inte" (inte "nej, vi har inget").
-const UNSURE = /(vet (inte|ej)|ingen aning|osäker|kommer inte på|har inte bestämt|inte bestämt|svår(t)? fråga|förstår inte|vad menas|hmm+|\?\s*$)/i;
+// Engelska och "du bestämmer" räknas också: "idk man, whatever you think is best" sparades annars ordagrant som priser.
+const UNSURE = /(vet (inte|ej)|ingen aning|osäker|kommer inte på|har inte bestämt|inte bestämt|svår(t)? fråga|förstår inte|vad menas|hmm+|\?\s*$|(?<![a-zåäö])idk(?![a-zåäö])|i don'?t know|dunno|no idea|not sure|whatever|(du|ni) (får |kan )?bestämm|gör som (du|ni) (vill|tycker)|spelar ingen roll|vad som helst)/i;
 export const isUnsure = (text) => UNSURE.test(String(text || '').trim());
 
 // En enklare fråga när kunden inte vet. Ställs en gång, så att intervjun ändå får något att bygga på.
@@ -261,7 +262,7 @@ const REPEAT_CHIPS = {
 export const repeatChips = (key) => REPEAT_CHIPS[key] || null;
 
 // Kunden vill sluta. Då avslutas intervjun direkt med det som finns, och teamet tar resten.
-const STOP = /^(jag )?(vill (sluta|avsluta|inte svara på fler)|orkar inte( mer)?|kan vi (sluta|avsluta)|inga fler frågor|det räcker( nu)?)(?![a-zåäö])|^(sluta|avsluta|klar nu)[\s.!]*$/i;
+const STOP = /^(jag )?(vill (sluta|avsluta|inte svara på fler)|orkar inte( mer)?|kan vi (sluta|avsluta)|inga fler frågor|det räcker( nu)?|skicka det (jag|vi) har)(?![a-zåäö])|^(sluta|avsluta|klar nu)[\s.!]*$/i;
 export const wantsToStop = (text) => STOP.test(String(text || '').trim());
 
 // Hur många svar intervjun tar emot innan den avslutas, även om allt inte är besvarat.
@@ -273,10 +274,17 @@ export function questionFor(key, brief) {
   const f = FIELD[key];
   if (!f) return null;
   const own = VIEW[key]?.[profileOf(brief)] || {};
+  let chips = own.chips || f.chips || null;
+  // "Bara tidsbokning" passar en salong, inte ett café (test november). Knapparna följer branschen.
+  if (key === 'oppettider' && chips) {
+    const industry = detectIndustry(`${brief?.bransch || ''} ${brief?.tjanster_produkter || ''}`);
+    if (!['frisor', 'halsa'].includes(industry)) chips = chips.filter((c) => c !== 'Bara tidsbokning');
+    if (!chips.length) chips = ['Vi har inga fasta tider'];
+  }
   return {
     key,
     question: own.question || f.question,
-    chips: own.chips || f.chips || null,
+    chips,
     multi: own.multi ?? f.multi ?? false,
     pick: f.pick || false,
     fixed: Boolean(own.fixed),
@@ -446,6 +454,24 @@ const COLORS = [
   { stems: ['svart'], acc: '#151515', neutral: true },
 ];
 
+// Alla färger kunden nämner, i den ordning de nämns. "Rosa och brunt" ger [rosa, brun].
+const COLOR_NAMES = { '#1fbf6b': 'neongrön', '#1f3a68': 'mörkblå', '#2f6fb3': 'ljusblå', '#2346c9': 'blå', '#2f5a3c': 'mörkgrön', '#3f6e4a': 'grön', '#126b6b': 'turkos', '#b4532f': 'terrakotta', '#a8322a': 'röd', '#b0406a': 'rosa', '#6236c4': 'lila', '#c2531a': 'orange', '#e3b400': 'gul', '#9c7a2e': 'guld', '#7a5233': 'brun', '#151515': 'svart' };
+export function detectColors(text) {
+  const t = lower(text).replace(/ljusblå|mörkblå|marinblå|mörkgrön|skogsgrön|vinröd|neongrön/g, (m) => `${m}#`);
+  const found = [];
+  for (const c of COLORS) {
+    let at = Infinity;
+    for (const s of c.stems) {
+      const i = t.indexOf(s);
+      // "blå" ska inte hittas inuti "mörkblå", som redan räknats.
+      if (i >= 0 && !(c.stems.length === 1 && /^(blå|grön|röd)$/.test(s) && /(ljus|mörk|marin|skogs|vin|neon)$/.test(t.slice(Math.max(0, i - 6), i)))) at = Math.min(at, i);
+    }
+    if (at < Infinity) found.push({ acc: c.acc, name: COLOR_NAMES[c.acc] || '', at, neutral: Boolean(c.neutral) });
+  }
+  // Neutrala färger (brunt, beige, svart) passar som yta, så de kommer efter: "beige och grönt" får grön accent.
+  return found.sort((a, b) => (a.neutral === b.neutral ? a.at - b.at : a.neutral ? 1 : -1)).map(({ acc, name }) => ({ acc, name }));
+}
+
 export function detectAccent(text) {
   const t = lower(text);
   const found = [];
@@ -492,11 +518,35 @@ export const isUF = (b) =>
   hasWord(lower(`${b.foretagsnamn || ''} ${b.foretagstyp || ''} ${b.bransch || ''} ${b.kontakt || ''} ${b.sociala_lankar || ''} ${b.doman_onskemal || ''}`), 'uf') ||
   lower(b.bransch).includes('ung företagsamhet');
 
+// Typen av företag ur ett fritt svar: "Jag har ett litet kafe, min dotter sa att…" blir "Butik, café eller salong".
+export function typeFromText(text) {
+  const t = String(text || '');
+  if (!t.trim() || isSaknas(t)) return '';
+  const p = profileOf({ foretagstyp: t });
+  if (p !== 'tjanst') return p;
+  const industry = detectIndustry(t);
+  if (['frisor', 'cafe', 'halsa', 'butik'].includes(industry)) return 'lokal';
+  if (industry === 'hantverk') return 'hantverk';
+  return '';
+}
+
+// Ett exempel på priser som passar branschen. "Doftljus 149 kr" passade inte ett café (test november).
+export function priceExample(b = {}) {
+  if (profileOf(b) === 'uf') return '"Doftljus 149 kr"';
+  const industry = detectIndustry(`${b.bransch || ''} ${hasAnswer(b, 'tjanster_produkter') ? b.tjanster_produkter : ''} ${b.foretagstyp || ''}`);
+  return { cafe: '"Kaffe 35 kr, kanelbulle 30 kr"', frisor: '"Klippning 450 kr"', hantverk: '"Timpris 650 kr"', halsa: '"Massage 60 min 650 kr"', butik: '"Halsband 299 kr"' }[industry] || '"Konsultation 500 kr"';
+}
+
+// Rekommendationen läser alla svar där kunden kan ha sagt att något ska beställas, bokas eller betalas,
+// inte bara målet och funktionerna. Ett café som vill ta emot tårtbeställningar fick annars Bas.
+const allWishes = (b) => lower(`${wishText(b)} ${b.bestallning || ''} ${b.undvik || ''} ${hasAnswer(b, 'tjanster_produkter') ? b.tjanster_produkter : ''}`);
+
 export function recommendPackage(brief) {
   const b = brief || {};
   if (isUF(b)) return { id: 'uf', reason: 'Ni är ett UF-företag. UF-paketet ger er en sida med produkter och beställningsförfrågan.' };
-  const booking = wantsBooking(b);
-  const pay = wantsPayments(b);
+  const wishes = allWishes(b);
+  const booking = wantsBooking(b) || hasStem(wishes, ['bokning', 'boka tid', 'tidsbok']);
+  const pay = wantsPayments(b) || hasStem(wishes, ['beställ', 'webshop', 'webbshop', 'betala på sidan', 'swish']);
   if (booking && pay) return { id: 'premium', reason: 'Ni vill ta emot både bokningar och beställningar på sidan. Det ingår i Premium.' };
   if (booking) return { id: 'premium', reason: 'Ni vill att kunderna ska kunna boka direkt på sidan. Bokningssystem ingår i Premium.' };
   if (pay) return { id: 'premium', reason: 'Ni vill kunna ta emot beställningar eller betalning på sidan. Det ingår i Premium.' };
