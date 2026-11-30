@@ -282,7 +282,7 @@ test('ett steg i intervjun via API:et', async () => {
   assert.equal(data.brief.foretagsnamn, 'Salong Ask');
 });
 
-test('ofullständigt underlag stoppas, om inte kunden valt att skicka det som finns', async () => {
+test('ofullständigt underlag skickas ändå, märkt med vad som saknas (kunden kan ha avslutat tidigt)', async () => {
   const contact = { name: 'Anna', email: 'anna@example.se' };
   const sent = [];
   const realFetch = globalThis.fetch;
@@ -293,8 +293,10 @@ test('ofullständigt underlag stoppas, om inte kunden valt att skicka det som fi
   try {
     const e = env({ CONTACT_ENDPOINT: 'https://script.google.com/x' });
     const core = { foretagsnamn: 'A', bransch: 'B', ort_omrade: 'C', tjanster_produkter: 'D', mal_med_sidan: 'E', stil: 'F' };
-    assert.equal((await worker.fetch(post('/api/interview/finish', { brief: core, contact }), e)).status, 400);
-    assert.equal((await worker.fetch(post('/api/interview/finish', { brief: { foretagsnamn: 'A' }, contact, partial: true }), e)).status, 400);
+    // Tidigare gav det här 400 ("incomplete"), och kunden såg "Det gick inte att skicka underlaget".
+    assert.equal((await worker.fetch(post('/api/interview/finish', { brief: core, contact }), e)).status, 200);
+    assert.equal((await worker.fetch(post('/api/interview/finish', { brief: { foretagsnamn: 'A' }, contact }), e)).status, 200);
+    sent.length = 0;
     const ok = await worker.fetch(post('/api/interview/finish', { brief: core, contact, partial: true, log: [{ who: 'me', text: 'Hej' }] }), e);
     assert.equal(ok.status, 200);
     assert.match(sent[0].message, /inte komplett/);

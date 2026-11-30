@@ -5,7 +5,14 @@
 // del för del med kundens eget innehåll, och det vi behöver från dem. Det riktiga utkastet
 // bygger Nordvy efter intervjun. Samma kod används i startsidans demo.
 
-import { draftModel, hasValue, isSaknas, sellsOnlineOnly, recommendPackage } from './shared/brief.js';
+import { draftModel, hasValue, isSaknas, sellsOnlineOnly, recommendPackage, detectColors } from './shared/brief.js';
+
+// En ljus nyans av en färg, till ytan bakom texten. share = hur mycket vitt som blandas in.
+const tint = (hex, share) => {
+  const n = parseInt(hex.slice(1), 16);
+  const mix = (c) => Math.round(c + (255 - c) * share).toString(16).padStart(2, '0');
+  return `#${mix((n >> 16) & 255)}${mix((n >> 8) & 255)}${mix(n & 255)}`;
+};
 
 // Typsnitt och färger per känsla. Samma val som utkasten använder, så att bladet visar riktningen.
 const VIBES = {
@@ -69,18 +76,23 @@ export function sheetModel(brief = {}) {
 
   // Färger och typsnitt visas först när kunden har sagt något om känslan, så att inget ser bestämt ut i förväg.
   const chosen = said(b, 'stil');
+  // Kundens egna färger går före känslans: "rosa och brunt" blev förut rosa, gult och mörkblått.
+  const own = chosen ? detectColors(b.stil) : [];
+  const swatches = [
+    { role: own[0] ? 'Er färg' : 'Accent', hex: chosen ? (own[0]?.acc || accent) : '' },
+    { role: own[1] ? 'Er färg' : 'Yta', hex: chosen ? (own[1] ? tint(own[1].acc, 0.78) : vibe.soft) : '' },
+    { role: 'Text', hex: chosen ? (own[1] && own[1].name === 'brun' ? '#2b1d14' : vibe.ink) : '' },
+  ];
+  const colorNote = own.length ? `Era färger: ${own.map((c) => c.name).filter(Boolean).join(' och ')}.` : '';
   return {
+    colorNote,
     chosen,
     name: b.foretagsnamn || '',
     line: m.tagline || (said(b, 'bransch') ? shorten(b.bransch, 60) : ''),
     vibe: m.vibe || '',
     font: vibe.font,
     stack: vibe.stack,
-    swatches: [
-      { role: 'Accent', hex: chosen ? accent : '' },
-      { role: 'Yta', hex: chosen ? vibe.soft : '' },
-      { role: 'Text', hex: chosen ? vibe.ink : '' },
-    ],
+    swatches,
     mood: said(b, 'stil') ? shorten(b.stil, 70) : '',
     parts,
     need,
@@ -147,7 +159,7 @@ export function createSheet(container, { label = 'Projektblad' } = {}) {
     if (s.chosen) aa.style.fontFamily = s.stack;
     type.append(aa, el('span', '', s.chosen ? s.font : 'Typsnittet väljer vi efter känslan'));
     mark(type, 'font', s.chosen ? s.font : '');
-    const mood = el('p', `pb-mood${s.mood ? '' : ' pb-ghost'}`, s.mood ? `"${s.mood}"` : 'Känslan väljer ni längre fram.');
+    const mood = el('p', `pb-mood${s.mood ? '' : ' pb-ghost'}`, s.mood ? `"${s.mood}"${s.colorNote ? ` ${s.colorNote}` : ''}` : 'Känslan väljer ni längre fram.');
     look.append(el('h3', 'pb-h', 'Känslan'), sw, type, mark(mood, 'mood', s.mood));
 
     const plan = el('section', 'pb-plan');

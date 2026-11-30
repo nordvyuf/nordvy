@@ -74,6 +74,7 @@ const chipsBox = $('#chips');
 const hint = $('#hint');
 const early = $('#early');
 const undoBtn = $('#undo');
+const restartBtn = $('#restart');
 const sendBtn = $('.iv-send');
 const stage = $('#stage');
 const list = $('#list');
@@ -115,6 +116,8 @@ function restore() {
       sentFiles: Number(saved.sentFiles) || 0,
       undo: Array.isArray(saved.undo) ? saved.undo.slice(-UNDO_MAX) : [],
       answers: Number(saved.answers) || 0,
+      reask: Boolean(saved.reask),
+      edits: Number(saved.edits) || 0,
     });
     return true;
   } catch {
@@ -265,8 +268,11 @@ function setupComposer() {
   // En följdfråga om samma fält (färger efter stilen, en enklare fråga efter "vet inte") får egna
   // knappar eller inga alls, så att kunden inte svarar på förra frågan igen.
   const repeat = state.askCount > 1;
-  const chips = state.stage === 'edit' ? null : repeat ? repeatChips(state.asked[0]) : field?.chips;
-  const multi = !repeat && Boolean(field?.multi);
+  // Ställs samma fråga igen för att kunden inte svarade (fråga, förvirring, nonsens), eller gäller den ett
+  // val (typ av företag, funktioner), kommer knapparna tillbaka. Förut försvann de på andra försöket.
+  const again = repeat && (state.reask || field?.pick) && !repeatChips(state.asked[0]);
+  const chips = state.stage === 'edit' ? (state.edits ? ['Nej, inget mer'] : null) : repeat ? repeatChips(state.asked[0]) || (again ? field?.chips : null) : field?.chips;
+  const multi = (!repeat || again) && Boolean(field?.multi);
   chipsBox.hidden = !chips;
   if (chips) {
     for (const label of chips) {
@@ -298,7 +304,10 @@ function setupComposer() {
   }
   early.hidden = !(state.stage === 'chat' && coreDone(state.brief));
   undoBtn.hidden = !(state.stage === 'chat' && state.undo.length);
+  restartBtn.hidden = !(state.stage === 'chat' && state.log.length > 2);
+  restartBtn.textContent = 'Börja om';
   autosize();
+  composer.removeAttribute('aria-busy');
   sendBtn.disabled = false;
   // På pekskärm öppnar vi inte tangentbordet automatiskt när det finns val att trycka på.
   if (!(chips && touch)) input.focus({ preventScroll: true });
@@ -373,10 +382,14 @@ async function submitAnswer({ thumbs } = {}) {
   userSays(message);
   if (thumbs?.length) log.lastElementChild?.append(uploads.thumbStrip(thumbs));
   sendBtn.disabled = true;
+  // Inmatningen är låst tills assistenten har svarat, så att ett andra meddelande inte tappas
+  // eller hamnar på fel fråga (test november).
+  composer.setAttribute('aria-busy', 'true');
   hideComposer();
   // "Nej" på "Vad vill du ändra?" betyder att allt stämmer. Det är ingen ändring att notera.
   if (editing && isNegative(message)) {
-    await guideSays('Okej, då låter vi allt vara som det är.');
+    await guideSays(state.edits ? 'Okej, då har jag alla ändringar.' : 'Okej, då låter vi allt vara som det är.');
+    state.edits = 0;
     return showSummary();
   }
   const typing = showTyping();
@@ -404,8 +417,11 @@ async function submitAnswer({ thumbs } = {}) {
   updatePreview();
 
   if (editing) {
-    await guideSays('Tack, jag har noterat ändringen.');
-    return showSummary();
+    // Fältet står kvar, så att kunden kan göra flera ändringar i rad utan att trycka på knappen igen.
+    state.edits = (state.edits || 0) + 1;
+    save();
+    await guideSays('Tack, jag har noterat ändringen. Är det något mer du vill ändra? Skriv det i så fall, annars trycker du på "Nej, inget mer".');
+    return setupComposer();
   }
   // Följdfråga på samma fält: spara det kunden redan sagt så att det inte tappas.
   // En fråga till oss (turn.skip) var inget svar: den följer inte med, men räknas som ett försök
@@ -417,6 +433,7 @@ async function submitAnswer({ thumbs } = {}) {
     state.carryField = sameField ? previousAsked : '';
   }
   state.askCount = sameField ? state.askCount + 1 : 1;
+  state.reask = Boolean(turn.reask);
   state.asked = turn.asked || [];
   state.answers += 1;
   save();
@@ -493,6 +510,20 @@ undoBtn.addEventListener('click', () => {
   input.focus({ preventScroll: true });
 });
 
+// "Börja om" under intervjun. Första klicket frågar, andra rensar allt och startar en ny intervju.
+let restartArmed = null;
+restartBtn.addEventListener('click', () => {
+  if (restartArmed) {
+    clearTimeout(restartArmed);
+    return startOver();
+  }
+  restartBtn.textContent = 'Säker? Tryck igen så raderas svaren';
+  restartArmed = setTimeout(() => {
+    restartArmed = null;
+    restartBtn.textContent = 'Börja om';
+  }, 5000);
+});
+
 early.addEventListener('click', () => {
   state.partial = true;
   userSays('Skicka det jag har så här långt');
@@ -542,9 +573,13 @@ function showStart() {
   log.append(card);
   go.addEventListener('click', async () => {
     if (!box.checked) {
-      error.textContent = 'Kryssa i rutan för att starta.';
-      return box.focus();
+      // Felet och rutan ska synas: förut scrollade sidan upp och felet hamnade utanför bild.
+      error.textContent = 'Kryssa i rutan ovanför för att starta.';
+      consent.classList.add('need');
+      consent.scrollIntoView({ block: 'center', behavior: reduced ? 'auto' : 'smooth' });
+      return box.focus({ preventScroll: true });
     }
+    consent.classList.remove('need');
     card.remove();
     state.stage = 'chat';
     await guideSays(GREETING);
@@ -599,6 +634,7 @@ function showSummary() {
   change.addEventListener('click', async () => {
     card.remove();
     state.stage = 'edit';
+    state.edits = 0;
     state.asked = [];
     save();
     await guideSays('Vad vill du ändra?');
@@ -738,8 +774,10 @@ function showContact() {
   scrollDown();
   if (!touch) name.focus({ preventScroll: true });
 
+  let tries = 0;
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (go.disabled) return;
     const n = name.value.trim();
     const m = email.value.trim();
     const badName = !n;
@@ -755,9 +793,23 @@ function showContact() {
     state.contact = { name: n, email: m, phone: phone.value.trim() };
     const files = uploads.payload();
     if (files.length) go.textContent = 'Skickar underlag och bilder…';
+    save(); // svaren och kontaktuppgifterna ligger kvar även om sändningen misslyckas eller sidan stängs
     const result = await post('/api/interview/finish', { brief: state.brief, issues: state.issues, log: state.log, contact: state.contact, partial: state.partial, choice: state.choice, files }, 60000);
-    state.sent = Boolean(result);
-    state.sentFiles = result ? Number(result.files) || 0 : 0;
+    if (!result) {
+      // Inget går förlorat: kunden stannar här och kan försöka igen, eller mejla underlaget.
+      tries += 1;
+      go.disabled = false;
+      go.textContent = 'Försök igen';
+      error.replaceChildren(
+        tries >= 2 ? 'Det gick inte att skicka nu heller. Dina svar är sparade. Försök igen om en stund, eller ' : 'Det gick inte att skicka. Dina svar är sparade, så försök igen. Går det fortfarande inte kan du ',
+        mailLink('mejla dem till oss'),
+        '.',
+      );
+      go.scrollIntoView({ block: 'center', behavior: reduced ? 'auto' : 'smooth' });
+      return;
+    }
+    state.sent = true;
+    state.sentFiles = Number(result.files) || 0;
     card.remove();
     showResult(true);
   });
@@ -909,6 +961,8 @@ async function start() {
   if (!restored) return showStart();
 
   for (const m of state.log) bubble(m.who === 'me' ? 'me' : 'guide', m.text);
+  // Det ska synas att en tidigare intervju fortsätter, och hur man börjar om.
+  if (state.stage !== 'done') noteLine('Välkommen tillbaka. Du fortsätter där du var. Vill du börja från början, tryck på "Börja om" under svarsrutan.');
   if (state.coreShown) pstatus.textContent = 'Planen för din sida har tagit form';
   if (state.stage === 'done') showResult(false);
   else if (state.stage === 'packages') showPackages();
