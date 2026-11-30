@@ -396,7 +396,8 @@ export function isVague(text) {
 }
 
 // "Att tjäna pengar" eller "få fler kunder" är ett mål för företaget, inte något besökaren gör på sidan.
-const ACTION_WORDS = /(boka|köp|beställ|betal|ring|mejl|kontakt|offert|arbeten|portfolio|meny|hitta|läsa|information|anmäl|prenumer|ladda ner)/i;
+// "Sälja direkt på sidan" är en webshop, alltså ett konkret mål (test med riktig AI, november).
+const ACTION_WORDS = /(boka|köp|beställ|betal|ring|mejl|kontakt|offert|arbeten|portfolio|meny|hitta|läsa|information|anmäl|prenumer|ladda ner|(på|via) (hem)?sidan|webb?shop|nätbutik)/i;
 export function isVagueGoal(text) {
   const t = String(text || '').toLocaleLowerCase('sv-SE').trim();
   if (!t || ACTION_WORDS.test(t)) return false;
