@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { applyTurn, kindOf, isNonsense } from '../src/interview.js';
+import { applyTurn, kindOf, isNonsense, isVagueGoal } from '../src/interview.js';
 import { recommendPackage, typeFromText, priceExample, questionFor, isUnsure } from '../public/assets/shared/brief.js';
 import { sheetModel } from '../public/assets/projektblad.js';
 import worker from '../src/worker.js';
@@ -122,6 +122,15 @@ test('branscher: UF, salong, hantverkare och webshop får rätt typ', () => {
   assert.equal(typeFromText('Vi är en frisörsalong'), 'lokal');
   assert.equal(typeFromText('Snickare, jobbar hemma hos kunden'), 'hantverk');
   assert.equal(typeFromText('Säljer på nätet'), 'webshop');
+  // Engelska svar (test med riktig AI): "Salon" ska bli en kategori, inte rå text.
+  assert.equal(typeFromText('Salon'), 'lokal');
+  assert.equal(typeFromText('Online shop'), 'webshop');
+  assert.equal(typeFromText('Plumber'), 'hantverk');
+});
+
+test('"Sälja direkt på sidan" är ett tydligt mål och får ingen följdfråga', () => {
+  assert.equal(isVagueGoal('Sälja direkt på sidan'), false);
+  assert.equal(isVagueGoal('Sälja mer'), true);
 });
 
 test('kundens egna färger: "rosa och brunt" blir rosa och brunt i projektbladet', () => {
