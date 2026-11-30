@@ -128,6 +128,15 @@ test('branscher: UF, salong, hantverkare och webshop får rätt typ', () => {
   assert.equal(typeFromText('Plumber'), 'hantverk');
 });
 
+test('"vet inte" blir "saknas" även på fält utan alternativ fråga (sociala länkar, öppettider, kontakt)', () => {
+  for (const f of ['sociala_lankar', 'oppettider', 'kontakt', 'logga', 'om_oss']) {
+    for (const n of [1, 2]) {
+      const st = step({ brief: { ...cafe }, issues: [], asked: [f], askCount: n }, 'idk, whatever you think is best');
+      assert.ok(!/idk/.test(st.brief[f] || ''), `${f}#${n}: ${st.brief[f]}`);
+    }
+  }
+});
+
 test('"Sälja direkt på sidan" är ett tydligt mål och får ingen följdfråga', () => {
   assert.equal(isVagueGoal('Sälja direkt på sidan'), false);
   assert.equal(isVagueGoal('Sälja mer'), true);
