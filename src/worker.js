@@ -205,10 +205,10 @@ async function handleFinish(request, env) {
   const brief = cleanBrief(input.brief);
   const issues = cleanIssues(input.issues);
   const left = missing(brief);
-  // Hela checklistan krävs, om inte kunden själv valt att skicka det som finns så här långt.
-  if (left.length && !(input.partial === true && coreDone(brief))) {
-    return json({ ok: false, error: 'incomplete', missing: left }, 400);
-  }
+  // Ett ofullständigt underlag nekas aldrig. Kunden kan ha avslutat ("jag orkar inte mer") eller nått taket
+  // för antal svar, och då är det värt mer att teamet får det som finns. Mejlet märks med vad som saknas.
+  // Tidigare gav det felet "incomplete", och kunden såg "Det gick inte att skicka underlaget".
+  if (left.length && !coreDone(brief)) console.warn('finish: ofullständigt underlag', JSON.stringify({ missing: left.length, partial: input.partial === true }));
   const pkg = packageFor(brief);
   const choice = ['uf', 'bas', 'premium', 'osaker'].includes(input.choice) ? input.choice : '';
   const { files, dropped } = readFiles(input.files);
@@ -219,7 +219,13 @@ async function handleFinish(request, env) {
   if (/^laddade upp/i.test(brief.bilder || '') && !files.some((f) => f.kind === 'photo')) fileIssues.push({ topic: 'bilder', text: 'Kunden laddade upp bilder, men de kom inte med. Be om dem.' });
   if (dropped) fileIssues.push({ topic: 'bilder', text: `${dropped} uppladdade filer kunde inte tas emot (fel format eller för stora).` });
   const allIssues = cleanIssues([...issues, ...fileIssues]);
-  const spec = await buildSpec(env, brief, { contact, choice, files, issues: allIssues });
+  let spec;
+  try {
+    spec = await buildSpec(env, brief, { contact, choice, files, issues: allIssues });
+  } catch (error) {
+    console.error('finish: byggunderlaget misslyckades', String(error?.message || error).slice(0, 300));
+    spec = { fel: 'Byggunderlaget kunde inte skapas. Se intervjun i mejlet.' };
+  }
   const head = left.length ? `OBS: Intervjun är inte komplett (${left.length} punkter saknas).\n\n` : '';
   const attached = files.length ? `\n\nBIFOGADE FILER\n${files.map((f) => `- ${f.name}`).join('\n')}` : '';
   const text = `${head}${briefToText(brief, allIssues, contact, choice)}${attached}\n\nORDAGRANN CHATT\n${logToText(cleanLog(input.log))}`;
@@ -231,16 +237,24 @@ async function handleFinish(request, env) {
   let sent = 0;
   let error = '';
   for (const [i, message] of parts.entries()) {
-    const result = await sendMail(env, {
+    const payload = {
       ...contact,
       company: brief.foretagsnamn || '',
       package: PACKAGES[choice]?.name || (choice === 'osaker' ? 'Vet inte än' : PACKAGES[pkg.id].name),
       message,
       // Filerna följer bara med det första mejlet.
       attachments: i === 0 ? [specFile, ...files.map(({ name, type, data }) => ({ name, type, data }))] : [],
-    });
+    };
+    let result = await sendMail(env, payload);
+    // Ett nytt försök, och sedan ett utan bilagor: stora bilder är den vanligaste orsaken till att Google-skriptet säger nej.
+    if (!result.ok && result.error !== 'not_configured') result = await sendMail(env, payload);
+    if (!result.ok && result.error !== 'not_configured' && payload.attachments.length) {
+      console.warn('finish: skickar utan bilagor efter fel', result.error);
+      result = await sendMail(env, { ...payload, attachments: [specFile], message: `OBS: Bilagorna kunde inte skickas med (${files.length} filer). Be kunden mejla dem.\n\n${message}` });
+    }
     if (!result.ok) {
       error = result.error;
+      console.error('finish: mejlet kunde inte skickas', JSON.stringify({ error, part: i + 1, parts: parts.length, chars: message.length, files: files.length }));
       break;
     }
     sent += 1;
