@@ -527,6 +527,11 @@ export function typeFromText(text) {
   const industry = detectIndustry(t);
   if (['frisor', 'cafe', 'halsa', 'butik'].includes(industry)) return 'lokal';
   if (industry === 'hantverk') return 'hantverk';
+  // Svar på engelska, till exempel "Salon" (test med riktig AI, november).
+  const en = t.toLowerCase();
+  if (/\b(online|web ?shop|e-?commerce|internet)\b/.test(en)) return 'webshop';
+  if (/\b(salon|cafe|coffee|bakery|restaurant|shop|store|barber|hairdresser|nails?|beauty)\b/.test(en)) return 'lokal';
+  if (/\b(craftsman|carpenter|plumber|electrician|painter|builder|cleaning|handyman)\b/.test(en)) return 'hantverk';
   return '';
 }
 
