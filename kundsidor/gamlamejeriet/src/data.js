@@ -20,6 +20,8 @@ export const FAKTA = {
   telefonLank: '+46763171592',
   byggt: 1873,
   oppnade: 'sommaren 2024',
+  // Familjens egna ord i intervjun.
+  familjen: 'Alla gör allt men mamma är bossen.',
   // Familjens egen kartnål från Booking-annonsen.
   lat: 55.4245994,
   lon: 13.0835464,
@@ -77,24 +79,32 @@ export const CITAT = [
 export const RUM = [
   {
     slug: 'rum-1',
+    // Vad fotona visar. Hör fotona till ett annat rum flyttar raden med dem.
+    kort: 'Sittgrupp med fåtöljer och tunga gardiner mot fönstret.',
     namn: 'Rum 1',
     bilder: ['rum-sang-och-sittgrupp', 'rum-soffa-fatolj', 'rum-sang-lampa', 'rum-fatolj-oppen-dorr', 'rum-dorr-till-badrum'],
     badrum: 'Eget badrum med engelskt porslin.',
   },
   {
     slug: 'rum-2',
+    // Vad fotona visar. Hör fotona till ett annat rum flyttar raden med dem.
+    kort: 'Sänggavel i tyg, ljuset genom ytterdörren och svartvitt schackgolv i badrummet.',
     namn: 'Rum 2',
     bilder: ['rum-sang-sanggavel', 'rum-entre-vaxt', 'rum-hall-mot-ytterdorr', 'badrum-dorr-handfat', 'badrum-schack-svart'],
     badrum: 'Schackrutigt golv och engelskt porslin.',
   },
   {
     slug: 'rum-3',
+    // Vad fotona visar. Hör fotona till ett annat rum flyttar raden med dem.
+    kort: 'Gröna väggar, tavlor ovanför sängen och grönvitt schackgolv i badrummet.',
     namn: 'Rum 3',
     bilder: ['rum-gron-vagg-ljus', 'rum-gron-sanggavel', 'rum-tavlor-sang', 'rum-element-skrivbord', 'badrum-schack-gron'],
     badrum: 'Schackrutigt golv och engelskt porslin.',
   },
   {
     slug: 'rum-4',
+    // Vad fotona visar. Hör fotona till ett annat rum flyttar raden med dem.
+    kort: 'Ljusblå säng, jutematta och rödvitt schackgolv i badrummet.',
     namn: 'Rum 4',
     bilder: ['rum-dorr-med-fonster', 'rum-ljusbla-sang', 'rum-jutematta', 'badrum-schack-rod', 'badrum-bla-dorr'],
     badrum: 'Schackrutigt golv och engelskt porslin.',

@@ -89,6 +89,23 @@ function Start() {
       <Strukturerat />
       <Dorren />
 
+      {/* Huset och vi: mejeriet från 1873 och familjen som bor där. */}
+      <section aria-labelledby="huset" className="ram grid gap-8 pb-16 pt-6 md:grid-cols-12 md:gap-x-0 md:pb-24 md:pt-10">
+        <div className="md:col-span-5">
+          <Bild namn="hus-fasad" sizes="(min-width: 768px) 40vw, 100vw" />
+        </div>
+        <div className="md:col-span-6 md:col-start-7 md:self-center">
+          <h2 id="huset" className="text-[36px] md:text-[48px]">
+            Traktens prisade mejeri
+          </h2>
+          <p className="mt-5 max-w-[46ch] text-[20px]">
+            Mejeriet byggdes {FAKTA.byggt}. I dag bor familjen i huset, och sedan {FAKTA.oppnade} tar de emot gäster i fyra nybyggda rum och ett litet hus på gården.
+          </p>
+          <p className="mt-6 max-w-[30ch] font-serif text-[28px] italic leading-snug">”{FAKTA.familjen}”</p>
+          <p className="ui mt-2 text-[15px] text-svartgron/80">Familjen på Gamla Mejeriet</p>
+        </div>
+      </section>
+
       {/* Betyget och gästernas ord. Visas som todo tills familjen har sagt ja. */}
       <section aria-labelledby="gaster" className="ram grid gap-10 py-16 md:grid-cols-12 md:gap-x-0 md:py-24">
         <div className="md:col-span-4">
@@ -106,7 +123,7 @@ function Start() {
           )}
         </div>
         {/* Citaten från Booking: gulmarkerade tills familjen har sagt ja (BETYG.bekraftat). */}
-        <div className={`grid gap-8 md:col-span-7 md:col-start-6 ${BETYG.bekraftat ? '' : 'bg-todo/40 p-5 outline outline-1 outline-todo'}`}>
+        <div className={`grid gap-8 md:col-span-7 md:col-start-6 ${BETYG.bekraftat ? '' : 'border border-dashed border-svartgron/40 p-5'}`}>
           {CITAT.map((c) => (
             <figure key={c.namn} className="border-l-2 border-oxblod pl-5">
               <blockquote className="text-[22px] leading-snug">”{c.text}”</blockquote>
@@ -184,12 +201,13 @@ function Start() {
                 <a href={href(`rum/${r.slug}/`)} className="group block no-underline">
                   <Bild namn={r.bilder[0]} ratio="3 / 4" sizes="(min-width: 768px) 20vw, 50vw" />
                   <span className="mt-3 block text-[22px] group-hover:underline">{r.namn}</span>
+                  <span className="ui mt-1 block text-[14px] text-svartgron/80">{r.kort}</span>
                 </a>
               </li>
             ))}
-            <li>
+            <li className="col-span-2 md:col-span-1">
               <a href={href('attefallshuset/')} className="group block no-underline">
-                <div className="bild-plats" style={{ aspectRatio: '3 / 4' }} role="img" aria-label="Foto kommer: attefallshuset utifrån">
+                <div className="bild-plats aspect-[16/9] md:aspect-[3/4]" role="img" aria-label="Foto kommer: attefallshuset utifrån">
                   <span aria-hidden="true">Foto kommer: huset utifrån</span>
                 </div>
                 <span className="mt-3 block text-[22px] group-hover:underline">Attefallshuset</span>
@@ -226,7 +244,7 @@ function RumOversikt() {
                   <span className="ui text-[14px]">rummets namn?</span>
                 </Todo>
               </h2>
-              <p className="mt-3">Eget badrum, egen ingång och egen uteplats. {r.fonster || ''}</p>
+              <p className="mt-3 max-w-[40ch]">{r.kort} {r.fonster || ''}</p>
               <a href={href(`rum/${r.slug}/`)} className="lank ui mt-4 inline-block text-[17px]">
                 Se {r.namn.toLowerCase()}
               </a>
@@ -303,6 +321,7 @@ function RumSida({ rum }) {
         </div>
         <div className="md:col-span-4 md:col-start-9">
           <h1 className="text-[48px] md:text-[64px]">{rum.namn}</h1>
+          <p className="mt-3 text-[19px]">{rum.kort}</p>
           <p className="ui mt-2 text-[14px]">
             <Todo>Rummets namn, och vilka bilder som hör hit (nu fördelade efter väggfärg)?</Todo>
           </p>
@@ -327,7 +346,6 @@ function RumSida({ rum }) {
           <a href={href(`boka/?rum=${rum.slug}`)} className={`${buttonVariants({ size: 'stor' })} mt-8 w-full`}>
             Boka det här rummet
           </a>
-          <p className="mt-3 text-[17px]">{FAKTA.direktbokning}</p>
         </div>
       </div>
       <div className="ram grid grid-cols-2 gap-4 pb-16 md:grid-cols-4 md:gap-5 md:pb-24">
@@ -338,9 +356,12 @@ function RumSida({ rum }) {
       <div className="bg-kalk">
         <div className="ram py-12">
           <p className="max-w-[56ch] text-[20px]">Badrummen är inspirerade av gamla klassiska badrum, med fina schackrutiga golv och exklusivare engelskt porslin.</p>
-          <ul className="ui mt-6 flex flex-wrap gap-x-6 gap-y-2 text-[16px]">
+          <h2 className="mt-8 text-[26px]">I alla rum</h2>
+          <ul className="ui mt-3 grid max-w-[640px] gap-x-8 text-[16px] sm:grid-cols-2">
             {BEKVAMLIGHETER.map((b) => (
-              <li key={b}>{b}</li>
+              <li key={b} className="border-b border-linje py-2">
+                {b}
+              </li>
             ))}
           </ul>
         </div>

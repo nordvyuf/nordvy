@@ -78,7 +78,9 @@ mark.todo {
   -webkit-box-decoration-break: clone;
 }
 
-/* Bilder: riktiga foton, eller en platshållare i rätt form tills fotot är uppladdat. */
+/* Bilder: riktiga foton, eller en platshållare i rätt form tills fotot är uppladdat.
+   I lagret components, så att Tailwinds klasser (till exempel hidden och md:block) går före. */
+@layer components {
 .bild { display: block; width: 100%; height: auto; background: var(--color-kalk-2); }
 .bild-tackt { object-fit: cover; height: 100%; }
 .bild-plats {
@@ -95,6 +97,8 @@ mark.todo {
   color: color-mix(in srgb, var(--color-svartgron) 80%, transparent);
 }
 
+}
+
 /* ---------------------------------------------------------------- Dörren
    Utan rörelse (och innan skriptet har startat): dörren och rummet som vanliga bilder.
    Med rörelse (.dorr-aktiv): scenen står still medan man skrollar, dörren växer tills man är inne,
@@ -104,7 +108,7 @@ mark.todo {
 }
 .dorr-lager { display: none; }
 .dorr-aktiv {
-  height: var(--dorr-hojd, 280vh);
+  height: var(--dorr-hojd, 230vh);
 }
 .dorr-aktiv .dorr-scen {
   position: sticky;
@@ -116,9 +120,12 @@ mark.todo {
   display: block;
   position: absolute;
   inset: 0;
+  z-index: 20;
   opacity: 0;
   will-change: opacity, transform;
 }
+/* Nästa rum ligger över det första, så att det kan svepa in. */
+.dorr-aktiv .dorr-lager.rum-2 { z-index: 21; }
 .dorr-aktiv .dorr-lager > :is(img, video, .bild-plats) {
   width: 100%;
   height: 100%;
@@ -130,6 +137,7 @@ mark.todo {
 .dorr-aktiv .dorr-rad {
   display: block;
   position: absolute;
+  z-index: 30;
   left: 20px;
   bottom: 96px;
   opacity: 0;
@@ -139,7 +147,7 @@ mark.todo {
 }
 /* Mobil: kortare skroll, så att det känns som ett steg in och inte som en lång film. */
 @media (max-width: 767px) {
-  .dorr-aktiv { --dorr-hojd: 210vh; }
+  .dorr-aktiv { --dorr-hojd: 190vh; }
 }
 .dorr-bild {
   transform-origin: 50% 58%;

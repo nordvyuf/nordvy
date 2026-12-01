@@ -41,17 +41,26 @@ export function Dorren() {
       const p = clamp(-box.top / (box.height - innerHeight));
       // Hur mycket dörren måste växa för att täcka hela skärmen, plus lite till så att man "går in".
       // Räknas från dörrens storlek utan skala (sparad av mat()).
-      const maxSkala = Math.max(innerWidth / Number(dorr.dataset.bredd), innerHeight / Number(dorr.dataset.hojd)) * 2.4;
-      const zoom = del(p, 0, 0.42);
+      const maxSkala = Math.max(innerWidth / Number(dorr.dataset.bredd), innerHeight / Number(dorr.dataset.hojd)) * 2.2;
+      const zoom = del(p, 0, 0.45);
       dorr.style.transform = `scale(${1 + (maxSkala - 1) * zoom * zoom})`;
-      dorr.style.opacity = String(1 - del(p, 0.3, 0.44));
-      text.style.opacity = String(1 - del(p, 0, 0.14));
-      text.style.transform = `translateY(${-24 * del(p, 0, 0.14)}px)`;
-      rum1.style.opacity = String(del(p, 0.3, 0.44) * (1 - del(p, 0.66, 0.8)));
-      rum1.style.transform = `scale(${1.12 - 0.12 * del(p, 0.3, 0.66)})`;
-      rum2.style.opacity = String(del(p, 0.66, 0.8));
-      rum2.style.transform = `scale(${1.08 - 0.08 * del(p, 0.66, 1)})`;
-      rad.style.opacity = String(del(p, 0.4, 0.5) * (1 - del(p, 0.94, 1)));
+      text.style.opacity = String(1 - del(p, 0, 0.12));
+      text.style.transform = `translateY(${-24 * del(p, 0, 0.12)}px)`;
+      // Rummet syns genom dörröppningen och växer med den tills det fyller skärmen. Ingen överlappande toning,
+      // så inget rött skimmer över rummet.
+      const d = dorr.getBoundingClientRect();
+      const topp = Math.max(0, d.top + d.height * 0.05);
+      const vanster = Math.max(0, d.left + d.width * 0.07);
+      const hoger = Math.max(0, innerWidth - (d.right - d.width * 0.07));
+      const botten = Math.max(0, innerHeight - (d.bottom - d.height * 0.14));
+      rum1.style.clipPath = `inset(${topp}px ${hoger}px ${botten}px ${vanster}px)`;
+      rum1.style.opacity = String(del(p, 0.03, 0.06));
+      rum1.style.transform = `scale(${1.1 - 0.1 * zoom})`;
+      // Nästa rum sveper in från höger, som när man vänder sig om i rummet.
+      const svep = del(p, 0.62, 0.84);
+      rum2.style.opacity = svep > 0 ? '1' : '0';
+      rum2.style.clipPath = `inset(0 0 0 ${(100 * (1 - svep)).toFixed(2)}%)`;
+      rad.style.opacity = String(del(p, 0.42, 0.5) * (1 - del(p, 0.95, 1)));
       if (film && film.duration) film.currentTime = film.duration * del(p, 0, 1);
     };
     // Dörrens storlek innan den växer, så att skalan blir rätt på alla skärmar.
@@ -83,10 +92,20 @@ export function Dorren() {
       <div className="dorr-scen">
         {/* Rummen bakom dörren. Syns bara när rörelsen är på. */}
         <div className="dorr-lager rum-2" aria-hidden="true">
-          {rummen && <Bild namn="rum-soffa-fatolj" alt="" />}
+          {rummen && <Bild namn="rum-soffa-fatolj" alt="" className="hidden md:block" />}
+          {rummen && <Bild namn="rum-jutematta" alt="" className="md:hidden" />}
         </div>
         <div className="dorr-lager rum-1" aria-hidden="true">
-          {INTRO_FILM ? <video src={INTRO_FILM} muted playsInline preload="auto" /> : rummen && <Bild namn="rum-sang-och-sittgrupp" alt="" />}
+          {INTRO_FILM ? (
+            <video src={INTRO_FILM} muted playsInline preload="auto" />
+          ) : (
+            rummen && (
+              <>
+                <Bild namn="rum-sang-och-sittgrupp" alt="" className="hidden md:block" />
+                <Bild namn="rum-gron-vagg-ljus" alt="" className="md:hidden" />
+              </>
+            )
+          )}
         </div>
         <p className="dorr-rad ui pointer-events-none max-w-[30ch] bg-kalk/90 px-4 py-3 text-[16px]">
           Nybyggda rum med eget badrum och egen ingång utifrån.
@@ -94,7 +113,7 @@ export function Dorren() {
 
         <div className="ram grid min-h-[calc(100svh-76px)] grid-cols-[minmax(0,1fr)] content-start gap-6 pb-24 pt-4 md:grid-cols-12 md:content-center md:gap-0 md:pb-10 md:pt-0">
           <div className="dorr-text relative z-10 md:col-span-6 md:row-start-1 md:pr-12">
-            <h1 id="start-rubrik" className="text-[40px] sm:text-[56px] lg:text-[72px]">
+            <h1 id="start-rubrik" className="text-[36px] sm:text-[56px] lg:text-[72px]">
               Bed and breakfast i ett mejeri från {FAKTA.byggt}
             </h1>
             <p className="mt-5 max-w-[34ch] text-[19px] md:text-[21px]">
@@ -110,8 +129,8 @@ export function Dorren() {
             </div>
           </div>
           {/* Dörren. Den här bilden växer när man skrollar. */}
-          <div className="relative md:col-span-5 md:col-start-8 md:row-start-1">
-            <div className="dorr-bild mx-auto max-h-[52svh] w-full overflow-hidden md:max-h-[78svh]" style={{ aspectRatio: '3 / 4' }}>
+          <div className="relative order-first flex justify-center md:order-none md:col-span-5 md:col-start-8 md:row-start-1 md:block">
+            <div className="dorr-bild h-[34svh] overflow-hidden md:h-auto md:max-h-[78svh] md:w-full" style={{ aspectRatio: '3 / 4' }}>
               <Bild namn="dorr-rod-pardorr" eager ratio="3 / 4" sizes="(min-width: 768px) 40vw, 100vw" className="h-full w-full" />
             </div>
           </div>

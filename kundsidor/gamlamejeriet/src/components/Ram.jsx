@@ -1,5 +1,5 @@
 // Sidans ram: utkastrad, sidhuvud, sidfot och den fasta knappen "Se lediga datum" på mobil.
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Menu, X } from 'lucide-react';
 import { DRAFT, FAKTA, href } from '../data.js';
 import { buttonVariants } from './ui/button.jsx';
@@ -32,8 +32,18 @@ function Logga({ className = '' }) {
 
 export function Ram({ sida, children, bakgrund = 'bg-kalk', fastKnapp = true }) {
   const [oppen, setOppen] = useState(false);
+  // Esc stänger mobilmenyn.
+  useEffect(() => {
+    if (!oppen) return;
+    const esc = (e) => e.key === 'Escape' && setOppen(false);
+    addEventListener('keydown', esc);
+    return () => removeEventListener('keydown', esc);
+  }, [oppen]);
   return (
     <div className={bakgrund}>
+      <a href="#innehall" className="ui sr-only z-50 bg-kalk px-4 py-3 focus:not-sr-only focus:fixed focus:left-3 focus:top-3">
+        Hoppa till innehållet
+      </a>
       {DRAFT && (
         <div className="ui bg-svartgron px-4 py-2 text-center text-[14px] text-kalk">
           Utkast från <b>Nordvy UF</b> till Gamla Mejeriet. <mark className="todo">Gult</mark> = uppgift vi väntar på. Ingenting bokas eller skickas.
@@ -42,7 +52,7 @@ export function Ram({ sida, children, bakgrund = 'bg-kalk', fastKnapp = true }) 
       <header data-r="huvud" className="sidhuvud relative z-30">
         <div className="ram flex min-h-[76px] items-center justify-between gap-6 py-3">
           <a href={href()} className="rounded-[2px] no-underline" aria-label="Gamla Mejeriet, startsidan">
-            <Logga className="w-[190px] md:w-[230px]" />
+            <Logga className="w-[150px] md:w-[230px]" />
           </a>
           <nav aria-label="Huvudmeny" className="hidden items-center gap-8 lg:flex">
             {MENY.map(([path, namn]) => (
@@ -78,15 +88,17 @@ export function Ram({ sida, children, bakgrund = 'bg-kalk', fastKnapp = true }) 
         </nav>
       </header>
 
-      <main>{children}</main>
+      <main id="innehall" tabIndex={-1} className="outline-none">
+        {children}
+      </main>
 
       <footer className="pa-mork bg-svartgron text-kalk">
-        <div className="ram grid gap-10 pb-28 pt-16 md:grid-cols-12 md:gap-x-0 md:pb-14">
+        <div className="ram grid gap-10 pb-28 pt-16 md:grid-cols-12 md:gap-x-8 md:pb-14">
           <div className="md:col-span-5">
             <p className="font-serif text-[26px] leading-tight">{FAKTA.namn}</p>
             <p className="mt-3 max-w-[34ch] text-kalk/80">Bed and breakfast i ett mejeri från {FAKTA.byggt}, mellan fälten på {FAKTA.region}.</p>
           </div>
-          <div className="ui grid gap-1 text-[15px] md:col-span-3 md:col-start-7">
+          <div className="ui grid gap-1 text-[15px] md:col-span-4 md:col-start-6">
             <p>{FAKTA.bolag}</p>
             <p>
               Org.nr <Todo>organisationsnummer</Todo>

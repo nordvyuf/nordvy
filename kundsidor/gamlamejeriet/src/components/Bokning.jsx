@@ -5,7 +5,7 @@
 // Lediga datum: hamtaLedigt() ska senare hämta från workern, till exempel
 //   GET /api/kund/gamlamejeriet/ledigt?fran=2026-12-01&till=2027-02-28  →  { "upptaget": ["2026-12-24", …] }
 // som i sin tur frågar Smoobus API. Tills dess visas inga lediga eller upptagna datum alls (inga påhittade).
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { DRAFT, FAKTA, HUSREGLER, RUM, href, kr } from '../data.js';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from './ui/dialog.jsx';
@@ -40,7 +40,7 @@ const lang = (s) => {
   return `${d.getDate()} ${MANADER[d.getMonth()]} ${d.getFullYear()}`;
 };
 
-function Manad({ ar, manad, idag, inDatum, utDatum, valj, upptaget }) {
+function Manad({ ar, manad, idag, inDatum, utDatum, valj, upptaget, fokus, tangent }) {
   const forsta = new Date(ar, manad, 1);
   const tomma = (forsta.getDay() + 6) % 7; // måndag först
   const dagar = new Date(ar, manad + 1, 0).getDate();
@@ -72,6 +72,10 @@ function Manad({ ar, manad, idag, inDatum, utDatum, valj, upptaget }) {
               aria-pressed={vald}
               aria-label={`${lang(s)}${s === inDatum ? ', incheckning' : ''}${s === utDatum ? ', utcheckning' : ''}${taget ? ', upptaget' : ''}`}
               disabled={passerat || taget}
+              data-dag={s}
+              // Bara en dag i taget går att nå med Tab. Piltangenterna flyttar mellan dagarna.
+              tabIndex={s === fokus ? 0 : -1}
+              onKeyDown={(e) => tangent(e, s)}
               onClick={() => valj(s)}
             >
               {i + 1}
@@ -93,18 +97,49 @@ export function Bokning({ forvalt = '' }) {
   const [upptaget, setUpptaget] = useState(null);
   const [fel, setFel] = useState('');
   const [oppen, setOppen] = useState(false);
+  const [fokus, setFokus] = useState('');
+  const flytta_fokus = useRef(false);
 
   // Dagens datum och vilket rum som är valt sätts i webbläsaren, så att förrenderingen inte låser ett datum.
   useEffect(() => {
     const d = new Date();
     setIdag(iso(d));
+    setFokus(iso(d));
     setVisa({ ar: d.getFullYear(), manad: d.getMonth() });
     const rum = new URLSearchParams(location.search).get('rum');
     if (rum && BOENDEN.some((b) => b.id === rum)) setBoende(rum);
     hamtaLedigt().then(setUpptaget);
   }, []);
 
+  // Piltangenter: en dag eller en vecka. PageUp/PageDown: en månad. Kalendern bläddrar med när det behövs.
+  const tangent = (e, s) => {
+    const steg = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key];
+    const manadSteg = { PageUp: -1, PageDown: 1 }[e.key];
+    if (steg === undefined && manadSteg === undefined) return;
+    e.preventDefault();
+    const d = fran(s);
+    if (steg) d.setDate(d.getDate() + steg);
+    else d.setMonth(d.getMonth() + manadSteg);
+    let ny = iso(d);
+    if (ny < idag) ny = idag;
+    flytta_fokus.current = true;
+    setFokus(ny);
+  };
+  // Flytta fokus till den nya dagen. Syns den inte (en annan månad, eller andra månaden på mobil): bläddra dit först.
+  useEffect(() => {
+    if (!flytta_fokus.current || !fokus) return;
+    const el = document.querySelector(`[data-dag="${fokus}"]`);
+    if (el && el.offsetParent) {
+      flytta_fokus.current = false;
+      el.focus();
+    } else {
+      const d = fran(fokus);
+      setVisa({ ar: d.getFullYear(), manad: d.getMonth() });
+    }
+  }, [fokus, visa]);
+
   const valj = (s) => {
+    setFokus(s);
     setFel('');
     if (!inDatum || utDatum || s <= inDatum) {
       setIn(s);
@@ -120,6 +155,14 @@ export function Bokning({ forvalt = '' }) {
       return { ar: d.getFullYear(), manad: d.getMonth() };
     });
   }, [visa]);
+  // Dagen som går att nå med Tab: den med fokus om den syns, annars första valbara dagen i första synliga månaden.
+  const synligFokus = (() => {
+    if (!manader.length) return '';
+    const syns = (s) => manader.some((m) => fran(s).getFullYear() === m.ar && fran(s).getMonth() === m.manad);
+    if (fokus && syns(fokus)) return fokus;
+    const forsta = iso(new Date(manader[0].ar, manader[0].manad, 1));
+    return forsta < idag ? idag : forsta;
+  })();
   const kanBakat = visa && idag && (visa.ar > fran(idag).getFullYear() || visa.manad > fran(idag).getMonth());
   const flytta = (steg) => setVisa((v) => {
     const d = new Date(v.ar, v.manad + steg, 1);
@@ -137,7 +180,7 @@ export function Bokning({ forvalt = '' }) {
       <div className="lg:col-span-7 lg:pr-12">
         <h2 className="text-[30px]">Datum</h2>
         <p className="ui mt-1 text-[15px] text-svartgron/80">
-          Välj först dagen ni kommer och sedan dagen ni åker.{' '}
+          Välj först dagen ni kommer och sedan dagen ni åker. Med tangentbordet: piltangenterna flyttar mellan dagarna.{' '}
           {!upptaget && <Todo>Lediga datum syns här när kalendern är kopplad till Booking och Airbnb.</Todo>}
         </p>
         {/* Kalendern ritas i webbläsaren (dagens datum). Platsen är reserverad så att sidan inte hoppar. */}
@@ -157,7 +200,7 @@ export function Bokning({ forvalt = '' }) {
             <div className="grid gap-8 sm:grid-cols-2">
               {manader.map((m, i) => (
                 <div key={`${m.ar}-${m.manad}`} className={i === 1 ? 'hidden sm:block' : undefined}>
-                  <Manad {...m} idag={idag} inDatum={inDatum} utDatum={utDatum} valj={valj} upptaget={upptaget} />
+                  <Manad {...m} idag={idag} inDatum={inDatum} utDatum={utDatum} valj={valj} upptaget={upptaget} fokus={synligFokus} tangent={tangent} />
                 </div>
               ))}
             </div>
