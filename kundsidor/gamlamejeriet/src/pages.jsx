@@ -106,8 +106,36 @@ function Start() {
         </div>
       </section>
 
+      {/* Rummen: en rad med alla fyra och huset. */}
+      <section aria-labelledby="rummen" className="py-16 md:py-20">
+        <div className="ram">
+          <h2 id="rummen" className="text-[36px] md:text-[48px]">
+            Fyra rum och ett hus
+          </h2>
+          <p className="mt-4 max-w-[48ch]">Rummen är nybyggda, 25–32 kvm, och har eget badrum, egen ingång utifrån och en egen liten uteplats.</p>
+          <ul className="mt-10 grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-5 md:gap-x-5">
+            {RUM.map((r) => (
+              <li key={r.slug}>
+                <a href={href(`rum/${r.slug}/`)} className="group block no-underline">
+                  <Bild namn={r.bilder[0]} ratio="3 / 4" sizes="(min-width: 768px) 20vw, 50vw" />
+                  <span className="mt-3 block text-[22px] group-hover:underline">{r.namn}</span>
+                  <span className="ui mt-1 block text-[14px] text-svartgron/80">{r.kort}</span>
+                </a>
+              </li>
+            ))}
+            <li className="col-span-2 md:col-span-1">
+              <a href={href('attefallshuset/')} className="group block no-underline">
+                <div className="bild-plats aspect-[16/9] md:aspect-[3/4]" role="img" aria-label="Foto kommer: attefallshuset utifrån">
+                  <span aria-hidden="true">Foto kommer: huset utifrån</span>
+                </div>
+                <span className="mt-3 block text-[22px] group-hover:underline">Attefallshuset</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </section>
       {/* Betyget och gästernas ord. Visas som todo tills familjen har sagt ja. */}
-      <section aria-labelledby="gaster" className="ram grid gap-10 py-16 md:grid-cols-12 md:gap-x-0 md:py-24">
+      <section aria-labelledby="gaster" className="ram grid gap-10 py-16 md:grid-cols-12 md:gap-x-0 md:py-20">
         <div className="md:col-span-4">
           <h2 id="gaster" className="text-[36px] md:text-[48px]">
             Det säger gästerna
@@ -136,9 +164,9 @@ function Start() {
       </section>
 
       {/* Frukosten: deras egen beskrivning bredvid korgen. */}
-      <section aria-labelledby="frukost" className="ram grid gap-8 py-16 md:grid-cols-12 md:gap-x-0 md:py-24">
+      <section aria-labelledby="frukost" className="ram grid gap-8 py-16 md:grid-cols-12 md:gap-x-0 md:py-20">
         <div className="md:col-span-6">
-          <Bild namn="frukost-korg" sizes="(min-width: 768px) 50vw, 100vw" />
+          <Bild namn="frukost-korg" ratio="4 / 5" sizes="(min-width: 768px) 50vw, 100vw" />
         </div>
         <div className="md:col-span-5 md:col-start-8 md:self-center">
           <h2 id="frukost" className="text-[36px] md:text-[48px]">
@@ -154,7 +182,7 @@ function Start() {
 
       {/* Läget: en lista med avstånd, på salviagrönt som rummens väggar. */}
       <section aria-labelledby="laget" className="bg-salvia">
-        <div className="ram grid gap-8 py-16 md:grid-cols-12 md:gap-x-0 md:py-24">
+        <div className="ram grid gap-8 py-16 md:grid-cols-12 md:gap-x-0 md:py-20">
           <div className="md:col-span-5">
             <h2 id="laget" className="text-[36px] md:text-[48px]">
               Mellan fälten, nära färjan
@@ -188,34 +216,6 @@ function Start() {
         </div>
       </section>
 
-      {/* Rummen: en rad med alla fyra och huset. */}
-      <section aria-labelledby="rummen" className="py-16 md:py-24">
-        <div className="ram">
-          <h2 id="rummen" className="text-[36px] md:text-[48px]">
-            Fyra rum och ett hus
-          </h2>
-          <p className="mt-4 max-w-[48ch]">Rummen är nybyggda, 25–32 kvm, och har eget badrum, egen ingång utifrån och en egen liten uteplats.</p>
-          <ul className="mt-10 grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-5 md:gap-x-5">
-            {RUM.map((r) => (
-              <li key={r.slug}>
-                <a href={href(`rum/${r.slug}/`)} className="group block no-underline">
-                  <Bild namn={r.bilder[0]} ratio="3 / 4" sizes="(min-width: 768px) 20vw, 50vw" />
-                  <span className="mt-3 block text-[22px] group-hover:underline">{r.namn}</span>
-                  <span className="ui mt-1 block text-[14px] text-svartgron/80">{r.kort}</span>
-                </a>
-              </li>
-            ))}
-            <li className="col-span-2 md:col-span-1">
-              <a href={href('attefallshuset/')} className="group block no-underline">
-                <div className="bild-plats aspect-[16/9] md:aspect-[3/4]" role="img" aria-label="Foto kommer: attefallshuset utifrån">
-                  <span aria-hidden="true">Foto kommer: huset utifrån</span>
-                </div>
-                <span className="mt-3 block text-[22px] group-hover:underline">Attefallshuset</span>
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
     </Ram>
   );
 }
@@ -446,7 +446,7 @@ function Frukost() {
       </section>
 
       <section aria-labelledby="f-matsal" className="bg-kalk-2">
-        <div className="ram grid gap-5 py-16 md:grid-cols-12 md:py-24">
+        <div className="ram grid gap-5 py-16 md:grid-cols-12 md:py-20">
           <div className="md:col-span-12">
             <Bild namn="matsal-biljard" ratio="16 / 9" sizes="(min-width: 1240px) 1144px, 100vw" />
           </div>
@@ -470,7 +470,7 @@ function Frukost() {
         </div>
       </section>
 
-      <section aria-labelledby="f-ute" className="ram grid gap-8 py-16 md:grid-cols-12 md:gap-x-0 md:py-24">
+      <section aria-labelledby="f-ute" className="ram grid gap-8 py-16 md:grid-cols-12 md:gap-x-0 md:py-20">
         <div className="md:col-span-7">
           <Bild namn="uterum-kvall" sizes="(min-width: 768px) 58vw, 100vw" />
         </div>
@@ -543,7 +543,7 @@ function HittaHit() {
         </div>
       </div>
       <section aria-labelledby="utflykter" className="bg-salvia">
-        <div className="ram grid gap-8 py-16 md:grid-cols-12 md:gap-x-0 md:py-24">
+        <div className="ram grid gap-8 py-16 md:grid-cols-12 md:gap-x-0 md:py-20">
           <div className="md:col-span-5">
             <h2 id="utflykter" className="text-[36px] md:text-[44px]">
               I närheten

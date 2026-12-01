@@ -80,12 +80,15 @@ export function Dorren() {
       // och rummet växer från dörröppningen till hela skärmen.
       const inne = mjuk(del(p, 0.28, 0.5));
       dorr.style.transform = `scale(${1 + 0.25 * inne})`;
-      vagg.style.opacity = String(1 - inne);
-      bladV.style.opacity = bladH.style.opacity = String(1 - inne);
+      // Väggen och bladen tonar bort tidigt, så att ingen blek dörrram hänger kvar över rummet.
+      const borta = del(p, 0.28, 0.38);
+      vagg.style.opacity = String(1 - borta);
+      bladV.style.opacity = bladH.style.opacity = String(1 - borta);
       const o = oppning.getBoundingClientRect();
-      const kvar = (v) => Math.max(0, v * (1 - inne));
+      // Rummet klipps till dörröppningen, 2 px innanför kanten så att ingen remsa syns utanför dörren.
+      const kvar = (v) => Math.max(0, (v + 2) * (1 - inne));
       rum1.style.clipPath = `inset(${kvar(o.top)}px ${kvar(innerWidth - o.right)}px ${kvar(innerHeight - o.bottom)}px ${kvar(o.left)}px)`;
-      rum1.style.opacity = '1';
+      rum1.style.opacity = p > 0.02 ? '1' : '0';
 
       // 3. Nästa rum sveper in från höger.
       const svep = mjuk(del(p, 0.62, 0.86));

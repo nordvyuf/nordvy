@@ -84,6 +84,11 @@ export function Ram({ sida, children, bakgrund = 'bg-kalk', fastKnapp = true }) 
                 </a>
               </li>
             ))}
+            <li>
+              <a href={href('boka/')} className="block py-2.5 text-[22px] text-oxblod no-underline">
+                Boka
+              </a>
+            </li>
           </ul>
         </nav>
       </header>

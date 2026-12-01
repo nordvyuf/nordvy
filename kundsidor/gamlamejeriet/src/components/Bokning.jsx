@@ -100,6 +100,8 @@ export function Bokning({ forvalt = '' }) {
   const [oppen, setOppen] = useState(false);
   const [fokus, setFokus] = useState('');
   const flytta_fokus = useRef(false);
+  // Knappen som öppnade rutan får fokus tillbaka när den stängs.
+  const oppnare = useRef(null);
 
   // Dagens datum och vilket rum som är valt sätts i webbläsaren, så att förrenderingen inte låser ett datum.
   useEffect(() => {
@@ -173,6 +175,7 @@ export function Bokning({ forvalt = '' }) {
   const vidare = () => {
     if (!inDatum || !utDatum) return setFel('Välj datum för incheckning och utcheckning i kalendern.');
     if (!boende) return setFel('Välj vilket rum eller om ni vill bo i attefallshuset.');
+    oppnare.current = document.activeElement;
     setOppen(true);
   };
 
@@ -317,7 +320,15 @@ export function Bokning({ forvalt = '' }) {
       </section>
 
       <Dialog open={oppen} onOpenChange={setOppen}>
-        <DialogContent aria-describedby="betalning-besk">
+        <DialogContent
+          aria-describedby="betalning-besk"
+          onCloseAutoFocus={(e) => {
+            if (oppnare.current?.isConnected) {
+              e.preventDefault();
+              oppnare.current.focus();
+            }
+          }}
+        >
           <div className="px-5 pb-6 sm:px-8 sm:pb-8">
             <DialogTitle className="pr-12 text-[32px]">Här betalar ni</DialogTitle>
             <DialogDescription id="betalning-besk" className="mt-3 text-[18px]">
