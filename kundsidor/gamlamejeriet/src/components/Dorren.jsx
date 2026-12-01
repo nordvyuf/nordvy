@@ -49,6 +49,13 @@ export function Dorren() {
     if (!av && dorrFil) setAktiv(true);
   }, [dorrFil]);
 
+  // Rummen hämtas strax efter att dörren har visats, så att de redan finns när man skrollar (annars syns en grå ruta i dörröppningen).
+  useEffect(() => {
+    if (!aktiv) return;
+    const t = setTimeout(() => setRummen(true), 1200);
+    return () => clearTimeout(t);
+  }, [aktiv]);
+
   useEffect(() => {
     if (!aktiv) return;
     const el = sektion.current;
@@ -164,7 +171,7 @@ export function Dorren() {
           </div>
           {/* Dörren i fotots eget format, så att hela pardörren syns. */}
           <div className="relative z-30 order-first flex justify-center md:order-none md:col-span-5 md:col-start-8 md:row-start-1">
-            <div className="dorr-bild relative h-[38svh] md:h-[min(78svh,720px)]" style={{ aspectRatio: forhallande }}>
+            <div className="dorr-bild relative h-[44svh] md:h-[min(78svh,720px)]" style={{ aspectRatio: forhallande }}>
               <div className="dorr-vagg absolute inset-0" style={aktiv ? { clipPath: hal } : undefined}>
                 <Bild namn="dorr-rod-pardorr" eager alt="Gamla Mejeriets röda pardörr i den vita putsfasaden" sizes="(min-width: 768px) 30vw, 60vw" className="h-full w-full object-cover" />
               </div>

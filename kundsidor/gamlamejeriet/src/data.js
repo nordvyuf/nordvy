@@ -106,7 +106,7 @@ export const RUM = [
     // Vad fotona visar. Hör fotona till ett annat rum flyttar raden med dem.
     kort: 'Ljusblå säng, jutematta och rödvitt schackgolv i badrummet.',
     namn: 'Rum 4',
-    bilder: ['rum-dorr-med-fonster', 'rum-ljusbla-sang', 'rum-jutematta', 'badrum-schack-rod', 'badrum-bla-dorr'],
+    bilder: ['rum-ljusbla-sang', 'rum-dorr-med-fonster', 'rum-jutematta', 'badrum-schack-rod', 'badrum-bla-dorr'],
     badrum: 'Schackrutigt golv och engelskt porslin.',
     // Gästerna har nämnt att ett rum bara har fönster ovanför dörren. Bilden rum-dorr-med-fonster visar det.
     fonster: 'Rummet har fönster ovanför dörren, inte i väggarna.',

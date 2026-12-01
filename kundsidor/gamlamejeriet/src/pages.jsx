@@ -60,7 +60,6 @@ function BokaRad({ text = 'Se lediga datum', till = 'boka/' }) {
       <a href={href(till)} className={buttonVariants({ size: 'stor' })}>
         {text}
       </a>
-      <span className="text-[18px]">{FAKTA.direktbokning}</span>
     </div>
   );
 }
@@ -96,7 +95,7 @@ function Start() {
         </div>
         <div className="md:col-span-6 md:col-start-7 md:self-center">
           <h2 id="huset" className="text-[36px] md:text-[48px]">
-            Traktens prisade mejeri
+            Mejeriet och familjen
           </h2>
           <p className="mt-5 max-w-[46ch] text-[20px]">
             Mejeriet byggdes {FAKTA.byggt}. I dag bor familjen i huset, och sedan {FAKTA.oppnade} tar de emot gäster i fyra nybyggda rum och ett litet hus på gården.
@@ -209,7 +208,7 @@ function Start() {
           <h2 id="direkt" className="max-w-[20ch] text-[36px] md:text-[52px]">
             Boka direkt hos oss – bästa priset
           </h2>
-          <p className="mt-4 max-w-[46ch] text-[20px]">{FAKTA.direktbokning} Samma rum som på Booking och Airbnb, utan mellanhand.</p>
+          <p className="mt-4 max-w-[46ch] text-[20px]">Samma rum som på Booking och Airbnb, utan mellanhand.</p>
           <a href={href('boka/')} className={`${buttonVariants({ variant: 'ljus', size: 'stor' })} mt-8`}>
             Se lediga datum
           </a>
@@ -368,7 +367,7 @@ function RumSida({ rum }) {
         <div className="md:col-span-7">
           <Bild namn={forsta} eager sizes="(min-width: 768px) 58vw, 100vw" />
         </div>
-        <div className="md:col-span-4 md:col-start-9">
+        <div className="md:sticky md:top-6 md:col-span-4 md:col-start-9 md:self-start">
           <h1 className="text-[48px] md:text-[64px]">{rum.namn}</h1>
           <p className="mt-3 text-[19px]">{rum.kort}</p>
           <p className="ui mt-2 text-[14px]">
@@ -435,8 +434,8 @@ function Attefallshuset() {
         {[
           ['huset utifrån', '4 / 3', 'md:col-span-7'],
           ['rummet i huset', '3 / 4', 'md:col-span-5'],
-          ['badrummet i huset', '3 / 4', 'md:col-span-5'],
-          ['uteplatsen vid huset', '4 / 3', 'md:col-span-7'],
+          ['badrummet i huset', '3 / 4', 'hidden md:flex md:col-span-5'],
+          ['uteplatsen vid huset', '4 / 3', 'hidden md:flex md:col-span-7'],
         ].map(([vad, form, cls]) => (
           <div key={vad} className={`bild-plats ${cls}`} style={{ aspectRatio: form }} role="img" aria-label={`Foto kommer: ${vad}`}>
             <span aria-hidden="true">Foto kommer: {vad}</span>
@@ -466,14 +465,14 @@ function Frukost() {
       <Rubrik under="Frukosten tar ni själva i matsalen eller i uterummet. Mycket av den är hembakad.">Frukost och matsal</Rubrik>
       <section aria-labelledby="f-frukost" className="ram grid gap-5 pb-16 md:grid-cols-12 md:pb-24">
         <div className="md:col-span-5">
-          <Bild namn="frukost-korg" sizes="(min-width: 768px) 40vw, 100vw" />
+          <Bild namn="frukost-korg" sizes="(min-width: 768px) 40vw, 100vw" className="aspect-[4/5] h-auto object-cover md:aspect-auto" />
         </div>
         <div className="grid gap-5 md:col-span-7">
           <div className="grid grid-cols-2 gap-5">
             <Bild namn="frukost-brod" ratio="3 / 4" sizes="(min-width: 768px) 28vw, 50vw" />
             <Bild namn="frukost-tavla" ratio="3 / 4" sizes="(min-width: 768px) 28vw, 50vw" />
           </div>
-          <div>
+          <div className="order-first md:order-none">
             <h2 id="f-frukost" className="text-[32px]">
               Frukosten
             </h2>
@@ -623,7 +622,7 @@ function Boka() {
 
 function Kontakt() {
   return (
-    <Ram sida="kontakt/">
+    <Ram sida="kontakt/" fastKnapp={false}>
       <Rubrik under="Familjen bor i huset. Skriv eller ring, så svarar vi.">Kontakt</Rubrik>
       <div className="ram grid gap-12 pb-20 md:grid-cols-12 md:gap-x-0 md:pb-28">
         <div className="md:col-span-5">

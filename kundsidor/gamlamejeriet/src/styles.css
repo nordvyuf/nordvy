@@ -68,6 +68,8 @@
   text-underline-offset: 0.18em;
 }
 .lank:hover { text-decoration-thickness: 2px; }
+/* Fristående länkar får en tryckyta på minst 44 px. */
+.lank.inline-block { padding-block: 0.6rem; margin-top: 0 !important; }
 
 mark.todo {
   background: var(--color-todo);
@@ -136,7 +138,8 @@ mark.todo {
 .fast-knapp {
   transition: transform 0.35s var(--ease-mjuk), opacity 0.35s var(--ease-mjuk), visibility 0s;
 }
-:root[data-dorr-pa] .fast-knapp {
+:root[data-dorr-pa] .fast-knapp,
+.fast-knapp[data-dold] {
   transform: translateY(100%);
   opacity: 0;
   visibility: hidden;
@@ -144,11 +147,11 @@ mark.todo {
   transition: transform 0.35s var(--ease-mjuk), opacity 0.35s var(--ease-mjuk), visibility 0s 0.35s;
 }
 @media (prefers-reduced-motion: reduce) {
-  .fast-knapp, :root[data-dorr-pa] .fast-knapp { transition: none; }
+  .fast-knapp, :root[data-dorr-pa] .fast-knapp, .fast-knapp[data-dold] { transition: none; }
 }
 /* Mobil: kortare skroll, så att det känns som ett steg in och inte som en lång film. */
 @media (max-width: 767px) {
-  .dorr-aktiv { --dorr-hojd: 170vh; }
+  .dorr-aktiv { --dorr-hojd: 230vh; }
 }
 .dorr-bild {
   transform-origin: 50% 45%;

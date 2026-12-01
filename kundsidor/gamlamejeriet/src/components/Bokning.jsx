@@ -287,7 +287,7 @@ export function Bokning({ forvalt = '' }) {
               <Todo>Exakt totalpris när priserna per rum är klara.</Todo>
             </p>
           )}
-          <Button size="stor" className="mt-6 w-full" onClick={vidare}>
+          <Button size="stor" className="mt-6 w-full aria-disabled:opacity-60" aria-disabled={!n} onClick={vidare}>
             Gå vidare till betalning
           </Button>
           <p className="falt-fel" role="alert">

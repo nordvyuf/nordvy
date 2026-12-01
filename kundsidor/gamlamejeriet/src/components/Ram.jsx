@@ -32,6 +32,15 @@ function Logga({ className = '' }) {
 
 export function Ram({ sida, children, bakgrund = 'bg-kalk', fastKnapp = true }) {
   const [oppen, setOppen] = useState(false);
+  // Fasta knappen på mobil visas först när man har skrollat förbi sidans början (startsidan styr den själv, se Dorren.jsx).
+  const [knappDold, setKnappDold] = useState(false);
+  useEffect(() => {
+    if (sida === '') return;
+    const koll = () => setKnappDold(scrollY < 360);
+    koll();
+    addEventListener('scroll', koll, { passive: true });
+    return () => removeEventListener('scroll', koll);
+  }, [sida]);
   // Esc stänger mobilmenyn.
   useEffect(() => {
     if (!oppen) return;
@@ -46,13 +55,13 @@ export function Ram({ sida, children, bakgrund = 'bg-kalk', fastKnapp = true }) 
       </a>
       {DRAFT && (
         <div className="ui bg-svartgron px-4 py-2 text-center text-[14px] text-kalk [text-wrap:balance]">
-          Utkast från <b>Nordvy UF</b>. <mark className="todo">Gult</mark> = vi väntar på svar. Inget bokas eller skickas.
+          Utkast från <b>Nordvy UF</b>. <mark className="todo">Gult</mark> = vi väntar på svar.
         </div>
       )}
       <header data-r="huvud" className="sidhuvud relative z-30">
         <div className="ram flex min-h-[76px] items-center justify-between gap-6 py-3">
           <a href={href()} className="rounded-[2px] no-underline" aria-label="Gamla Mejeriet, startsidan">
-            <Logga className="w-[150px] md:w-[230px]" />
+            <Logga className="w-[172px] md:w-[230px]" />
           </a>
           <nav aria-label="Huvudmeny" className="hidden items-center gap-8 lg:flex">
             {MENY.map(([path, namn]) => (
@@ -103,7 +112,7 @@ export function Ram({ sida, children, bakgrund = 'bg-kalk', fastKnapp = true }) 
             <p className="font-serif text-[26px] leading-tight">{FAKTA.namn}</p>
             <p className="mt-3 max-w-[34ch] text-kalk/80">Bed and breakfast i ett mejeri från {FAKTA.byggt}, mellan fälten på {FAKTA.region}.</p>
           </div>
-          <div className="ui grid gap-1 text-[15px] md:col-span-4 md:col-start-6">
+          <div className="ui grid text-[15px] md:col-span-4 md:col-start-6 [&_a]:py-1">
             <p>{FAKTA.bolag}</p>
             <p>
               Org.nr <Todo>organisationsnummer</Todo>
@@ -118,7 +127,7 @@ export function Ram({ sida, children, bakgrund = 'bg-kalk', fastKnapp = true }) 
               {FAKTA.telefon}
             </a>
           </div>
-          <ul className="ui grid content-start gap-1 text-[15px] md:col-span-3 md:col-start-10">
+          <ul className="ui grid content-start text-[15px] md:col-span-3 md:col-start-10 [&_a]:inline-block [&_a]:py-1.5">
             <li><a href={href('boka/')} className="underline underline-offset-4">Boka</a></li>
             <li><a href={href('bokningsvillkor/')} className="underline underline-offset-4">Bokningsvillkor</a></li>
             <li><a href={href('integritet/')} className="underline underline-offset-4">Integritet</a></li>
@@ -129,7 +138,7 @@ export function Ram({ sida, children, bakgrund = 'bg-kalk', fastKnapp = true }) 
 
       {/* Mobil: "Se lediga datum" syns alltid. Raden tar egen plats längst ner, så den täcker inget. */}
       {fastKnapp && (
-        <div className="fast-knapp fixed inset-x-0 bottom-0 z-40 border-t border-linje bg-kalk/95 px-4 py-3 backdrop-blur-sm lg:hidden">
+        <div data-dold={knappDold ? '' : undefined} className="fast-knapp fixed inset-x-0 flex bottom-0 z-40 border-t border-linje bg-kalk/95 px-4 py-2 backdrop-blur-sm lg:hidden">
           <a href={href('boka/')} className={`${buttonVariants({ size: 'normal' })} w-full`}>
             Se lediga datum
           </a>
