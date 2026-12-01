@@ -69,7 +69,8 @@
 }
 .lank:hover { text-decoration-thickness: 2px; }
 /* Fristående länkar får en tryckyta på minst 44 px. */
-.lank.inline-block { padding-block: 0.6rem; margin-top: 0 !important; }
+.lank.inline-block, .lank.ui { display: inline-block; padding-block: 0.6rem; }
+.lank.inline-block { margin-top: 0 !important; }
 
 mark.todo {
   background: var(--color-todo);

@@ -57,7 +57,7 @@ function Rubrik({ children, under }) {
 function BokaRad({ text = 'Se lediga datum', till = 'boka/' }) {
   return (
     <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
-      <a href={href(till)} className={buttonVariants({ size: 'stor' })}>
+      <a href={href(till)} data-boka className={buttonVariants({ size: 'stor' })}>
         {text}
       </a>
     </div>
@@ -209,7 +209,7 @@ function Start() {
             Boka direkt hos oss – bästa priset
           </h2>
           <p className="mt-4 max-w-[46ch] text-[20px]">Samma rum som på Booking och Airbnb, utan mellanhand.</p>
-          <a href={href('boka/')} className={`${buttonVariants({ variant: 'ljus', size: 'stor' })} mt-8`}>
+          <a href={href('boka/')} data-boka className={`${buttonVariants({ variant: 'ljus', size: 'stor' })} mt-8`}>
             Se lediga datum
           </a>
         </div>
@@ -391,7 +391,7 @@ function RumSida({ rum }) {
               <Todo>pris per natt?</Todo>
             </dd>
           </dl>
-          <a href={href(`boka/?rum=${rum.slug}`)} className={`${buttonVariants({ size: 'stor' })} mt-8 w-full`}>
+          <a href={href(`boka/?rum=${rum.slug}`)} data-boka className={`${buttonVariants({ size: 'stor' })} mt-8 w-full`}>
             Boka det här rummet
           </a>
         </div>
@@ -419,6 +419,15 @@ function RumSida({ rum }) {
           </ul>
         </div>
         <Bra extra={rum.fonster} />
+      </div>
+      {/* Sidan slutar med nästa steg: boka rummet eller se de andra. */}
+      <div className="ram flex flex-wrap items-center gap-x-8 gap-y-4 py-14 md:py-20">
+        <a href={href(`boka/?rum=${rum.slug}`)} data-boka className={buttonVariants({ size: 'stor' })}>
+          Boka det här rummet
+        </a>
+        <a href={href('rum/')} className="lank ui text-[17px]">
+          Se alla rum
+        </a>
       </div>
     </Ram>
   );

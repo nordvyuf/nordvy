@@ -36,10 +36,28 @@ export function Ram({ sida, children, bakgrund = 'bg-kalk', fastKnapp = true }) 
   const [knappDold, setKnappDold] = useState(false);
   useEffect(() => {
     if (sida === '') return;
-    const koll = () => setKnappDold(scrollY < 360);
+    // Dold uppe på sidan och så länge en annan bokningsknapp (data-boka) syns, så att två knappar aldrig står bredvid varandra.
+    let uppe = scrollY < 360;
+    const synliga = new Set();
+    const satt = () => setKnappDold(uppe || synliga.size > 0);
+    const koll = () => {
+      uppe = scrollY < 360;
+      satt();
+    };
+    const io = new IntersectionObserver((poster) => {
+      for (const p of poster) {
+        if (p.isIntersecting) synliga.add(p.target);
+        else synliga.delete(p.target);
+      }
+      satt();
+    });
+    document.querySelectorAll('main [data-boka]').forEach((el) => io.observe(el));
     koll();
     addEventListener('scroll', koll, { passive: true });
-    return () => removeEventListener('scroll', koll);
+    return () => {
+      removeEventListener('scroll', koll);
+      io.disconnect();
+    };
   }, [sida]);
   // Esc stänger mobilmenyn.
   useEffect(() => {
@@ -138,8 +156,8 @@ export function Ram({ sida, children, bakgrund = 'bg-kalk', fastKnapp = true }) 
 
       {/* Mobil: "Se lediga datum" syns alltid. Raden tar egen plats längst ner, så den täcker inget. */}
       {fastKnapp && (
-        <div data-dold={knappDold ? '' : undefined} className="fast-knapp fixed inset-x-0 flex bottom-0 z-40 border-t border-linje bg-kalk/95 px-4 py-2 backdrop-blur-sm lg:hidden">
-          <a href={href('boka/')} className={`${buttonVariants({ size: 'normal' })} w-full`}>
+        <div data-dold={knappDold ? '' : undefined} className="fast-knapp fixed inset-x-0 flex bottom-0 z-40 border-t border-linje bg-kalk/95 px-4 py-[6px] backdrop-blur-sm lg:hidden">
+          <a href={href('boka/')} className={`${buttonVariants({ size: 'normal' })} h-[46px]! w-full`}>
             Se lediga datum
           </a>
         </div>
