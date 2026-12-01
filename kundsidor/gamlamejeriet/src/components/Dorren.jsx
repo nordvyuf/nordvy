@@ -75,8 +75,9 @@ export function Dorren() {
       kö = false;
       const box = el.getBoundingClientRect();
       const p = clamp(-box.top / (box.height - innerHeight));
-      text.style.opacity = String(1 - del(p, 0, 0.12));
-      text.style.transform = `translateY(${-24 * del(p, 0, 0.12)}px)`;
+      // Rubriken står kvar medan dörren öppnas och tonar bort först när rummet börjar växa fram (annars blir vänstra halvan tom).
+      text.style.opacity = String(1 - del(p, 0.2, 0.36));
+      text.style.transform = `translateY(${-24 * del(p, 0.2, 0.36)}px)`;
 
       // 1. Bladen svänger upp på sina gångjärn. Bakom dem syns rummet genom dörröppningen.
       const oppna = mjuk(del(p, 0.02, 0.3));
@@ -160,6 +161,9 @@ export function Dorren() {
             <p className="mt-5 max-w-[34ch] text-[19px] md:text-[21px]">
               Fyra rum och ett attefallshus mellan fälten på Söderslätt. Tio minuter från färjan i Trelleborg, tjugo från Malmö.
             </p>
+            <a href={href('rum/')} className="lank ui mt-3 text-[17px] lg:hidden">
+              Se rummen
+            </a>
             <div className="mt-7 hidden flex-wrap items-center gap-x-6 gap-y-3 lg:flex">
               <a href={href('boka/')} className={buttonVariants({ size: 'stor' })}>
                 Se lediga datum
@@ -171,7 +175,7 @@ export function Dorren() {
           </div>
           {/* Dörren i fotots eget format, så att hela pardörren syns. */}
           <div className="relative z-30 order-first flex justify-center md:order-none md:col-span-5 md:col-start-8 md:row-start-1">
-            <div className="dorr-bild relative h-[44svh] md:h-[min(78svh,720px)]" style={{ aspectRatio: forhallande }}>
+            <div className="dorr-bild relative h-[47svh] md:h-[min(78svh,720px)]" style={{ aspectRatio: forhallande }}>
               <div className="dorr-vagg absolute inset-0" style={aktiv ? { clipPath: hal } : undefined}>
                 <Bild namn="dorr-rod-pardorr" eager alt="Gamla Mejeriets röda pardörr i den vita putsfasaden" sizes="(min-width: 768px) 30vw, 60vw" className="h-full w-full object-cover" />
               </div>
