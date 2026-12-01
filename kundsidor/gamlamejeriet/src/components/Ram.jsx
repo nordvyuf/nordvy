@@ -1,0 +1,121 @@
+// Sidans ram: utkastrad, sidhuvud, sidfot och den fasta knappen "Se lediga datum" på mobil.
+import { useState } from 'react';
+import { Menu, X } from 'lucide-react';
+import { DRAFT, FAKTA, href } from '../data.js';
+import { buttonVariants } from './ui/button.jsx';
+import { Todo } from './Todo.jsx';
+import { harBild } from './Bild.jsx';
+import bilder from '../bilder.json';
+
+const MENY = [
+  ['rum/', 'Rummen'],
+  ['frukost-och-matsal/', 'Frukost och matsal'],
+  ['hitta-hit/', 'Hitta hit'],
+  ['kontakt/', 'Kontakt'],
+];
+
+// Loggan som bild (veteax och namnet). Tills den är uppladdad: namnet i rubriktypsnittet.
+function Logga({ className = '' }) {
+  if (harBild('logga')) {
+    const f = bilder.logga;
+    return <img src={href(`bilder/${f.fil}`)} width={f.w} height={f.h} alt="Gamla Mejeriet i Västra Värlinge" className={`block h-auto ${className}`} />;
+  }
+  return (
+    <span className="block font-serif text-[22px] leading-none tracking-[-0.01em]">
+      Gamla Mejeriet
+      <span className="ui mt-1 block text-[12px] tracking-[0.02em] text-svartgron/75">i Västra Värlinge</span>
+    </span>
+  );
+}
+
+export function Ram({ sida, children, bakgrund = 'bg-kalk', fastKnapp = true }) {
+  const [oppen, setOppen] = useState(false);
+  return (
+    <div className={bakgrund}>
+      {DRAFT && (
+        <div className="ui bg-svartgron px-4 py-2 text-center text-[14px] text-kalk">
+          Utkast från <b>Nordvy UF</b> till Gamla Mejeriet. <mark className="todo">Gult</mark> = uppgift vi väntar på. Ingenting bokas eller skickas.
+        </div>
+      )}
+      <header data-r="huvud" className="sidhuvud relative z-30">
+        <div className="ram flex min-h-[76px] items-center justify-between gap-6 py-3">
+          <a href={href()} className="rounded-[2px] no-underline" aria-label="Gamla Mejeriet, startsidan">
+            <Logga className="w-[150px] md:w-[170px]" />
+          </a>
+          <nav aria-label="Huvudmeny" className="hidden items-center gap-8 lg:flex">
+            {MENY.map(([path, namn]) => (
+              <a key={path} href={href(path)} aria-current={sida === path ? 'page' : undefined} className="ui text-[16px] no-underline hover:underline aria-[current=page]:underline aria-[current=page]:underline-offset-8">
+                {namn}
+              </a>
+            ))}
+            <a href={href('boka/')} className={buttonVariants({ size: 'liten' })}>
+              Se lediga datum
+            </a>
+          </nav>
+          <button
+            type="button"
+            className="ui inline-flex h-11 items-center gap-2 rounded-[3px] px-2 text-[16px] lg:hidden"
+            aria-expanded={oppen}
+            aria-controls="mobilmeny"
+            onClick={() => setOppen((o) => !o)}
+          >
+            {oppen ? <X size={22} aria-hidden="true" /> : <Menu size={22} aria-hidden="true" />}
+            Meny
+          </button>
+        </div>
+        <nav id="mobilmeny" aria-label="Huvudmeny" hidden={!oppen} className="ram pb-5 lg:hidden">
+          <ul className="grid gap-1 border-t border-linje pt-3">
+            {MENY.map(([path, namn]) => (
+              <li key={path}>
+                <a href={href(path)} className="block py-2.5 text-[22px] no-underline">
+                  {namn}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </header>
+
+      <main>{children}</main>
+
+      <footer className="pa-mork bg-svartgron text-kalk">
+        <div className="ram grid gap-10 pb-28 pt-16 md:grid-cols-12 md:gap-x-0 md:pb-14">
+          <div className="md:col-span-5">
+            <p className="font-serif text-[26px] leading-tight">{FAKTA.namn}</p>
+            <p className="mt-3 max-w-[34ch] text-kalk/80">Bed and breakfast i ett mejeri från {FAKTA.byggt}, mellan fälten på {FAKTA.region}.</p>
+          </div>
+          <div className="ui grid gap-1 text-[15px] md:col-span-3 md:col-start-7">
+            <p>{FAKTA.bolag}</p>
+            <p>
+              Org.nr <Todo>organisationsnummer</Todo>
+            </p>
+            <p>
+              {FAKTA.gata}, {FAKTA.postnr} {FAKTA.ort}
+            </p>
+            <a href={`mailto:${FAKTA.mejl}`} className="underline underline-offset-4">
+              {FAKTA.mejl}
+            </a>
+            <a href={`tel:${FAKTA.telefonLank}`} className="underline underline-offset-4">
+              {FAKTA.telefon}
+            </a>
+          </div>
+          <ul className="ui grid content-start gap-1 text-[15px] md:col-span-3 md:col-start-10">
+            <li><a href={href('boka/')} className="underline underline-offset-4">Boka</a></li>
+            <li><a href={href('bokningsvillkor/')} className="underline underline-offset-4">Bokningsvillkor</a></li>
+            <li><a href={href('integritet/')} className="underline underline-offset-4">Integritet</a></li>
+            <li className="pt-3 text-kalk/70">Sidan är gjord av Nordvy UF.</li>
+          </ul>
+        </div>
+      </footer>
+
+      {/* Mobil: "Se lediga datum" syns alltid. Raden tar egen plats längst ner, så den täcker inget. */}
+      {fastKnapp && (
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-linje bg-kalk/95 px-4 py-3 backdrop-blur-sm lg:hidden">
+          <a href={href('boka/')} className={`${buttonVariants({ size: 'normal' })} w-full`}>
+            Se lediga datum
+          </a>
+        </div>
+      )}
+    </div>
+  );
+}

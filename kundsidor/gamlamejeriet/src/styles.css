@@ -1,0 +1,174 @@
+@import "tailwindcss";
+
+/* Gamla Mejeriets färger, hämtade från husets egna ytor (se kunder/gamlamejeriet/DESIGN.md).
+   Värdena är satta efter beskrivningarna och ska stämmas av mot fotona när de har laddats upp. */
+@theme {
+  --color-kalk: #eceeea; /* kall kalkvit med grå ton: sidans bakgrund, inte krämvit */
+  --color-kalk-2: #e1e5df; /* lite mörkare kalk för ytor som ska skiljas av */
+  --color-salvia: #c7d2c2; /* rummens salviagröna väggar: bakgrund på rumssidorna */
+  --color-salvia-mork: #8fa38b;
+  --color-oxblod: #7a2023; /* de röda dörrarna: knappar och länkar */
+  --color-oxblod-mork: #5e171a;
+  --color-svartgron: #1d2a24; /* schackgolven: text */
+  --color-raps: #e9c440; /* rapsfältet: bara i kalendern */
+  --color-linje: #b9c2b6;
+  --color-todo: #f3dc8c;
+
+  --font-serif: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-sans: "Work Sans", system-ui, sans-serif;
+  --ease-mjuk: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@layer base {
+  html {
+    background: var(--color-kalk);
+    color: var(--color-svartgron);
+    font-family: var(--font-serif);
+    font-size: 19px;
+    line-height: 1.6;
+    -webkit-text-size-adjust: 100%;
+    font-optical-sizing: auto;
+    scroll-padding-top: 96px;
+  }
+  body { overflow-x: clip; }
+  h1, h2, h3 {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    line-height: 1.08;
+    letter-spacing: -0.012em;
+    text-wrap: balance;
+  }
+  p { text-wrap: pretty; }
+  a { color: inherit; }
+  :focus-visible {
+    outline: 3px solid var(--color-oxblod);
+    outline-offset: 3px;
+  }
+  .pa-mork :focus-visible { outline-color: var(--color-kalk); }
+  ::selection { background: var(--color-salvia); }
+}
+
+/* En behållare och en vänsterkant på alla sidor (design.md punkt 7). */
+.ram {
+  width: 100%;
+  max-width: 1240px;
+  margin-inline: auto;
+  padding-inline: 20px;
+}
+@media (min-width: 768px) {
+  .ram { padding-inline: 48px; }
+}
+.ui { font-family: var(--font-sans); }
+
+/* Textlänkar i löptext: oxblod och understrukna. */
+.lank {
+  color: var(--color-oxblod);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+.lank:hover { text-decoration-thickness: 2px; }
+
+mark.todo {
+  background: var(--color-todo);
+  color: var(--color-svartgron);
+  padding: 0 0.25em;
+  border-radius: 2px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+/* Bilder: riktiga foton, eller en platshållare i rätt form tills fotot är uppladdat. */
+.bild { display: block; width: 100%; height: auto; background: var(--color-kalk-2); }
+.bild-tackt { object-fit: cover; height: 100%; }
+.bild-plats {
+  display: flex;
+  align-items: flex-end;
+  width: 100%;
+  padding: 14px 16px;
+  background: var(--color-kalk-2);
+  outline: 1.5px dashed color-mix(in srgb, var(--color-svartgron) 35%, transparent);
+  outline-offset: -10px;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.4;
+  color: color-mix(in srgb, var(--color-svartgron) 80%, transparent);
+}
+
+/* ---------------------------------------------------------------- Dörren
+   Utan rörelse (och innan skriptet har startat): dörren och rummet som vanliga bilder.
+   Med rörelse (.dorr-aktiv): scenen står still medan man skrollar, dörren växer tills man är inne,
+   och rummen tonar fram ett i taget. Värdena sätts av Dorren.jsx som CSS-variabler. */
+.dorr-scen {
+  position: relative;
+}
+.dorr-lager { display: none; }
+.dorr-aktiv {
+  height: var(--dorr-hojd, 280vh);
+}
+.dorr-aktiv .dorr-scen {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+.dorr-aktiv .dorr-lager {
+  display: block;
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  will-change: opacity, transform;
+}
+.dorr-aktiv .dorr-lager > :is(img, video, .bild-plats) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.dorr-aktiv .dorr-statisk { display: none; }
+.dorr-bild {
+  transform-origin: 50% 58%;
+  will-change: transform, opacity;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dorr-bild, .dorr-lager { transition: none !important; }
+}
+
+/* Kalendern: rapsgult är dagarna man har valt. */
+.dag {
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+.dag[aria-pressed="true"] { background: var(--color-raps); color: var(--color-svartgron); font-weight: 600; }
+.dag.i-spannet { background: color-mix(in srgb, var(--color-raps) 40%, transparent); }
+.dag:disabled { color: color-mix(in srgb, var(--color-svartgron) 35%, transparent); cursor: default; }
+
+.falt-fel { color: #8a1e1e; font-family: var(--font-sans); font-size: 14px; margin-top: 4px; }
+.falt-fel:empty { display: none; }
+
+/* Dialogrutan */
+.dialog-bakgrund[data-state="open"] { animation: tona-in 0.25s ease-out; }
+.dialog-ruta[data-state="open"] { animation: dialog-in 0.35s var(--ease-mjuk); }
+@keyframes tona-in { from { opacity: 0; } }
+@keyframes dialog-in { from { opacity: 0; transform: translateY(16px); } }
+@media (prefers-reduced-motion: reduce) {
+  .dialog-bakgrund, .dialog-ruta { animation: none !important; }
+}
+.r-av .dialog-bakgrund, .r-av .dialog-ruta { animation: none !important; }
+
+/* Frågor och villkor: inbyggda <details>. */
+.fraga { border-top: 1px solid var(--color-linje); }
+.fraga:last-child { border-bottom: 1px solid var(--color-linje); }
+.fraga summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 0;
+  font-size: 21px;
+}
+.fraga summary::-webkit-details-marker { display: none; }
+.fraga .plus { transition: transform 0.3s var(--ease-mjuk); color: var(--color-oxblod); flex: none; }
+.fraga[open] .plus { transform: rotate(45deg); }
+.fraga > div { padding-bottom: 20px; max-width: 62ch; }
