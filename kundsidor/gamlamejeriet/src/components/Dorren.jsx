@@ -86,7 +86,8 @@ export function Dorren() {
       // 2. Man går in: väggen växer lite (aldrig så mycket att fotot blir suddigt) och tonar bort,
       // och rummet växer från dörröppningen till hela skärmen.
       const inne = mjuk(del(p, 0.28, 0.5));
-      dorr.style.transform = `scale(${1 + 0.25 * inne})`;
+      // Dörrfotot förstoras inte: det är bara 506 px brett, och en förstoring gör det suddigt. Rummet som växer fram ger känslan av att gå in.
+      dorr.style.transform = 'none';
       // Väggen och bladen tonar bort tidigt, så att ingen blek dörrram hänger kvar över rummet.
       const borta = del(p, 0.28, 0.38);
       vagg.style.opacity = String(1 - borta);
@@ -141,15 +142,14 @@ export function Dorren() {
           ) : (
             rummen && (
               <>
-                <Bild namn="rum-sang-och-sittgrupp" alt="" className="hidden md:block" />
-                <Bild namn="rum-gron-vagg-ljus" alt="" className="md:hidden" />
+                {/* Skarpa originalfoton från familjens egen sida (3024 × 4032). Utsnittet följer soffgruppen. */}
+                <Bild namn="matsal-soffa" alt="" sizes="100vw" className="object-[45%_66%]" />
               </>
             )
           )}
         </div>
         <div className="dorr-lager rum-2" aria-hidden="true">
-          {rummen && <Bild namn="rum-soffa-fatolj" alt="" className="hidden md:block" />}
-          {rummen && <Bild namn="rum-jutematta" alt="" className="md:hidden" />}
+          {rummen && <Bild namn="detalj-blommor" alt="" sizes="100vw" className="object-[52%_55%]" />}
         </div>
 
         <div className="ram grid min-h-[calc(100svh-76px)] grid-cols-[minmax(0,1fr)] content-start gap-6 pb-24 pt-4 md:grid-cols-12 md:content-center md:gap-0 md:pb-10 md:pt-0">
@@ -191,7 +191,7 @@ export function Dorren() {
       {/* Utan rörelse: rummet som en vanlig bild efter dörren. */}
       <div className="dorr-statisk ram pb-16">
         <figure>
-          <Bild namn="rum-sang-och-sittgrupp" sizes="(min-width: 1240px) 1144px, 100vw" />
+          <Bild namn="detalj-blommor" sizes="(min-width: 1240px) 1144px, 100vw" className="max-h-[70svh] object-cover" />
           <figcaption className="ui mt-3 text-[15px] text-svartgron/80">Nybyggda rum med eget badrum och egen ingång utifrån.</figcaption>
         </figure>
       </div>

@@ -23,13 +23,22 @@ function size(buf) {
 }
 
 const found = {};
+const smaa = {}; // namn -> mindre versioner (namn-800.webp), för srcset
 if (existsSync(dir)) {
   for (const file of readdirSync(dir)) {
     const m = file.match(/^([a-z0-9-]+)\.(webp|png)$/);
     if (!m) continue;
     const s = size(readFileSync(dir + file));
-    if (s) found[m[1]] = { fil: file, ...s };
+    if (!s) continue;
+    // namn-800.webp är en mindre version av namn.webp, inte en egen bild.
+    const liten = m[1].match(/^(.+)-(\d{3,4})$/);
+    if (liten) (smaa[liten[1]] ||= []).push({ fil: file, w: s.w });
+    else found[m[1]] = { fil: file, ...s };
   }
+}
+// Bilder med mindre versioner får en srcset (minsta först), så att mobilen inte laddar den stora filen i onödan.
+for (const [namn, lista] of Object.entries(smaa)) {
+  if (found[namn]) found[namn].srcset = [...lista, { fil: found[namn].fil, w: found[namn].w }].sort((x, y) => x.w - y.w);
 }
 writeFileSync(out, JSON.stringify(found, null, 1) + '\n');
 console.log(`Bilder: ${Object.keys(found).length} hittade.`);

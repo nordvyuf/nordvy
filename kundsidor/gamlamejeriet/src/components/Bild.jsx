@@ -20,6 +20,7 @@ export function Bild({ namn, className = '', eager = false, sizes = '100vw', rat
     <img
       className={`bild ${ratio ? 'bild-tackt' : ''} ${className}`}
       src={href(`bilder/${fil.fil}`)}
+      srcSet={fil.srcset ? fil.srcset.map((v) => `${href(`bilder/${v.fil}`)} ${v.w}w`).join(', ') : undefined}
       width={fil.w}
       height={fil.h}
       alt={alt ?? text}
