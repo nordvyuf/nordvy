@@ -156,13 +156,13 @@ mark.todo {
 @media (max-width: 767px) {
   .dorr-aktiv { --dorr-hojd: 165vh; }
 }
-/* Skrollhint på mobil: ligger över den fasta knappen och är över sidans bakgrund, inte över ett foto (z-index under rummen). */
+/* Skrollhint på mobil: i luckan (32 px) mellan dörrfotot och rubriken, över sidans bakgrund, inte över ett foto. */
 .dorr-hint {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: calc(env(safe-area-inset-bottom, 0px) + 66px);
-  z-index: 15;
+  top: 100%;
+  height: 32px;
   align-items: center;
   justify-content: center;
   gap: 4px;

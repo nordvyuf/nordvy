@@ -84,8 +84,7 @@ export function Dorren() {
       text.style.opacity = String(1 - tona);
       text.style.transform = `translateY(${-24 * tona}px)`;
       // Skrollhinten (bara mobil) försvinner så fort man har börjat skrolla.
-      // Och den visas inte på låga skärmar där texten når ner till den.
-      if (hint) hint.style.opacity = p > 0.02 || text.getBoundingClientRect().bottom > hint.getBoundingClientRect().top - 6 ? '0' : '1';
+      if (hint) hint.style.opacity = p > 0.02 ? '0' : '1';
 
       // 1. Bladen svänger upp på sina gångjärn. Bakom dem syns rummet genom dörröppningen.
       const oppna = mjuk(del(p, 0.02, 0.3));
@@ -146,13 +145,6 @@ export function Dorren() {
   return (
     <section ref={sektion} aria-labelledby="start-rubrik" className={`dorr ${aktiv ? 'dorr-aktiv' : ''}`}>
       <div className="dorr-scen">
-        {/* Skrollhint på mobil, ovanför den fasta knappen. Tonas bort när man börjar skrolla (Dorren rita()). */}
-        {aktiv && (
-          <div className="dorr-hint ui md:hidden" aria-hidden="true">
-            Skrolla
-            <ChevronDown size={18} className="dorr-hint-pil" />
-          </div>
-        )}
         {/* Rummet bakom dörren. Syns bara när rörelsen är på. */}
         <div className="dorr-lager rum-1" aria-hidden="true">
           {INTRO_FILM ? (
@@ -170,7 +162,7 @@ export function Dorren() {
           {rummen && <Bild namn="detalj-blommor" alt="" sizes="100vw" className="object-[52%_55%]" />}
         </div>
 
-        <div className="ram grid min-h-[calc(100svh-76px)] grid-cols-[minmax(0,1fr)] content-start gap-6 pb-24 pt-4 md:grid-cols-12 md:content-center md:gap-0 md:pb-10 md:pt-0">
+        <div className="ram grid min-h-[calc(100svh-76px)] grid-cols-[minmax(0,1fr)] content-start gap-8 pb-24 pt-4 md:grid-cols-12 md:content-center md:gap-0 md:pb-10 md:pt-0">
           <div className="dorr-text relative z-10 md:col-span-6 md:row-start-1 md:pr-12">
             <h1 id="start-rubrik" className="text-[36px] sm:text-[56px] lg:text-[72px]">
               Bed and breakfast i ett mejeri från {FAKTA.byggt}
@@ -205,6 +197,13 @@ export function Dorren() {
                 </>
               )}
             </div>
+            {/* Skrollhint på mobil, i luckan mellan dörren och rubriken (inte över fotot eller texten). Tonas bort när man börjar skrolla. */}
+            {aktiv && (
+              <div className="dorr-hint ui md:hidden" aria-hidden="true">
+                Skrolla
+                <ChevronDown size={18} className="dorr-hint-pil" />
+              </div>
+            )}
           </div>
         </div>
       </div>
