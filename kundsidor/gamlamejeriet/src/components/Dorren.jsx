@@ -4,6 +4,7 @@
 // Bara riktiga foton (eller senare en riktig mobilfilm, INTRO_FILM), ingen AI.
 // Utan rörelse (prefers-reduced-motion eller ?utan-rorelse) och utan JavaScript: dörren och rummet som vanliga bilder.
 import { useEffect, useRef, useState } from 'react';
+import { ChevronDown } from 'lucide-react';
 import bilder from '../bilder.json';
 import { FAKTA, href } from '../data.js';
 import { Bild } from './Bild.jsx';
@@ -68,6 +69,7 @@ export function Dorren() {
     const rum1 = el.querySelector('.rum-1');
     const rum2 = el.querySelector('.rum-2');
     const film = el.querySelector('video');
+    const hint = el.querySelector('.dorr-hint');
     let kö = false;
     let knappNere = false;
 
@@ -76,8 +78,14 @@ export function Dorren() {
       const box = el.getBoundingClientRect();
       const p = clamp(-box.top / (box.height - innerHeight));
       // Rubriken står kvar medan dörren öppnas och tonar bort först när rummet börjar växa fram (annars blir vänstra halvan tom).
-      text.style.opacity = String(1 - del(p, 0.2, 0.36));
-      text.style.transform = `translateY(${-24 * del(p, 0.2, 0.36)}px)`;
+      // På mobil (skrollsträckan är kortare) står texten kvar tills rummet börjar växa över den (en bit längre än på dator), så att inga halva rader hänger vid fotot.
+      const mobil = matchMedia('(max-width: 767px)').matches;
+      const tona = mobil ? del(p, 0.3, 0.42) : del(p, 0.2, 0.36);
+      text.style.opacity = String(1 - tona);
+      text.style.transform = `translateY(${-24 * tona}px)`;
+      // Skrollhinten (bara mobil) försvinner så fort man har börjat skrolla.
+      // Och den visas inte på låga skärmar där texten når ner till den.
+      if (hint) hint.style.opacity = p > 0.02 || text.getBoundingClientRect().bottom > hint.getBoundingClientRect().top - 6 ? '0' : '1';
 
       // 1. Bladen svänger upp på sina gångjärn. Bakom dem syns rummet genom dörröppningen.
       const oppna = mjuk(del(p, 0.02, 0.3));
@@ -138,6 +146,13 @@ export function Dorren() {
   return (
     <section ref={sektion} aria-labelledby="start-rubrik" className={`dorr ${aktiv ? 'dorr-aktiv' : ''}`}>
       <div className="dorr-scen">
+        {/* Skrollhint på mobil, ovanför den fasta knappen. Tonas bort när man börjar skrolla (Dorren rita()). */}
+        {aktiv && (
+          <div className="dorr-hint ui md:hidden" aria-hidden="true">
+            Skrolla
+            <ChevronDown size={18} className="dorr-hint-pil" />
+          </div>
+        )}
         {/* Rummet bakom dörren. Syns bara när rörelsen är på. */}
         <div className="dorr-lager rum-1" aria-hidden="true">
           {INTRO_FILM ? (

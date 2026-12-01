@@ -567,7 +567,7 @@ function HittaHit() {
     <Ram sida="hitta-hit/">
       <Rubrik under={`${adress}. Västra Värlinge ligger på Söderslätt, mellan fälten.`}>Hitta hit</Rubrik>
       <div className="ram grid gap-10 pb-16 md:grid-cols-12 md:gap-x-0 md:pb-24">
-        <div className="md:col-span-7">
+        <div className="md:col-span-7" data-skym-ej>
           <iframe
             title="Karta till Gamla Mejeriet i Västra Värlinge"
             loading="lazy"
@@ -576,8 +576,8 @@ function HittaHit() {
             className="block w-full border-0"
             src={`https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${lat}%2C${lon}`}
           />
-          <p className="ui mt-3 text-[15px]">
-            <a className="lank" href={`https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=15/${lat}/${lon}`}>
+          <p className="ui mt-1 text-[15px]">
+            <a className="lank inline-block" href={`https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=15/${lat}/${lon}`}>
               Öppna i kartan
             </a>
           </p>
@@ -641,11 +641,11 @@ function Kontakt() {
       <Rubrik under="Familjen bor i huset. Skriv eller ring, så svarar vi.">Kontakt</Rubrik>
       <div className="ram grid gap-12 pb-20 md:grid-cols-12 md:gap-x-0 md:pb-28">
         <div className="md:col-span-5">
-          <dl className="grid gap-5">
+          <dl className="grid gap-2">
             <div>
               <dt className="ui text-[15px] text-svartgron/75">Mejl</dt>
               <dd className="text-[22px]">
-                <a href={`mailto:${FAKTA.mejl}`} className="lank">
+                <a href={`mailto:${FAKTA.mejl}`} className="lank inline-block">
                   {FAKTA.mejl}
                 </a>
               </dd>
@@ -653,7 +653,7 @@ function Kontakt() {
             <div>
               <dt className="ui text-[15px] text-svartgron/75">Telefon</dt>
               <dd className="text-[22px]">
-                <a href={`tel:${FAKTA.telefonLank}`} className="lank">
+                <a href={`tel:${FAKTA.telefonLank}`} className="lank inline-block">
                   {FAKTA.telefon}
                 </a>
               </dd>
@@ -661,7 +661,7 @@ function Kontakt() {
             <div>
               <dt className="ui text-[15px] text-svartgron/75">Adress</dt>
               <dd className="text-[22px]">
-                <a href={href('hitta-hit/')} className="lank">
+                <a href={href('hitta-hit/')} className="lank inline-block">
                   {adress}
                 </a>
               </dd>

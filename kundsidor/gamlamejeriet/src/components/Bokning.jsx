@@ -100,6 +100,8 @@ export function Bokning({ forvalt = '' }) {
   const [oppen, setOppen] = useState(false);
   const [fokus, setFokus] = useState('');
   const flytta_fokus = useRef(false);
+  const kalender = useRef(null);
+  const boendeVal = useRef(null);
   // Knappen som öppnade rutan får fokus tillbaka när den stängs.
   const oppnare = useRef(null);
 
@@ -173,8 +175,17 @@ export function Bokning({ forvalt = '' }) {
   });
 
   const vidare = () => {
-    if (!inDatum || !utDatum) return setFel('Välj datum för incheckning och utcheckning i kalendern.');
-    if (!boende) return setFel('Välj vilket rum eller om ni vill bo i attefallshuset.');
+    // Vid fel: skrolla mjukt till kalendern (eller rum-valet) och flytta fokus dit. Felet i rutan under knappen är role="alert".
+    const tillFelet = (el, text) => {
+      setFel(text);
+      if (!el) return;
+      const lugnt = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      el.scrollIntoView({ behavior: lugnt ? 'auto' : 'smooth', block: 'center' });
+      el.focus({ preventScroll: true });
+    };
+    if (!inDatum || !utDatum) return tillFelet(kalender.current?.querySelector('[data-dag][tabindex="0"]') || kalender.current, 'Välj datum för incheckning och utcheckning i kalendern.');
+    if (!boende) return tillFelet(boendeVal.current, 'Välj vilket rum eller om ni vill bo i attefallshuset.');
+    setFel('');
     oppnare.current = document.activeElement;
     setOppen(true);
   };
@@ -188,7 +199,7 @@ export function Bokning({ forvalt = '' }) {
           {!upptaget && <Todo>Lediga datum syns här när kalendern är kopplad till Booking och Airbnb.</Todo>}
         </p>
         {/* Kalendern ritas i webbläsaren (dagens datum). Platsen är reserverad så att sidan inte hoppar. */}
-        <div className="min-h-[420px]">
+        <div className="min-h-[420px]" ref={kalender} tabIndex={-1}>
         {visa ? (
           <div className="mt-5">
             <div className="ui mb-3 flex items-center justify-between">
@@ -219,7 +230,7 @@ export function Bokning({ forvalt = '' }) {
             <label htmlFor="b-boende" className="ui mb-1.5 block text-[15px] font-medium">
               Rum eller hus
             </label>
-            <select id="b-boende" value={boende} onChange={(e) => setBoende(e.target.value)} className="ui h-12 w-full rounded-[3px] border border-svartgron/30 bg-white/70 px-3 text-[16px]">
+            <select id="b-boende" ref={boendeVal} value={boende} onChange={(e) => { setBoende(e.target.value); setFel(''); }} className="ui h-12 w-full rounded-[3px] border border-svartgron/30 bg-white/70 px-3 text-[16px]">
               <option value="">Välj</option>
               {BOENDEN.map((b) => (
                 <option key={b.id} value={b.id}>
@@ -248,13 +259,19 @@ export function Bokning({ forvalt = '' }) {
 
       {/* Sammanfattningen: priset syns tydligt innan något är ifyllt (prisinformationslagen). */}
       <aside aria-labelledby="sammanfattning" className="lg:col-span-5 lg:col-start-8 lg:row-span-2 lg:row-start-1">
-        <div className="bg-white/60 px-5 py-6 sm:px-7 lg:sticky lg:top-6" aria-live="polite">
+        <div className="bg-white/60 px-4 py-6 sm:px-7 lg:sticky lg:top-6" aria-live="polite">
           <h2 id="sammanfattning" className="text-[30px]">
             Er bokning
           </h2>
           <p className="ui mt-3 text-[16px]">
-            Pris per natt och rum: <b className="whitespace-nowrap">{kr(pris.fran)}–{kr(pris.till)}</b>
-            {!pris.bekraftat && (
+            {boende ? (
+              <>
+                Pris per natt och rum: <b className="whitespace-nowrap">{kr(pris.fran)}–{kr(pris.till)}</b>
+              </>
+            ) : (
+              'Välj rum eller hus för att se priset per natt.'
+            )}
+            {boende && !pris.bekraftat && (
               <>
                 {' '}
                 <Todo>Vad kostar varje rum och huset?</Todo>
@@ -287,7 +304,7 @@ export function Bokning({ forvalt = '' }) {
               <Todo>Exakt totalpris när priserna per rum är klara.</Todo>
             </p>
           )}
-          <Button size="stor" className="mt-6 w-full aria-disabled:opacity-60" aria-disabled={!n} onClick={vidare}>
+          <Button size="stor" className="mt-6 w-full px-3 text-[16px] sm:px-7 sm:text-[17px] aria-disabled:opacity-60" aria-disabled={!n} onClick={vidare}>
             Gå vidare till betalning
           </Button>
           <p className="falt-fel" role="alert">
@@ -332,7 +349,7 @@ export function Bokning({ forvalt = '' }) {
           <div className="px-5 pb-6 sm:px-8 sm:pb-8">
             <DialogTitle className="pr-12 text-[32px]">Här betalar ni</DialogTitle>
             <DialogDescription id="betalning-besk" className="mt-3 text-[18px]">
-              Här kopplas bokningskalendern och kortbetalningen (Stripe) när kundens konto är klart. Utkastet skickar ingenting.
+              Betalningen på sidan är inte öppen än. Mejla oss ert datum på {FAKTA.mejl} eller ring {FAKTA.telefon}, så svarar vi.
             </DialogDescription>
             <p className="ui mt-5 text-[15px] text-svartgron/85">
               {lang(inDatum || idag)} till {utDatum ? lang(utDatum) : '–'}, {BOENDEN.find((b) => b.id === boende)?.namn}, {gaster} {gaster === 1 ? 'gäst' : 'gäster'}.

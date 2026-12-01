@@ -35,13 +35,15 @@ export function Ram({ sida, children, bakgrund = 'bg-kalk', fastKnapp = true }) 
   // Fasta knappen på mobil visas först när man har skrollat förbi sidans början (startsidan styr den själv, se Dorren.jsx).
   const [knappDold, setKnappDold] = useState(false);
   useEffect(() => {
-    if (sida === '') return;
-    // Dold uppe på sidan och så länge en annan bokningsknapp (data-boka) syns, så att två knappar aldrig står bredvid varandra.
-    let uppe = scrollY < 360;
+    // Startsidan: knappen syns uppe på sidan (Dorren.jsx döljer den under scenen), men göms vid sidfoten som på övriga sidor.
+    const start = sida === '';
+    // Dold uppe på sidan, så länge en annan bokningsknapp (data-boka) syns, över kartan (data-skym-ej) och vid sidfoten,
+    // så att två knappar aldrig står bredvid varandra och inget döljs bakom knappen.
+    let uppe = !start && scrollY < 360;
     const synliga = new Set();
     const satt = () => setKnappDold(uppe || synliga.size > 0);
     const koll = () => {
-      uppe = scrollY < 360;
+      uppe = !start && scrollY < 360;
       satt();
     };
     const io = new IntersectionObserver((poster) => {
@@ -51,7 +53,7 @@ export function Ram({ sida, children, bakgrund = 'bg-kalk', fastKnapp = true }) 
       }
       satt();
     });
-    document.querySelectorAll('main [data-boka]').forEach((el) => io.observe(el));
+    document.querySelectorAll(start ? 'footer' : 'main [data-boka], main [data-skym-ej], footer').forEach((el) => io.observe(el));
     koll();
     addEventListener('scroll', koll, { passive: true });
     return () => {
@@ -127,7 +129,7 @@ export function Ram({ sida, children, bakgrund = 'bg-kalk', fastKnapp = true }) 
             <p className="font-serif text-[26px] leading-tight">{FAKTA.namn}</p>
             <p className="mt-3 max-w-[34ch] text-kalk/80">Bed and breakfast i ett mejeri från {FAKTA.byggt}, mellan fälten på {FAKTA.region}.</p>
           </div>
-          <div className="ui grid text-[15px] md:col-span-4 md:col-start-6 [&_a]:py-1">
+          <div className="ui grid text-[15px] md:col-span-4 md:col-start-6 [&_a]:min-h-[44px] [&_a]:items-center [&_a]:justify-self-start [&_a]:inline-flex">
             <p>{FAKTA.bolag}</p>
             <p>
               Org.nr <Todo>organisationsnummer</Todo>
@@ -142,7 +144,7 @@ export function Ram({ sida, children, bakgrund = 'bg-kalk', fastKnapp = true }) 
               {FAKTA.telefon}
             </a>
           </div>
-          <ul className="ui grid content-start text-[15px] md:col-span-3 md:col-start-10 [&_a]:inline-block [&_a]:py-1.5">
+          <ul className="ui grid content-start text-[15px] md:col-span-3 md:col-start-10 [&_a]:inline-flex [&_a]:min-h-[44px] [&_a]:items-center">
             <li><a href={href('boka/')} className="underline underline-offset-4">Boka</a></li>
             <li><a href={href('bokningsvillkor/')} className="underline underline-offset-4">Bokningsvillkor</a></li>
             <li><a href={href('integritet/')} className="underline underline-offset-4">Integritet</a></li>

@@ -154,7 +154,32 @@ mark.todo {
 }
 /* Mobil: kortare skroll, så att det känns som ett steg in och inte som en lång film. */
 @media (max-width: 767px) {
-  .dorr-aktiv { --dorr-hojd: 230vh; }
+  .dorr-aktiv { --dorr-hojd: 165vh; }
+}
+/* Skrollhint på mobil: ligger över den fasta knappen och är över sidans bakgrund, inte över ett foto (z-index under rummen). */
+.dorr-hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 66px);
+  z-index: 15;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 14px;
+  color: var(--color-svartgron);
+  pointer-events: none;
+  transition: opacity 0.3s var(--ease-mjuk);
+}
+/* display i lagret components, så att md:hidden går före. */
+@layer components { .dorr-hint { display: flex; } }
+.dorr-hint-pil { animation: dorr-hint-pil 1.6s ease-in-out infinite; }
+@keyframes dorr-hint-pil {
+  0%, 100% { transform: translateY(-2px); }
+  50% { transform: translateY(3px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dorr-hint-pil { animation: none; }
 }
 .dorr-bild {
   transform-origin: 50% 45%;
