@@ -1,5 +1,5 @@
 // Sidans ram: utkastrad, sidhuvud, sidfot och den fasta knappen "Se lediga datum" på mobil.
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Menu, X } from 'lucide-react';
 import { DRAFT, FAKTA, href } from '../data.js';
 import { buttonVariants } from './ui/button.jsx';
@@ -32,6 +32,7 @@ function Logga({ className = '' }) {
 
 export function Ram({ sida, children, bakgrund = 'bg-kalk', fastKnapp = true }) {
   const [oppen, setOppen] = useState(false);
+  const menyKnapp = useRef(null);
   // Fasta knappen på mobil visas först när man har skrollat förbi sidans början (startsidan styr den själv, se Dorren.jsx).
   const [knappDold, setKnappDold] = useState(false);
   useEffect(() => {
@@ -64,7 +65,11 @@ export function Ram({ sida, children, bakgrund = 'bg-kalk', fastKnapp = true }) 
   // Esc stänger mobilmenyn.
   useEffect(() => {
     if (!oppen) return;
-    const esc = (e) => e.key === 'Escape' && setOppen(false);
+    const esc = (e) => {
+      if (e.key !== 'Escape') return;
+      setOppen(false);
+      menyKnapp.current?.focus();
+    };
     addEventListener('keydown', esc);
     return () => removeEventListener('keydown', esc);
   }, [oppen]);
@@ -95,7 +100,7 @@ export function Ram({ sida, children, bakgrund = 'bg-kalk', fastKnapp = true }) 
           </nav>
           {/* Mobilmenyn är en inbyggd <details>, så att den öppnas även utan JavaScript. Med JavaScript stänger Esc den. */}
           <details className="lg:hidden" open={oppen} onToggle={(e) => setOppen(e.currentTarget.open)}>
-            <summary className="ui inline-flex h-11 cursor-pointer list-none items-center gap-2 rounded-[3px] px-2 text-[16px] [&::-webkit-details-marker]:hidden">
+            <summary ref={menyKnapp} className="ui inline-flex h-11 cursor-pointer list-none items-center gap-2 rounded-[3px] px-2 text-[16px] [&::-webkit-details-marker]:hidden">
               {oppen ? <X size={22} aria-hidden="true" /> : <Menu size={22} aria-hidden="true" />}
               Meny
             </summary>

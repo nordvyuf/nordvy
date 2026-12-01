@@ -130,7 +130,7 @@ mark.todo {
   will-change: opacity, transform;
 }
 /* Nästa rum ligger över det första, så att det kan svepa in. */
-.dorr-aktiv .dorr-lager.rum-2 { z-index: 40; }
+.dorr-aktiv .dorr-lager.rum-2 { z-index: 40; visibility: hidden; clip-path: inset(100% 0 0 0); }
 .dorr-aktiv .dorr-lager > :is(img, video, .bild-plats) {
   width: 100%;
   height: 100%;
@@ -238,7 +238,7 @@ mark.todo {
 @media (prefers-reduced-motion: reduce) { .band-paus { display: none; } }
 .r-av .band-paus { display: none; }
 .band-sprak {
-  margin-left: 8px;
+  margin-left: 2px;
   padding: 1px 5px;
   font-size: 11px;
   letter-spacing: 0.06em;

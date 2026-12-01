@@ -22,10 +22,12 @@ function Lista({ dold }) {
           <p className="ui">
             {c.namn}
             {c.sprak === 'en' && (
-              <span className="band-sprak">
-                <span aria-hidden="true">EN</span>
-                <span className="sr-only"> (på engelska)</span>
-              </span>
+              <>
+                {' '}
+                <span className="sr-only">(på engelska)</span>
+                {' '}
+                <span className="band-sprak" aria-hidden="true">EN</span>
+              </>
             )}
           </p>
         </li>

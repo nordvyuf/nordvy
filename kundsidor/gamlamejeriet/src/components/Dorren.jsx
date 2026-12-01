@@ -77,11 +77,11 @@ export function Dorren() {
       kö = false;
       const box = el.getBoundingClientRect();
       const p = clamp(-box.top / (box.height - innerHeight));
-      // Rubriken står kvar medan dörren öppnas och tonar bort först när rummet börjar växa fram (annars blir vänstra halvan tom).
-      // På mobil (skrollsträckan är kortare) står texten kvar tills rummet börjar växa över den (en bit längre än på dator), så att inga halva rader hänger vid fotot.
-      const mobil = matchMedia('(max-width: 767px)').matches;
-      const tona = mobil ? del(p, 0.3, 0.42) : del(p, 0.2, 0.36);
+      // Rubriken står kvar medan dörren öppnas och är helt borta (opacity 0, visibility hidden) innan rummet börjar växa (p 0,32),
+      // så att den aldrig syns genom eller bredvid ett foto, på mobil och dator.
+      const tona = del(p, 0.2, 0.3);
       text.style.opacity = String(1 - tona);
+      text.style.visibility = tona >= 1 ? 'hidden' : 'visible';
       text.style.transform = `translateY(${-24 * tona}px)`;
       // Skrollhinten (bara mobil) försvinner så fort man har börjat skrolla.
       if (hint) hint.style.opacity = p > 0.02 ? '0' : '1';
@@ -93,13 +93,14 @@ export function Dorren() {
 
       // 2. Man går in: väggen växer lite (aldrig så mycket att fotot blir suddigt) och tonar bort,
       // och rummet växer från dörröppningen till hela skärmen.
-      const inne = mjuk(del(p, 0.28, 0.5));
+      const inne = mjuk(del(p, 0.32, 0.54));
       // Dörrfotot förstoras inte: det är bara 506 px brett, och en förstoring gör det suddigt. Rummet som växer fram ger känslan av att gå in.
       dorr.style.transform = 'none';
-      // Väggen och bladen tonar bort tidigt, så att ingen blek dörrram hänger kvar över rummet.
-      const borta = del(p, 0.28, 0.38);
-      vagg.style.opacity = String(1 - borta);
-      bladV.style.opacity = bladH.style.opacity = String(1 - borta);
+      // Väggen och bladen är helt täckta (opacity 1, aldrig halvgenomskinliga) tills rummet växer: då läggs rummet
+      // över dörrkolumnen med sin skarpa klippkant, och väggen döljs först när rummet fyller hela skärmen.
+      const tackt = inne >= 1;
+      vagg.style.visibility = bladV.style.visibility = bladH.style.visibility = tackt ? 'hidden' : 'visible';
+      rum1.style.zIndex = inne > 0 ? '35' : '';
       const o = oppning.getBoundingClientRect();
       // Rummet klipps till dörröppningen, 2 px innanför kanten så att ingen remsa syns utanför dörren.
       const kvar = (v) => Math.max(0, (v + 2) * (1 - inne));
@@ -107,11 +108,13 @@ export function Dorren() {
       rum1.style.opacity = p > 0.02 ? '1' : '0';
 
       // 3. Nästa rum tonar in.
+      // Rak avtäckning underifrån: rosorna har full opacity och täcker soffrummet med en skarp kant som sveper upp.
+      // Ingen korstoning, så inga två foton är halvgenomskinliga samtidigt. Före svepet är lagret dolt (visibility hidden).
       const svep = mjuk(del(p, 0.62, 0.86));
-      // Tonas in och zoomar lite tillbaka, i stället för att klippas fram (en klippkant gav en remsa på 2 px i början).
-      // Zoom i stället för förskjutning, så att ingen bildkant syns under övertoningen.
-      rum2.style.opacity = svep.toFixed(3);
-      rum2.style.transform = `scale(${(1 + 0.04 * (1 - svep)).toFixed(4)})`;
+      rum2.style.opacity = '1';
+      rum2.style.visibility = svep > 0 ? 'visible' : 'hidden';
+      rum2.style.clipPath = svep > 0 ? `inset(${((1 - svep) * 100).toFixed(2)}% 0 0 0)` : 'inset(100% 0 0 0)';
+      rum2.style.transform = 'none';
       // Den fasta knappen tonas ner medan scenen pågår, så att fotona får fylla skärmen. Den syns uppe på sidan och efter scenen.
       const pa = p > 0.1 && p < 0.97;
       if (pa !== knappNere) {

@@ -13,6 +13,8 @@ export function DialogContent({ className, children, ...props }) {
     <DialogPrimitive.Portal>
       <DialogPrimitive.Overlay className="dialog-bakgrund fixed inset-0 z-50 bg-[#1d2a24]/60" />
       <DialogPrimitive.Content
+        role="dialog"
+        aria-modal="true"
         className={cn(
           'dialog-ruta fixed z-50 bg-kalk text-svartgron shadow-[0_30px_80px_-30px_rgba(20,22,12,0.6)]',
           // Mobil: rutan kommer underifrån och fyller bredden. Dator: mitt på skärmen.

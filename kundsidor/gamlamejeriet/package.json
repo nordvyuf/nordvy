@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "todo-lista": "node scripts/todo-lista.mjs",
     "build": "node scripts/rensa.mjs && node scripts/bilder.mjs && vite build && vite build --ssr src/entry-server.jsx --outDir .ssr && node scripts/prerender.mjs"
   },
   "dependencies": {
