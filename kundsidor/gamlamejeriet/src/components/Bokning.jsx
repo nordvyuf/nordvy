@@ -140,6 +140,8 @@ export function Bokning({ forvalt = '' }) {
           Välj först dagen ni kommer och sedan dagen ni åker.{' '}
           {!upptaget && <Todo>Lediga datum syns här när kalendern är kopplad till Booking och Airbnb.</Todo>}
         </p>
+        {/* Kalendern ritas i webbläsaren (dagens datum). Platsen är reserverad så att sidan inte hoppar. */}
+        <div className="min-h-[420px]">
         {visa ? (
           <div className="mt-5">
             <div className="ui mb-3 flex items-center justify-between">
@@ -163,6 +165,7 @@ export function Bokning({ forvalt = '' }) {
         ) : (
           <p className="ui mt-5 text-[15px]">Kalendern behöver JavaScript.</p>
         )}
+        </div>
 
         <div className="mt-10 grid gap-6 sm:grid-cols-2">
           <div>

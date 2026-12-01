@@ -66,8 +66,8 @@
  },
  "logga-utan-bakgrund": {
   "fil": "logga-utan-bakgrund.png",
-  "w": 824,
-  "h": 424
+  "w": 480,
+  "h": 247
  },
  "logga": {
   "fil": "logga.png",

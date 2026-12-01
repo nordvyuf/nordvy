@@ -16,6 +16,8 @@ const del = (p, fran, till) => clamp((p - fran) / (till - fran));
 export function Dorren() {
   const sektion = useRef(null);
   const [aktiv, setAktiv] = useState(false);
+  // Rummen bakom dörren hämtas först när man börjar skrolla, så att dörren (första bilden) laddas snabbt.
+  const [rummen, setRummen] = useState(false);
 
   useEffect(() => {
     const av = matchMedia('(prefers-reduced-motion: reduce)').matches || new URLSearchParams(location.search).has('utan-rorelse');
@@ -61,6 +63,7 @@ export function Dorren() {
       rita();
     };
     const vidSkroll = () => {
+      setRummen(true);
       if (!kö) {
         kö = true;
         requestAnimationFrame(rita);
@@ -80,10 +83,10 @@ export function Dorren() {
       <div className="dorr-scen">
         {/* Rummen bakom dörren. Syns bara när rörelsen är på. */}
         <div className="dorr-lager rum-2" aria-hidden="true">
-          <Bild namn="rum-soffa-fatolj" alt="" />
+          {rummen && <Bild namn="rum-soffa-fatolj" alt="" />}
         </div>
         <div className="dorr-lager rum-1" aria-hidden="true">
-          {INTRO_FILM ? <video src={INTRO_FILM} muted playsInline preload="auto" /> : <Bild namn="rum-sang-och-sittgrupp" alt="" />}
+          {INTRO_FILM ? <video src={INTRO_FILM} muted playsInline preload="auto" /> : rummen && <Bild namn="rum-sang-och-sittgrupp" alt="" />}
         </div>
         <p className="dorr-rad ui pointer-events-none max-w-[30ch] bg-kalk/90 px-4 py-3 text-[16px]">
           Nybyggda rum med eget badrum och egen ingång utifrån.
