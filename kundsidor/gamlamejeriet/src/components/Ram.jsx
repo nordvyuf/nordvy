@@ -127,7 +127,7 @@ export function Ram({ sida, children, bakgrund = 'bg-kalk', fastKnapp = true }) 
         <div className="ram grid gap-10 pb-28 pt-16 md:grid-cols-12 md:gap-x-8 md:pb-14">
           <div className="md:col-span-5">
             <p className="font-serif text-[26px] leading-tight">{FAKTA.namn}</p>
-            <p className="mt-3 max-w-[34ch] text-kalk/80">Bed and breakfast i ett mejeri från {FAKTA.byggt}, mellan fälten på {FAKTA.region}.</p>
+            <p className="mt-3 max-w-[34ch] text-kalk/80">Bed and breakfast i ett mejeri från {FAKTA.byggt}, på {FAKTA.region}.</p>
           </div>
           <div className="ui grid text-[15px] md:col-span-4 md:col-start-6 [&_a]:min-h-[44px] [&_a]:items-center [&_a]:justify-self-start [&_a]:inline-flex">
             <p>{FAKTA.bolag}</p>

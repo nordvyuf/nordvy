@@ -20,8 +20,6 @@ export const FAKTA = {
   telefonLank: '+46763171592',
   byggt: 1873,
   oppnade: 'sommaren 2024',
-  // Familjens egna ord i intervjun.
-  familjen: 'Alla gör allt men mamma är bossen.',
   // Familjens egen kartnål från Booking-annonsen.
   lat: 55.4245994,
   lon: 13.0835464,
@@ -36,6 +34,9 @@ export const AVSTAND = [
   { till: 'Trelleborg och färjeläget', hur: 'ca 10 min med bil' },
   { till: 'Malmö', hur: 'ca 20 min med bil' },
   { till: 'Köpenhamn', hur: 'ca 40 min med bil' },
+  // Booking.com, offentliga sidan, avsnittet "I närområdet" → "Närmaste flygplatserna": Malmö flygplats 25 km. Läst 2026-12-01.
+  // (Boendebeskrivningen högre upp på samma sida säger 26 km. Vi använder listan över närmaste flygplatser.)
+  { till: 'Malmö flygplats', hur: '25 km' },
 ];
 
 export const UTFLYKTER = [
@@ -70,25 +71,44 @@ export const ARLIGT = [
   { text: 'Ett av rummen har fönster bara ovanför dörren.', kolla: false, todo: 'Vilket rum?' },
 ];
 
-// Booking: 8,8 av 10 från 149 omdömen. Visas först när familjen har sagt ja (bekraftat: true).
-export const BETYG = { varde: '8,8', av: 10, antal: 149, kalla: 'Booking.com', bekraftat: false };
+// Booking: 8,8 av 10 från 149 omdömen (Booking.com, offentliga sidan, läst 2026-12-01).
+// Linda har sagt ja till omdömena: i självintervjun (mejlet "Ny webbplatsförfrågan — linda kyllsen", 2026-11-27) frågade boten
+// "Har ni omdömen från riktiga kunder som ni får visa?" och hon svarade "ja". Betyget är omdömenas samlade betyg.
+// Hon har inte godkänt några foton (på uppmaningen att klistra in omdömen svarade hon "kommer sen").
+export const BETYG = { varde: '8,8', av: 10, antal: 149, kalla: 'Booking.com', bekraftat: true };
 // Allt från Booking (betyg, omdömen, foton) syns bara i utkastet eller när familjen har sagt ja.
 // När DRAFT blir false och BETYG.bekraftat fortfarande är false döljs det automatiskt (se Start i pages.jsx).
 export const BOOKING_OK = DRAFT || BETYG.bekraftat;
 
-// Omdömen från Booking.com, offentliga sidan, på svenska, ordagrant och högst ca 15 ord. Där ett omdöme är kortat står "…".
-// Booking.com, offentliga sidan (gästrecensioner, "Se vad gästerna gillade mest"), läst 2026-12-01.
+// Omdömen från Booking.com, offentliga sidan, ordagrant i originalspråket (sprak: 'sv' eller 'en', inget översatt) och högst ca 15 ord. Där ett omdöme är kortat står "…".
+// Booking.com, offentliga sidan (gästrecensioner, "Se vad gästerna gillade mest" och hela listan "Läs alla recensioner", filtrerad på svenska och engelska),
+// läst 2026-12-01. Sidan visade 149 omdömen: 59 på svenska (ca 35 med text) och 13 på engelska (11 med text). De övriga är på andra språk eller utan text.
+// Urval: frukosten, renheten, tystnaden, rummen och sängarna, värdarna, läget och uteplatsen. Inget omdöme är omskrivet.
 export const CITAT = [
-  { namn: 'Anette', text: 'Mysigt, lantligt och fräscht! Mycket god frukost!', kalla: 'Booking.com', last: '2026-12-01' },
-  { namn: 'Charlotta', text: 'Skön säng, härliga lakan, underbara kuddar. Fina färger och trevligt inrett.', kalla: 'Booking.com', last: '2026-12-01' },
-  { namn: 'Karin', text: 'Rent och stort rum med bekväm säng. Trevlig utegård där man kunde sitta…', kalla: 'Booking.com', last: '2026-12-01' },
-  { namn: 'Anette', text: 'Fantastiskt fint renoverat rum i gammal stil, vackert gjort.', kalla: 'Booking.com', last: '2026-12-01' },
-  { namn: 'Lovisa', text: 'Mycket bekväm säng, lätt att reglera AC:n och mycket fint möblerat…', kalla: 'Booking.com', last: '2026-12-01' },
-  { namn: 'Astrid', text: 'Det var väldigt fräscht och fina rum. Supermysigt område och trevliga uthyrare!', kalla: 'Booking.com', last: '2026-12-01' },
-  { namn: 'Louise', text: 'Mysig ombonad smakfull inredning. Väldigt skön säng.', kalla: 'Booking.com', last: '2026-12-01' },
-  { namn: 'Jacek', text: 'Väldigt ren och fräsch. Riktigt bekväm säng.', kalla: 'Booking.com', last: '2026-12-01' },
-  { namn: 'Stefan', text: 'Mysigt på landsbygden. Trevlig kontakt med ägaren. Sköna sängar. Fint rum, trevligt inrett.', kalla: 'Booking.com', last: '2026-12-01' },
-  { namn: 'Anna', text: 'Jättefint dubbelrum till mig o dottern, som hade 2 nätter här…', kalla: 'Booking.com', last: '2026-12-01' },
+  { namn: 'Anette', text: 'Mysigt, lantligt och fräscht! Mycket god frukost!', kalla: 'Booking.com', last: '2026-12-01', sprak: 'sv' },
+  { namn: 'Zhaoli', text: 'Very comfortable country side home. Clean and great beds.', kalla: 'Booking.com', last: '2026-12-01', sprak: 'en' },
+  { namn: 'Charlotta', text: 'Skön säng, härliga lakan, underbara kuddar. Fina färger och trevligt inrett.', kalla: 'Booking.com', last: '2026-12-01', sprak: 'sv' },
+  { namn: 'Mikael', text: 'Helt underbar miljö och än mer underbar personal.', kalla: 'Booking.com', last: '2026-12-01', sprak: 'sv' },
+  { namn: 'Karin', text: 'Rent och stort rum med bekväm säng. Trevlig utegård där man kunde sitta…', kalla: 'Booking.com', last: '2026-12-01', sprak: 'sv' },
+  { namn: 'Jessi', text: 'The beds are next level and the breakfast was just phenomenal. Self made jam, bread…', kalla: 'Booking.com', last: '2026-12-01', sprak: 'en' },
+  { namn: 'Anette', text: 'Fantastiskt fint renoverat rum i gammal stil, vackert gjort.', kalla: 'Booking.com', last: '2026-12-01', sprak: 'sv' },
+  { namn: 'Lisbet', text: 'Sköna sängar och underbar frukost med hembakat bröd, yoghurt, hemmagjord granola och jordgubbsmarmelad…', kalla: 'Booking.com', last: '2026-12-01', sprak: 'sv' },
+  { namn: 'Lovisa', text: 'Mycket bekväm säng, lätt att reglera AC:n och mycket fint möblerat…', kalla: 'Booking.com', last: '2026-12-01', sprak: 'sv' },
+  { namn: 'Susan', text: 'Owners were very nice, live on site and clearly care about the property…', kalla: 'Booking.com', last: '2026-12-01', sprak: 'en' },
+  { namn: 'Astrid', text: 'Det var väldigt fräscht och fina rum. Supermysigt område och trevliga uthyrare!', kalla: 'Booking.com', last: '2026-12-01', sprak: 'sv' },
+  { namn: 'Jenny', text: 'Jättemysigt ställe med trevliga rum och gemytlig känsla. Jättetrevligt värdpar och fin frukost!', kalla: 'Booking.com', last: '2026-12-01', sprak: 'sv' },
+  { namn: 'Louise', text: 'Mysig ombonad smakfull inredning. Väldigt skön säng.', kalla: 'Booking.com', last: '2026-12-01', sprak: 'sv' },
+  { namn: 'Stefan', text: 'Great location. Very close to the city but still out in farmland area.', kalla: 'Booking.com', last: '2026-12-01', sprak: 'en' },
+  { namn: 'Jacek', text: 'Väldigt ren och fräsch. Riktigt bekväm säng.', kalla: 'Booking.com', last: '2026-12-01', sprak: 'sv' },
+  { namn: 'Annika', text: 'Charmigt, vänligt, industrihistorisk miljö, vackra omgivningar. Skön säng…', kalla: 'Booking.com', last: '2026-12-01', sprak: 'sv' },
+  { namn: 'Stefan', text: 'Mysigt på landsbygden. Trevlig kontakt med ägaren. Sköna sängar. Fint rum, trevligt inrett.', kalla: 'Booking.com', last: '2026-12-01', sprak: 'sv' },
+  { namn: 'Sandra', text: 'A small but lovely accommodation with a very nice hostess.', kalla: 'Booking.com', last: '2026-12-01', sprak: 'en' },
+  { namn: 'Johan', text: 'Fräscht, härligt rymligt rum… Egenbakade surdegsfrallor.', kalla: 'Booking.com', last: '2026-12-01', sprak: 'sv' },
+  { namn: 'Catharina', text: 'Väldigt smakfullt inrett rum. Trevligt att välkomnas med blombukett på bordet.', kalla: 'Booking.com', last: '2026-12-01', sprak: 'sv' },
+  { namn: 'Anna', text: 'Jättefint dubbelrum till mig o dottern, som hade 2 nätter här…', kalla: 'Booking.com', last: '2026-12-01', sprak: 'sv' },
+  { namn: 'Maria', text: 'Väldigt fräscha o fina rum Sköna sängar och mycket trevlig o välkomnande personal…', kalla: 'Booking.com', last: '2026-12-01', sprak: 'sv' },
+  { namn: 'Lisbeth', text: 'Vackert rum och sköna sängar. Inrett med vackra gamla möbler', kalla: 'Booking.com', last: '2026-12-01', sprak: 'sv' },
+  { namn: 'Stefan', text: 'Allt var bra. Tyst och bra!', kalla: 'Booking.com', last: '2026-12-01', sprak: 'sv' },
 ];
 
 // Rummen. Vilka bilder som hör till vilket rum vet vi inte (todo). Booking-fotona kom i två omgångar:

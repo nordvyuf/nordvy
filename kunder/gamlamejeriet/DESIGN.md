@@ -7,7 +7,7 @@ Källor: självintervjun 27/11 (Kylls AB), Måns möte med familjen, deras nuvar
 ## 1. Kunden
 - Företag: Kylls AB. Boendet heter **Gamla Mejeriet i Västra Värlinge** (Bed and Breakfast). Adress: Värlingevägen 273, Trelleborg (Söderslätt).
 - Mejeriet byggdes 1873 och var traktens prisade mejeri. Familjen bor i huset och öppnade B&B:n sommaren 2024.
-- Hela familjen är med. Kundens egna ord: "Alla gör allt men mamma är bossen."
+- Hela familjen är med. (Ett skämt ur intervjun ska inte stå på sidan, 2026-12-01.)
 - Fyra rum och ett litet fristående hus (attefallshus). Rummen är nybyggda, 25–32 kvm, med eget badrum och egen ingång utifrån, och en egen liten uteplats med möbler.
 - Gemensamt: matsal (öppen hela dagen och kvällen, biljard, man får dricka medhavt), uterum, veranda, trädgård.
 - Frukost: självservering i matsalen eller uterummet, mycket hembakat (frallor med ost, granola med yoghurt, säsongens frukt och bär, kaffe).

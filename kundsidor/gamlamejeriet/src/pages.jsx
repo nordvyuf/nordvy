@@ -102,8 +102,6 @@ function Start() {
           <p className="mt-5 max-w-[46ch] text-[20px]">
             Mejeriet byggdes {FAKTA.byggt}. I dag bor familjen i huset, och sedan {FAKTA.oppnade} tar de emot gäster i fyra nybyggda rum och ett litet hus på gården.
           </p>
-          <p className="mt-6 max-w-[30ch] font-serif text-[28px] italic leading-snug">”{FAKTA.familjen}”</p>
-          <p className="ui mt-2 text-[15px] text-svartgron/80">Familjen på Gamla Mejeriet</p>
         </div>
       </section>
 
@@ -162,8 +160,8 @@ function Start() {
               </p>
             </div>
           </div>
-          {/* Bandet ligger direkt under betyget och går kant i kant. Gulmarkerat tills familjen har sagt ja. */}
-          <div className={`mt-10 ${BETYG.bekraftat ? '' : 'band-utkast'}`}>
+          {/* Bandet ligger direkt under betyget och går kant i kant. Linda har sagt ja till omdömena (se BETYG i data.js). */}
+          <div className="mt-6">
             <Omdomesband />
           </div>
         </section>
@@ -191,9 +189,9 @@ function Start() {
         <div className="ram grid gap-8 py-16 md:grid-cols-12 md:gap-x-0 md:py-20">
           <div className="md:col-span-5">
             <h2 id="laget" className="text-[36px] md:text-[48px]">
-              Mellan fälten, nära färjan
+              Tio minuter till färjan
             </h2>
-            <p className="mt-5 max-w-[36ch]">Västra Värlinge ligger på Söderslätt. Härifrån är det nära till färjan i Trelleborg, Malmö och Köpenhamn.</p>
+            <p className="mt-5 max-w-[36ch]">Vi bor i Västra Värlinge, på Söderslätt. Därifrån tar ni er lätt till Trelleborg, Malmö och Köpenhamn.</p>
             <a href={href('hitta-hit/')} className="lank ui mt-6 inline-block text-[17px]">
               Hitta hit
             </a>
@@ -571,7 +569,7 @@ function HittaHit() {
   const bbox = [lon - 0.012, lat - 0.006, lon + 0.012, lat + 0.006].map((n) => n.toFixed(5)).join('%2C');
   return (
     <Ram sida="hitta-hit/">
-      <Rubrik under={`${adress}. Västra Värlinge ligger på Söderslätt, mellan fälten.`}>Hitta hit</Rubrik>
+      <Rubrik under={`${adress}. Västra Värlinge ligger på Söderslätt.`}>Hitta hit</Rubrik>
       <div className="ram grid gap-10 pb-16 md:grid-cols-12 md:gap-x-0 md:pb-24">
         <div className="md:col-span-7" data-skym-ej>
           <iframe
@@ -599,7 +597,7 @@ function HittaHit() {
             ))}
           </dl>
           <h2 className="mt-10 text-[30px]">Parkering</h2>
-          <p className="mt-2">Gratis parkering vid huset. Parkeringen har djup singel. Kommer ni på motorcykel, säg gärna till i förväg.</p>
+          <p className="mt-2">Gratis parkering vid huset. Det är djup singel, så säg gärna till i förväg om ni kommer på motorcykel.</p>
         </div>
       </div>
       <section aria-labelledby="utflykter" className="bg-salvia">
@@ -631,7 +629,7 @@ function HittaHit() {
 function Boka() {
   return (
     <Ram sida="boka/" fastKnapp={false}>
-      <Rubrik under="Samma rum som på Booking och Airbnb, utan mellanhand.">Boka</Rubrik>
+      <Rubrik under="Välj datum, rum och antal gäster.">Boka</Rubrik>
       <div className="ram pb-20 md:pb-28">
         <Bokning />
       </div>
@@ -799,14 +797,14 @@ export const PAGES = [
   ...RUM.map((rum) => ({
     path: `rum/${rum.slug}/`,
     titel: `${rum.namn} – Gamla Mejeriet, bed and breakfast nära Trelleborg`,
-    beskrivning: `${rum.namn} på Gamla Mejeriet i Västra Värlinge: eget badrum med schackrutigt golv, egen ingång och egen uteplats. Boka direkt för bästa pris.`,
+    beskrivning: `${rum.namn} på Gamla Mejeriet i Västra Värlinge: eget badrum med schackrutigt golv, egen ingång och egen uteplats. Boka direkt hos oss.`,
     bild: rum.bilder[0],
     komponent: () => <RumSida rum={rum} />,
   })),
   { path: 'attefallshuset/', titel: 'Attefallshuset – Gamla Mejeriet, B&B på Söderslätt', beskrivning: 'Ett eget litet hus på gården vid Gamla Mejeriet i Västra Värlinge, nära Trelleborg och Malmö.', bild: 'hus-fasad', komponent: Attefallshuset },
   { path: 'frukost-och-matsal/', titel: 'Frukost och matsal – Gamla Mejeriet i Västra Värlinge', beskrivning: 'Hembakad frukost, en stor matsal med biljard, uterum och veranda på Gamla Mejeriet, bed and breakfast på Söderslätt.', bild: 'frukost-korg', komponent: Frukost },
   { path: 'hitta-hit/', titel: 'Hitta hit – boende nära färjan i Trelleborg | Gamla Mejeriet', beskrivning: 'Värlingevägen 273, Trelleborg. Tio minuter till färjan i Trelleborg, tjugo till Malmö och fyrtio till Köpenhamn. Nära Falsterbo och stränderna på Näset.', bild: 'hus-fasad', komponent: HittaHit },
-  { path: 'boka/', titel: 'Boka direkt – Gamla Mejeriet, bed and breakfast nära Trelleborg', beskrivning: 'Boka ditt rum direkt hos Gamla Mejeriet för bästa pris. Välj datum, rum och antal gäster.', bild: 'dorr-rod-pardorr', komponent: Boka },
+  { path: 'boka/', titel: 'Boka direkt – Gamla Mejeriet, bed and breakfast nära Trelleborg', beskrivning: 'Välj datum, rum och antal gäster och boka direkt hos Gamla Mejeriet i Västra Värlinge.', bild: 'dorr-rod-pardorr', komponent: Boka },
   { path: 'kontakt/', titel: 'Kontakt – Gamla Mejeriet i Västra Värlinge', beskrivning: 'Mejla eller ring Gamla Mejeriet, bed and breakfast på Värlingevägen 273 nära Trelleborg.', bild: 'hus-entre', komponent: Kontakt },
   { path: 'bokningsvillkor/', titel: 'Bokningsvillkor – Gamla Mejeriet', beskrivning: 'Avbokning, betalning, reklamation och husregler för Gamla Mejeriet i Västra Värlinge.', bild: 'dorr-rod-pardorr', komponent: Villkor },
   { path: 'integritet/', titel: 'Integritet – Gamla Mejeriet', beskrivning: 'Vilka uppgifter Gamla Mejeriet sparar när ni bokar eller skriver till oss, och varför.', bild: 'dorr-rod-pardorr', komponent: Integritet },

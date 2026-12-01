@@ -34,7 +34,7 @@ Bygget gör så här:
 Allt står i `src/data.js`. Vad man ändrar där:
 - **Rummens namn och bilder:** `RUM`.
 - **Priser:** `FAKTA.prisPerNatt`.
-- **Betyg och citat:** `BETYG.bekraftat = true` när familjen säger ja. Då försvinner den gula markeringen, och `AggregateRating` kommer med i den strukturerade datan.
+- **Betyg och citat:** `BETYG.bekraftat = true` sedan Linda svarade "ja" i självintervjun 2026-11-27. Gul markering och streckad ram är borta, och `AggregateRating` finns i den strukturerade datan. Bandet har 24 omdömen (svenska och engelska, ordagranna), rullar alltid och har en Pausa-knapp. Foton är fortfarande inte godkända av Linda.
 - **Utkast eller skarp:** `DRAFT` är det enda som ändras när sidan blir skarp.
 
 ## Dörren (`src/components/Dorren.jsx`)
