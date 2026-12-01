@@ -68,9 +68,11 @@
   text-underline-offset: 0.18em;
 }
 .lank:hover { text-decoration-thickness: 2px; }
-/* Fristående länkar får en tryckyta på minst 44 px. */
-.lank.inline-block, .lank.ui { display: inline-block; padding-block: 0.6rem; }
-.lank.inline-block { margin-top: 0 !important; }
+/* Fristående länkar får en tryckyta på minst 44 px. I lagret components, så att Tailwinds hidden och lg:hidden går före. */
+@layer components {
+  .lank.inline-block, .lank.ui { display: inline-block; padding-block: 0.6rem; }
+  .lank.inline-block { margin-top: 0 !important; }
+}
 
 mark.todo {
   background: var(--color-todo);
