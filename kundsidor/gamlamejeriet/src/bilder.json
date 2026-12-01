@@ -26,8 +26,18 @@
  },
  "detalj-blommor": {
   "fil": "detalj-blommor.webp",
-  "w": 1600,
-  "h": 1327
+  "w": 2000,
+  "h": 1658,
+  "srcset": [
+   {
+    "fil": "detalj-blommor-800.webp",
+    "w": 800
+   },
+   {
+    "fil": "detalj-blommor.webp",
+    "w": 2000
+   }
+  ]
  },
  "dorr-rod-pardorr": {
   "fil": "dorr-rod-pardorr.webp",
@@ -46,8 +56,18 @@
  },
  "frukost-tavla": {
   "fil": "frukost-tavla.webp",
-  "w": 1200,
-  "h": 1600
+  "w": 1500,
+  "h": 2000,
+  "srcset": [
+   {
+    "fil": "frukost-tavla-800.webp",
+    "w": 600
+   },
+   {
+    "fil": "frukost-tavla.webp",
+    "w": 1500
+   }
+  ]
  },
  "gard-grasmatta": {
   "fil": "gard-grasmatta.webp",
@@ -61,8 +81,18 @@
  },
  "hus-fasad": {
   "fil": "hus-fasad.webp",
-  "w": 810,
-  "h": 1080
+  "w": 1500,
+  "h": 2000,
+  "srcset": [
+   {
+    "fil": "hus-fasad-800.webp",
+    "w": 600
+   },
+   {
+    "fil": "hus-fasad.webp",
+    "w": 1500
+   }
+  ]
  },
  "logga-utan-bakgrund": {
   "fil": "logga-utan-bakgrund.webp",
@@ -76,23 +106,63 @@
  },
  "matsal-biljard": {
   "fil": "matsal-biljard.webp",
-  "w": 1200,
-  "h": 1600
+  "w": 1500,
+  "h": 2000,
+  "srcset": [
+   {
+    "fil": "matsal-biljard-800.webp",
+    "w": 600
+   },
+   {
+    "fil": "matsal-biljard.webp",
+    "w": 1500
+   }
+  ]
  },
  "matsal-bord": {
   "fil": "matsal-bord.webp",
-  "w": 1200,
-  "h": 1600
+  "w": 1500,
+  "h": 2000,
+  "srcset": [
+   {
+    "fil": "matsal-bord-800.webp",
+    "w": 600
+   },
+   {
+    "fil": "matsal-bord.webp",
+    "w": 1500
+   }
+  ]
  },
  "matsal-soffa": {
   "fil": "matsal-soffa.webp",
-  "w": 1200,
-  "h": 1600
+  "w": 1500,
+  "h": 2000,
+  "srcset": [
+   {
+    "fil": "matsal-soffa-800.webp",
+    "w": 600
+   },
+   {
+    "fil": "matsal-soffa.webp",
+    "w": 1500
+   }
+  ]
  },
  "rapsfalt": {
   "fil": "rapsfalt.webp",
-  "w": 810,
-  "h": 1080
+  "w": 1500,
+  "h": 2000,
+  "srcset": [
+   {
+    "fil": "rapsfalt-800.webp",
+    "w": 600
+   },
+   {
+    "fil": "rapsfalt.webp",
+    "w": 1500
+   }
+  ]
  },
  "rum-dorr-med-fonster": {
   "fil": "rum-dorr-med-fonster.webp",
@@ -181,12 +251,32 @@
  },
  "uterum-kvall": {
   "fil": "uterum-kvall.webp",
-  "w": 810,
-  "h": 1080
+  "w": 1500,
+  "h": 2000,
+  "srcset": [
+   {
+    "fil": "uterum-kvall-800.webp",
+    "w": 600
+   },
+   {
+    "fil": "uterum-kvall.webp",
+    "w": 1500
+   }
+  ]
  },
  "veranda": {
   "fil": "veranda.webp",
-  "w": 810,
-  "h": 1080
+  "w": 1500,
+  "h": 2000,
+  "srcset": [
+   {
+    "fil": "veranda-800.webp",
+    "w": 600
+   },
+   {
+    "fil": "veranda.webp",
+    "w": 1500
+   }
+  ]
  }
 }
