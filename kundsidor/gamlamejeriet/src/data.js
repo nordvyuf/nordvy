@@ -20,9 +20,9 @@ export const FAKTA = {
   telefonLank: '+46763171592',
   byggt: 1873,
   oppnade: 'sommaren 2024',
-  // Ungefärlig punkt från OpenStreetMap (Nominatim hittar vägen i Västra Värlinge, inte husnumret).
-  lat: 55.4241456,
-  lon: 13.0986118,
+  // Familjens egen kartnål från Booking-annonsen.
+  lat: 55.4245994,
+  lon: 13.0835464,
   incheckning: '16.00–23.30',
   utcheckning: 'senast 10.00',
   prisPerNatt: { fran: 1200, till: 1800, bekraftat: false },
@@ -56,10 +56,11 @@ export const HUSREGLER = [
 
 export const BEKVAMLIGHETER = ['Gratis parkering', 'Wifi', 'AC', 'Vattenkokare med te och kaffe', 'Eget badrum', 'Egen ingång utifrån', 'Egen liten uteplats med möbler'];
 
-// Det gästerna har saknat. Står ärligt på rumssidorna och under Praktiskt.
+// Det gästerna har saknat. Står ärligt på rumssidorna och under Hitta hit.
+// kolla: omdömena är från sommaren 2026, så det ska bekräftas att det fortfarande stämmer.
 export const ARLIGT = [
-  'Det finns ingen tv och inget kylskåp i rummen.',
-  'Parkeringen har djup singel, så välj gärna skor därefter.',
+  { text: 'Det finns ingen tv och inget kylskåp i rummen.', kolla: true },
+  { text: 'Parkeringen har djup singel. Kommer ni på motorcykel, säg gärna till i förväg.', kolla: false },
 ];
 
 // Booking: 8,8 av 10 från 149 omdömen. Visas först när familjen har sagt ja (bekraftat: true).
@@ -70,59 +71,57 @@ export const CITAT = [
   { namn: 'Karin', text: 'Rent och stort rum med bekväm säng. Trevlig utegård där man kunde sitta. Tyst och fint.' },
 ];
 
-// Rummen. Vilka bilder som hör till vilket rum vet vi inte, så de är fördelade efter väggfärg (todo).
+// Rummen. Vilka bilder som hör till vilket rum vet vi inte (todo). Booking-fotona kom i två omgångar:
+// den äldre serien ligger i Rum 1 och 2 (kanske rummen från öppningen 2024), den nyare i Rum 3 och 4.
+// Ingen bild finns i två rum.
 export const RUM = [
   {
     slug: 'rum-1',
     namn: 'Rum 1',
-    bilder: ['rum-sang-och-sittgrupp', 'rum-soffa-fatolj', 'rum-sang-lampa', 'badrum-schack-gron'],
-    lage: null,
-    badrum: 'Schackrutigt golv och engelskt porslin.',
+    bilder: ['rum-sang-och-sittgrupp', 'rum-soffa-fatolj', 'rum-sang-lampa', 'rum-fatolj-oppen-dorr', 'rum-dorr-till-badrum'],
+    badrum: 'Eget badrum med engelskt porslin.',
   },
   {
     slug: 'rum-2',
     namn: 'Rum 2',
-    bilder: ['rum-gron-vagg-ljus', 'rum-gron-sanggavel', 'rum-tavlor-sang', 'badrum-schack-svart'],
-    lage: null,
+    bilder: ['rum-sang-sanggavel', 'rum-entre-vaxt', 'rum-hall-mot-ytterdorr', 'badrum-dorr-handfat', 'badrum-schack-svart'],
     badrum: 'Schackrutigt golv och engelskt porslin.',
   },
   {
     slug: 'rum-3',
     namn: 'Rum 3',
-    bilder: ['rum-ljusbla-sang', 'rum-jutematta', 'rum-element-skrivbord', 'badrum-bla-dorr'],
-    lage: null,
-    badrum: 'Eget badrum med engelskt porslin.',
+    bilder: ['rum-gron-vagg-ljus', 'rum-gron-sanggavel', 'rum-tavlor-sang', 'rum-element-skrivbord', 'badrum-schack-gron'],
+    badrum: 'Schackrutigt golv och engelskt porslin.',
   },
   {
     slug: 'rum-4',
     namn: 'Rum 4',
-    bilder: ['rum-dorr-med-fonster', 'rum-sang-sanggavel', 'rum-entre-vaxt', 'rum-fatolj-oppen-dorr', 'badrum-schack-rod'],
-    lage: null,
+    bilder: ['rum-dorr-med-fonster', 'rum-ljusbla-sang', 'rum-jutematta', 'badrum-schack-rod', 'badrum-bla-dorr'],
     badrum: 'Schackrutigt golv och engelskt porslin.',
     // Gästerna har nämnt att ett rum bara har fönster ovanför dörren. Bilden rum-dorr-med-fonster visar det.
     fonster: 'Rummet har fönster ovanför dörren, inte i väggarna.',
   },
 ];
 
-// Alla bilder med alt-text och om de är stående (s) eller liggande (l). Måtten läses från filerna vid bygget
-// (scripts/bilder.mjs). En bild som inte finns än blir en platshållare i rätt form.
+// Alla bilder med alt-text och om de är stående (s) eller liggande (l). När filen finns används dess riktiga mått
+// (scripts/bilder.mjs → bilder.json), så formen här gäller bara platshållaren innan fotot är uppladdat.
 export const BILDER = {
   'dorr-rod-pardorr': ['Gamla Mejeriets röda pardörr i tegelfasaden', 's'],
-  'hus-fasad': ['Det röda tegelhuset under blå himmel', 'l'],
+  'hus-fasad': ['Det röda tegelhuset under blå himmel', 's'],
   'hus-entre': ['Entrén med rött glasparti och tegel', 's'],
-  'gard-grasmatta': ['Gräsmattan på gården', 'l'],
+  'gard-grasmatta': ['Gräsmattan på gården', 's'],
   'uteplats-grus': ['Uteplats på grus vid rummen', 's'],
   'uteplats-grind-trappa': ['Vita plank, grind och trappa till en uteplats', 's'],
-  veranda: ['Verandan vid tegelväggen med lampor och sittgrupp', 'l'],
-  rapsfalt: ['Rapsfält på Söderslätt', 'l'],
+  veranda: ['Verandan vid tegelväggen med lampor och sittgrupp', 's'],
+  rapsfalt: ['Rapsfält på Söderslätt', 's'],
   'rum-sang-och-sittgrupp': ['Dubbelsäng och sittgrupp i ett av rummen', 'l'],
-  'rum-soffa-fatolj': ['Soffa och fåtölj i ett rum', 's'],
-  'rum-sang-lampa': ['Bäddad säng med sänglampa', 's'],
-  'rum-fatolj-oppen-dorr': ['Fåtölj vid en öppen dörr', 's'],
-  'rum-dorr-till-badrum': ['Dörren från rummet till badrummet', 's'],
-  'rum-hall-mot-ytterdorr': ['Ljuset genom ytterdörren in i hallen', 's'],
-  'rum-sang-sanggavel': ['Säng med sänggavel', 's'],
-  'rum-entre-vaxt': ['Rummets entré med en växt', 's'],
+  'rum-soffa-fatolj': ['Soffa och fåtölj i ett rum', 'l'],
+  'rum-sang-lampa': ['Bäddad säng med sänglampa', 'l'],
+  'rum-fatolj-oppen-dorr': ['Fåtölj vid en öppen dörr', 'l'],
+  'rum-dorr-till-badrum': ['Dörren från rummet till badrummet', 'l'],
+  'rum-hall-mot-ytterdorr': ['Ljuset genom ytterdörren in i hallen', 'l'],
+  'rum-sang-sanggavel': ['Säng med sänggavel', 'l'],
+  'rum-entre-vaxt': ['Rummets entré med en växt', 'l'],
   'rum-gron-vagg-ljus': ['Grön vägg i dagsljus', 's'],
   'rum-tavlor-sang': ['Tavlor ovanför sängen', 's'],
   'rum-jutematta': ['Rum med jutematta', 's'],
@@ -130,19 +129,19 @@ export const BILDER = {
   'rum-element-skrivbord': ['Skrivbord vid elementet', 's'],
   'rum-gron-sanggavel': ['Grön sänggavel', 's'],
   'rum-ljusbla-sang': ['Säng i ett ljusblått rum', 's'],
-  'badrum-dorr-handfat': ['Badrum med handfat', 's'],
-  'badrum-schack-svart': ['Badrum med svartvitt schackrutigt golv', 's'],
+  'badrum-dorr-handfat': ['Badrum med handfat', 'l'],
+  'badrum-schack-svart': ['Badrum med svartvitt schackrutigt golv', 'l'],
   'badrum-schack-rod': ['Badrum med rött schackrutigt golv', 's'],
   'badrum-schack-gron': ['Badrum med grönt schackrutigt golv', 's'],
   'badrum-bla-dorr': ['Badrum med blå dörr', 's'],
   'frukost-korg': ['Frukostkorg med bröd, jordgubbar och yoghurt', 's'],
   'frukost-brod': ['Hembakat bröd till frukosten', 's'],
   'frukost-tavla': ['Griffeltavla med dagens frukost', 's'],
-  'matsal-biljard': ['Biljardbordet i matsalen', 'l'],
+  'matsal-biljard': ['Biljardbordet i matsalen', 's'],
   'matsal-soffa': ['Soffa och orientalisk matta i matsalen', 's'],
   'matsal-bord': ['Matbord på tegelgolv i fiskbensmönster', 's'],
-  'uterum-kvall': ['Uterummet en kväll med glasväggar och ljusslinga', 'l'],
-  'detalj-blommor': ['Vas med rosor på ett bord', 's'],
+  'uterum-kvall': ['Uterummet en kväll med glasväggar och ljusslinga', 's'],
+  'detalj-blommor': ['Vas med rosor på ett bord', 'l'],
 };
 
 export const GOLF = {

@@ -263,7 +263,15 @@ function Bra({ extra }) {
         <ul className="grid gap-2 md:col-span-7 md:col-start-6">
           {extra && <li>{extra}</li>}
           {ARLIGT.map((a) => (
-            <li key={a}>{a}</li>
+            <li key={a.text}>
+              {a.text}
+              {a.kolla && (
+                <>
+                  {' '}
+                  <Todo>Stämmer det fortfarande?</Todo>
+                </>
+              )}
+            </li>
           ))}
         </ul>
       </div>
@@ -482,8 +490,7 @@ function HittaHit() {
           <p className="ui mt-3 text-[15px]">
             <a className="lank" href={`https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=15/${lat}/${lon}`}>
               Öppna i kartan
-            </a>{' '}
-            <Todo>Kartan visar Värlingevägen. Stämmer punkten med huset?</Todo>
+            </a>
           </p>
         </div>
         <div className="md:col-span-4 md:col-start-9">
@@ -497,7 +504,7 @@ function HittaHit() {
             ))}
           </dl>
           <h2 className="mt-10 text-[30px]">Parkering</h2>
-          <p className="mt-2">Gratis parkering vid huset. Den har djup singel, så välj gärna skor därefter.</p>
+          <p className="mt-2">Gratis parkering vid huset. Parkeringen har djup singel. Kommer ni på motorcykel, säg gärna till i förväg.</p>
         </div>
       </div>
       <section aria-labelledby="utflykter" className="bg-salvia">
