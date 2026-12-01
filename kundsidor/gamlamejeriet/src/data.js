@@ -116,7 +116,7 @@ export const RUM = [
 // Alla bilder med alt-text och om de är stående (s) eller liggande (l). När filen finns används dess riktiga mått
 // (scripts/bilder.mjs → bilder.json), så formen här gäller bara platshållaren innan fotot är uppladdat.
 export const BILDER = {
-  'dorr-rod-pardorr': ['Gamla Mejeriets röda pardörr i tegelfasaden', 's'],
+  'dorr-rod-pardorr': ['Gamla Mejeriets röda pardörr i den vita putsfasaden', 's'],
   'hus-fasad': ['Det röda tegelhuset under blå himmel', 's'],
   'hus-entre': ['Entrén med rött glasparti och tegel', 's'],
   'gard-grasmatta': ['Gräsmattan på gården', 's'],

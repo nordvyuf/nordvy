@@ -68,9 +68,10 @@ function Manad({ ar, manad, idag, inDatum, utDatum, valj, upptaget, fokus, tange
             <button
               key={s}
               type="button"
-              className={`dag h-11 rounded-[3px] text-[15px] hover:bg-salvia ${mellan ? 'i-spannet' : ''}`}
+              className={`dag h-11 rounded-[3px] border border-svartgron/10 text-[15px] hover:bg-salvia ${mellan ? 'i-spannet' : ''} ${s === idag ? 'idag' : ''}`}
               aria-pressed={vald}
-              aria-label={`${lang(s)}${s === inDatum ? ', incheckning' : ''}${s === utDatum ? ', utcheckning' : ''}${taget ? ', upptaget' : ''}`}
+              aria-current={s === idag ? 'date' : undefined}
+              aria-label={`${lang(s)}${s === idag ? ', i dag' : ''}${s === inDatum ? ', incheckning' : ''}${s === utDatum ? ', utcheckning' : ''}${taget ? ', upptaget' : ''}`}
               disabled={passerat || taget}
               data-dag={s}
               // Bara en dag i taget går att nå med Tab. Piltangenterna flyttar mellan dagarna.
@@ -249,7 +250,7 @@ export function Bokning({ forvalt = '' }) {
             Er bokning
           </h2>
           <p className="ui mt-3 text-[16px]">
-            Pris per natt och rum: <b>{kr(pris.fran)}–{kr(pris.till)}</b>
+            Pris per natt och rum: <b className="whitespace-nowrap">{kr(pris.fran)}–{kr(pris.till)}</b>
             {!pris.bekraftat && (
               <>
                 {' '}
@@ -272,7 +273,7 @@ export function Bokning({ forvalt = '' }) {
           <p className="mt-5 border-t border-linje pt-5 text-[22px] leading-snug">
             {n ? (
               <>
-                Ungefär {kr(n * pris.fran)}–{kr(n * pris.till)} för {n} {n === 1 ? 'natt' : 'nätter'}
+                Ungefär <span className="whitespace-nowrap">{kr(n * pris.fran)}–{kr(n * pris.till)}</span> för {n} {n === 1 ? 'natt' : 'nätter'}
               </>
             ) : (
               'Välj datum för att se totalpriset'

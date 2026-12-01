@@ -92,7 +92,7 @@ function Start() {
       {/* Huset och vi: mejeriet från 1873 och familjen som bor där. */}
       <section aria-labelledby="huset" className="ram grid gap-8 pb-16 pt-6 md:grid-cols-12 md:gap-x-0 md:pb-24 md:pt-10">
         <div className="md:col-span-5">
-          <Bild namn="hus-fasad" sizes="(min-width: 768px) 40vw, 100vw" />
+          <Bild namn="hus-fasad" ratio="4 / 3" sizes="(min-width: 768px) 40vw, 100vw" className="object-[50%_62%]" />
         </div>
         <div className="md:col-span-6 md:col-start-7 md:self-center">
           <h2 id="huset" className="text-[36px] md:text-[48px]">
@@ -232,8 +232,13 @@ function RumOversikt() {
       <div className="ram grid gap-16 pb-16 md:pb-24">
         {RUM.map((r, i) => (
           <article key={r.slug} className="grid gap-6 md:grid-cols-12 md:gap-x-0">
-            <a href={href(`rum/${r.slug}/`)} className={`block md:col-span-6 ${i % 2 ? 'md:col-start-7 md:row-start-1' : ''}`}>
-              <Bild namn={r.bilder[0]} ratio="4 / 3" sizes="(min-width: 768px) 50vw, 100vw" />
+            <a href={href(`rum/${r.slug}/`)} className={`grid grid-cols-3 gap-2 md:col-span-6 ${i % 2 ? 'md:col-start-7 md:row-start-1' : ''}`} aria-label={`Se ${r.namn.toLowerCase()}`}>
+              <div className="col-span-3">
+                <Bild namn={r.bilder[0]} ratio="4 / 3" sizes="(min-width: 768px) 50vw, 100vw" />
+              </div>
+              {r.bilder.slice(1, 4).map((b) => (
+                <Bild key={b} namn={b} ratio="1 / 1" sizes="(min-width: 768px) 16vw, 33vw" />
+              ))}
             </a>
             <div className={`md:row-start-1 md:self-center ${i % 2 ? 'md:col-span-5 md:col-start-1' : 'md:col-span-5 md:col-start-8'}`}>
               <h2 className="text-[36px]">
@@ -244,7 +249,16 @@ function RumOversikt() {
                   <span className="ui text-[14px]">rummets namn?</span>
                 </Todo>
               </h2>
-              <p className="mt-3 max-w-[40ch]">{r.kort} {r.fonster || ''}</p>
+              <p className="mt-3 max-w-[40ch] text-[20px]">{r.kort}</p>
+              {r.fonster && <p className="mt-2 max-w-[40ch]">{r.fonster}</p>}
+              <dl className="ui mt-4 grid grid-cols-[auto_1fr] gap-x-5 gap-y-1 text-[15px]">
+                <dt className="text-svartgron/75">Storlek</dt>
+                <dd>25–32 kvm</dd>
+                <dt className="text-svartgron/75">Sängar</dt>
+                <dd><Todo>vilka?</Todo></dd>
+                <dt className="text-svartgron/75">Pris</dt>
+                <dd><Todo>per natt?</Todo></dd>
+              </dl>
               <a href={href(`rum/${r.slug}/`)} className="lank ui mt-4 inline-block text-[17px]">
                 Se {r.namn.toLowerCase()}
               </a>
