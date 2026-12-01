@@ -99,10 +99,12 @@ export function Dorren() {
       rum1.style.clipPath = `inset(${kvar(o.top)}px ${kvar(innerWidth - o.right)}px ${kvar(innerHeight - o.bottom)}px ${kvar(o.left)}px)`;
       rum1.style.opacity = p > 0.02 ? '1' : '0';
 
-      // 3. Nästa rum sveper in från höger.
+      // 3. Nästa rum tonar in.
       const svep = mjuk(del(p, 0.62, 0.86));
-      rum2.style.opacity = svep > 0 ? '1' : '0';
-      rum2.style.clipPath = `inset(0 0 0 ${(100 * (1 - svep)).toFixed(2)}%)`;
+      // Tonas in och zoomar lite tillbaka, i stället för att klippas fram (en klippkant gav en remsa på 2 px i början).
+      // Zoom i stället för förskjutning, så att ingen bildkant syns under övertoningen.
+      rum2.style.opacity = svep.toFixed(3);
+      rum2.style.transform = `scale(${(1 + 0.04 * (1 - svep)).toFixed(4)})`;
       // Den fasta knappen tonas ner medan scenen pågår, så att fotona får fylla skärmen. Den syns uppe på sidan och efter scenen.
       const pa = p > 0.1 && p < 0.97;
       if (pa !== knappNere) {

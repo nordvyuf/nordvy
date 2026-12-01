@@ -35,7 +35,6 @@ export const FAKTA = {
 export const AVSTAND = [
   { till: 'Trelleborg och färjeläget', hur: 'ca 10 min med bil' },
   { till: 'Malmö', hur: 'ca 20 min med bil' },
-  { till: 'Malmö Airport', hur: '26 km' },
   { till: 'Köpenhamn', hur: 'ca 40 min med bil' },
 ];
 
@@ -56,6 +55,9 @@ export const HUSREGLER = [
   'Inga extrasängar eller babysängar.',
 ];
 
+// Badrummen, med familjens egna ord från deras sida. Gemensamt för alla rum tills vi vet vilket badrum som hör till vilket rum.
+export const BADRUM = 'Eget badrum med schackrutigt golv och engelskt porslin.';
+
 export const BEKVAMLIGHETER = ['Gratis parkering', 'Wifi', 'AC', 'Vattenkokare med te och kaffe', 'Eget badrum', 'Egen ingång utifrån', 'Egen liten uteplats med möbler'];
 
 // Det gästerna har saknat. Står ärligt på rumssidorna och under Hitta hit.
@@ -63,6 +65,8 @@ export const BEKVAMLIGHETER = ['Gratis parkering', 'Wifi', 'AC', 'Vattenkokare m
 export const ARLIGT = [
   { text: 'Det finns ingen tv och inget kylskåp i rummen.', kolla: true },
   { text: 'Parkeringen har djup singel. Kommer ni på motorcykel, säg gärna till i förväg.', kolla: false },
+  // Gästerna har nämnt det i omdömena, men inte vilket rum. Fotot rum-dorr-med-fonster kan vara det.
+  { text: 'Ett av rummen har fönster bara ovanför dörren.', kolla: false, todo: 'Vilket rum?' },
 ];
 
 // Booking: 8,8 av 10 från 149 omdömen. Visas först när familjen har sagt ja (bekraftat: true).
@@ -83,33 +87,27 @@ export const RUM = [
     kort: 'Sittgrupp med fåtöljer och tunga gardiner mot fönstret.',
     namn: 'Rum 1',
     bilder: ['rum-sang-och-sittgrupp', 'rum-soffa-fatolj', 'rum-sang-lampa', 'rum-fatolj-oppen-dorr', 'rum-dorr-till-badrum'],
-    badrum: 'Eget badrum med engelskt porslin.',
   },
   {
     slug: 'rum-2',
     // Vad fotona visar. Hör fotona till ett annat rum flyttar raden med dem.
-    kort: 'Sänggavel i tyg, ljuset genom ytterdörren och svartvitt schackgolv i badrummet.',
+    kort: 'Sänggavel i tyg och ljuset genom ytterdörren.',
     namn: 'Rum 2',
     bilder: ['rum-sang-sanggavel', 'rum-entre-vaxt', 'rum-hall-mot-ytterdorr', 'badrum-dorr-handfat', 'badrum-schack-svart'],
-    badrum: 'Schackrutigt golv och engelskt porslin.',
   },
   {
     slug: 'rum-3',
     // Vad fotona visar. Hör fotona till ett annat rum flyttar raden med dem.
-    kort: 'Gröna väggar, tavlor ovanför sängen och grönvitt schackgolv i badrummet.',
+    kort: 'Gröna väggar och tavlor ovanför sängen.',
     namn: 'Rum 3',
     bilder: ['rum-gron-vagg-ljus', 'rum-gron-sanggavel', 'rum-tavlor-sang', 'rum-element-skrivbord', 'badrum-schack-gron'],
-    badrum: 'Schackrutigt golv och engelskt porslin.',
   },
   {
     slug: 'rum-4',
     // Vad fotona visar. Hör fotona till ett annat rum flyttar raden med dem.
-    kort: 'Ljusblå säng, jutematta och rödvitt schackgolv i badrummet.',
+    kort: 'Ljusblå säng och jutematta.',
     namn: 'Rum 4',
     bilder: ['rum-ljusbla-sang', 'rum-dorr-med-fonster', 'rum-jutematta', 'badrum-schack-rod', 'badrum-bla-dorr'],
-    badrum: 'Schackrutigt golv och engelskt porslin.',
-    // Gästerna har nämnt att ett rum bara har fönster ovanför dörren. Bilden rum-dorr-med-fonster visar det.
-    fonster: 'Rummet har fönster ovanför dörren, inte i väggarna.',
   },
 ];
 
@@ -135,7 +133,7 @@ export const BILDER = {
   'rum-gron-vagg-ljus': ['Grön vägg i dagsljus', 's'],
   'rum-tavlor-sang': ['Tavlor ovanför sängen', 's'],
   'rum-jutematta': ['Rum med jutematta', 's'],
-  'rum-dorr-med-fonster': ['Rummet med fönster ovanför dörren', 's'],
+  'rum-dorr-med-fonster': ['Dörr med fönster ovanför', 's'],
   'rum-element-skrivbord': ['Skrivbord vid elementet', 's'],
   'rum-gron-sanggavel': ['Grön sänggavel', 's'],
   'rum-ljusbla-sang': ['Säng i ett ljusblått rum', 's'],

@@ -91,33 +91,30 @@ export function Ram({ sida, children, bakgrund = 'bg-kalk', fastKnapp = true }) 
               Se lediga datum
             </a>
           </nav>
-          <button
-            type="button"
-            className="ui inline-flex h-11 items-center gap-2 rounded-[3px] px-2 text-[16px] lg:hidden"
-            aria-expanded={oppen}
-            aria-controls="mobilmeny"
-            onClick={() => setOppen((o) => !o)}
-          >
-            {oppen ? <X size={22} aria-hidden="true" /> : <Menu size={22} aria-hidden="true" />}
-            Meny
-          </button>
+          {/* Mobilmenyn är en inbyggd <details>, så att den öppnas även utan JavaScript. Med JavaScript stänger Esc den. */}
+          <details className="lg:hidden" open={oppen} onToggle={(e) => setOppen(e.currentTarget.open)}>
+            <summary className="ui inline-flex h-11 cursor-pointer list-none items-center gap-2 rounded-[3px] px-2 text-[16px] [&::-webkit-details-marker]:hidden">
+              {oppen ? <X size={22} aria-hidden="true" /> : <Menu size={22} aria-hidden="true" />}
+              Meny
+            </summary>
+            <nav id="mobilmeny" aria-label="Huvudmeny" className="absolute inset-x-0 top-full border-b border-linje bg-kalk">
+              <ul className="ram grid gap-1 pb-5 pt-1">
+                {MENY.map(([path, namn]) => (
+                  <li key={path}>
+                    <a href={href(path)} aria-current={sida === path ? 'page' : undefined} className="block py-2.5 text-[22px] no-underline">
+                      {namn}
+                    </a>
+                  </li>
+                ))}
+                <li>
+                  <a href={href('boka/')} className="block py-2.5 text-[22px] text-oxblod no-underline">
+                    Boka
+                  </a>
+                </li>
+              </ul>
+            </nav>
+          </details>
         </div>
-        <nav id="mobilmeny" aria-label="Huvudmeny" hidden={!oppen} className="ram pb-5 lg:hidden">
-          <ul className="grid gap-1 border-t border-linje pt-3">
-            {MENY.map(([path, namn]) => (
-              <li key={path}>
-                <a href={href(path)} className="block py-2.5 text-[22px] no-underline">
-                  {namn}
-                </a>
-              </li>
-            ))}
-            <li>
-              <a href={href('boka/')} className="block py-2.5 text-[22px] text-oxblod no-underline">
-                Boka
-              </a>
-            </li>
-          </ul>
-        </nav>
       </header>
 
       <main id="innehall" tabIndex={-1} className="outline-none">

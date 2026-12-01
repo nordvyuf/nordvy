@@ -1,7 +1,7 @@
 // Alla sidor på Gamla Mejeriets sajt. Varje sida förrenderas till en egen HTML-fil med egen titel och beskrivning
 // (scripts/prerender.mjs). Länkar mellan sidorna är vanliga länkar, så varje sida fungerar för sig.
 import { Plus } from 'lucide-react';
-import { ARLIGT, AVSTAND, BEKVAMLIGHETER, BETYG, CITAT, FAKTA, GOLF, HUSREGLER, RUM, UTFLYKTER, href } from './data.js';
+import { ARLIGT, AVSTAND, BADRUM, BEKVAMLIGHETER, BETYG, CITAT, FAKTA, GOLF, HUSREGLER, RUM, UTFLYKTER, href } from './data.js';
 import { Ram } from './components/Ram.jsx';
 import { Bild } from './components/Bild.jsx';
 import { Dorren } from './components/Dorren.jsx';
@@ -13,9 +13,10 @@ import { buttonVariants } from './components/ui/button.jsx';
 const adress = `${FAKTA.gata}, ${FAKTA.postnr} ${FAKTA.ort}`;
 
 // Bed and breakfast som strukturerad data (mikrodata, eftersom CSP:n stoppar inbäddade skript).
-function Strukturerat() {
+// itemProp: används på rumssidorna, där boendet ligger inuti rummets mikrodata (containedInPlace).
+function Strukturerat({ itemProp }) {
   return (
-    <div itemScope itemType="https://schema.org/BedAndBreakfast" hidden>
+    <div itemProp={itemProp} itemScope itemType="https://schema.org/BedAndBreakfast" hidden>
       <meta itemProp="name" content={FAKTA.namn} />
       <meta itemProp="telephone" content={FAKTA.telefon} />
       <meta itemProp="email" content={FAKTA.mejl} />
@@ -265,7 +266,7 @@ function RumOversikt() {
   return (
     <Ram sida="rum/">
       <Strukturerat />
-      <Rubrik under="Nybyggda rum, 25–32 kvm, med eget badrum och egen ingång utifrån. Vissa ligger längs grusvägen, andra mot trädgården. Alla har en egen liten uteplats med möbler.">
+      <Rubrik under="Nybyggda rum, 25–32 kvm, med eget badrum och egen ingång utifrån. Alla har en egen liten uteplats med möbler.">
         Rummen
       </Rubrik>
       <div className="ram grid gap-16 pb-16 md:pb-24">
@@ -284,7 +285,6 @@ function RumOversikt() {
                 </Todo>
               </h2>
               <p className="mt-3 max-w-[40ch] text-[20px]">{r.kort}</p>
-              {r.fonster && <p className="mt-2 max-w-[40ch]">{r.fonster}</p>}
               <dl className="ui mt-4 grid grid-cols-[auto_1fr] gap-x-5 gap-y-1 text-[15px]">
                 <dt className="text-svartgron/75">Storlek</dt>
                 <dd>25–32 kvm</dd>
@@ -337,6 +337,12 @@ function Bra({ extra }) {
                   <Todo>Stämmer det fortfarande?</Todo>
                 </>
               )}
+              {a.todo && (
+                <>
+                  {' '}
+                  <Todo>{a.todo}</Todo>
+                </>
+              )}
             </li>
           ))}
         </ul>
@@ -351,7 +357,7 @@ function RumSida({ rum }) {
     <Ram sida="rum/" bakgrund="bg-salvia">
       <div itemScope itemType="https://schema.org/HotelRoom" hidden>
         <meta itemProp="name" content={`${rum.namn}, ${FAKTA.namn}`} />
-        <meta itemProp="bed" content="Dubbelsäng" />
+        <Strukturerat itemProp="containedInPlace" />
         <div itemProp="floorSize" itemScope itemType="https://schema.org/QuantitativeValue">
           <meta itemProp="minValue" content="25" />
           <meta itemProp="maxValue" content="32" />
@@ -383,7 +389,7 @@ function RumSida({ rum }) {
               <Todo>vilka sängar?</Todo>
             </dd>
             <dt className="text-svartgron/75">Badrum</dt>
-            <dd>{rum.badrum}</dd>
+            <dd>{BADRUM}</dd>
             <dt className="text-svartgron/75">Ute</dt>
             <dd>Egen liten uteplats med möbler, egen ingång utifrån</dd>
             <dt className="text-svartgron/75">Pris</dt>
@@ -418,7 +424,7 @@ function RumSida({ rum }) {
             ))}
           </ul>
         </div>
-        <Bra extra={rum.fonster} />
+        <Bra />
       </div>
       {/* Sidan slutar med nästa steg: boka rummet eller se de andra. */}
       <div className="ram flex flex-wrap items-center gap-x-8 gap-y-4 py-14 md:py-20">
@@ -693,7 +699,7 @@ function Villkor() {
         <section>
           <h2 className="text-[30px]">Betalning</h2>
           <p className="mt-2">
-            Med kort när ni bokar. <Todo>Betalas allt vid bokningen eller en del vid ankomst?</Todo>
+            <Todo>Hur betalar gästen? Kort via Stripe när det är på plats. Betalas allt vid bokningen eller en del vid ankomst?</Todo>
           </p>
         </section>
         <section>
@@ -740,6 +746,7 @@ function Integritet() {
             <li>Smoobu, för bokningskalendern och för att samma rum inte ska bokas två gånger.</li>
             <li>Stripe, för kortbetalningen. Kortuppgifterna hanteras av Stripe och når aldrig oss.</li>
             <li>Booking.com och Airbnb, om ni bokar via dem.</li>
+            <li>OpenStreetMap, för kartan på sidan Hitta hit. När kartan visas hämtas den från OpenStreetMap, som då får se er IP-adress.</li>
           </ul>
           <p className="mt-2">
             <Todo>Bekräfta när Smoobu och Stripe är valda.</Todo>
@@ -752,7 +759,7 @@ function Integritet() {
         <section>
           <h2 className="text-[30px]">Hur länge och era rättigheter</h2>
           <p className="mt-2">
-            Vi sparar uppgifterna så länge bokföringen kräver. <Todo>Hur länge sparar ni gästuppgifter?</Todo> Ni kan alltid fråga vilka uppgifter vi har om er, och be oss rätta
+            <Todo>Hur länge sparar ni gästuppgifter? Bestäms med familjen.</Todo> Ni kan alltid fråga vilka uppgifter vi har om er, och be oss rätta
             eller ta bort dem.
           </p>
         </section>
