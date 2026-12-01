@@ -1,1 +1,192 @@
-{}
+{
+ "badrum-bla-dorr": {
+  "fil": "badrum-bla-dorr.webp",
+  "w": 810,
+  "h": 1080
+ },
+ "badrum-dorr-handfat": {
+  "fil": "badrum-dorr-handfat.webp",
+  "w": 1600,
+  "h": 900
+ },
+ "badrum-schack-gron": {
+  "fil": "badrum-schack-gron.webp",
+  "w": 810,
+  "h": 1080
+ },
+ "badrum-schack-rod": {
+  "fil": "badrum-schack-rod.webp",
+  "w": 864,
+  "h": 1080
+ },
+ "badrum-schack-svart": {
+  "fil": "badrum-schack-svart.webp",
+  "w": 1440,
+  "h": 1080
+ },
+ "detalj-blommor": {
+  "fil": "detalj-blommor.webp",
+  "w": 1600,
+  "h": 1327
+ },
+ "dorr-rod-pardorr": {
+  "fil": "dorr-rod-pardorr.webp",
+  "w": 608,
+  "h": 1080
+ },
+ "frukost-brod": {
+  "fil": "frukost-brod.webp",
+  "w": 608,
+  "h": 1080
+ },
+ "frukost-korg": {
+  "fil": "frukost-korg.webp",
+  "w": 608,
+  "h": 1080
+ },
+ "frukost-tavla": {
+  "fil": "frukost-tavla.webp",
+  "w": 1200,
+  "h": 1600
+ },
+ "gard-grasmatta": {
+  "fil": "gard-grasmatta.webp",
+  "w": 608,
+  "h": 1080
+ },
+ "hus-entre": {
+  "fil": "hus-entre.webp",
+  "w": 810,
+  "h": 1080
+ },
+ "hus-fasad": {
+  "fil": "hus-fasad.webp",
+  "w": 810,
+  "h": 1080
+ },
+ "logga-utan-bakgrund": {
+  "fil": "logga-utan-bakgrund.png",
+  "w": 824,
+  "h": 424
+ },
+ "logga": {
+  "fil": "logga.png",
+  "w": 1200,
+  "h": 1200
+ },
+ "matsal-biljard": {
+  "fil": "matsal-biljard.webp",
+  "w": 1200,
+  "h": 1600
+ },
+ "matsal-bord": {
+  "fil": "matsal-bord.webp",
+  "w": 1200,
+  "h": 1600
+ },
+ "matsal-soffa": {
+  "fil": "matsal-soffa.webp",
+  "w": 1200,
+  "h": 1600
+ },
+ "rapsfalt": {
+  "fil": "rapsfalt.webp",
+  "w": 810,
+  "h": 1080
+ },
+ "rum-dorr-med-fonster": {
+  "fil": "rum-dorr-med-fonster.webp",
+  "w": 810,
+  "h": 1080
+ },
+ "rum-dorr-till-badrum": {
+  "fil": "rum-dorr-till-badrum.webp",
+  "w": 1600,
+  "h": 900
+ },
+ "rum-element-skrivbord": {
+  "fil": "rum-element-skrivbord.webp",
+  "w": 810,
+  "h": 1080
+ },
+ "rum-entre-vaxt": {
+  "fil": "rum-entre-vaxt.webp",
+  "w": 1600,
+  "h": 900
+ },
+ "rum-fatolj-oppen-dorr": {
+  "fil": "rum-fatolj-oppen-dorr.webp",
+  "w": 1600,
+  "h": 900
+ },
+ "rum-gron-sanggavel": {
+  "fil": "rum-gron-sanggavel.webp",
+  "w": 810,
+  "h": 1080
+ },
+ "rum-gron-vagg-ljus": {
+  "fil": "rum-gron-vagg-ljus.webp",
+  "w": 810,
+  "h": 1080
+ },
+ "rum-hall-mot-ytterdorr": {
+  "fil": "rum-hall-mot-ytterdorr.webp",
+  "w": 1600,
+  "h": 900
+ },
+ "rum-jutematta": {
+  "fil": "rum-jutematta.webp",
+  "w": 810,
+  "h": 1080
+ },
+ "rum-ljusbla-sang": {
+  "fil": "rum-ljusbla-sang.webp",
+  "w": 810,
+  "h": 1080
+ },
+ "rum-sang-lampa": {
+  "fil": "rum-sang-lampa.webp",
+  "w": 1440,
+  "h": 1080
+ },
+ "rum-sang-och-sittgrupp": {
+  "fil": "rum-sang-och-sittgrupp.webp",
+  "w": 1440,
+  "h": 1080
+ },
+ "rum-sang-sanggavel": {
+  "fil": "rum-sang-sanggavel.webp",
+  "w": 1600,
+  "h": 900
+ },
+ "rum-soffa-fatolj": {
+  "fil": "rum-soffa-fatolj.webp",
+  "w": 1440,
+  "h": 1080
+ },
+ "rum-tavlor-sang": {
+  "fil": "rum-tavlor-sang.webp",
+  "w": 810,
+  "h": 1080
+ },
+ "uteplats-grind-trappa": {
+  "fil": "uteplats-grind-trappa.webp",
+  "w": 608,
+  "h": 1080
+ },
+ "uteplats-grus": {
+  "fil": "uteplats-grus.webp",
+  "w": 608,
+  "h": 1080
+ },
+ "uterum-kvall": {
+  "fil": "uterum-kvall.webp",
+  "w": 810,
+  "h": 1080
+ },
+ "veranda": {
+  "fil": "veranda.webp",
+  "w": 810,
+  "h": 1080
+ }
+}

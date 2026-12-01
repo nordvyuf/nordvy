@@ -85,7 +85,7 @@ export function Dorren() {
         <div className="dorr-lager rum-1" aria-hidden="true">
           {INTRO_FILM ? <video src={INTRO_FILM} muted playsInline preload="auto" /> : <Bild namn="rum-sang-och-sittgrupp" alt="" />}
         </div>
-        <p className="dorr-lager dorr-rad ui pointer-events-none !inset-auto bottom-24 left-5 right-5 max-w-[30ch] bg-kalk/90 px-4 py-3 text-[16px] md:bottom-12 md:left-12">
+        <p className="dorr-rad ui pointer-events-none max-w-[30ch] bg-kalk/90 px-4 py-3 text-[16px]">
           Nybyggda rum med eget badrum och egen ingång utifrån.
         </p>
 

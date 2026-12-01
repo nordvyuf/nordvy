@@ -7,7 +7,7 @@
   --color-kalk-2: #e1e5df; /* lite mörkare kalk för ytor som ska skiljas av */
   --color-salvia: #c7d2c2; /* rummens salviagröna väggar: bakgrund på rumssidorna */
   --color-salvia-mork: #8fa38b;
-  --color-oxblod: #7a2023; /* de röda dörrarna: knappar och länkar */
+  --color-oxblod: #7e2122; /* de röda dörrarna (uppmätt #802121 i dörrfotot): knappar och länkar */
   --color-oxblod-mork: #5e171a;
   --color-svartgron: #1d2a24; /* schackgolven: text */
   --color-raps: #e9c440; /* rapsfältet: bara i kalendern */
@@ -125,6 +125,22 @@ mark.todo {
   object-fit: cover;
 }
 .dorr-aktiv .dorr-statisk { display: none; }
+/* Raden över rummen: bara med rörelse, nere till vänster (ovanför den fasta knappen på mobil). */
+.dorr-rad { display: none; }
+.dorr-aktiv .dorr-rad {
+  display: block;
+  position: absolute;
+  left: 20px;
+  bottom: 96px;
+  opacity: 0;
+}
+@media (min-width: 768px) {
+  .dorr-aktiv .dorr-rad { left: 48px; bottom: 48px; }
+}
+/* Mobil: kortare skroll, så att det känns som ett steg in och inte som en lång film. */
+@media (max-width: 767px) {
+  .dorr-aktiv { --dorr-hojd: 210vh; }
+}
 .dorr-bild {
   transform-origin: 50% 58%;
   will-change: transform, opacity;

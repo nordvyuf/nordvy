@@ -89,6 +89,35 @@ function Start() {
       <Strukturerat />
       <Dorren />
 
+      {/* Betyget och gästernas ord. Visas som todo tills familjen har sagt ja. */}
+      <section aria-labelledby="gaster" className="ram grid gap-10 py-16 md:grid-cols-12 md:gap-x-0 md:py-24">
+        <div className="md:col-span-4">
+          <h2 id="gaster" className="text-[36px] md:text-[48px]">
+            Det säger gästerna
+          </h2>
+          <p className="mt-6 font-serif text-[88px] leading-none">{BETYG.varde}</p>
+          <p className="ui mt-2 text-[16px]">
+            av {BETYG.av} på {BETYG.kalla}, {BETYG.antal} omdömen
+          </p>
+          {!BETYG.bekraftat && (
+            <p className="ui mt-3 text-[14px]">
+              <Todo>Väntar på ert ja: får betyget och citaten visas?</Todo>
+            </p>
+          )}
+        </div>
+        {/* Citaten från Booking: gulmarkerade tills familjen har sagt ja (BETYG.bekraftat). */}
+        <div className={`grid gap-8 md:col-span-7 md:col-start-6 ${BETYG.bekraftat ? '' : 'bg-todo/40 p-5 outline outline-1 outline-todo'}`}>
+          {CITAT.map((c) => (
+            <figure key={c.namn} className="border-l-2 border-oxblod pl-5">
+              <blockquote className="text-[22px] leading-snug">”{c.text}”</blockquote>
+              <figcaption className="ui mt-2 text-[15px] text-svartgron/80">
+                {c.namn}, via Booking.com
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      </section>
+
       {/* Frukosten: deras egen beskrivning bredvid korgen. */}
       <section aria-labelledby="frukost" className="ram grid gap-8 py-16 md:grid-cols-12 md:gap-x-0 md:py-24">
         <div className="md:col-span-6">
@@ -126,35 +155,6 @@ function Start() {
               </div>
             ))}
           </dl>
-        </div>
-      </section>
-
-      {/* Betyget och gästernas ord. Visas som todo tills familjen har sagt ja. */}
-      <section aria-labelledby="gaster" className="ram grid gap-10 py-16 md:grid-cols-12 md:gap-x-0 md:py-24">
-        <div className="md:col-span-4">
-          <h2 id="gaster" className="text-[36px] md:text-[48px]">
-            Det säger gästerna
-          </h2>
-          <p className="mt-6 font-serif text-[88px] leading-none">{BETYG.varde}</p>
-          <p className="ui mt-2 text-[16px]">
-            av {BETYG.av} på {BETYG.kalla}, {BETYG.antal} omdömen
-          </p>
-          {!BETYG.bekraftat && (
-            <p className="ui mt-3 text-[14px]">
-              <Todo>Väntar på ert ja: får betyget och citaten visas?</Todo>
-            </p>
-          )}
-        </div>
-        {/* Citaten från Booking: gulmarkerade tills familjen har sagt ja (BETYG.bekraftat). */}
-        <div className={`grid gap-8 md:col-span-7 md:col-start-6 ${BETYG.bekraftat ? '' : 'bg-todo/40 p-5 outline outline-1 outline-todo'}`}>
-          {CITAT.map((c) => (
-            <figure key={c.namn} className="border-l-2 border-oxblod pl-5">
-              <blockquote className="text-[22px] leading-snug">”{c.text}”</blockquote>
-              <figcaption className="ui mt-2 text-[15px] text-svartgron/80">
-                {c.namn}, via Booking.com
-              </figcaption>
-            </figure>
-          ))}
         </div>
       </section>
 

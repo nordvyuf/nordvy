@@ -16,8 +16,10 @@ const MENY = [
 
 // Loggan som bild (veteax och namnet). Tills den är uppladdad: namnet i rubriktypsnittet.
 function Logga({ className = '' }) {
-  if (harBild('logga')) {
-    const f = bilder.logga;
+  // Loggan beskuren och med genomskinlig botten (logga-utan-bakgrund.png, gjord från kundens logga.png).
+  const namn = harBild('logga-utan-bakgrund') ? 'logga-utan-bakgrund' : harBild('logga') ? 'logga' : null;
+  if (namn) {
+    const f = bilder[namn];
     return <img src={href(`bilder/${f.fil}`)} width={f.w} height={f.h} alt="Gamla Mejeriet i Västra Värlinge" className={`block h-auto ${className}`} />;
   }
   return (
@@ -40,7 +42,7 @@ export function Ram({ sida, children, bakgrund = 'bg-kalk', fastKnapp = true }) 
       <header data-r="huvud" className="sidhuvud relative z-30">
         <div className="ram flex min-h-[76px] items-center justify-between gap-6 py-3">
           <a href={href()} className="rounded-[2px] no-underline" aria-label="Gamla Mejeriet, startsidan">
-            <Logga className="w-[150px] md:w-[170px]" />
+            <Logga className="w-[190px] md:w-[230px]" />
           </a>
           <nav aria-label="Huvudmeny" className="hidden items-center gap-8 lg:flex">
             {MENY.map(([path, namn]) => (
