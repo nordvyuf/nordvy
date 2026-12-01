@@ -222,6 +222,46 @@ function Start() {
 
 /* ---------------------------------------------------------------- Rummen */
 
+// Bilderna i rumsöversikten. Varje rum får sitt eget utsnitt, så att raderna inte ser ut som en mall.
+// Mobil: en bild per rum. Från 768 px: hela uppsättningen. Utsnitten följer fotonas egna format (ett stående foto beskärs inte till liggande).
+const OVERSIKT_BILDER = [
+  // Rum 1: liggande bild och tre rutor under.
+  (r) => (
+    <>
+      <Bild namn={r.bilder[0]} ratio="4 / 3" sizes="(min-width: 768px) 50vw, 100vw" className="h-auto" />
+      <div className="mt-2 hidden grid-cols-3 gap-2 md:grid">
+        {r.bilder.slice(1, 4).map((b) => (
+          <Bild key={b} namn={b} ratio="1 / 1" sizes="17vw" className="h-auto" />
+        ))}
+      </div>
+    </>
+  ),
+  // Rum 2: bred bild och två smala liggande bilder.
+  (r) => (
+    <>
+      <Bild namn={r.bilder[0]} ratio="3 / 2" sizes="(min-width: 768px) 50vw, 100vw" className="h-auto" />
+      <div className="mt-2 hidden grid-cols-2 gap-2 md:grid">
+        {r.bilder.slice(1, 3).map((b) => (
+          <Bild key={b} namn={b} ratio="16 / 9" sizes="25vw" className="h-auto" />
+        ))}
+      </div>
+    </>
+  ),
+  // Rum 3: två stående bilder, den andra något nedsänkt.
+  (r) => (
+    <div className="md:grid md:grid-cols-2 md:gap-3">
+      <Bild namn={r.bilder[0]} ratio="4 / 5" sizes="(min-width: 768px) 25vw, 100vw" className="h-auto" />
+      <Bild namn={r.bilder[1]} ratio="4 / 5" sizes="25vw" className="hidden h-auto md:mt-10 md:block" />
+    </div>
+  ),
+  // Rum 4: en enda hög bild, smalare än de andra.
+  (r) => <Bild namn={r.bilder[0]} ratio="4 / 5" sizes="(min-width: 768px) 40vw, 100vw" className="h-auto md:max-w-[82%]" />,
+];
+
+function RumBilder({ rum, variant }) {
+  return OVERSIKT_BILDER[variant](rum);
+}
+
 function RumOversikt() {
   return (
     <Ram sida="rum/">
@@ -232,13 +272,8 @@ function RumOversikt() {
       <div className="ram grid gap-16 pb-16 md:pb-24">
         {RUM.map((r, i) => (
           <article key={r.slug} className="grid gap-6 md:grid-cols-12 md:gap-x-0">
-            <a href={href(`rum/${r.slug}/`)} className={`grid grid-cols-3 gap-2 md:col-span-6 ${i % 2 ? 'md:col-start-7 md:row-start-1' : ''}`} aria-label={`Se ${r.namn.toLowerCase()}`}>
-              <div className="col-span-3">
-                <Bild namn={r.bilder[0]} ratio="4 / 3" sizes="(min-width: 768px) 50vw, 100vw" />
-              </div>
-              {r.bilder.slice(1, 4).map((b) => (
-                <Bild key={b} namn={b} ratio="1 / 1" sizes="(min-width: 768px) 16vw, 33vw" />
-              ))}
+            <a href={href(`rum/${r.slug}/`)} className={`block md:col-span-6 ${i % 2 ? 'md:col-start-7 md:row-start-1' : ''}`} aria-label={`Se ${r.namn.toLowerCase()}`}>
+              <RumBilder rum={r} variant={i % OVERSIKT_BILDER.length} />
             </a>
             <div className={`md:row-start-1 md:self-center ${i % 2 ? 'md:col-span-5 md:col-start-1' : 'md:col-span-5 md:col-start-8'}`}>
               <h2 className="text-[36px]">
@@ -362,10 +397,15 @@ function RumSida({ rum }) {
           </a>
         </div>
       </div>
-      <div className="ram grid grid-cols-2 gap-4 pb-16 md:grid-cols-4 md:gap-5 md:pb-24">
-        {resten.map((b) => (
-          <Bild key={b} namn={b} ratio="3 / 4" sizes="(min-width: 768px) 25vw, 50vw" />
-        ))}
+      {/* Resten av fotona i sina egna format, uppifrån, så att raden inte blir en mall med lika stora rutor. */}
+      <div className="ram pb-16 md:pb-24">
+        <div className="columns-2 gap-4 md:columns-3 md:gap-5">
+          {resten.map((b) => (
+            <div key={b} className="mb-4 break-inside-avoid md:mb-5">
+              <Bild namn={b} sizes="(min-width: 768px) 33vw, 50vw" />
+            </div>
+          ))}
+        </div>
       </div>
       <div className="bg-kalk">
         <div className="ram py-12">

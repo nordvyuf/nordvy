@@ -60,9 +60,9 @@ export function Dorren() {
     const text = el.querySelector('.dorr-text');
     const rum1 = el.querySelector('.rum-1');
     const rum2 = el.querySelector('.rum-2');
-    const rad = el.querySelector('.dorr-rad');
     const film = el.querySelector('video');
     let kö = false;
+    let knappNere = false;
 
     const rita = () => {
       kö = false;
@@ -94,7 +94,12 @@ export function Dorren() {
       const svep = mjuk(del(p, 0.62, 0.86));
       rum2.style.opacity = svep > 0 ? '1' : '0';
       rum2.style.clipPath = `inset(0 0 0 ${(100 * (1 - svep)).toFixed(2)}%)`;
-      rad.style.opacity = String(del(p, 0.45, 0.52) * (1 - del(p, 0.95, 1)));
+      // Den fasta knappen tonas ner medan scenen pågår, så att fotona får fylla skärmen. Den syns uppe på sidan och efter scenen.
+      const pa = p > 0.1 && p < 0.97;
+      if (pa !== knappNere) {
+        knappNere = pa;
+        document.documentElement.toggleAttribute('data-dorr-pa', pa);
+      }
       if (film && film.duration) film.currentTime = film.duration * del(p, 0, 1);
     };
     const vidSkroll = () => {
@@ -110,6 +115,7 @@ export function Dorren() {
     return () => {
       removeEventListener('scroll', vidSkroll);
       removeEventListener('resize', rita);
+      document.documentElement.removeAttribute('data-dorr-pa');
     };
   }, [aktiv]);
 
@@ -138,9 +144,6 @@ export function Dorren() {
           {rummen && <Bild namn="rum-soffa-fatolj" alt="" className="hidden md:block" />}
           {rummen && <Bild namn="rum-jutematta" alt="" className="md:hidden" />}
         </div>
-        <p className="dorr-rad ui pointer-events-none max-w-[30ch] bg-kalk/90 px-4 py-3 text-[16px]">
-          Nybyggda rum med eget badrum och egen ingång utifrån.
-        </p>
 
         <div className="ram grid min-h-[calc(100svh-76px)] grid-cols-[minmax(0,1fr)] content-start gap-6 pb-24 pt-4 md:grid-cols-12 md:content-center md:gap-0 md:pb-10 md:pt-0">
           <div className="dorr-text relative z-10 md:col-span-6 md:row-start-1 md:pr-12">

@@ -132,18 +132,19 @@ mark.todo {
   object-fit: cover;
 }
 .dorr-aktiv .dorr-statisk { display: none; }
-/* Raden över rummen: bara med rörelse, nere till vänster (ovanför den fasta knappen på mobil). */
-.dorr-rad { display: none; }
-.dorr-aktiv .dorr-rad {
-  display: block;
-  position: absolute;
-  z-index: 50;
-  left: 20px;
-  bottom: 96px;
-  opacity: 0;
+/* Den fasta knappen på mobil glider ner medan dörrscenen pågår (Dorren.jsx sätter data-dorr-pa). */
+.fast-knapp {
+  transition: transform 0.35s var(--ease-mjuk), opacity 0.35s var(--ease-mjuk), visibility 0s;
 }
-@media (min-width: 768px) {
-  .dorr-aktiv .dorr-rad { left: 48px; bottom: 48px; }
+:root[data-dorr-pa] .fast-knapp {
+  transform: translateY(100%);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: transform 0.35s var(--ease-mjuk), opacity 0.35s var(--ease-mjuk), visibility 0s 0.35s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fast-knapp, :root[data-dorr-pa] .fast-knapp { transition: none; }
 }
 /* Mobil: kortare skroll, så att det känns som ett steg in och inte som en lång film. */
 @media (max-width: 767px) {

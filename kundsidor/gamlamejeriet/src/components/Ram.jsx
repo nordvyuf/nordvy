@@ -45,8 +45,8 @@ export function Ram({ sida, children, bakgrund = 'bg-kalk', fastKnapp = true }) 
         Hoppa till innehållet
       </a>
       {DRAFT && (
-        <div className="ui bg-svartgron px-4 py-2 text-center text-[14px] text-kalk">
-          Utkast från <b>Nordvy UF</b> till Gamla Mejeriet. <mark className="todo">Gult</mark> = uppgift vi väntar på. Ingenting bokas eller skickas.
+        <div className="ui bg-svartgron px-4 py-2 text-center text-[14px] text-kalk [text-wrap:balance]">
+          Utkast från <b>Nordvy UF</b>. <mark className="todo">Gult</mark> = vi väntar på svar. Inget bokas eller skickas.
         </div>
       )}
       <header data-r="huvud" className="sidhuvud relative z-30">
@@ -129,7 +129,7 @@ export function Ram({ sida, children, bakgrund = 'bg-kalk', fastKnapp = true }) 
 
       {/* Mobil: "Se lediga datum" syns alltid. Raden tar egen plats längst ner, så den täcker inget. */}
       {fastKnapp && (
-        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-linje bg-kalk/95 px-4 py-3 backdrop-blur-sm lg:hidden">
+        <div className="fast-knapp fixed inset-x-0 bottom-0 z-40 border-t border-linje bg-kalk/95 px-4 py-3 backdrop-blur-sm lg:hidden">
           <a href={href('boka/')} className={`${buttonVariants({ size: 'normal' })} w-full`}>
             Se lediga datum
           </a>
