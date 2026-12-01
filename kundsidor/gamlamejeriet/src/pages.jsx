@@ -145,7 +145,8 @@ function Start() {
             </p>
           )}
         </div>
-        <div className="grid gap-8 md:col-span-7 md:col-start-6">
+        {/* Citaten från Booking: gulmarkerade tills familjen har sagt ja (BETYG.bekraftat). */}
+        <div className={`grid gap-8 md:col-span-7 md:col-start-6 ${BETYG.bekraftat ? '' : 'bg-todo/40 p-5 outline outline-1 outline-todo'}`}>
           {CITAT.map((c) => (
             <figure key={c.namn} className="border-l-2 border-oxblod pl-5">
               <blockquote className="text-[22px] leading-snug">”{c.text}”</blockquote>
@@ -528,7 +529,7 @@ function HittaHit() {
 function Boka() {
   return (
     <Ram sida="boka/" fastKnapp={false}>
-      <Rubrik under={`${FAKTA.direktbokning} Samma rum som på Booking och Airbnb, utan mellanhand.`}>Boka</Rubrik>
+      <Rubrik under="Samma rum som på Booking och Airbnb, utan mellanhand.">Boka</Rubrik>
       <div className="ram pb-20 md:pb-28">
         <Bokning />
       </div>
