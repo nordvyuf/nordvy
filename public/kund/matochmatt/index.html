@@ -113,43 +113,35 @@ mark.todo{background:var(--todo);color:var(--svart);padding:1px 6px;border-radiu
 .kort-meta{display:flex;flex-wrap:wrap;gap:6px 28px;font-size:18px}
 .kort-meta b{font-weight:700}
 .kort h4{font:750 1.2rem/1.2 var(--rubrik);margin:0 0 12px}
-.mangd{width:100%;border-collapse:collapse}
-.mangd th{position:absolute;left:-9999px}
-.mangd td{border-bottom:1px solid var(--linje);padding:12px 0;height:52px;vertical-align:bottom}
-.mangd td:first-child{width:6.5em;font-weight:700;border-right:2px solid var(--svart);padding-right:12px;text-align:right}
-.mangd td:last-child{padding-left:14px}
-.tomma{padding-left:1.4em;display:grid;gap:0}
-.tomma li{border-bottom:1px solid var(--linje);height:52px}
-.tomma li::marker{font-weight:700}
+.mangd{width:100%;border-collapse:collapse;table-layout:fixed}
+.mangd thead{position:absolute;left:-9999px}
+.c-mangd{width:5.4em}
+.mangd td{border-bottom:1px solid var(--linje);padding:9px 0;vertical-align:top}
+.mangd td:first-child{width:4.8em;font-weight:700;border-right:2px solid var(--svart);padding-right:12px;text-align:right;white-space:nowrap}
+.mangd td:last-child{padding-left:14px;hyphens:manual;overflow-wrap:break-word}
+.kort h5{font:700 1.05rem/1.2 var(--rubrik);margin:22px 0 4px}
+.kort-not{margin-top:16px}
+.gor{padding-left:1.4em;display:grid;gap:14px}
+.gor li{padding-left:6px}
+.gor li::marker{font:800 1em var(--rubrik)}
 .naring{border:3px solid var(--svart);padding:14px 16px 16px;align-self:start}
 .naring h4{font-size:1.3rem;margin:0;padding-bottom:8px;border-bottom:8px solid var(--svart)}
 .naring .per{display:flex;justify-content:space-between;font-weight:700;padding-block:8px;border-bottom:3px solid var(--svart)}
 .naring ul{list-style:none;padding:0}
-.naring li{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--svart);padding-block:10px;min-height:48px}
+.naring li{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--svart);padding-block:10px}
+.naring .kcal{font-weight:700;font-size:1.15em;border-bottom-width:3px}
 .naring li span:last-child{font-weight:700}
-.naring .notis{margin-top:12px;font-size:18px}
-@media (max-width:899px){.mangd tr:nth-child(n+4),.tomma li:nth-child(n+4),.naring li:nth-child(n+3){display:none}}
 @media (min-width:900px){
-  .kort{padding:40px;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,.95fr);gap:40px}
+  .kort{padding:40px;grid-template-columns:minmax(0,1.1fr) minmax(0,1.15fr) minmax(0,.85fr);gap:40px}
   .kort-topp{grid-column:1 / -1}
 }
 
-/* Den tryckta boken */
-.tryckt{border-top:2px solid var(--svart)}
-.tryckt .wrap{display:grid;gap:36px;align-items:start}
-.tryckt .pris-rad{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px;margin-top:20px}
-.tryckt .pris-rad strong{font:800 clamp(3rem,9vw,4.5rem)/1 var(--rubrik);letter-spacing:-.02em}
-.leverans{margin-top:28px;display:grid;gap:18px}
-.leverans h3{font-size:1.3rem;margin-bottom:4px}
-.tryckt .knapp{margin-top:32px}
+/* Platshållare för foton */
 .platshallare{border:2px dashed #7C866D;background:#E3E8DA;display:grid;place-items:center;padding:24px;text-align:center;font-weight:600}
-.ph-bok{aspect-ratio:4/5}
 .ph-grupp{aspect-ratio:3/2;margin-top:36px}
-@media (min-width:900px){
-  .tryckt .wrap{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:72px}
-}
 
 /* Om oss */
+.om{border-top:2px solid var(--svart)}
 .om .lista{margin-top:36px;display:grid;gap:0;border-top:2px solid var(--svart)}
 .om .lista div{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 24px;padding-block:18px;border-bottom:1px solid var(--linje)}
 .om dt{font:750 clamp(1.7rem,4.5vw,2.4rem)/1.1 var(--rubrik)}
@@ -184,18 +176,7 @@ form{display:grid;gap:20px;max-width:560px}
 .ruta-topp{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
 .ruta-topp h2{font-size:1.7rem}
 .stang{flex:none;width:48px;height:48px;border:2px solid var(--svart);border-radius:4px;background:#fff;font-size:28px;line-height:1;cursor:pointer}
-fieldset{border:0;margin:0;padding:0;display:grid;gap:10px}
-legend{font-weight:650;padding:0;margin-bottom:8px}
-.val{display:flex;gap:12px;align-items:flex-start;padding:14px;font-weight:400;border:2px solid var(--linje);border-radius:4px;cursor:pointer}
-.val:has(input:checked){border-color:var(--svart);background:#F4F6EF}
-.val input{width:24px;height:24px;margin:2px 0 0;flex:none;accent-color:var(--oliv)}
-.antal{display:flex;align-items:center;gap:12px}
-.antal button{width:52px;height:52px;border:2px solid var(--svart);border-radius:4px;background:#fff;font-size:26px;cursor:pointer}
-.antal button:disabled{opacity:.35;cursor:default}
-.antal output{min-width:2ch;text-align:center;font-weight:700;font-size:22px}
-.summa{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:2px solid var(--svart);padding-top:14px;font-weight:700;font-size:20px}
 .ruta .knapp{width:100%}
-.ruta p.info{font-size:18px}
 [hidden]{display:none !important}
 @media (min-width:600px){.ruta-inne{padding:30px 32px 34px}}
 </style>
@@ -230,10 +211,10 @@ legend{font-weight:650;padding:0;margin-bottom:8px}
       <img class="start-logga" src="bilder/logga.webp" width="720" height="571" alt="Mät &amp; Mätt: en olivgrön cirkel med en röd båge och namnet i rött" data-r="intro" style="--i:1">
       <div>
         <h1 id="start-rubrik" data-r="intro" style="--i:2">Vi gör en kokbok och kokrecept online.</h1>
-        <p class="ingress" data-r="intro" style="--i:3">Recept planerade efter vad kroppen behöver av vitaminer och mineraler, för äldre och för dig som tränar. <mark class="todo">Stämmer formuleringen? Vi får inte lova hälsoeffekter.</mark></p>
+        <p class="ingress" data-r="intro" style="--i:3">Recept planerade efter kalorier, protein, kolhydrater, fett och fiber, för äldre och för dig som tränar.</p>
         <div class="knappar" data-r="intro" style="--i:4">
           <button class="knapp knapp-kop r-knapp" type="button" data-bestall="online">Köp online-kokboken – 49&nbsp;kr</button>
-          <a class="knapp knapp-linje r-knapp" href="#tryckt">Den tryckta boken</a>
+          <a class="knapp knapp-linje r-knapp" href="#recept">Se ett recept</a>
         </div>
         <p class="ort">Ett UF-företag från Malmö.</p>
       </div>
@@ -246,26 +227,26 @@ legend{font-weight:650;padding:0;margin-bottom:8px}
         <h2 id="online-rubrik">Online-kokboken</h2>
         <p class="pris">49<span>kr</span></p>
         <ul class="ingar">
-          <li><mark class="todo">Hur många recept?</mark></li>
-          <li>Varje recept har ingredienser, gör så här och vitaminer och mineraler.</li>
-          <li>Du får den mejlad. <mark class="todo">Vilket format, till exempel pdf?</mark></li>
+          <li>25 recept.</li>
+          <li>Varje recept har ingredienser, gör så här och kalorier, protein, kolhydrater, fett och fiber.</li>
+          <li>Du läser kokboken här på sidan när du har loggat in.</li>
         </ul>
       </div>
       <div>
         <h3>Så går köpet till</h3>
         <ol class="steg" data-r="lista">
-          <li>Tryck på köpknappen och skriv ditt namn och din e-post.</li>
-          <li>Ett mejl med din beställning öppnas. Skicka det till oss.</li>
+          <li>Skapa ett konto med din e-post.</li>
           <li>Betala 49 kr med Swish till <mark class="todo">Swish-nummer</mark>.</li>
-          <li>Vi mejlar online-kokboken till dig <mark class="todo">inom hur lång tid?</mark></li>
+          <li>När vi har sett betalningen öppnas kokboken i ditt konto.</li>
+          <li>Logga in när du vill och laga.</li>
         </ol>
         <div class="fore-kop">
           <h3>Bra att veta före köpet</h3>
           <dl>
             <dt>Pris</dt><dd>49 kr. Inga andra avgifter.</dd>
             <dt>Betalning</dt><dd>Swish till <mark class="todo">Swish-nummer</mark></dd>
-            <dt>Leverans</dt><dd>Till din e-post när vi har sett betalningen.</dd>
-            <dt>Ångerrätt</dt><dd>Du har 14 dagars ångerrätt. När du har fått online-kokboken upphör ångerrätten, eftersom du godkänner det när du beställer. <mark class="todo">Bekräfta att ni vill ha det så.</mark></dd>
+            <dt>Leverans</dt><dd>Kokboken öppnas i ditt konto här på sidan när vi har sett betalningen.</dd>
+            <dt>Ångerrätt</dt><dd>Ingen. När du köper godkänner du att du får tillgång till kokboken direkt, och då gäller ingen ångerrätt.</dd>
           </dl>
           <button class="knapp knapp-kop r-knapp" type="button" data-bestall="online">Köp online-kokboken – 49&nbsp;kr</button>
         </div>
@@ -276,76 +257,68 @@ legend{font-weight:650;padding:0;margin-bottom:8px}
   <section class="sektion" id="recept" aria-labelledby="recept-rubrik">
     <div class="wrap">
       <h2 id="recept-rubrik">Så ser ett recept ut</h2>
-      <p class="ingress">Varje recept mäter upp ingredienserna och visar vitaminer och mineraler per portion. <mark class="todo">Ert exempelrecept: skicka ett recept ur boken, så lägger vi in det här.</mark></p>
+      <p class="ingress">Ett av de 25 recepten i online-kokboken.</p>
 
-      <article class="kort" aria-label="Receptmall, väntar på ert exempelrecept">
+      <article class="kort" aria-labelledby="kort-rubrik">
         <div class="kort-topp">
-          <h3><mark class="todo">Receptets namn</mark></h3>
-          <p class="kort-meta"><span><b>Portioner:</b> <mark class="todo">?</mark></span><span><b>Tid:</b> <mark class="todo">?</mark></span></p>
+          <h3 id="kort-rubrik">Saffranspasta</h3>
+          <p class="kort-meta"><span><b>Portioner:</b> <mark class="todo">1?</mark></span><span><b>Tid:</b> <mark class="todo">hur lång?</mark></span></p>
         </div>
         <div>
           <h4>Ingredienser</h4>
           <table class="mangd">
+            <colgroup><col class="c-mangd"><col></colgroup>
             <thead><tr><th scope="col">Mängd</th><th scope="col">Ingrediens</th></tr></thead>
             <tbody>
-              <tr><td><mark class="todo">mängd</mark></td><td><mark class="todo">ingrediens</mark></td></tr>
-              <tr><td></td><td></td></tr>
-              <tr><td></td><td></td></tr>
-              <tr><td></td><td></td></tr>
-              <tr><td></td><td></td></tr>
+              <tr><td>50 g</td><td>valfri pasta</td></tr>
+              <tr><td>150 g</td><td>skalade räkor</td></tr>
             </tbody>
           </table>
+          <h5>Saffranssåsen</h5>
+          <table class="mangd">
+            <colgroup><col class="c-mangd"><col></colgroup>
+            <thead><tr><th scope="col">Mängd</th><th scope="col">Ingrediens</th></tr></thead>
+            <tbody>
+              <tr><td>1 dl</td><td>lätt keso</td></tr>
+              <tr><td>0,5 dl</td><td>mellan&shy;mjölk</td></tr>
+              <tr><td>0,25 g</td><td>saffran (ett halvt paket)</td></tr>
+              <tr><td>0,5 tsk</td><td>kyckling&shy;buljong&shy;pulver</td></tr>
+              <tr><td>1</td><td>vitlöks&shy;klyfta, pressad</td></tr>
+              <tr><td>50 g</td><td>körsbärs&shy;tomater eller spenat</td></tr>
+            </tbody>
+          </table>
+          <p class="kort-not">Du kan välja kryddor själv, men vi rekommenderar salt, peppar och en skvätt citronsaft för en syrligare smak.</p>
         </div>
         <div>
           <h4>Gör så här</h4>
-          <ol class="tomma">
-            <li><mark class="todo">första steget</mark></li>
-            <li></li>
-            <li></li>
-            <li></li>
+          <ol class="gor">
+            <li>Koka pastan i saltat vatten enligt anvisningarna på paketet. Spara 0,5 dl av pastavattnet innan du häller av det.</li>
+            <li>Värm en stekpanna på medelvärme. Tillsätt vitlök, saffran och buljongpulver. Låt det fräsa i cirka 30 sekunder under omrörning, så att saffranssmaken utvecklas.</li>
+            <li>Sänk till låg värme. Rör ner keso och mjölk och rör till en jämn, gul sås. Låt inte såsen stormkoka, då kan keson skära sig.</li>
+            <li>Tillsätt pastan och spenaten eller tomaterna. Häll i lite av pastavattnet, så att såsen blir krämig och glansig.</li>
+            <li>Ta pannan från plattan. Vänd ner räkorna och låt dem ligga i 1 minut, så att de blir genomvarma av restvärmen.</li>
+            <li>Smaka av med salt, peppar och några droppar citronsaft.</li>
           </ol>
         </div>
         <div class="naring">
-          <h4>Vitaminer och mineraler</h4>
-          <p class="per"><span>Per portion</span><span><mark class="todo">mängd</mark></span></p>
+          <h4>Näringsvärde</h4>
+          <p class="per">Hela receptet</p>
           <ul>
-            <li><span><mark class="todo">vitamin eller mineral</mark></span><span></span></li>
-            <li><span></span><span></span></li>
-            <li><span></span><span></span></li>
-            <li><span></span><span></span></li>
+            <li class="kcal"><span>Energi</span><span>421 kcal</span></li>
+            <li><span>Protein</span><span>51 g</span></li>
+            <li><span>Kolhydrater</span><span>46 g</span></li>
+            <li><span>Fett</span><span>3,5 g</span></li>
+            <li><span>Fiber</span><span>2,5 g</span></li>
           </ul>
-          <p class="notis"><mark class="todo">Hur räknar ni fram värdena?</mark></p>
         </div>
       </article>
-    </div>
-  </section>
-
-  <section class="sektion tryckt" id="tryckt" aria-labelledby="tryckt-rubrik">
-    <div class="wrap">
-      <div class="platshallare ph-bok" data-r="bild">Foto kommer: den tryckta boken, gärna uppslagen</div>
-      <div>
-        <h2 id="tryckt-rubrik">Den tryckta boken</h2>
-        <p class="ingress">Kokboken på papper. <mark class="todo">Är det samma recept som i online-kokboken?</mark></p>
-        <p class="pris-rad"><strong>249 kr</strong> <mark class="todo">Bekräfta exakt pris</mark></p>
-        <div class="leverans">
-          <div>
-            <h3>Hämta i Malmö</h3>
-            <p><mark class="todo">Var och när kan man hämta?</mark></p>
-          </div>
-          <div>
-            <h3>Få den skickad</h3>
-            <p>Frakt: <mark class="todo">vad kostar frakten?</mark> Du har 14 dagars ångerrätt på den tryckta boken.</p>
-          </div>
-        </div>
-        <button class="knapp knapp-oliv r-knapp" type="button" data-bestall="tryckt">Beställ den tryckta boken</button>
-      </div>
     </div>
   </section>
 
   <section class="sektion om" id="om" aria-labelledby="om-rubrik">
     <div class="wrap">
       <h2 id="om-rubrik">Vi som gör boken</h2>
-      <p class="ingress">Mät &amp; Mätt UF <mark class="todo">Ska namnet skrivas så, som på loggan?</mark> är ett UF-företag från Malmö. Vi är fem.</p>
+      <p class="ingress">Mät &amp; Mätt UF är ett UF-företag från Malmö. Vi är fem.</p>
       <div class="innehall">
         <dl class="lista">
           <div><dt>Pelle</dt><dd>vd</dd></div>
@@ -363,7 +336,7 @@ legend{font-weight:650;padding:0;margin-bottom:8px}
     <div class="wrap innehall">
       <div>
         <h2 id="kontakt-rubrik">Kontakt</h2>
-        <p class="ingress">Frågor om kokboken eller en beställning? Mejla oss eller skriv här.</p>
+        <p class="ingress">Frågor om kokboken? Mejla oss eller skriv här.</p>
         <a class="epost r-lank" href="mailto:macrobook65@gmail.com">macrobook65@gmail.com</a>
       </div>
       <form id="kontaktform" novalidate>
@@ -393,75 +366,21 @@ legend{font-weight:650;padding:0;margin-bottom:8px}
 <footer class="fot">
   <div class="wrap">
     <strong>Mät &amp; Mätt UF</strong>
-    <p>UF-företag i Malmö inom Ung Företagsamhet. Organisationsnummer: <mark class="todo">vilket?</mark></p>
-    <p>Det du skriver i formulären blir ett mejl till oss och används bara för att svara dig eller skicka din beställning. <mark class="todo">Stämmer det?</mark></p>
+    <p>UF-företag i Malmö inom Ung Företagsamhet.</p>
+    <p>Det du skriver i kontaktformuläret blir ett mejl till oss och används bara för att svara dig.</p>
     <p>Hemsidan är gjord av Nordvy UF.</p>
   </div>
 </footer>
 
 <dialog class="ruta" id="bestall" aria-labelledby="bestall-rubrik">
-  <form class="ruta-inne" id="bestallform" method="dialog" novalidate>
+  <div class="ruta-inne">
     <div class="ruta-topp">
-      <h2 id="bestall-rubrik">Beställ</h2>
+      <h2 id="bestall-rubrik">Köpet öppnar snart</h2>
       <button class="stang" type="button" data-stang aria-label="Stäng">×</button>
     </div>
-
-    <fieldset>
-      <legend>Vad vill du köpa?</legend>
-      <label class="val"><input type="radio" name="vara" value="online"> <span><b>Online-kokboken, 49 kr</b><br>Mejlas till dig efter betalningen.</span></label>
-      <label class="val"><input type="radio" name="vara" value="tryckt"> <span><b>Den tryckta boken, 249 kr</b><br>Hämtas i Malmö eller skickas.</span></label>
-    </fieldset>
-
-    <div class="del-tryckt" hidden>
-      <div class="falt">
-        <span class="lbl" id="antal-lbl">Antal</span>
-        <div class="antal" role="group" aria-labelledby="antal-lbl">
-          <button type="button" data-antal="-1" aria-label="Färre">−</button>
-          <output id="antal" aria-live="polite">1</output>
-          <button type="button" data-antal="1" aria-label="Fler">+</button>
-        </div>
-      </div>
-      <fieldset style="margin-top:20px">
-        <legend>Hur vill du få boken?</legend>
-        <label class="val"><input type="radio" name="leverans" value="hamta" checked> <span>Jag hämtar den i Malmö</span></label>
-        <label class="val"><input type="radio" name="leverans" value="skicka"> <span>Skicka den till mig. Frakt: <mark class="todo">pris?</mark></span></label>
-      </fieldset>
-      <div class="falt del-adress" hidden style="margin-top:20px">
-        <label for="bAdress">Adress</label>
-        <textarea id="bAdress" name="adress" autocomplete="street-address" rows="3" aria-describedby="bAdress-fel" style="min-height:100px"></textarea>
-        <p class="felrad" id="bAdress-fel"></p>
-      </div>
-    </div>
-
-    <div class="falt">
-      <label for="bNamn">Namn</label>
-      <input id="bNamn" name="namn" autocomplete="name" aria-describedby="bNamn-fel">
-      <p class="felrad" id="bNamn-fel"></p>
-    </div>
-    <div class="falt">
-      <label for="bEpost">E-post</label>
-      <input id="bEpost" name="epost" type="email" autocomplete="email" aria-describedby="bEpost-fel">
-      <p class="felrad" id="bEpost-fel"></p>
-    </div>
-
-    <div class="del-online falt">
-      <label class="val"><input type="checkbox" id="bAnger" aria-describedby="bAnger-fel"> <span>Jag vill få online-kokboken direkt efter betalningen och förstår att ångerrätten då upphör.</span></label>
-      <p class="felrad" id="bAnger-fel"></p>
-    </div>
-
-    <p class="summa"><span>Att betala</span><span id="summa">49 kr</span></p>
-    <p class="info">Du betalar med Swish till <mark class="todo">Swish-nummer</mark> när du har skickat beställningen.</p>
-
-    <button class="knapp knapp-kop r-knapp" type="submit">Skicka beställningen</button>
-  </form>
-
-  <div class="ruta-inne" id="bestall-klar" hidden tabindex="-1">
-    <div class="ruta-topp">
-      <h2 id="klar-rubrik">Nästan klart</h2>
-      <button class="stang" type="button" data-stang aria-label="Stäng">×</button>
-    </div>
-    <p class="r-klar" id="klar-text"></p>
-    <p>Öppnades inget mejl? Skriv till <a href="mailto:macrobook65@gmail.com">macrobook65@gmail.com</a>.</p>
+    <p>Snart skapar du ett konto här, swishar 49 kr och läser online-kokboken direkt på sidan.</p>
+    <p>Vill du veta när det öppnar? Mejla <a href="mailto:macrobook65@gmail.com">macrobook65@gmail.com</a>.</p>
+    <p><mark class="todo">Utkast: inloggning och köp byggs när vi har fått mer information om den digitala boken.</mark></p>
     <button class="knapp knapp-oliv" type="button" data-stang>Stäng</button>
   </div>
 </dialog>
