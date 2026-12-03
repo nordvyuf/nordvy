@@ -43,3 +43,11 @@ Kunden har inga foton än (de kommer snart). Platshållare: en gruppbild på de 
 
 ## Utan foton
 Sidan bärs typografiskt: loggan i full storlek på första skärmen, det stora priset i det gröna bandet och receptkortet.
+
+## Konton och online-kokboken (byggt 3/12)
+- **Sidor:** `konto/` (köp = skapa konto, logga in, nytt lösenord, "betala med Swish"), `boken/` (bara för godkända köpare) och `admin/` (Mät & Mätt godkänner betalningar). "Se boken" i sidhuvudet leder till boken, eller till inloggningen om man inte är inloggad.
+- **Flöde:** köparen skapar ett konto och kryssar i att ångerrätten upphör. Sedan swishar köparen 49 kr med sin e-post som meddelande. Mät & Mätt trycker "Godkänn" på adminsidan, och då visar `boken/` recepten.
+- **Server:** `src/matochmatt.js` (API under `/api/matochmatt/`) och tester i `test/matochmatt.test.mjs`. Lösenorden sparas som PBKDF2 med salt, och inloggningen är en kaka med HttpOnly, Secure och SameSite=Lax (30 dagar för kunder, 12 timmar för admin).
+- **Lagring:** Cloudflare KV i bindningen `MATOCHMATT`. Adminlösenordet är hemligheten `MATOCHMATT_ADMIN`. Saknas de svarar API:et "inte kopplad", och sidorna säger det.
+- **Boken:** repot är publikt, så bara exempelreceptet ligger i koden (`src/matochmatt-bok.js`). De 25 recepten sparas i KV under nyckeln `bok` och visas bara via API:et, aldrig som en fil i `public/`.
+- **Glömt lösenord:** mejla Mät & Mätt. Adminsidan ger en engångslänk (7 dagar) som de mejlar till köparen. Inga mejl skickas automatiskt, eftersom Apps Script bara klarar 30 per dag.

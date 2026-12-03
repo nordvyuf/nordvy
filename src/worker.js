@@ -6,9 +6,11 @@
 //   POST /api/interview/transcribe  mikrofonknappen: tal till text (Whisper på Workers AI)
 //   POST /api/contact           mejlar kontaktformuläret till Nordvy
 //   POST /api/review            mejlar ett omdöme från en besökare till Nordvy (visas först när kunden godkänt)
+//   /api/matochmatt/…           Mät & Mätt UF: konton, inloggning och online-kokboken (se src/matochmatt.js)
 
 import { interviewTurn, draftCopy, packageFor, buildSpec, transcribe } from './interview.js';
 import { readReview, reviewMail } from './reviews.js';
+import { handleMatochmatt } from './matochmatt.js';
 import {
   PACKAGES,
   cleanText,
@@ -275,6 +277,9 @@ async function handleApi(request, env, url) {
   const path = url.pathname;
   if (path === '/api/health' && request.method === 'GET') {
     return json({ ok: true, ai: Boolean(env.AI), claude: Boolean(env.ANTHROPIC_API_KEY), groq: Boolean(env.GROQ_API_KEY), gemini: Boolean(env.GEMINI_API_KEY), egen: String(env.LOCAL_AI_URL || '').startsWith('https://'), mail: String(env.CONTACT_ENDPOINT || '').startsWith('https://') });
+  }
+  if (path.startsWith('/api/matochmatt/')) {
+    return secure(await handleMatochmatt(request, env, url, { limited, sameOrigin, origin: new URL(request.url).origin }));
   }
   if (request.method !== 'POST') return json({ ok: false, error: 'method_not_allowed' }, 405);
   if (!sameOrigin(request)) return json({ ok: false, error: 'forbidden' }, 403);

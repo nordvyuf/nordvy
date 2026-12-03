@@ -1,4 +1,4 @@
-// Mät & Mätt UF: köpknapp och kontakt.
+// Mät & Mätt UF: kontaktformuläret på startsidan. Köp och inloggning finns i js/konto.js.
 //
 // Kontaktformuläret blir ett färdigskrivet mejl (mailto:) till företaget. Mejlet är inte skickat
 // förrän besökaren trycker på skicka i sitt mejlprogram. Så länge sidan är ett utkast (DRAFT)
@@ -37,21 +37,6 @@ function lyssnaPaRattning(falt, kontroll) {
   falt.addEventListener('input', () => { if (falt.getAttribute('aria-invalid') === 'true') visaFel(falt, kontroll()); });
   falt.addEventListener('change', () => { if (falt.getAttribute('aria-invalid') === 'true') visaFel(falt, kontroll()); });
 }
-
-/* ------------------------------------------------------------ köp (kommer snart) */
-
-// Inloggning och köp byggs när kunden har skickat mer om den digitala boken.
-// Tills dess visar köpknappen en ruta som säger att köpet öppnar snart.
-const ruta = $('#bestall');
-let oppnare = null;
-$$('[data-bestall]').forEach((b) => b.addEventListener('click', () => {
-  oppnare = b;
-  ruta.showModal();
-  requestAnimationFrame(() => $('.stang', ruta).focus());
-}));
-$$('[data-stang]', ruta).forEach((b) => b.addEventListener('click', () => ruta.close()));
-ruta.addEventListener('click', (e) => { if (e.target === ruta) ruta.close(); });
-ruta.addEventListener('close', () => oppnare?.focus());
 
 /* ------------------------------------------------------------ kontakt */
 
