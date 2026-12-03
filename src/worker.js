@@ -2,10 +2,13 @@
 // Serverar sajten i /public och några små API:er:
 //   POST /api/interview/turn    ett steg i självintervjun (Workers AI)
 //   POST /api/interview/draft   textförslag till utkastet (Workers AI)
-//   POST /api/interview/finish  mejlar underlaget till Nordvy
+//   POST /api/interview/finish  mejlar underlaget till Nordvy, med logga, bilder och byggunderlag (JSON) som bilagor
+//   POST /api/interview/transcribe  mikrofonknappen: tal till text (Whisper på Workers AI)
 //   POST /api/contact           mejlar kontaktformuläret till Nordvy
+//   POST /api/review            mejlar ett omdöme från en besökare till Nordvy (visas först när kunden godkänt)
 
-import { interviewTurn, draftCopy, packageFor } from './interview.js';
+import { interviewTurn, draftCopy, packageFor, buildSpec, transcribe } from './interview.js';
+import { readReview, reviewMail } from './reviews.js';
 import {
   PACKAGES,
   cleanText,
@@ -17,9 +20,17 @@ import {
   briefToText,
   logToText,
   mailParts,
+  slugify,
 } from '../public/assets/shared/brief.js';
 
 const MAX_BODY = 40_000;
+// Underlaget med logga och bilder (förminskade i webbläsaren) och en inspelning till mikrofonknappen.
+const FINISH_BODY = 9_000_000;
+const AUDIO_BODY = 4_000_000;
+// Logga och bilder som följer med underlaget. Gränserna ryms i ett Gmail-mejl (25 MB) med god marginal.
+export const FILE_RULES = { max: 11, each: 2_800_000, total: 8_500_000, types: ['image/jpeg', 'image/png', 'image/webp', 'image/svg+xml'] };
+// Så långt får ett mejl med intervjuunderlaget vara. Google-skriptet kapar vid 20 000 tecken.
+const MAIL_CHARS = 19_000;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 // Gäller Nordvys egna sidor. Demosidorna under /demo/ har egna inbäddade stilar och skript.
@@ -30,18 +41,20 @@ const CSP = [
   "img-src 'self' data: https:",
   "font-src 'self' data:",
   "connect-src 'self' https://app.cal.com https://cal.com",
-  "frame-src 'self' https://app.cal.com https://cal.com",
+  // OpenStreetMap för kartan på kundsidor (Bas och Premium). Gratis och utan konto.
+  "frame-src 'self' https://app.cal.com https://cal.com https://www.openstreetmap.org",
   "base-uri 'self'",
   "form-action 'self'",
   "frame-ancestors 'self'",
   "object-src 'none'",
 ].join('; ');
 
-function secure(response, { csp = false } = {}) {
+function secure(response, { csp = false, mic = false } = {}) {
   const headers = new Headers(response.headers);
   headers.set('X-Content-Type-Options', 'nosniff');
   headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
-  headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  // Mikrofonen får bara användas av självintervjun (mikrofonknappen), och bara på vår egen sida.
+  headers.set('Permissions-Policy', `camera=(), microphone=(${mic ? 'self' : ''}), geolocation=()`);
   headers.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
   headers.set('X-Frame-Options', 'SAMEORIGIN');
   if (csp) headers.set('Content-Security-Policy', CSP);
@@ -62,9 +75,11 @@ function siteOrigin(request, env) {
   return /^https:\/\/[a-z0-9.-]+$/i.test(fixed) ? fixed : new URL(request.url).origin;
 }
 
-async function readJson(request) {
+async function readJson(request, max = MAX_BODY) {
+  const length = Number(request.headers.get('content-length') || 0);
+  if (length > max) return null;
   const text = await request.text();
-  if (text.length > MAX_BODY) return null;
+  if (text.length > max) return null;
   try {
     const data = JSON.parse(text);
     return data && typeof data === 'object' ? data : null;
@@ -135,52 +150,146 @@ async function handleContact(request, env) {
   return json(result, result.ok ? 200 : result.error === 'not_configured' ? 503 : 502);
 }
 
-async function handleFinish(request, env) {
+// Bara kunder som har en omdomen.json i sin mapp tar emot omdömen. Det är så en kund "slår på" funktionen.
+async function reviewsEnabled(env, url, site) {
+  try {
+    const probe = await env.ASSETS.fetch(new Request(new URL(`/kund/${site}/omdomen.json`, url.origin)));
+    return probe.ok && (probe.headers.get('content-type') || '').includes('json');
+  } catch {
+    return false;
+  }
+}
+
+async function handleReview(request, env, url) {
   const input = await readJson(request);
+  if (!input) return json({ ok: false, error: 'invalid_request' }, 400);
+  if (cleanText(input.website, 200)) return json({ ok: true }); // dolt fält som bara robotar fyller i
+  const parsed = readReview(input);
+  if (!parsed.ok) return json({ ok: false, error: parsed.error }, 400);
+  if (!(await reviewsEnabled(env, url, parsed.review.site))) return json({ ok: false, error: 'unknown_site' }, 404);
+  const result = await sendMail(env, reviewMail(parsed.review));
+  return json(result, result.ok ? 200 : result.error === 'not_configured' ? 503 : 502);
+}
+
+// Kontrollerar filerna från webbläsaren: bara bilder, rimliga storlekar och giltig base64.
+// En logga först, sedan bilderna. Ger { files, dropped }.
+export function readFiles(raw) {
+  const out = [];
+  let dropped = 0;
+  let total = 0;
+  const list = Array.isArray(raw) ? raw : [];
+  for (const f of list) {
+    const kind = f?.kind === 'logo' ? 'logo' : 'photo';
+    const type = String(f?.type || '');
+    const data = String(f?.data || '');
+    const okType = FILE_RULES.types.includes(type) && (type !== 'image/svg+xml' || kind === 'logo');
+    const okData = data.length > 100 && data.length <= FILE_RULES.each && /^[A-Za-z0-9+/]+={0,2}$/.test(data);
+    if (!okType || !okData || out.length >= FILE_RULES.max || total + data.length > FILE_RULES.total || (kind === 'logo' && out.some((x) => x.kind === 'logo'))) {
+      dropped += 1;
+      continue;
+    }
+    const ext = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/svg+xml': 'svg' }[type];
+    const base = cleanText(f?.name, 60).replace(/\.[a-z0-9]+$/i, '').replace(/[^a-zA-Z0-9åäöÅÄÖ_-]+/g, '-') || 'bild';
+    out.push({ kind, type, data, name: `${kind === 'logo' ? 'logga' : `bild-${out.filter((x) => x.kind === 'photo').length + 1}`}-${base}.${ext}` });
+    total += data.length;
+  }
+  out.sort((a, b) => (a.kind === b.kind ? 0 : a.kind === 'logo' ? -1 : 1));
+  return { files: out, dropped };
+}
+
+async function handleFinish(request, env) {
+  const input = await readJson(request, FINISH_BODY);
   if (!input) return json({ ok: false, error: 'invalid_request' }, 400);
   const contact = readContact(input.contact);
   if (!contact.name || !EMAIL.test(contact.email)) return json({ ok: false, error: 'invalid_contact' }, 400);
   const brief = cleanBrief(input.brief);
   const issues = cleanIssues(input.issues);
   const left = missing(brief);
-  // Hela checklistan krävs, om inte kunden själv valt att skicka det som finns så här långt.
-  if (left.length && !(input.partial === true && coreDone(brief))) {
-    return json({ ok: false, error: 'incomplete', missing: left }, 400);
-  }
+  // Ett ofullständigt underlag nekas aldrig. Kunden kan ha avslutat ("jag orkar inte mer") eller nått taket
+  // för antal svar, och då är det värt mer att teamet får det som finns. Mejlet märks med vad som saknas.
+  // Tidigare gav det felet "incomplete", och kunden såg "Det gick inte att skicka underlaget".
+  if (left.length && !coreDone(brief)) console.warn('finish: ofullständigt underlag', JSON.stringify({ missing: left.length, partial: input.partial === true }));
   const pkg = packageFor(brief);
+  const choice = ['uf', 'bas', 'premium', 'osaker'].includes(input.choice) ? input.choice : '';
+  const { files, dropped } = readFiles(input.files);
+  // Sa kunden att loggan eller bilderna laddades upp, men filerna kom inte med (till exempel efter
+  // att sidan laddats om i en annan webbläsare)? Då behöver teamet be om dem.
+  const fileIssues = [];
+  if (/^laddade upp/i.test(brief.logga || '') && !files.some((f) => f.kind === 'logo')) fileIssues.push({ topic: 'logga', text: 'Kunden laddade upp en logga, men den kom inte med. Be om den.' });
+  if (/^laddade upp/i.test(brief.bilder || '') && !files.some((f) => f.kind === 'photo')) fileIssues.push({ topic: 'bilder', text: 'Kunden laddade upp bilder, men de kom inte med. Be om dem.' });
+  if (dropped) fileIssues.push({ topic: 'bilder', text: `${dropped} uppladdade filer kunde inte tas emot (fel format eller för stora).` });
+  const allIssues = cleanIssues([...issues, ...fileIssues]);
+  let spec;
+  try {
+    spec = await buildSpec(env, brief, { contact, choice, files, issues: allIssues });
+  } catch (error) {
+    console.error('finish: byggunderlaget misslyckades', String(error?.message || error).slice(0, 300));
+    spec = { fel: 'Byggunderlaget kunde inte skapas. Se intervjun i mejlet.' };
+  }
   const head = left.length ? `OBS: Intervjun är inte komplett (${left.length} punkter saknas).\n\n` : '';
-  const text = `${head}${briefToText(brief, issues, contact)}\n\nORDAGRANN CHATT\n${logToText(cleanLog(input.log))}`;
-  const parts = mailParts(text);
+  const attached = files.length ? `\n\nBIFOGADE FILER\n${files.map((f) => `- ${f.name}`).join('\n')}` : '';
+  const text = `${head}${briefToText(brief, allIssues, contact, choice)}${attached}\n\nORDAGRANN CHATT\n${logToText(cleanLog(input.log))}`;
+  // Byggunderlaget i JSON följer med som en fil, så att det går att ge direkt till hemsidebyggaren.
+  const specFile = { name: `byggunderlag-${slugify(brief.foretagsnamn || 'kund')}.json`, type: 'application/json', data: utf8Base64(JSON.stringify(spec, null, 2)) };
+  // Ett enda långt mejl. Kräver att Google-skriptet tar emot långa meddelanden
+  // (clean(input.message, 20000) i stället för 2000, se README). Bara extremt långa chattar delas i två.
+  const parts = mailParts(text, MAIL_CHARS, 2);
   let sent = 0;
   let error = '';
-  for (const message of parts) {
-    const result = await sendMail(env, {
+  for (const [i, message] of parts.entries()) {
+    const payload = {
       ...contact,
       company: brief.foretagsnamn || '',
-      package: PACKAGES[pkg.id].name,
+      package: PACKAGES[choice]?.name || (choice === 'osaker' ? 'Vet inte än' : PACKAGES[pkg.id].name),
       message,
-    });
+      // Filerna följer bara med det första mejlet.
+      attachments: i === 0 ? [specFile, ...files.map(({ name, type, data }) => ({ name, type, data }))] : [],
+    };
+    let result = await sendMail(env, payload);
+    // Ett nytt försök, och sedan ett utan bilagor: stora bilder är den vanligaste orsaken till att Google-skriptet säger nej.
+    if (!result.ok && result.error !== 'not_configured') result = await sendMail(env, payload);
+    if (!result.ok && result.error !== 'not_configured' && payload.attachments.length) {
+      console.warn('finish: skickar utan bilagor efter fel', result.error);
+      result = await sendMail(env, { ...payload, attachments: [specFile], message: `OBS: Bilagorna kunde inte skickas med (${files.length} filer). Be kunden mejla dem.\n\n${message}` });
+    }
     if (!result.ok) {
       error = result.error;
+      console.error('finish: mejlet kunde inte skickas', JSON.stringify({ error, part: i + 1, parts: parts.length, chars: message.length, files: files.length }));
       break;
     }
     sent += 1;
   }
   if (!sent) return json({ ok: false, error: error || 'send_failed' }, error === 'not_configured' ? 503 : 502);
-  return json({ ok: true, sent, parts: parts.length, package: pkg });
+  return json({ ok: true, sent, parts: parts.length, package: pkg, files: files.length });
+}
+
+// JSON-filer i mejlet behöver base64 av UTF-8 (å, ä, ö).
+function utf8Base64(text) {
+  const bytes = new TextEncoder().encode(text);
+  let bin = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(bin);
 }
 
 async function handleApi(request, env, url) {
   const path = url.pathname;
   if (path === '/api/health' && request.method === 'GET') {
-    return json({ ok: true, ai: Boolean(env.AI), mail: String(env.CONTACT_ENDPOINT || '').startsWith('https://') });
+    return json({ ok: true, ai: Boolean(env.AI), claude: Boolean(env.ANTHROPIC_API_KEY), groq: Boolean(env.GROQ_API_KEY), gemini: Boolean(env.GEMINI_API_KEY), egen: String(env.LOCAL_AI_URL || '').startsWith('https://'), mail: String(env.CONTACT_ENDPOINT || '').startsWith('https://') });
   }
   if (request.method !== 'POST') return json({ ok: false, error: 'method_not_allowed' }, 405);
   if (!sameOrigin(request)) return json({ ok: false, error: 'forbidden' }, 403);
 
-  if (path === '/api/contact' || path === '/api/interview/finish') {
+  if (path === '/api/contact' || path === '/api/interview/finish' || path === '/api/review') {
     if (await limited(request, env, 'mail')) return json({ ok: false, error: 'rate_limited' }, 429);
+    if (path === '/api/review') return handleReview(request, env, url);
     return path === '/api/contact' ? handleContact(request, env) : handleFinish(request, env);
+  }
+  if (path === '/api/interview/transcribe') {
+    if (await limited(request, env, 'interview')) return json({ ok: false, error: 'rate_limited' }, 429);
+    const body = await readJson(request, AUDIO_BODY);
+    if (!body) return json({ ok: false, error: 'invalid_request' }, 400);
+    const result = await transcribe(env, body);
+    return json(result, result.ok ? 200 : result.error === 'not_configured' ? 503 : 400);
   }
   if (path === '/api/interview/turn' || path === '/api/interview/draft') {
     if (await limited(request, env, 'interview')) return json({ ok: false, error: 'rate_limited' }, 429);
@@ -198,8 +307,20 @@ function robots(origin) {
   });
 }
 
+// robots.txt och sitemap.xml för en kunds egen underadress, till exempel reboard.nordvyuf.se.
+function subdomainRobots(origin) {
+  return new Response(`User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${origin}/sitemap.xml\n`, {
+    headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=3600' },
+  });
+}
+function subdomainSitemap(origin) {
+  return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${origin}/</loc></url>\n</urlset>\n`, {
+    headers: { 'content-type': 'application/xml; charset=utf-8', 'cache-control': 'public, max-age=3600' },
+  });
+}
+
 function sitemap(origin) {
-  const urls = ['/', '/intervju'].map((p) => `  <url><loc>${origin}${p}</loc></url>`).join('\n');
+  const urls = ['/', '/intervju', '/integritet'].map((p) => `  <url><loc>${origin}${p}</loc></url>`).join('\n');
   return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`, {
     headers: { 'content-type': 'application/xml; charset=utf-8', 'cache-control': 'public, max-age=3600' },
   });
@@ -219,17 +340,91 @@ async function handleAsset(request, env, url) {
   }
   if (isDemo || !response.body || response.status === 304) return secure(response, { csp: !isDemo });
   // HTML-filerna innehåller __ORIGIN__ där en fullständig adress behövs (delningsbild, canonical).
-  const html = (await response.text()).replaceAll('__ORIGIN__', siteOrigin(request, env));
+  // En kundsida med egen underadress som är live får sin underadress i canonical, og:url och delningsbilden.
+  let html = await response.text();
+  for (const [name, site] of Object.entries(SUBDOMAINS)) {
+    if (site.live) html = html.replaceAll(`__ORIGIN__/kund/${site.dir}/`, subdomainUrl(name));
+  }
+  html = html.replaceAll('__ORIGIN__', siteOrigin(request, env));
   const headers = new Headers(response.headers);
   headers.delete('content-length');
   headers.delete('etag');
   headers.set('Cache-Control', 'public, max-age=0, must-revalidate');
-  return secure(new Response(html, { status: response.status, headers }), { csp: true });
+  return secure(new Response(html, { status: response.status, headers }), { csp: true, mic: /^\/intervju(\.html)?\/?$/.test(url.pathname) });
+}
+
+// Korta adresser till kundsidor, till exempel nordvyuf.se/reboarduf. Sidan visas på den korta
+// adressen (adressfältet ändras inte), och dess filer hämtas som vanligt från /kund/<namn>/.
+export const SHORT_PATHS = {
+  reboarduf: '/kund/reboard/',
+};
+
+// Egna adresser för UF-kunder: <namn>.nordvyuf.se visar public/kund/<dir>/ (UF-paketet lovar ert-namn.nordvyuf.se).
+// Ny kund: lägg till en rad här och lägg till <namn>.nordvyuf.se som Custom domain på workern i Cloudflare
+// (Workers → nordvy → Settings → Domains & Routes).
+// live: false = underadressen fungerar, men canonical och de gamla adresserna är som förut.
+// live: true  = sätts först när underadressen fungerar. Då pekar canonical, og:url och delningsbilden på underadressen,
+//               och nordvyuf.se/kund/<dir>/ och den korta adressen skickas vidare dit med 301.
+export const SUBDOMAINS = {
+  reboard: { dir: 'reboard', live: true },
+};
+export const ROOT_DOMAIN = 'nordvyuf.se';
+const subdomainUrl = (name) => `https://${name}.${ROOT_DOMAIN}/`;
+
+// "reboard" för reboard.nordvyuf.se, null för nordvyuf.se, www.nordvyuf.se och alla andra värdar (som förhandsvisningar).
+function subdomainOf(hostname) {
+  const host = hostname.toLowerCase();
+  if (!host.endsWith(`.${ROOT_DOMAIN}`)) return null;
+  const name = host.slice(0, -(ROOT_DOMAIN.length + 1));
+  return name === 'www' ? null : name;
+}
+
+// Kundsidans egna sidadresser på nordvyuf.se (inte dess filer), som skickas vidare när underadressen är live.
+function livePageRedirect(url) {
+  if (url.hostname !== ROOT_DOMAIN) return null;
+  for (const [name, site] of Object.entries(SUBDOMAINS)) {
+    if (!site.live) continue;
+    const page = `/kund/${site.dir}`;
+    if ([page, `${page}/`, `${page}/index.html`].includes(url.pathname)) return Response.redirect(subdomainUrl(name) + url.search, 301);
+  }
+  return null;
 }
 
 export default {
   async fetch(request, env) {
-    const url = new URL(request.url);
+    let url = new URL(request.url);
+
+    // Kundens egen underadress, till exempel reboard.nordvyuf.se.
+    const sub = subdomainOf(url.hostname);
+    if (sub !== null) {
+      const site = SUBDOMAINS[sub];
+      // Okänd underadress: till Nordvys startsida i stället för en tom sida.
+      if (!site) return Response.redirect(`https://${ROOT_DOMAIN}/`, 302);
+      const origin = `https://${url.hostname}`;
+      if (url.pathname === '/robots.txt') return secure(subdomainRobots(origin));
+      if (url.pathname === '/sitemap.xml') return secure(subdomainSitemap(origin));
+      // En annan kunds sida hör inte hemma på den här adressen.
+      if (url.pathname.startsWith('/kund/') && !url.pathname.startsWith(`/kund/${site.dir}/`)) return Response.redirect(`${origin}/`, 302);
+      // Sidans filer ligger på /kund/<dir>/… och /assets/… och hämtas som vanligt. Allt annat, till exempel /
+      // och /dela.png, hämtas från kundens mapp, så att adressfältet visar underadressen.
+      if (!/^\/(assets|api|kund)\//.test(url.pathname)) {
+        url = new URL(`/kund/${site.dir}${url.pathname}${url.search}`, url);
+        request = new Request(url, request);
+      }
+    }
+
+    const short = SHORT_PATHS[url.pathname.replace(/^\/|\/$/g, '').toLowerCase()];
+    if (short && url.hostname !== 'www.nordvyuf.se' && sub === null) {
+      url = new URL(short + url.search, url);
+      request = new Request(url, request);
+    }
+    const moved = livePageRedirect(url);
+    if (moved) return moved;
+    // www.nordvyuf.se skickas vidare till nordvyuf.se, med samma sökväg.
+    if (url.hostname === 'www.nordvyuf.se') {
+      url.hostname = 'nordvyuf.se';
+      return Response.redirect(url.toString(), 301);
+    }
     try {
       if (url.pathname.startsWith('/api/')) return await handleApi(request, env, url);
       if (url.pathname === '/robots.txt') return secure(robots(siteOrigin(request, env)));

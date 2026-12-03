@@ -265,10 +265,142 @@ body.iv {
   width: 20px;
   height: 20px;
 }
+/* Mikrofonknappen. Under inspelning pulserar en ring, så att det syns att den lyssnar. */
+.iv-mic {
+  flex: none;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line-2);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--mut);
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s, background-color 0.2s;
+}
+.iv-mic[hidden] {
+  display: none;
+}
+.iv-mic:hover {
+  color: var(--ink);
+  border-color: var(--ice);
+}
+.iv-mic svg {
+  width: 20px;
+  height: 20px;
+}
+.iv-mic[aria-pressed="true"] {
+  background: #e5484d;
+  border-color: #e5484d;
+  color: #fff;
+}
+.iv-mic[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+  border: 2px solid #e5484d;
+  animation: mic-pulse 1.4s ease-out infinite;
+}
+.iv-mic.busy {
+  opacity: 0.55;
+  cursor: progress;
+}
+@keyframes mic-pulse {
+  from { transform: scale(0.9); opacity: 0.9; }
+  to { transform: scale(1.35); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .iv-mic[aria-pressed="true"]::after { animation: none; opacity: 0.6; }
+}
+
+/* Uppladdade bilder: i chatten under kundens svar och på sista steget. */
+.chip-upload {
+  border-style: dashed;
+  border-color: var(--ice);
+  color: var(--ice-2);
+}
+.thumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.5rem;
+}
+.thumbs figure {
+  position: relative;
+  margin: 0;
+  width: 64px;
+  height: 64px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--line-2);
+}
+.thumbs img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.thumb-x {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(7, 20, 40, 0.85);
+  color: #fff;
+  font-size: 0.95rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.msg.me .thumbs {
+  justify-content: flex-end;
+  flex-basis: 100%;
+}
+.files {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.8rem;
+  border: 1px dashed var(--line-2);
+  border-radius: 14px;
+}
+.files-title {
+  margin: 0;
+  color: var(--mut);
+  font-size: 0.9rem;
+}
+.files-add {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+/* Det som står på sidan, i sammanfattningen: kunden ska kolla det extra noga. */
+.onpage {
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.8rem 0.9rem;
+  border-radius: 12px;
+  background: rgba(91, 192, 235, 0.08);
+  border: 1px solid rgba(91, 192, 235, 0.35);
+}
+.onpage h3 {
+  margin: 0;
+  font-size: 0.95rem;
+}
+.onpage p {
+  margin: 0;
+  color: var(--mut);
+  font-size: 0.85rem;
+}
 .iv-hint {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
-  gap: 1rem;
+  gap: 0.3rem 1rem;
   min-height: 1.4rem;
   color: var(--dim);
   font-size: 0.82rem;
@@ -293,6 +425,33 @@ body.iv {
 }
 .iv-hint button[hidden] {
   display: none;
+}
+.iv-hint button {
+  white-space: nowrap;
+}
+/* Medan assistenten tänker går det inte att skriva, och det syns. */
+.iv-composer[aria-busy="true"] {
+  opacity: 0.55;
+  pointer-events: none;
+}
+/* Kontaktkortets felrad har plats från början, så att fälten inte flyttar sig när felet visas. */
+.card form .err {
+  min-height: 1.3em;
+}
+.consent.need {
+  outline: 2px solid var(--danger);
+  outline-offset: 6px;
+  border-radius: 8px;
+}
+/* "Ändra förra svaret" och "Skicka det jag har" står tillsammans till höger. */
+.iv-hint #undo {
+  margin-left: auto;
+}
+.iv-hint #undo + #early {
+  margin-left: 0;
+}
+.iv-hint #hint {
+  flex: 1 1 auto;
 }
 .iv-legal {
   padding: 0 clamp(1.2rem, 3vw, 2rem) 0.8rem;
@@ -716,4 +875,97 @@ body.iv {
   .msg p {
     font-size: 1rem;
   }
+}
+
+/* Paketvalet efter intervjun: kunden väljer själv, vi rekommenderar ett. */
+.card.pkgs h2 {
+  margin-bottom: 0.4rem;
+  font-size: clamp(1.6rem, 3vw, 2rem);
+}
+.pkg-list {
+  display: grid;
+  gap: 0.6rem;
+  margin: 1.1rem 0 1.3rem;
+}
+.pkg-opt {
+  display: grid;
+  grid-template-columns: 1.15rem 1fr;
+  gap: 0.85rem;
+  align-items: start;
+  width: 100%;
+  padding: 0.95rem 1.05rem;
+  border: 1px solid var(--line-2);
+  border-radius: 12px;
+  background: var(--glass);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.25s var(--ease), background 0.25s var(--ease), transform 0.25s var(--ease);
+}
+.pkg-opt:hover {
+  border-color: rgba(165, 225, 250, 0.45);
+}
+.pkg-opt:active {
+  transform: scale(0.99);
+}
+.pkg-opt:focus-visible {
+  outline: 2px solid var(--ice);
+  outline-offset: 3px;
+}
+.pkg-opt[aria-checked="true"] {
+  border-color: var(--ice);
+  background: rgba(91, 192, 235, 0.1);
+}
+.pkg-dot {
+  /* <i> är inline: utan display: block blev en oförkryssad prick ett "-" (test november). */
+  display: block;
+  box-sizing: border-box;
+  width: 1.15rem;
+  height: 1.15rem;
+  margin-top: 0.15rem;
+  border: 1.5px solid var(--line-2);
+  border-radius: 50%;
+  transition: border 0.25s var(--ease), box-shadow 0.25s var(--ease);
+}
+.pkg-opt[aria-checked="true"] .pkg-dot {
+  border: 5px solid var(--ice);
+  box-shadow: 0 0 0 3px rgba(91, 192, 235, 0.18);
+}
+.pkg-text {
+  display: grid;
+  gap: 0.3rem;
+}
+.pkg-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.2rem 1rem;
+}
+.pkg-top b {
+  font-family: var(--serif);
+  font-size: 1.2rem;
+  font-weight: 500;
+}
+.pkg-price {
+  color: var(--mut);
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+.pkg-fit,
+.pkg-why {
+  color: var(--mut);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+.pkg-why {
+  color: var(--ice-2);
+}
+.card.pkgs .textlink {
+  display: inline-block;
+  margin-top: 0.9rem;
+}
+.iv-stage .pb {
+  margin-top: 0.4rem;
 }

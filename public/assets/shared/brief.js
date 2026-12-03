@@ -21,36 +21,275 @@ export const INDUSTRIES = {
 };
 
 // nivå 1 = obligatorisk, 2 = ska frågas (svar eller "saknas"), 0 = fylls i av appen.
-// Ordningen är den vi frågar i: de sex första räcker för ett första utkast.
+// Ordningen är den vi frågar i. Vilka fält som frågas beror på typen av företag (se PLAN nedan).
+// pick: svarsknapparna är själva valen, så frågan måste alltid vara checklistans (inte AI:ns ord).
 export const FIELDS = [
-  { key: 'foretagsnamn', label: 'Företagsnamn', level: 1, about: 'Namn, och tagline om de har en.', question: 'Vad heter ditt företag?' },
+  { key: 'foretagsnamn', label: 'Företagsnamn', level: 1, about: 'Företagets namn.', question: 'Vad heter ditt företag?' },
+  { key: 'foretagstyp', label: 'Typ av företag', level: 1, about: 'Vilken sorts företag det är. Styr vilka frågor som ställs.', question: 'Vilket av de här passar bäst in på er?', chips: ['UF-företag', 'Butik, café eller salong', 'Hantverk eller tjänster hos kunden', 'Säljer på nätet', 'Säljer till andra företag', 'Annat'], pick: true },
   { key: 'bransch', label: 'Bransch', level: 1, about: 'Vad de gör, i en mening.', question: 'Vad gör ni? Beskriv det gärna i en mening.' },
   { key: 'ort_omrade', label: 'Ort / område', level: 1, about: 'Var de verkar och var de vill synas.', question: 'Var finns ni, och i vilket område vill ni synas?' },
   { key: 'tjanster_produkter', label: 'Tjänster / produkter', level: 1, about: 'Lista VARJE tjänst eller produkt separat: namn och kort beskrivning. Pris bara om kunden själv anger det.', question: 'Vilka tjänster eller produkter erbjuder ni? Skriv dem som en lista.' },
-  { key: 'mal_med_sidan', label: 'Mål med sidan', level: 1, about: 'Boka tid, beställa, ringa, visa arbeten eller bara visa information.', question: 'Vad är det viktigaste en besökare ska kunna göra på sidan?', chips: ['Boka tid', 'Beställa eller köpa', 'Ringa eller mejla', 'Se våra arbeten', 'Hitta information'], multi: true },
+  { key: 'priser', label: 'Priser', level: 2, about: 'Priser som ska synas på sidan, exakt som kunden anger. Eller att de inte vill visa priser.', question: 'Vad kostar det? Skriv de priser som ska synas, eller säg att ni inte vill visa priser.', chips: ['Vi visar inga priser'] },
+  // Det här fick vi fråga ReBoard UF om i efterhand (mått, virke, skötsel). Bara för den som säljer produkter.
+  { key: 'produktdetaljer', label: 'Om produkterna', level: 2, about: 'Det köparen vill veta om produkterna: storlek eller mått, vad de är gjorda av, vad de passar till och skötsel.', question: 'Berätta lite mer om produkterna: storlek eller mått, vad de är gjorda av, och om något är bra att veta, till exempel skötsel.' },
+  { key: 'mal_med_sidan', label: 'Mål med sidan', level: 1, about: 'Boka tid, beställa, ringa, visa arbeten eller bara visa information.', question: 'Vad är det viktigaste en besökare ska kunna göra på sidan?', chips: ['Boka tid', 'Beställa eller köpa', 'Ringa eller mejla', 'Se våra arbeten', 'Hitta information'], multi: true, pick: true },
   { key: 'stil', label: 'Stil', level: 1, about: 'Känsla, färger och gärna sidor de gillar.', question: 'Vilken känsla ska sidan ha? Nämn gärna färger eller en sida du gillar.', chips: ['Varm och personlig', 'Ren och modern', 'Exklusiv', 'Lekfull', 'Naturnära'] },
   { key: 'varfor_valja_oss', label: 'Varför välja er', level: 2, about: 'Vad som gör dem bättre eller annorlunda, med kundens egna ord.', question: 'Varför väljer kunder just er?' },
   { key: 'erfarenhet', label: 'Erfarenhet', level: 2, about: 'Hur länge de funnits eller hållit på.', question: 'Hur länge har ni funnits eller hållit på?' },
+  { key: 'om_oss', label: 'Vilka ni är', level: 2, about: 'Vilka som driver företaget och vem som gör vad. Förnamn räcker.', question: 'Vilka är ni som driver företaget, och vem gör vad? Förnamn räcker.' },
   { key: 'malgrupp', label: 'Målgrupp', level: 2, about: 'Vilka kunderna är, t.ex. privatpersoner eller företag, ålder, närområde.', question: 'Vilka är era kunder? Till exempel privatpersoner eller företag.' },
-  { key: 'funktioner', label: 'Funktioner', level: 1, about: 'Bokning, kontaktformulär, karta, webshop.', question: 'Vad ska gå att göra på sidan? Välj det som passar.', chips: ['Bokning', 'Beställning', 'Webshop', 'Betalning med Swish', 'Kontaktformulär', 'Karta'], multi: true },
+  { key: 'befintlig_sida', label: 'Hemsida i dag', level: 2, about: 'Adressen till en hemsida de redan har, eller att de inte har någon.', question: 'Har ni en hemsida i dag? Skriv adressen i så fall.', chips: ['Nej, ingen hemsida'] },
+  { key: 'sprak', label: 'Språk', level: 2, about: 'Svenska, engelska eller båda.', question: 'Ska sidan vara på svenska, engelska eller båda?', chips: ['Svenska', 'Engelska', 'Båda'], pick: true },
+  { key: 'funktioner', label: 'Funktioner', level: 1, about: 'Bokning, kontaktformulär, karta, webshop.', question: 'Vad ska gå att göra på sidan? Välj det som passar.', chips: ['Bokning', 'Beställning', 'Webshop', 'Betalning med Swish', 'Kontaktformulär', 'Karta'], multi: true, pick: true },
+  { key: 'bestallning', label: 'Beställning och betalning', level: 2, about: 'Hur kunderna beställer och betalar.', question: 'Hur vill ni att kunderna beställer och betalar?', chips: ['Swish', 'Kort', 'Faktura', 'Kontant', 'Vet inte än'], multi: true, pick: true },
+  { key: 'leverans', label: 'Leverans', level: 2, about: 'Hur köparen får varan: var man hämtar, eller att den skickas och vad frakten kostar, och hur snart den är klar.', question: 'Hur får kunden varan? Till exempel att man hämtar den, eller att ni skickar och vad frakten kostar.', chips: ['Kunden hämtar', 'Vi skickar', 'Båda delarna'] },
+  // Numret skickas aldrig till AI:n (fältet är "enkelt" i interview.js och siffror döljs).
+  { key: 'swish', label: 'Swish-nummer', level: 2, about: 'Företagets Swish-nummer, som kunderna betalar till på sidan.', question: 'Vilket Swish-nummer ska kunderna betala till? Det ska vara företagets nummer, inte någons privata.', chips: ['Vi har inget än'] },
   { key: 'kontakt', label: 'Kontakt', level: 1, about: 'Telefon, mejl och adress.', question: 'Vilka kontaktuppgifter ska stå på sidan? Telefon, mejl och adress.' },
   { key: 'oppettider', label: 'Öppettider', level: 2, about: 'Exakt som kunden anger. "saknas" om de inte har fasta tider.', question: 'Har ni öppettider? Säljer ni bara online räcker det att säga det.', chips: ['Vi har inga fasta tider', 'Vi säljer bara online'] },
   { key: 'sociala_lankar', label: 'Sociala länkar', level: 1, about: 'Instagram, Facebook, LinkedIn med mera.', question: 'Har ni Instagram, Facebook eller andra sociala medier? Skriv gärna namnen eller länkarna.', chips: ['Vi har inga'] },
-  { key: 'logga', label: 'Logga', level: 2, about: 'Har de en logga? Den mejlas till Nordvy efter intervjun.', question: 'Har ni en logga?', chips: ['Ja, jag mejlar den', 'Nej, ingen logga'] },
+  // "Ladda upp …" öppnar filväljaren i intervjun (se UPLOAD_CHIPS). Filerna följer med mejlet till Nordvy.
+  { key: 'logga', label: 'Logga', level: 2, about: 'Har de en logga? Den laddas upp i intervjun med en knapp.', question: 'Har ni en logga?', chips: ['Ladda upp loggan', 'Nej, ingen logga', 'Jag mejlar den senare'] },
   { key: 'logga_status', label: 'Logga: status', level: 0, about: 'ej verifierad eller saknas.' },
-  { key: 'bilder', label: 'Bilder', level: 2, about: 'Bilder på lokal, produkter, personal eller arbeten. De mejlas till Nordvy efter intervjun.', question: 'Har ni bilder på lokalen, produkterna eller era arbeten?', chips: ['Ja, jag mejlar bilder', 'Inte än'] },
+  { key: 'bilder', label: 'Bilder', level: 2, about: 'Bilder på lokal, produkter, personal eller arbeten. De laddas upp i intervjun med en knapp.', question: 'Har ni bilder på lokalen, produkterna eller era arbeten?', chips: ['Ladda upp bilder', 'Inte än', 'Jag mejlar dem senare'] },
   { key: 'egna_texter', label: 'Egna texter', level: 2, about: 'Texter de redan har, t.ex. om oss eller tjänstebeskrivningar.', question: 'Har ni texter som redan är skrivna, till exempel en presentation av företaget?', chips: ['Ja, det har vi', 'Nej'] },
-  { key: 'omdomen', label: 'Omdömen', level: 2, about: 'Bara riktiga omdömen som de har tillstånd att visa.', question: 'Har ni omdömen från riktiga kunder som ni får visa?', chips: ['Ja, det har vi', 'Nej, inga än'] },
+  { key: 'omdomen', label: 'Omdömen', level: 2, about: 'Bara riktiga omdömen som de har tillstånd att visa, med texten och förnamnet på den som skrev.', question: 'Har ni omdömen från riktiga kunder som ni får visa?', chips: ['Ja, det har vi', 'Nej, inga än'] },
   { key: 'doman_onskemal', label: 'Domän', level: 1, about: 'Önskat sidnamn eller webbadress.', question: 'Vilken webbadress skulle ni vilja ha? Till exempel dittforetag.se.', chips: ['Vet inte än'] },
-  { key: 'undvik', label: 'Undvik', level: 2, about: 'Något de inte vill ha på sidan.', question: 'Finns det något ni inte vill ha på sidan?', chips: ['Nej, inget särskilt'] },
+  { key: 'undvik', label: 'Övriga önskemål', level: 2, about: 'Allt annat kunden vill ha med (färger, känsla, flera sidor, animationer) och det de inte vill ha.', question: 'Är det något mer ni vill ha med på sidan, eller något ni inte vill ha?', chips: ['Nej, inget mer'] },
   { key: 'referens_ok', label: 'Referens', level: 1, about: 'Får Nordvy visa sidan som exempel? Ja eller nej.', question: 'Får Nordvy visa er färdiga sida som exempel för andra kunder?', chips: ['Ja', 'Nej'] },
 ];
 
 export const FIELD = Object.fromEntries(FIELDS.map((f) => [f.key, f]));
 export const KEYS = FIELDS.map((f) => f.key);
+// Alla fält som någon typ av företag får frågor om. Vilka som frågas just nu ger plan(brief).
 export const NEED = FIELDS.filter((f) => f.level > 0).map((f) => f.key);
 // Räcker för ett första utkast av sidan.
 export const CORE = ['foretagsnamn', 'bransch', 'ort_omrade', 'tjanster_produkter', 'mal_med_sidan', 'stil'];
+
+/* -------------------------------------------------- typer av företag */
+
+// Typen styr vilka frågor som ställs, hur de formuleras och vad som krävs innan intervjun är klar.
+// "hint" går till AI:n, så att frågorna passar den som svarar.
+export const PROFILES = {
+  uf: {
+    label: 'UF-företag',
+    hint: 'Gymnasieelever som driver ett UF-företag under ett läsår. Ställ korta, enkla frågor och ge gärna ett exempel i frågan. Inga facktermer. Fråga inte om domäner, funktioner, öppettider eller hur länge de funnits.',
+  },
+  lokal: {
+    label: 'Butik, café eller salong',
+    hint: 'Har en lokal som kunderna besöker. Adress, öppettider, priser och hur man bokar eller beställer är det viktigaste på sidan.',
+  },
+  hantverk: {
+    label: 'Hantverk eller tjänster hos kunden',
+    hint: 'Jobbar hemma hos kunden eller på plats. Vilka orter de tar jobb i, vilka tjänster, offert och bilder på tidigare jobb är det viktigaste.',
+  },
+  webshop: {
+    label: 'Säljer på nätet',
+    hint: 'Säljer produkter online utan lokal. Produkter, priser, betalning och leverans är det viktigaste.',
+  },
+  b2b: {
+    label: 'Säljer till andra företag',
+    hint: 'Kunderna är företag eller organisationer. Vad besökaren ska göra (boka demo, begära offert), språk och en befintlig hemsida är det viktigaste.',
+  },
+  tjanst: { label: 'Annat', hint: '' },
+};
+
+// Fält som en typ av företag inte får frågor om.
+const SKIP = {
+  uf: ['erfarenhet', 'befintlig_sida', 'sprak', 'funktioner', 'oppettider', 'egna_texter', 'doman_onskemal'],
+  lokal: ['sprak', 'bestallning', 'malgrupp'],
+  hantverk: ['sprak', 'bestallning'],
+  webshop: ['sprak', 'oppettider'],
+  b2b: ['oppettider', 'bestallning', 'priser'],
+  tjanst: ['sprak', 'bestallning'],
+};
+
+// Fält som bara frågas när de behövs. Produktfrågorna gäller den som säljer varor, och
+// Swish-numret bara den som vill ta betalt med Swish.
+const SELLS_GOODS = (b) => ['uf', 'webshop'].includes(profileOf(b));
+const ONLY_IF = {
+  produktdetaljer: SELLS_GOODS,
+  leverans: SELLS_GOODS,
+  swish: (b) => /swish/i.test(`${b.bestallning || ''} ${b.funktioner || ''}`) && !isNegative(b.bestallning),
+};
+
+// Svarsknappar som öppnar filväljaren i stället för att skickas som svar.
+export const UPLOAD_CHIPS = { 'Ladda upp loggan': 'logo', 'Ladda upp bilder': 'photo' };
+
+// Frågor och svarsknappar som skiljer sig per typ. Allt annat är checklistans.
+const VIEW = {
+  om_oss: {
+    uf: { question: 'Vilka är ni i UF-företaget, och vem gör vad? Förnamn räcker.' },
+  },
+  bransch: {
+    // fixed: frågan ställs exakt så här. Exemplet hjälper gymnasieelever, och AI:n kortade bort det.
+    uf: { question: 'Vad säljer eller gör ni? En mening räcker, till exempel "Vi gör doftljus av gamla glasburkar".', fixed: true },
+  },
+  ort_omrade: {
+    uf: { question: 'I vilken stad finns ni?' },
+    hantverk: { question: 'I vilka orter eller områden tar ni jobb?' },
+    webshop: { question: 'Var finns ni, och skickar ni till hela Sverige?' },
+    b2b: { question: 'Var finns ni, och i vilka länder har ni kunder?' },
+  },
+  tjanster_produkter: {
+    uf: { question: 'Vilka produkter säljer ni? Skriv dem som en lista.' },
+    webshop: { question: 'Vilka produkter säljer ni? Skriv dem som en lista.' },
+    lokal: { question: 'Vilka tjänster eller varor ska synas på sidan? Skriv dem som en lista.' },
+  },
+  priser: {
+    uf: { question: 'Vad kostar produkterna? Till exempel "Doftljus 149 kr".', fixed: true },
+    webshop: { question: 'Vad kostar produkterna? Skriv priset efter varje produkt.' },
+    hantverk: { question: 'Vill ni visa priser, till exempel timpris, eller ska kunderna begära offert?', chips: ['Kunderna begär offert'] },
+  },
+  mal_med_sidan: {
+    uf: { question: 'Vad vill ni helst att folk gör när de kommer in på sidan?', chips: ['Beställa något', 'Hitta vår Instagram', 'Se vad vi gör', 'Kontakta oss'] },
+    hantverk: { chips: ['Begära offert', 'Ringa eller mejla', 'Se våra arbeten', 'Boka tid'] },
+    webshop: { chips: ['Köpa direkt på sidan', 'Se sortimentet', 'Kontakta oss'] },
+    b2b: { chips: ['Boka en demo', 'Begära offert', 'Kontakta oss', 'Läsa om produkterna'] },
+  },
+  varfor_valja_oss: {
+    uf: { question: 'Vad är det bästa med er produkt?' },
+  },
+  malgrupp: {
+    uf: { question: 'Vilka tror ni köper mest av er?', chips: ['Elever och lärare', 'Familj och vänner', 'Alla i stan'], multi: true },
+  },
+  funktioner: {
+    lokal: { chips: ['Bokning', 'Meny eller prislista', 'Karta', 'Kontaktformulär', 'Betalning med Swish'] },
+    hantverk: { chips: ['Offertformulär', 'Bilder på jobb', 'Kontaktformulär', 'Bokning'] },
+    webshop: { chips: ['Webshop', 'Betalning med Swish', 'Kontaktformulär'] },
+    b2b: { chips: ['Boka demo', 'Offertformulär', 'Kontaktformulär', 'Nyhetsbrev'] },
+  },
+  bestallning: {
+    uf: { chips: ['Swish', 'Kontant', 'Via Instagram', 'Vet inte än'] },
+    webshop: { question: 'Hur ska kunderna betala, och hur får de varorna?', chips: ['Kort', 'Swish', 'Faktura', 'Hemleverans', 'Hämta själv'] },
+  },
+  kontakt: {
+    uf: { question: 'Vilken mejl eller vilket nummer ska kunderna kontakta er på?' },
+    lokal: { question: 'Vilken adress, telefon och mejl ska stå på sidan?' },
+  },
+  sociala_lankar: {
+    uf: { question: 'Vad heter ert konto på Instagram? Har ni TikTok också?' },
+  },
+  bilder: {
+    uf: { question: 'Har ni bilder på produkterna? Bra mobilbilder räcker.' },
+    hantverk: { question: 'Har ni bilder på jobb ni har gjort?' },
+    b2b: { question: 'Har ni bilder, skärmbilder eller filmer som visar produkterna?' },
+  },
+  oppettider: {
+    lokal: { question: 'Vilka öppettider har ni? Till exempel "tis–fre 10–18, lör 10–14".', chips: ['Bara tidsbokning'] },
+  },
+};
+
+// Företaget verkar utanför Sverige. Då frågas det om språk även om typen annars inte gör det.
+export const INTERNATIONAL = /(hela världen|världen över|internationell|globalt|global\b|europa|norden|utomlands|worldwide|international)/i;
+
+// Vilken typ av företag det är: först kundens eget val, sedan det de berättat.
+export function profileOf(brief) {
+  const b = brief || {};
+  const t = lower(b.foretagstyp);
+  if (t && !isSaknas(t)) {
+    if (/(^|[^a-zåäö])uf([^a-zåäö]|$)|ung företagsamhet/.test(t)) return 'uf';
+    if (/andra företag|b2b|organisation|förening|klubb/.test(t)) return 'b2b';
+    if (/nätet|online|webshop|webbshop|e-handel/.test(t)) return 'webshop';
+    if (/hantverk|hos kunden|bygg|städ|flytt/.test(t)) return 'hantverk';
+    if (/butik|café|kafé|cafe|kafe|fik(?![a-zåäö])|bageri|kondit|salong|frisör|restaurang|pizzeria|lokal|klinik|gym/.test(t)) return 'lokal';
+  }
+  if (isUF(b)) return 'uf';
+  if (!hasAnswer(b, 'bransch')) return 'tjanst';
+  if (isB2B(b)) return 'b2b';
+  const industry = detectIndustry(`${b.bransch} ${hasAnswer(b, 'tjanster_produkter') ? b.tjanster_produkter : ''}`);
+  if (industry === 'hantverk') return 'hantverk';
+  if (industry === 'butik' && sellsOnlineOnly(b)) return 'webshop';
+  if (['frisor', 'cafe', 'halsa', 'butik'].includes(industry)) return 'lokal';
+  return 'tjanst';
+}
+
+// Fälten som ska frågas för just det här företaget, i ordning.
+export function plan(brief) {
+  const b = brief || {};
+  const profile = profileOf(b);
+  const skip = new Set(SKIP[profile] || []);
+  if (INTERNATIONAL.test(String(b.ort_omrade || ''))) skip.delete('sprak');
+  // Står "UF" redan i namnet behövs ingen fråga om typen.
+  if (!hasValue(b, 'foretagstyp') && isUF(b)) skip.add('foretagstyp');
+  return NEED.filter((k) => (!skip.has(k) && (!ONLY_IF[k] || ONLY_IF[k](b))) || hasValue(b, k));
+}
+
+/* ------------------------------------- faser, reservfrågor och slut */
+
+// Förloppet visas som fyra delar i stället för "0 av 23 punkter", som kändes som ett formulär.
+export const PHASES = [
+  { label: 'Om företaget', keys: ['foretagsnamn', 'foretagstyp', 'bransch', 'ort_omrade', 'tjanster_produkter', 'priser', 'produktdetaljer'] },
+  { label: 'Hur sidan ska bli', keys: ['mal_med_sidan', 'stil', 'varfor_valja_oss', 'erfarenhet', 'om_oss', 'malgrupp', 'befintlig_sida', 'sprak', 'funktioner', 'bestallning', 'leverans', 'swish'] },
+  { label: 'Kontakt', keys: ['kontakt', 'oppettider', 'sociala_lankar'] },
+  { label: 'Bilder och sista frågorna', keys: ['logga', 'bilder', 'egna_texter', 'omdomen', 'doman_onskemal', 'undvik', 'referens_ok'] },
+];
+
+// Var i intervjun kunden är: delen med den första frågan som återstår, och hur stor andel som är klar.
+export function progressOf(brief) {
+  const asks = plan(brief);
+  const left = missing(brief);
+  const next = left[0];
+  const at = next ? Math.max(0, PHASES.findIndex((p) => p.keys.includes(next))) : PHASES.length - 1;
+  return { part: at + 1, parts: PHASES.length, label: PHASES[at].label, share: asks.length ? (asks.length - left.length) / asks.length : 0 };
+}
+
+// Svar som betyder "jag vet inte" (inte "nej, vi har inget").
+// Engelska och "du bestämmer" räknas också: "idk man, whatever you think is best" sparades annars ordagrant som priser.
+const UNSURE = /(vet (inte|ej)|ingen aning|osäker|kommer inte på|har inte bestämt|inte bestämt|svår(t)? fråga|förstår inte|vad menas|hmm+|\?\s*$|(?<![a-zåäö])idk(?![a-zåäö])|i don'?t know|dunno|no idea|not sure|whatever|(du|ni) (får |kan )?bestämm|gör som (du|ni) (vill|tycker)|spelar ingen roll|vad som helst)/i;
+export const isUnsure = (text) => UNSURE.test(String(text || '').trim());
+
+// En enklare fråga när kunden inte vet. Ställs en gång, så att intervjun ändå får något att bygga på.
+const ALT = {
+  bransch: 'Om en kompis frågar vad ni håller på med, vad svarar ni då?',
+  ort_omrade: 'Var bor de flesta av era kunder, ungefär?',
+  tjanster_produkter: 'Vad är det kunderna köper eller bokar oftast hos er?',
+  priser: 'Ungefär vad kostar det billigaste ni säljer? En ungefärlig siffra räcker.',
+  mal_med_sidan: 'Hur gör kunderna i dag när de vill köpa av er? Ringer de, skriver på Instagram eller kommer förbi?',
+  stil: 'Vilka färger har ni i loggan, på skylten eller på Instagram?',
+  varfor_valja_oss: 'Vad brukar kunderna säga att de gillar hos er?',
+  erfarenhet: 'Vilket år började ni ungefär?',
+  malgrupp: 'Vem var er senaste kund, ungefär? Till exempel en student, en familj eller ett företag.',
+};
+export const altQuestion = (key) => ALT[key] || '';
+
+// Knappar på en följdfråga om samma fält. Fältets vanliga knappar passar inte där: på färgfrågan
+// efter stilen låg stilknapparna kvar, och kunden tryckte "Varm och personlig" i stället för en färg
+// (ReBoard UF 23 november). Fält som inte står här får inga knappar på följdfrågan.
+const REPEAT_CHIPS = {
+  stil: ['Beige och brunt', 'Grönt', 'Blått', 'Svart och vitt', 'Samma färger som loggan'],
+};
+export const repeatChips = (key) => REPEAT_CHIPS[key] || null;
+
+// Kunden vill sluta. Då avslutas intervjun direkt med det som finns, och teamet tar resten.
+const STOP = /^(jag )?(vill (sluta|avsluta|inte svara på fler)|orkar inte( mer)?|kan vi (sluta|avsluta)|inga fler frågor|det räcker( nu)?|skicka det (jag|vi) har)(?![a-zåäö])|^(sluta|avsluta|klar nu)[\s.!]*$/i;
+export const wantsToStop = (text) => STOP.test(String(text || '').trim());
+
+// Hur många svar intervjun tar emot innan den avslutas, även om allt inte är besvarat.
+// Varje fält får högst en följdfråga, så en normal intervju är 17–30 svar.
+export const MAX_ANSWERS = 36;
+
+// Frågan och svarsknapparna för ett fält, anpassade efter typen av företag.
+export function questionFor(key, brief) {
+  const f = FIELD[key];
+  if (!f) return null;
+  const own = VIEW[key]?.[profileOf(brief)] || {};
+  let chips = own.chips || f.chips || null;
+  // "Bara tidsbokning" passar en salong, inte ett café (test november). Knapparna följer branschen.
+  if (key === 'oppettider' && chips) {
+    const industry = detectIndustry(`${brief?.bransch || ''} ${brief?.tjanster_produkter || ''}`);
+    if (!['frisor', 'halsa'].includes(industry)) chips = chips.filter((c) => c !== 'Bara tidsbokning');
+    if (!chips.length) chips = ['Vi har inga fasta tider'];
+  }
+  return {
+    key,
+    question: own.question || f.question,
+    chips,
+    multi: own.multi ?? f.multi ?? false,
+    pick: f.pick || false,
+    fixed: Boolean(own.fixed),
+  };
+}
 export const TOPICS = ['bilder', 'logga', 'kontakt', 'innehall', 'funktioner', 'annat'];
 export const LIMITS = { value: 600, message: 800, log: 60 };
 export const MAIL_TO = 'Nordvyuf@gmail.com';
@@ -95,11 +334,11 @@ const hasStem = (text, stems) => stems.some((s) => text.includes(s));
 export const isSaknas = (v) => /^saknas\b/i.test(String(v || '').trim());
 export const hasValue = (brief, key) => Boolean(String(brief?.[key] || '').trim());
 export const hasAnswer = (brief, key) => hasValue(brief, key) && !isSaknas(brief[key]);
-export const missing = (brief) => NEED.filter((k) => !hasValue(brief, k));
+export const missing = (brief) => plan(brief).filter((k) => !hasValue(brief, k));
 export const coreDone = (brief) => CORE.every((k) => hasValue(brief, k));
 
 // Svar som betyder "nej / har inget / vet inte".
-const NEGATIVE = /^(nej|nä|nix|nope|inga|inget|ingen|ingenting|inte än|vi har inga|vi har inget|har inga|har inget|har ingen|vet inte|vet ej|saknas|finns inte|finns inga|-+)(?![a-zåäö])/i;
+const NEGATIVE = /^(nej|nä|nix|nope|inga|inget|ingen|ingenting|inte än|vi har inga|vi har inget|har inga|har inget|har ingen|vet inte|vet ej|det vet jag inte|ingen aning|ingen koll|hellre inte|helst inte|inte direkt|saknas|finns inte|finns inga|-+)(?![a-zåäö])/i;
 export const isNegative = (text) => NEGATIVE.test(String(text || '').trim());
 
 // Tar emot vad som helst från webbläsaren och ger tillbaka en säker, begränsad brief.
@@ -168,12 +407,15 @@ const NOT_A_CITY = new Set(['Sverige', 'Hela', 'Vi', 'Vår', 'Vårt', 'Våra', '
 
 // Plockar ut orten ur svaret om var företaget finns, t.ex. "Vi finns i Malmö" -> "Malmö".
 export function detectCity(text) {
-  const t = String(text || '').trim();
+  const t = String(text || '').replace(/\b(sverige|sweden)\b/gi, ' ').replace(/\s+/g, ' ').trim();
   if (!t || isSaknas(t)) return '';
   const words = t.split(/[\s,.;:/()]+/).filter(Boolean);
   if (words.length <= 2 && t.length <= 26 && /^[A-Za-zÅÄÖåäöé -]+$/.test(t)) {
     return words.map((w) => capitalize(lower(w))).join(' ');
   }
+  // "Lund, på Bangatan nära stationen": orten står först, gatan efter.
+  const lead = t.match(/^([A-ZÅÄÖ][a-zåäöé]{2,})\s*,/);
+  if (lead && !NOT_A_CITY.has(lead[1])) return lead[1];
   const after = t.match(/(?:^|[\s,(])(?:i|på|utanför|nära|runt|från)\s+([A-ZÅÄÖ][a-zåäöé]+(?:[ -][A-ZÅÄÖ][a-zåäöé]+)?)/);
   if (after && !NOT_A_CITY.has(after[1].split(/[ -]/)[0])) return after[1];
   const cap = words.find((w, i) => /^[A-ZÅÄÖ][a-zåäöé]{2,}$/.test(w) && !NOT_A_CITY.has(w));
@@ -181,13 +423,65 @@ export function detectCity(text) {
 }
 
 export function detectVibe(text) {
-  const t = lower(text);
+  // "Mörkgrönt" är en färg, inte en mörk och exklusiv stil (Kaffebaren Flora, test 24 november).
+  const t = lower(text).replace(/mörk(?=\s*-?\s*(grön|blå|brun|röd|lila|grå|rosa|gul|orange))/g, '');
+  if (hasStem(t, ['energi', 'sportig', 'kraftfull', 'peppig'])) return 'modern';
   if (hasStem(t, ['exklusiv', 'lyx', 'premium', 'elegant', 'mörk', 'svart', 'guld'])) return 'exklusiv';
   if (hasStem(t, ['lekfull', 'färgglad', 'rolig', 'glad', 'busig', 'rosa', 'gul'])) return 'lekfull';
   if (hasStem(t, ['natur', 'grön', 'ekolog', 'jordnära', 'lugn', 'hållbar'])) return 'natur';
   if (hasStem(t, ['modern', 'stilren', 'minimal', 'enkel', 'proffsig', 'professionell', 'tydlig', 'ren och', 'blå', 'vit'])) return 'modern';
   if (hasStem(t, ['varm', 'personlig', 'hemtrev', 'mysig', 'familj', 'välkomn', 'beige', 'brun'])) return 'varm';
   return '';
+}
+
+// Färger som kunden själv nämner i svaret om stil. Den första färgen som inte är neutral blir accent.
+const COLORS = [
+  { stems: ['neongrön', 'neon'], acc: '#1fbf6b', ink: '#0d1f14' },
+  { stems: ['mörkblå', 'marinblå', 'navy'], acc: '#1f3a68' },
+  { stems: ['ljusblå'], acc: '#2f6fb3' },
+  { stems: ['blå'], acc: '#2346c9' },
+  { stems: ['mörkgrön', 'skogsgrön'], acc: '#2f5a3c' },
+  { stems: ['grön'], acc: '#3f6e4a' },
+  { stems: ['turkos', 'petrol'], acc: '#126b6b' },
+  { stems: ['terrakotta', 'terracotta', 'tegel', 'rost'], acc: '#b4532f' },
+  { stems: ['vinröd', 'röd'], acc: '#a8322a' },
+  { stems: ['rosa'], acc: '#b0406a' },
+  { stems: ['lila'], acc: '#6236c4' },
+  { stems: ['orange'], acc: '#c2531a' },
+  { stems: ['gul'], acc: '#e3b400', ink: '#1f1a05' },
+  { stems: ['guld'], acc: '#9c7a2e' },
+  { stems: ['brun', 'beige'], acc: '#7a5233', neutral: true },
+  { stems: ['svart'], acc: '#151515', neutral: true },
+];
+
+// Alla färger kunden nämner, i den ordning de nämns. "Rosa och brunt" ger [rosa, brun].
+const COLOR_NAMES = { '#1fbf6b': 'neongrön', '#1f3a68': 'mörkblå', '#2f6fb3': 'ljusblå', '#2346c9': 'blå', '#2f5a3c': 'mörkgrön', '#3f6e4a': 'grön', '#126b6b': 'turkos', '#b4532f': 'terrakotta', '#a8322a': 'röd', '#b0406a': 'rosa', '#6236c4': 'lila', '#c2531a': 'orange', '#e3b400': 'gul', '#9c7a2e': 'guld', '#7a5233': 'brun', '#151515': 'svart' };
+export function detectColors(text) {
+  const t = lower(text).replace(/ljusblå|mörkblå|marinblå|mörkgrön|skogsgrön|vinröd|neongrön/g, (m) => `${m}#`);
+  const found = [];
+  for (const c of COLORS) {
+    let at = Infinity;
+    for (const s of c.stems) {
+      const i = t.indexOf(s);
+      // "blå" ska inte hittas inuti "mörkblå", som redan räknats.
+      if (i >= 0 && !(c.stems.length === 1 && /^(blå|grön|röd)$/.test(s) && /(ljus|mörk|marin|skogs|vin|neon)$/.test(t.slice(Math.max(0, i - 6), i)))) at = Math.min(at, i);
+    }
+    if (at < Infinity) found.push({ acc: c.acc, name: COLOR_NAMES[c.acc] || '', at, neutral: Boolean(c.neutral) });
+  }
+  // Neutrala färger (brunt, beige, svart) passar som yta, så de kommer efter: "beige och grönt" får grön accent.
+  return found.sort((a, b) => (a.neutral === b.neutral ? a.at - b.at : a.neutral ? 1 : -1)).map(({ acc, name }) => ({ acc, name }));
+}
+
+export function detectAccent(text) {
+  const t = lower(text);
+  const found = [];
+  for (const c of COLORS) {
+    const at = Math.min(...c.stems.map((s) => (t.includes(s) ? t.indexOf(s) : Infinity)));
+    if (at < Infinity) found.push({ ...c, at });
+  }
+  if (!found.length) return null;
+  found.sort((a, b) => (a.neutral === b.neutral ? a.at - b.at : a.neutral ? 1 : -1));
+  return { acc: found[0].acc, ink: found[0].ink || '#ffffff' };
 }
 
 const DEFAULT_VIBE = { frisor: 'varm', cafe: 'varm', hantverk: 'modern', butik: 'lekfull', halsa: 'natur', tjanst: 'modern' };
@@ -197,7 +491,8 @@ export function parseServices(text) {
   const listed = String(text || '').replace(/\b\d+[.)]\s*/g, '\n');
   // Finns det kommatecken eller radbrytningar är det de som skiljer tjänsterna åt.
   // Då får "färg och slingor" vara kvar som en tjänst.
-  const strong = listed.split(/\n|,|;|•|·/).filter((x) => x.trim());
+  // " / " skiljer två svar på samma fråga ("Perform, Play / Media streaming").
+  const strong = listed.split(/\n|,|;|•|·|\s\/\s/).filter((x) => x.trim());
   const raw = (strong.length >= 2 ? strong : listed.split(/\n|,|;|•|·|\/|\s+och\s+|\s+samt\s+|\s+&\s+/i))
     .map((s) => s.replace(/\s*[:(–—-]\s+.*$/, '').replace(/\(.*$/, ''))
     .map((s) => s.replace(/^[\s\-–—*]+|[\s.!]+$/g, ''))
@@ -218,13 +513,45 @@ export function parseServices(text) {
 const wishText = (b) => lower(`${b.mal_med_sidan || ''} ${b.funktioner || ''}`);
 export const wantsBooking = (b) => hasStem(wishText(b), ['boka', 'bokning', 'tidsbok']);
 export const wantsPayments = (b) => hasStem(wishText(b), ['betal', 'swish', 'webshop', 'webbshop', 'köpa', 'sälj', 'beställ', 'presentkort']);
-export const isUF = (b) => hasWord(lower(`${b.foretagsnamn || ''} ${b.bransch || ''}`), 'uf') || lower(b.bransch).includes('ung företagsamhet');
+// UF-företag syns ofta bara i mejladressen eller på Instagram ("njoy.uf@gmail.com", "@njoy.uf").
+export const isUF = (b) =>
+  hasWord(lower(`${b.foretagsnamn || ''} ${b.foretagstyp || ''} ${b.bransch || ''} ${b.kontakt || ''} ${b.sociala_lankar || ''} ${b.doman_onskemal || ''}`), 'uf') ||
+  lower(b.bransch).includes('ung företagsamhet');
+
+// Typen av företag ur ett fritt svar: "Jag har ett litet kafe, min dotter sa att…" blir "Butik, café eller salong".
+export function typeFromText(text) {
+  const t = String(text || '');
+  if (!t.trim() || isSaknas(t)) return '';
+  const p = profileOf({ foretagstyp: t });
+  if (p !== 'tjanst') return p;
+  const industry = detectIndustry(t);
+  if (['frisor', 'cafe', 'halsa', 'butik'].includes(industry)) return 'lokal';
+  if (industry === 'hantverk') return 'hantverk';
+  // Svar på engelska, till exempel "Salon" (test med riktig AI, november).
+  const en = t.toLowerCase();
+  if (/\b(online|web ?shop|e-?commerce|internet)\b/.test(en)) return 'webshop';
+  if (/\b(salon|cafe|coffee|bakery|restaurant|shop|store|barber|hairdresser|nails?|beauty)\b/.test(en)) return 'lokal';
+  if (/\b(craftsman|carpenter|plumber|electrician|painter|builder|cleaning|handyman)\b/.test(en)) return 'hantverk';
+  return '';
+}
+
+// Ett exempel på priser som passar branschen. "Doftljus 149 kr" passade inte ett café (test november).
+export function priceExample(b = {}) {
+  if (profileOf(b) === 'uf') return '"Doftljus 149 kr"';
+  const industry = detectIndustry(`${b.bransch || ''} ${hasAnswer(b, 'tjanster_produkter') ? b.tjanster_produkter : ''} ${b.foretagstyp || ''}`);
+  return { cafe: '"Kaffe 35 kr, kanelbulle 30 kr"', frisor: '"Klippning 450 kr"', hantverk: '"Timpris 650 kr"', halsa: '"Massage 60 min 650 kr"', butik: '"Halsband 299 kr"' }[industry] || '"Konsultation 500 kr"';
+}
+
+// Rekommendationen läser alla svar där kunden kan ha sagt att något ska beställas, bokas eller betalas,
+// inte bara målet och funktionerna. Ett café som vill ta emot tårtbeställningar fick annars Bas.
+const allWishes = (b) => lower(`${wishText(b)} ${b.bestallning || ''} ${b.undvik || ''} ${hasAnswer(b, 'tjanster_produkter') ? b.tjanster_produkter : ''}`);
 
 export function recommendPackage(brief) {
   const b = brief || {};
   if (isUF(b)) return { id: 'uf', reason: 'Ni är ett UF-företag. UF-paketet ger er en sida med produkter och beställningsförfrågan.' };
-  const booking = wantsBooking(b);
-  const pay = wantsPayments(b);
+  const wishes = allWishes(b);
+  const booking = wantsBooking(b) || hasStem(wishes, ['bokning', 'boka tid', 'tidsbok']);
+  const pay = wantsPayments(b) || hasStem(wishes, ['beställ', 'webshop', 'webbshop', 'betala på sidan', 'swish']);
   if (booking && pay) return { id: 'premium', reason: 'Ni vill ta emot både bokningar och beställningar på sidan. Det ingår i Premium.' };
   if (booking) return { id: 'premium', reason: 'Ni vill att kunderna ska kunna boka direkt på sidan. Bokningssystem ingår i Premium.' };
   if (pay) return { id: 'premium', reason: 'Ni vill kunna ta emot beställningar eller betalning på sidan. Det ingår i Premium.' };
@@ -241,7 +568,7 @@ export function packageLine(id) {
 /* ------------------------------------------------------------ utkastet */
 
 const PRESET = {
-  frisor: { headline: 'Hår du trivs i, varje dag', sub: (n, c) => `Boka tid hos ${n}${c} när det passar dig. Enkelt och direkt i mobilen.`, cta: 'Boka tid', text: 'Boka en tid som passar dig.' },
+  frisor: { headline: 'Hår du trivs i varje dag', sub: (n, c) => `Boka tid hos ${n}${c} när det passar dig. Enkelt och direkt i mobilen.`, cta: 'Boka tid', text: 'Boka en tid som passar dig.' },
   cafe: { headline: 'Nybakat, nära och gjort med omsorg', sub: (n, c) => `${n}${c}. Se menyn, öppettiderna och hitta hit på några sekunder.`, cta: 'Se menyn', text: 'Gjort på riktiga råvaror.' },
   hantverk: { headline: 'Rätt gjort från början', sub: (n, c) => `${n} hjälper dig${c}, från första samtal till färdigt resultat. Begär offert direkt på sidan.`, cta: 'Begär offert', text: 'Tydlig offert och tidsplan.' },
   butik: { headline: 'Det du letar efter, nära dig', sub: (n, c) => `Välkommen till ${n}${c}. Se sortimentet, öppettiderna och vägen hit.`, cta: 'Se sortimentet', text: 'Finns hos oss just nu.' },
@@ -249,22 +576,59 @@ const PRESET = {
   tjanst: { headline: 'Tydlig hjälp när du behöver den', sub: (n, c) => `${n}${c} gör det enkelt att komma igång. Hör av dig så berättar vi mer.`, cta: 'Kontakta oss', text: 'Vi hjälper dig hela vägen.' },
 };
 
-// Tre korta texter per bransch, så att tjänsterutorna inte säger samma sak.
-const SERVICE_TEXTS = {
-  frisor: ['Anpassat efter ditt hår och din stil.', 'Vi tar oss tid att lyssna först.', 'Produkter som håller hemma också.'],
-  cafe: ['Bakat och lagat från grunden.', 'Gott hela dagen, sittande eller som takeaway.', 'Gjort på råvaror vi litar på.'],
-  hantverk: ['Fast pris och tydlig tidsplan.', 'Samma ansvariga från start till slut.', 'Rent och snyggt när vi går.'],
-  butik: ['Utvalt med omsorg.', 'Finns i butiken just nu.', 'Fråga oss, vi hjälper dig välja.'],
-  halsa: ['Anpassat efter dig och dina mål.', 'Vi börjar där du är.', 'Stöd hela vägen, steg för steg.'],
-  tjanst: ['Tydligt och utan krångel.', 'Vi hjälper dig hela vägen.', 'Anpassat efter ditt behov.'],
+// Företag utan butik eller lokal: inga "hitta hit", "nära dig" eller öppettider i utkastet.
+const ONLINE_PRESET = {
+  headline: 'Utvalt och lätt att beställa',
+  sub: (n, from) => `${n}${from} säljer online. Se sortimentet och beställ direkt på sidan.`,
 };
+
+// En tjänst eller produkt som duger i en rubrik: kort, ett namn och inte en hel mening eller vardagsprat.
+function headlineItem(titles) {
+  for (const t of (titles || []).slice(0, 3)) {
+    const words = t.split(/\s+/);
+    if (t.length > 26 || words.length > 4) continue;
+    if (/^(den|det|vi|jag|man|fokus|att)\b/i.test(t)) continue;
+    if (/\b(sånt|grejer|saker|osv|etc|m\.?m\.?)\b/i.test(t)) continue;
+    return t;
+  }
+  return '';
+}
+
+// Rubriken när AI:n inte svarar. Byggs av kundens egna uppgifter (första tjänsten och orten),
+// så att två kunder inte får samma rubrik. Finns inget att bygga av blir det branschens reservrubrik.
+function fallbackHeadline({ industry, online, titles, city, audience }) {
+  const item = headlineItem(titles);
+  if (item && city) return online ? `${item} från ${city}` : `${item} i ${city}`;
+  if (item && online) return `${item}, beställ direkt på sidan`;
+  // Utan ort: säg vem det är till. "Perform när det passar dig" lät som en frisörs rubrik.
+  if (item && audience) return `${item} för ${audience}`;
+  if (item && industry !== 'tjanst') return `${item} när det passar dig`;
+  return online ? ONLINE_PRESET.headline : PRESET[industry || 'tjanst'].headline;
+}
+
+// Målgruppen som den kan stå i en rubrik: kort och utan "vi riktar oss till".
+function audienceOf(b) {
+  if (!hasAnswer(b, 'malgrupp') || isNegative(b.malgrupp)) return '';
+  const t = oneLine(b.malgrupp, 60)
+    .replace(/^(vi riktar oss (till|mot)|våra kunder är|det är|främst|mest|till exempel)\s+/i, '')
+    .replace(/[.!]+$/, '');
+  return t.length >= 4 && t.length <= 40 ? lower(t) : '';
+}
+
+// Kunderna är organisationer, inte privatpersoner. Då bokar man ett möte, inte en tid.
+const B2B = /(företag|klubb|förening|förbund|federation|liga|ligor|kommun|organisation|skolor|myndighet|b2b|bolag)/i;
+const isB2B = (b) =>
+  /andra företag|b2b/i.test(String(b.foretagstyp || '')) ||
+  /(åt|för|till) (andra )?(företag|bolag|organisationer|klubbar|föreningar)|\bb2b\b/i.test(String(b.bransch || '')) ||
+  (B2B.test(String(b.malgrupp || '')) && !/privat|familj|alla\b/i.test(String(b.malgrupp || '')));
+
 
 // Pekar ut företagsnamnet och vanliga fyllnadsord så att en rubrik inte bara upprepar dem.
 const BARE_HEADLINE = /^(välkommen( till)?|hem|startsida|hemsida|vår hemsida|om oss|hej)\b/i;
 
 function ctaFor(b, industry) {
   const wish = wishText(b);
-  if (wantsBooking(b)) return industry === 'cafe' ? 'Boka bord' : 'Boka tid';
+  if (wantsBooking(b)) return industry === 'cafe' ? 'Boka bord' : isB2B(b) ? 'Boka ett möte' : 'Boka tid';
   if (hasStem(wish, ['köpa', 'beställ', 'webshop', 'sälj'])) return 'Beställ nu';
   if (hasStem(wish, ['arbeten', 'portfolio', 'galleri'])) return 'Se våra arbeten';
   if (hasStem(wish, ['ring', 'mejl', 'kontakt', 'offert'])) return industry === 'hantverk' ? 'Begär offert' : 'Kontakta oss';
@@ -325,7 +689,8 @@ export function parseContact(text) {
     .replace(/\b(tel(?:efon)?|mobil|mejl|mail|e-?post|adress|besöksadress)\b\s*:?/gi, ' ')
     .split(/[,;\n]/)
     .map((x) => x.replace(/^[\s\-–:]+|[\s\-–:]+$/g, ''))
-    .filter((x) => x.length > 2);
+    // "Ring … eller mejla …" lämnar bara instruktionsord kvar. De är ingen adress.
+    .filter((x) => x.length > 2 && !(!/\d/.test(x) && /^(ring|ringa|mejla|maila|skriv|kontakta|nummer|numret|eller|och|oss|till|på|via)\b/i.test(x)));
   return { email: email.slice(0, 60), phone: phone.slice(0, 20), address: rest.join(', ').slice(0, 80) };
 }
 
@@ -355,6 +720,23 @@ export function parseInstagram(text) {
  * Fält som inte är besvarade lämnas tomma och ritas som grå väntrader.
  * `copy` är AI:ns textförslag och läggs ovanpå när det finns.
  */
+// Kundens svar som en mening: stor bokstav först och punkt sist.
+const asSentence = (text) => {
+  const t = String(text || '').trim();
+  if (!t) return '';
+  const c = t.charAt(0).toUpperCase() + t.slice(1);
+  return /[.!?…]$/.test(c) ? c : `${c}.`;
+};
+
+// "5 years" blir "5 år" och "vi startade i september" blir "Startade i september".
+function tidySince(text) {
+  const t = String(text || '')
+    .trim()
+    .replace(/^(\d+)\s*years?\b/i, '$1 år')
+    .replace(/^vi\s+(startade|började)\b/i, (_, v) => v);
+  return t.charAt(0).toUpperCase() + t.slice(1);
+}
+
 export function draftModel(brief, copy) {
   const b = brief || {};
   const m = {};
@@ -365,35 +747,49 @@ export function draftModel(brief, copy) {
   const city = hasAnswer(b, 'ort_omrade') ? detectCity(b.ort_omrade) : '';
   const inCity = city ? ` i ${city}` : '';
 
+  // Säljer bara online, utan lokal att besöka.
+  const online = sellsOnlineOnly(b) && (industry === 'butik' || SELLS.test(`${b.bransch || ''} ${b.tjanster_produkter || ''}`));
+
   m.vibe = (hasAnswer(b, 'stil') && detectVibe(b.stil)) || (industry ? DEFAULT_VIBE[industry] : 'modern');
   if (company) m.company = company;
+  if (online) m.online = true;
+  const titles = hasAnswer(b, 'tjanster_produkter') ? parseServices(b.tjanster_produkter) : [];
   if (industry) {
     m.industry = industry;
-    m.headline = preset.headline;
-    m.sub = preset.sub(company || 'Vi', inCity);
-    m.tagline = `${INDUSTRIES[industry].short}${inCity}`;
+    m.headline = fallbackHeadline({ industry, online, titles, city, audience: audienceOf(b) });
+    m.sub = online ? ONLINE_PRESET.sub(company || 'Vi', city ? ` från ${city}` : '') : preset.sub(company || 'Vi', inCity);
+    m.tagline = online ? `${INDUSTRIES[industry].short}${city ? ` från ${city}` : ''} · online` : `${INDUSTRIES[industry].short}${inCity}`;
+    // Ett UF-företag har ingen butik med öppettider att hitta till.
+    if (profileOf(b) === 'uf') {
+      m.sub = `${company || 'Vi'} är ett UF-företag${inCity}. Se vad vi gör och beställ direkt på sidan.`;
+      m.tagline = `UF-företag${inCity}`;
+    }
   }
   if (city) m.city = city;
-  if (hasAnswer(b, 'tjanster_produkter')) {
-    const titles = parseServices(b.tjanster_produkter);
-    if (titles.length) m.services = titles.map((title, i) => ({ title, text: (SERVICE_TEXTS[industry || 'tjanst'] || SERVICE_TEXTS.tjanst)[i % 3] }));
-  }
+  // Inga påhittade beskrivningar i utkastet. AI:ns text läggs på nedan när den finns.
+  if (titles.length) m.services = titles.map((title) => ({ title, text: '' }));
   if (hasValue(b, 'mal_med_sidan')) {
     const wish = wishText(b);
     const booking = wantsBooking(b);
-    const payments = wantsPayments(b);
+    // I utkastet visas betalning bara om kunden faktiskt nämnt det. "Beställa" räcker inte.
+    const payments = hasStem(wish, ['betal', 'swish', 'webshop', 'webbshop', 'kort']);
     m.cta = ctaFor(b, industry || 'tjanst');
     m.features = {
       booking,
       payments,
       shop: hasStem(wish, ['köpa', 'beställ', 'webshop', 'sälj']),
       menu: industry === 'cafe' || hasStem(wish, ['meny', 'pris']),
-      map: hasStem(wish, ['karta', 'hitta']),
+      // "Hitta information" är ingen vägbeskrivning. Och den som bara finns online har ingen adress att visa.
+      map: (hasStem(wish, ['karta']) || /hitta (hit|till oss|vägen)/.test(wish)) && !sellsOnlineOnly(b),
       contact: !booking && !payments,
     };
   }
-  if (hasAnswer(b, 'varfor_valja_oss')) m.about = oneLine(b.varfor_valja_oss, 220);
-  if (hasAnswer(b, 'erfarenhet')) m.since = oneLine(b.erfarenhet, 32);
+  if (hasAnswer(b, 'varfor_valja_oss') && !isNegative(b.varfor_valja_oss)) m.about = asSentence(oneLine(b.varfor_valja_oss, 220));
+  if (hasAnswer(b, 'erfarenhet') && !isNegative(b.erfarenhet)) m.since = tidySince(oneLine(b.erfarenhet, 32));
+  if (hasAnswer(b, 'stil')) {
+    const accent = detectAccent(b.stil);
+    if (accent) m.accent = accent;
+  }
   if (hasAnswer(b, 'kontakt')) {
     const c = parseContact(b.kontakt);
     if (c.email || c.phone || c.address) m.contact = c;
@@ -419,27 +815,53 @@ export function draftModel(brief, copy) {
 // Ingen kvittens före frågan: fyllnad som "Toppen." gör intervjun stel.
 
 // Nästa fråga när AI:n inte svarar: checklistans fråga för första fältet som saknas.
-export function fallbackQuestion(key, seed = 0) {
-  const q = FIELD[key]?.question || FIELDS[0].question;
-  return q;
+// Säljer företaget saker (snarare än tjänster eller tider)? Då passar frågorna om produkter bättre.
+const SELLS = /(säljer|sälja|produkt|webshop|bok\b|böcker|kokbok|kockbok|ljus|smycke|kläder|tröj|väsk|tavl|kort\b|uf\b)/i;
+const ONLINE = /(online|på nätet|internet|webshop|bara digitalt)/i;
+
+// Kunden har sagt att de bara säljer online och inte har några tider då man kan komma förbi.
+export function sellsOnlineOnly(b = {}) {
+  const hours = String(b.oppettider || '');
+  if (hours && !isSaknas(hours) && /\d/.test(hours)) return false;
+  return /bara online|endast online|bara på nätet|ingen (butik|lokal|fysisk)/i.test(hours) || (ONLINE.test(`${b.ort_omrade || ''} ${b.bransch || ''}`) && !/\d/.test(hours));
+}
+
+// Checklistans fråga, anpassad lite efter det kunden redan sagt. Används när AI:n inte svarar.
+export function fallbackQuestion(key, seed = 0, brief = {}) {
+  // Har kunden redan en hemsida frågar vi om den ska ligga kvar på samma adress.
+  const site = key === 'doman_onskemal' && String(brief?.befintlig_sida || '').match(/\b(?:www\.)?[a-z0-9-]{2,}\.(?:se|com|nu|net|org|io|eu)\b/i);
+  if (site) return `Ska den nya sidan ligga på ${site[0]}, eller vill ni ha en ny adress?`;
+  // Har typen av företag en egen fråga för fältet används den.
+  const own = VIEW[key]?.[profileOf(brief)]?.question;
+  if (own) return own;
+  const said = ['foretagsnamn', 'bransch', 'ort_omrade', 'tjanster_produkter', 'mal_med_sidan'].map((k) => brief?.[k] || '').join(' ');
+  if (key === 'tjanster_produkter' && SELLS.test(said)) return 'Vilka produkter säljer ni? Skriv dem som en lista, gärna med pris om ni vill att det syns.';
+  if (key === 'oppettider' && ONLINE.test(said)) return 'Säljer ni bara online, eller finns det också tider då man kan komma förbi?';
+  if (key === 'bilder' && SELLS.test(said)) return 'Har ni bilder på produkterna?';
+  return FIELD[key]?.question || FIELDS[0].question;
 }
 
 /* ------------------------------------------------------------ underlag */
 
 // Texten som mejlas till Nordvy och följer med i bokningen.
-export function briefToText(brief, issues = [], contact = null) {
+export function briefToText(brief, issues = [], contact = null, choice = '') {
   const b = brief || {};
   const pkg = recommendPackage(b);
   const lines = ['SJÄLVINTERVJU – UNDERLAG', ''];
   if (contact?.name) lines.push(`Kontaktperson: ${contact.name}, ${contact.email}${contact.phone ? `, ${contact.phone}` : ''}`, '');
   for (const f of FIELDS) {
     if (!hasValue(b, f.key)) continue;
+    // "Logga: saknas" räcker. Statusraden behövs bara när kunden har en logga.
+    if (f.key === 'logga_status' && isSaknas(b.logga)) continue;
     lines.push(`${f.label}: ${b[f.key]}`);
   }
   const left = missing(b);
   lines.push('', `Saknar svar: ${left.length ? left.map((k) => FIELD[k].label).join(', ') : 'inget'}`);
   lines.push(`Att följa upp: ${issues.length ? issues.map((i) => `[${i.topic}] ${i.text}`).join(' | ') : 'inget'}`);
   lines.push(`Rekommenderat paket: ${packageLine(pkg.id)}`);
+  // Kunden väljer själv paket i slutet av intervjun.
+  if (PACKAGES[choice]) lines.push(`Kundens val: ${packageLine(choice)}`);
+  else if (choice === 'osaker') lines.push('Kundens val: vet inte än, vill gå igenom paketen tillsammans');
   return lines.join('\n');
 }
 

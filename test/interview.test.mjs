@@ -21,16 +21,17 @@ import {
   mailParts,
   slugify,
   parseInstagram,
+  fallbackQuestion,
 } from '../public/assets/shared/brief.js';
-import { applyTurn, extractJson, buildTurnMessages, interviewTurn, isVague, isVagueGoal, tidyReply, questionFits, fieldForQuestion } from '../src/interview.js';
+import { applyTurn, extractJson, buildTurnMessages, interviewTurn, isVague, isVagueGoal, tidyReply, questionFits, fieldForQuestion, asksUs, needsAi } from '../src/interview.js';
 import worker from '../src/worker.js';
 
 const full = () => Object.fromEntries(NEED.map((k) => [k, 'x']));
 
-test('checklistan: 20 punkter ska frågas, 6 räcker för ett utkast', () => {
-  assert.equal(NEED.length, 20);
+test('checklistan: 29 möjliga punkter, 24 innan typen är känd, 6 räcker för ett utkast', () => {
+  assert.equal(NEED.length, 29);
   assert.equal(CORE.length, 6);
-  assert.equal(missing({}).length, 20);
+  assert.equal(missing({}).length, 24);
   assert.equal(missing(full()).length, 0);
   assert.equal(coreDone({ foretagsnamn: 'A', bransch: 'B', ort_omrade: 'C', tjanster_produkter: 'D', mal_med_sidan: 'E', stil: 'F' }), true);
 });
@@ -97,8 +98,9 @@ test('AI-text rensas från markering och för långa fält', () => {
 test('utan AI sparas svaret på frågan och nästa punkt frågas', () => {
   const r = applyTurn({ brief: {}, issues: [], asked: ['foretagsnamn'], askCount: 1, message: 'Salong Ask' }, null);
   assert.equal(r.brief.foretagsnamn, 'Salong Ask');
-  assert.deepEqual(r.asked, ['bransch']);
-  assert.ok(r.reply.includes('Vad gör ni?'));
+  // Efter namnet kommer frågan om typ av företag, som styr resten av intervjun.
+  assert.deepEqual(r.asked, ['foretagstyp']);
+  assert.equal(r.reply, 'Vilket av de här passar bäst in på er?');
   assert.equal(r.done, false);
 });
 
@@ -111,7 +113,8 @@ test('"vet inte" blir saknas, men referens blir Nej', () => {
 test('AI:n får inte spara saknas för något den inte frågat om', () => {
   const ai = { saves: [{ field: 'bransch', value: 'Frisör' }, { field: 'omdomen', value: 'saknas' }], reply: 'Vad kul! Var finns ni?', asked: 'ort_omrade' };
   const r = applyTurn({ brief: { foretagsnamn: 'A' }, asked: ['bransch'], message: 'Vi är frisörer' }, ai);
-  assert.equal(r.brief.bransch, 'Frisör');
+  // Svaret på frågan sparas med kundens egna ord, inte AI:ns förkortning.
+  assert.equal(r.brief.bransch, 'Vi är frisörer');
   assert.equal(r.brief.omdomen, undefined);
   assert.deepEqual(r.asked, ['ort_omrade']);
   assert.equal(r.reply, 'Var finns ni?');
@@ -130,7 +133,7 @@ test('vagt svar: en följdfråga tillåts, sedan sparas det kunden sa', () => {
   assert.equal(first.brief.tjanster_produkter, undefined);
   assert.deepEqual(first.asked, ['tjanster_produkter']);
   const second = applyTurn({ brief: {}, asked: ['tjanster_produkter'], askCount: 2, carry: 'Allt möjligt', carryField: 'tjanster_produkter', message: 'Lite av varje' }, ai);
-  assert.equal(second.brief.tjanster_produkter, 'Allt möjligt / Lite av varje');
+  assert.equal(second.brief.tjanster_produkter, 'Lite av varje');
 });
 
 test('vaga svar på tjänster och bransch ger alltid en följdfråga, även om AI:n hoppar över den', () => {
@@ -141,7 +144,7 @@ test('vaga svar på tjänster och bransch ger alltid en följdfråga, även om A
   assert.match(r.reply, /tre exempel/);
   // Andra gången sparas det kunden sa, och vi går vidare.
   const again = applyTurn({ brief: r.brief, asked: ['tjanster_produkter'], askCount: 2, carry: 'Allt möjligt', carryField: 'tjanster_produkter', message: 'Mest kök och badrum' }, { saves: [], reply: 'x', asked: 'mal_med_sidan' });
-  assert.equal(again.brief.tjanster_produkter, 'Allt möjligt / Mest kök och badrum');
+  assert.equal(again.brief.tjanster_produkter, 'Mest kök och badrum');
   for (const t of ['Allt möjligt', 'Byggföretag, allt möjligt', 'Lite av varje', 'Hemsidor och sånt']) assert.equal(isVague(t), true, t);
   for (const t of ['Klippning, färg', 'Kök och badrum', 'Frisörsalong']) assert.equal(isVague(t), false, t);
 });
@@ -151,10 +154,10 @@ test('ett svar på en annan fråga följer inte med in i fel fält', () => {
   assert.equal(r.brief.bransch, 'Snickeri');
 });
 
-test('AI-svar rensas från utropstecken och fyllnad men behåller konkreta reaktioner', () => {
+test('AI-svar rensas från utropstecken, fyllnad och reaktioner så att bara frågan blir kvar', () => {
   assert.equal(tidyReply('Det låter som en trevlig salong! Var är ni verksamma?'), 'Var är ni verksamma?');
   assert.equal(tidyReply('Jättebra! Malmö är en fin stad! Vilka tjänster erbjuder ni?'), 'Vilka tjänster erbjuder ni?');
-  assert.equal(tidyReply('Tre frisörer på en plats, då behöver bokningen klara flera kalendrar. Var ligger salongen?'), 'Tre frisörer på en plats, då behöver bokningen klara flera kalendrar. Var ligger salongen?');
+  assert.equal(tidyReply('Tre frisörer på en plats, då behöver bokningen klara flera kalendrar. Var ligger salongen?'), 'Var ligger salongen?');
   assert.equal(tidyReply('Okej!'), '');
   assert.ok(!tidyReply('Hej! Vad heter ni?').includes('!'));
 });
@@ -189,8 +192,8 @@ test('rubriker som bara upprepar företagsnamnet slängs', () => {
 test('trasigt AI-svar ger ändå en riktig fråga', () => {
   const r = applyTurn({ brief: {}, asked: ['foretagsnamn'], message: 'Fogen Snickeri' }, { saves: 'nej', reply: 'Tack', asked: 'finns_inte' });
   assert.equal(r.brief.foretagsnamn, 'Fogen Snickeri');
-  assert.deepEqual(r.asked, ['bransch']);
-  assert.match(r.reply, /Vad gör ni\?/);
+  assert.deepEqual(r.asked, ['foretagstyp']);
+  assert.match(r.reply, /passar bäst/);
 });
 
 test('logga och bilder skapar uppföljning åt teamet', () => {
@@ -279,7 +282,7 @@ test('ett steg i intervjun via API:et', async () => {
   assert.equal(data.brief.foretagsnamn, 'Salong Ask');
 });
 
-test('ofullständigt underlag stoppas, om inte kunden valt att skicka det som finns', async () => {
+test('ofullständigt underlag skickas ändå, märkt med vad som saknas (kunden kan ha avslutat tidigt)', async () => {
   const contact = { name: 'Anna', email: 'anna@example.se' };
   const sent = [];
   const realFetch = globalThis.fetch;
@@ -290,8 +293,10 @@ test('ofullständigt underlag stoppas, om inte kunden valt att skicka det som fi
   try {
     const e = env({ CONTACT_ENDPOINT: 'https://script.google.com/x' });
     const core = { foretagsnamn: 'A', bransch: 'B', ort_omrade: 'C', tjanster_produkter: 'D', mal_med_sidan: 'E', stil: 'F' };
-    assert.equal((await worker.fetch(post('/api/interview/finish', { brief: core, contact }), e)).status, 400);
-    assert.equal((await worker.fetch(post('/api/interview/finish', { brief: { foretagsnamn: 'A' }, contact, partial: true }), e)).status, 400);
+    // Tidigare gav det här 400 ("incomplete"), och kunden såg "Det gick inte att skicka underlaget".
+    assert.equal((await worker.fetch(post('/api/interview/finish', { brief: core, contact }), e)).status, 200);
+    assert.equal((await worker.fetch(post('/api/interview/finish', { brief: { foretagsnamn: 'A' }, contact }), e)).status, 200);
+    sent.length = 0;
     const ok = await worker.fetch(post('/api/interview/finish', { brief: core, contact, partial: true, log: [{ who: 'me', text: 'Hej' }] }), e);
     assert.equal(ok.status, 200);
     assert.match(sent[0].message, /inte komplett/);
@@ -337,7 +342,8 @@ test('frågan knyts till rätt fält, och inledande "låter"-meningar tas bort',
   const r = applyTurn({ brief: { foretagsnamn: 'A', bransch: 'Bageri', ort_omrade: 'Malmö', tjanster_produkter: 'Bröd', mal_med_sidan: 'Se meny' }, asked: ['mal_med_sidan'], askCount: 1, message: 'Se meny' }, ai);
   // Frågan handlar om funktioner, så svaret ska sparas där och inte under stil.
   assert.deepEqual(r.asked, ['funktioner']);
-  assert.equal(r.reply, 'Ska ni ha en meny som man kan beställa från direkt på sidan?');
+  // Funktioner har svarsknappar, så checklistans fråga används och passar knapparna.
+  assert.equal(r.reply, 'Vad ska gå att göra på sidan? Välj det som passar.');
   assert.equal(tidyReply('Kafé Kajkanten låter som en trevlig plats. Vad gör ni?'), 'Vad gör ni?');
   assert.equal(tidyReply('Surdegsbageri och kafé, det låter gott. Var ligger kaféet?'), 'Var ligger kaféet?');
 });
@@ -348,9 +354,8 @@ test('reaktioner som bara återberättar kundens svar tas bort', () => {
   assert.equal(tidyReply('Att tjäna pengar är ett bra mål. Vilken känsla ska sidan förmedla?', 'att tjäna pengar'), 'Vilken känsla ska sidan förmedla?');
   assert.equal(tidyReply('Ni har alltså arbetat med kockboken i 2 månader. Vem är er målgrupp?', '2 månader'), 'Vem är er målgrupp?');
   assert.equal(tidyReply('Diet och receptbok för matintresserade. Har ni en logga?', 'mat och diet intresserade'), 'Har ni en logga?');
-  // En reaktion med en ny tanke om hemsidan får stå kvar.
-  const good = 'Tre frisörer på en plats, då behöver bokningen klara flera kalendrar. Var ligger salongen?';
-  assert.equal(tidyReply(good, 'Frisörsalong med tre frisörer'), good);
+  // Även reaktioner med en egen tanke tas bort: i riktiga körningar var de nästan alltid tomma.
+  assert.equal(tidyReply('Tre frisörer på en plats, då behöver bokningen klara flera kalendrar. Var ligger salongen?', 'Frisörsalong med tre frisörer'), 'Var ligger salongen?');
 });
 
 test('ett mål som "tjäna pengar" ger en följdfråga om vad besökaren ska göra', () => {
@@ -396,4 +401,133 @@ test('ingen följdfråga om målet när kunden redan sagt vad besökaren ska gö
   const brief = { foretagsnamn: 'A', bransch: 'Kockbok', funktioner: 'beställning' };
   const r = applyTurn({ brief, asked: ['mal_med_sidan'], askCount: 1, message: 'att tjäna pengar' }, null);
   assert.equal(r.brief.mal_med_sidan, 'att tjäna pengar');
+});
+
+// Från testkörningarna 17 november: fel som syntes när AI:n inte svarade.
+test('"Inga priser på sidan" sparas som vad kunden vill undvika, inte som ett nej', () => {
+  const brief = { ...full(), undvik: '', referens_ok: '' };
+  const r = applyTurn({ brief, asked: ['undvik'], askCount: 1, message: 'Inga priser på sidan' }, null);
+  assert.equal(r.brief.undvik, 'Inga priser på sidan');
+  const r2 = applyTurn({ brief, asked: ['undvik'], askCount: 1, message: 'inget särskilt' }, null);
+  assert.equal(r2.brief.undvik, 'Inget särskilt');
+  const r2b = applyTurn({ brief, asked: ['undvik'], askCount: 1, message: 'vet inte' }, null);
+  assert.equal(r2b.brief.undvik, 'saknas');
+  const r3 = applyTurn({ brief: { ...brief, undvik: 'x' }, asked: ['referens_ok'], askCount: 1, message: 'Hellre inte' }, null);
+  assert.equal(r3.brief.referens_ok, 'Nej');
+  assert.equal(isNegative('Det vet jag inte'), true);
+});
+
+test('en fråga om pris sparas inte som svar, och samma fråga ställs igen', () => {
+  const brief = { foretagsnamn: 'A', bransch: 'Snickeri', ort_omrade: 'Kristianstad', tjanster_produkter: 'Kök' };
+  const r = applyTurn({ brief, asked: ['mal_med_sidan'], askCount: 1, message: 'Vad kostar en sån här sida egentligen?' }, null);
+  assert.equal(r.brief.mal_med_sidan, undefined);
+  assert.deepEqual(r.asked, ['mal_med_sidan']);
+  assert.equal(r.skip, true);
+  assert.match(r.reply, /^Det går teamet igenom med dig efter intervjun\. /);
+  assert.equal(asksUs('Hur lång tid tar det?'), true);
+  assert.equal(asksUs('Vi vill att man ska kunna boka tid'), false);
+});
+
+test('önskan om hjälp med logga och frågor om ledig adress blir uppföljningspunkter', () => {
+  const brief = { ...full(), logga: '', doman_onskemal: '' };
+  const r = applyTurn({ brief, asked: ['logga'], askCount: 1, message: 'Kan du göra en logga åt mig?' }, null);
+  assert.equal(r.brief.logga, 'saknas');
+  assert.ok(r.issues.some((i) => /hjälp att ta fram en logga/.test(i.text)));
+  const r2 = applyTurn({ brief: { ...brief, logga: 'saknas' }, asked: ['doman_onskemal'], askCount: 1, message: 'Är starkmedsara.se ledig?' }, null);
+  assert.match(r2.brief.doman_onskemal, /starkmedsara\.se/);
+  assert.ok(r2.issues.some((i) => /ledig/.test(i.text)));
+});
+
+test('ett vagt första svar följer inte med när kunden ger ett bättre', () => {
+  const brief = { foretagsnamn: 'Lumen UF' };
+  const r = applyTurn({ brief, asked: ['bransch'], askCount: 2, carry: 'allt möjligt typ', carryField: 'bransch', message: 'Vi gör doftljus av sojavax för hand' }, null);
+  assert.equal(r.brief.bransch, 'Vi gör doftljus av sojavax för hand');
+});
+
+test('reservfrågorna anpassas efter det kunden sagt', () => {
+  assert.match(fallbackQuestion('tjanster_produkter', 0, { bransch: 'Vi gör doftljus' }), /produkter säljer ni/);
+  assert.match(fallbackQuestion('oppettider', 0, { ort_omrade: 'Helsingborg men vi säljer online också' }), /bara online/);
+  // En salong har en lokal: frågan gäller det som ska synas på sidan, inte produkter att sälja.
+  assert.equal(fallbackQuestion('tjanster_produkter', 0, { bransch: 'Frisörsalong' }), 'Vilka tjänster eller varor ska synas på sidan? Skriv dem som en lista.');
+});
+
+test('frågar kunden om pris två gånger i rad fastnar inte intervjun', () => {
+  const brief = { foretagsnamn: 'A', bransch: 'Snickeri', ort_omrade: 'Kristianstad', tjanster_produkter: 'Kök' };
+  const ai = { saves: [{ field: 'mal_med_sidan', value: 'Vad kostar en sån här sida?' }], reply: 'Vilken känsla ska sidan ha?', asked: 'stil' };
+  const r = applyTurn({ brief, asked: ['mal_med_sidan'], askCount: 2, message: 'Vad kostar en sån här sida?' }, ai);
+  assert.equal(r.brief.mal_med_sidan, 'saknas');
+  assert.notDeepEqual(r.asked, ['mal_med_sidan']);
+  assert.ok(r.issues.some((i) => /i stället för att svara/.test(i.text)));
+});
+
+test('en tjänst som också finns online får inte produktfrågan', () => {
+  assert.doesNotMatch(fallbackQuestion('tjanster_produkter', 0, { bransch: 'Personlig tränare', ort_omrade: 'Malmö, mostly online coaching too' }), /produkter säljer ni/);
+});
+
+test('AI:n används bara där den gör nytta, så att dagens kvot räcker till fler intervjuer', () => {
+  const brief = { ...full() };
+  for (const k of ['kontakt', 'oppettider', 'sociala_lankar', 'logga', 'bilder', 'egna_texter', 'omdomen', 'doman_onskemal', 'undvik', 'referens_ok']) delete brief[k];
+  // Svaret på funktioner ger nästa fråga (kontakt): AI:n tar emot svaret och kan plocka ut flera saker.
+  assert.equal(needsAi({ brief: { ...brief, funktioner: '' }, asked: ['funktioner'] }), true);
+  // Mellan enkla frågor räcker checklistan.
+  assert.equal(needsAi({ brief, asked: ['kontakt'] }), false);
+  assert.equal(needsAi({ brief: { ...brief, kontakt: 'x', oppettider: 'x' }, asked: ['sociala_lankar'] }), false);
+  // Saknas ett tidigare innehållsfält, eller rättar kunden något, används AI:n.
+  assert.equal(needsAi({ brief: { ...brief, stil: '' }, asked: ['logga'] }), true);
+  assert.equal(needsAi({ brief, asked: ['kontakt'], edit: true }), true);
+});
+
+test('utkastet för ett företag som bara säljer online lovar ingen butik, inga öppettider och ingen betalning', () => {
+  const brief = {
+    foretagsnamn: 'Lumen UF', bransch: 'Vi gör doftljus av sojavax för hand', ort_omrade: 'Helsingborg, vi säljer online',
+    tjanster_produkter: 'Doftljus, vaxkakor, presentaskar', mal_med_sidan: 'Att man kan beställa ljus', funktioner: 'Beställning', oppettider: 'Vi säljer bara online',
+  };
+  const m = draftModel(brief);
+  assert.equal(m.online, true);
+  assert.doesNotMatch(`${m.headline} ${m.sub} ${m.tagline}`, /nära dig|vägen hit|öppettider/i);
+  assert.ok(m.services.every((s) => !/i butiken/i.test(s.text)));
+  assert.equal(m.features.payments, false);
+  assert.equal(m.features.shop, true);
+  // En frisör med öppettider är inte ett onlineföretag.
+  const salon = draftModel({ foretagsnamn: 'Salong Vera', bransch: 'Frisör', ort_omrade: 'Lund', oppettider: 'Tis-fre 10-18' });
+  assert.equal(salon.online, undefined);
+  // Den som skriver Swish får betalning i utkastet.
+  assert.equal(draftModel({ ...brief, funktioner: 'Beställning och betalning med Swish' }).features.payments, true);
+});
+
+test('vill kunden sälja men saknar bilder blir det en uppföljningspunkt', () => {
+  const brief = { ...full(), mal_med_sidan: 'Att man kan beställa ljus', bilder: '' };
+  const r = applyTurn({ brief, asked: ['bilder'], askCount: 1, message: 'Inte än' }, null);
+  assert.equal(r.brief.bilder, 'saknas');
+  assert.ok(r.issues.some((i) => /produktbilder/.test(i.text)));
+});
+
+// Från körningen mot riktiga AI:n 18 november.
+test('inledningar och gissningar före frågan tas bort, och obegripliga rester används inte', () => {
+  assert.equal(tidyReply('Lund är en bra plats för en salong, vilka tjänster erbjuder ni?', 'Vi är en frisörsalong i Lund'), 'Vilka tjänster erbjuder ni?');
+  assert.equal(tidyReply('Malmö som bas, vilka produkter eller tjänster erbjuder mätochmätt?', 'malmö sverige'), 'Vilka produkter eller tjänster erbjuder mätochmätt?');
+  assert.equal(tidyReply('September är en bra start. Vem är era vanliga kunder?', 'vi startade i september'), 'Vem är era vanliga kunder?');
+  assert.equal(tidyReply('Er salong har funnits i Lund ett tag, hur länge?', 'x'), '');
+  assert.equal(tidyReply('Tre stolar, det är en stor salong. Var ligger den?', 'x'), '');
+});
+
+test('kundens egna ord sparas för frågan som ställdes, inte AI:ns sammanfattning', () => {
+  const ai = { saves: [{ field: 'bransch', value: 'tillverkning av doftljus' }], reply: 'Vilka produkter har ni?', asked: 'tjanster_produkter' };
+  const r = applyTurn({ brief: { foretagsnamn: 'Lumen UF' }, asked: ['bransch'], askCount: 1, message: 'Vi gör doftljus av sojavax för hand' }, ai);
+  assert.equal(r.brief.bransch, 'Vi gör doftljus av sojavax för hand');
+  // En fråga om webshop eller länk handlar inte om sociala medier.
+  assert.equal(fieldForQuestion('Ska beställningen ske via en webshop eller en länk till en annan sida?', 'sociala_lankar', ['sociala_lankar', 'kontakt']), '');
+  assert.equal(fieldForQuestion('Har ni Instagram eller TikTok?', 'sociala_lankar', ['sociala_lankar']), 'sociala_lankar');
+});
+
+test('AI:ns fråga "Vad gör Salong Vera?" används för branschen', () => {
+  assert.equal(fieldForQuestion('Vad gör Salong Vera?', 'bransch', ['bransch', 'ort_omrade']), 'bransch');
+  assert.equal(fieldForQuestion('Vad gör kockboken annorlunda?', 'varfor_valja_oss', ['bransch', 'varfor_valja_oss']), 'varfor_valja_oss');
+});
+
+test('ett UF-företag som bara syns som UF i mejlen eller på Instagram får UF-paketet', () => {
+  // Från Njoys riktiga intervju 17 november: de fick Premium som förslag.
+  const njoy = { foretagsnamn: 'Njoy', bransch: 'Alkoholfria mocktails', mal_med_sidan: 'Beställa eller köpa', funktioner: 'Betalning med Swish', kontakt: 'Njoy.uf@gmail.com', sociala_lankar: 'Instagram och TikTok som heter njoy.uf' };
+  assert.equal(recommendPackage(njoy).id, 'uf');
+  assert.notEqual(recommendPackage({ ...njoy, kontakt: 'njoy@gmail.com', sociala_lankar: 'Instagram njoydrinks' }).id, 'uf');
 });
