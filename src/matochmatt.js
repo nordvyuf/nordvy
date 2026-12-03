@@ -17,6 +17,11 @@
 
 import { EXEMPELBOK } from './matochmatt-bok.js';
 
+// Swish-numret (Swish Företag) som köparen betalar till. Tomt = köpet är pausat: den som redan har
+// ett konto kan logga in, men inga nya konton kan skapas. Kan också sättas med variabeln MATOCHMATT_SWISH.
+export const SWISH = '';
+const swishNr = (env) => String(env.MATOCHMATT_SWISH || SWISH).trim();
+
 const API = '/api/matochmatt/';
 const SIDA = '/kund/matochmatt/';
 const KUND_KAKA = 'mm_kund';
@@ -116,7 +121,8 @@ async function loggaInSvar(kv, konto) {
   return svar({ ok: true, konto: publikt(konto) }, 200, [kaka(KUND_KAKA, t, KUND_DAGAR * 86400)]);
 }
 
-async function registrera(kv, request) {
+async function registrera(kv, request, env) {
+  if (!swishNr(env)) return fel('kop_pausat', 503);
   const in_ = await lasJson(request);
   if (!in_) return fel('ogiltig_begaran');
   const namn = rensa(in_.namn, 100).replace(/\s+/g, ' ');
@@ -237,18 +243,19 @@ export async function handleMatochmatt(request, env, url, { limited, sameOrigin,
   if (request.method === 'GET') {
     if (vag === 'jag') {
       const konto = await inloggadKund(kv, request);
-      return svar(konto ? { ok: true, inloggad: true, konto: publikt(konto) } : { ok: true, inloggad: false });
+      const kop = { kop: Boolean(swishNr(env)), swish: swishNr(env) };
+      return svar(konto ? { ok: true, inloggad: true, konto: publikt(konto), ...kop } : { ok: true, inloggad: false, ...kop });
     }
     if (vag === 'bok') {
       const konto = await inloggadKund(kv, request);
       if (!konto) return fel('inte_inloggad', 401);
-      if (konto.status !== 'godkand') return svar({ ok: false, error: 'vantar_pa_betalning', konto: publikt(konto) }, 403);
+      if (konto.status !== 'godkand') return svar({ ok: false, error: 'vantar_pa_betalning', konto: publikt(konto), swish: swishNr(env) }, 403);
       return svar({ ok: true, konto: publikt(konto), bok: await hamtaBok(kv) });
     }
     return fel('hittades_inte', 404);
   }
   if (request.method !== 'POST') return fel('fel_metod', 405);
-  if (vag === 'registrera') return registrera(kv, request);
+  if (vag === 'registrera') return registrera(kv, request, env);
   if (vag === 'logga-in') return loggaIn(kv, request);
   if (vag === 'logga-ut') return loggaUt(kv, request, KUND_KAKA);
   if (vag === 'aterstall') return aterstall(kv, request);

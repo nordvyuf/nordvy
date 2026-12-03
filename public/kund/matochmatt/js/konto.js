@@ -9,14 +9,17 @@ function visa(vy, { fokus = true } = {}) {
   if (fokus) $(`#vy-${vy} h1`).focus();
 }
 
+let swish = '';
+
 function visaKonto(konto) {
   if (konto.status === 'godkand') return location.replace('../boken/');
   $('#v-epost').textContent = konto.epost;
+  $('#v-swish').textContent = swish || 'Numret kommer snart';
   visa('vantar');
 }
 
 function serverFel(ruta, svar) {
-  if (svar.error === 'inte_kopplad') { $('#fel-text').textContent = text('inte_kopplad'); return visa('fel'); }
+  if (svar.error === 'inte_kopplad' || svar.error === 'kop_pausat') { $('#fel-text').textContent = text(svar.error); return visa('fel'); }
   ruta.textContent = text(svar.error);
 }
 
@@ -83,6 +86,9 @@ $('#nyform').addEventListener('submit', async (e) => {
   if (kod) return visa('aterstall', { fokus: false });
   const jag = await api('jag');
   if (jag.error === 'inte_kopplad') { $('#fel-text').textContent = text('inte_kopplad'); return visa('fel', { fokus: false }); }
+  swish = jag.swish || '';
   if (jag.inloggad) return visaKonto(jag.konto);
-  visa(location.hash === '#logga-in' ? 'logga-in' : 'skapa', { fokus: false });
+  if (location.hash === '#logga-in') return visa('logga-in', { fokus: false });
+  if (!jag.kop) { $('#fel-text').textContent = text('kop_pausat'); return visa('fel', { fokus: false }); }
+  visa('skapa', { fokus: false });
 })();

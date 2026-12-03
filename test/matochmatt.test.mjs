@@ -8,7 +8,7 @@ const BAS = 'https://kund-matochmatt-nordvy.nordvyuf.workers.dev';
 const ADMIN = 'test-admin-losen';
 
 function miljo(extra = {}) {
-  return { ASSETS: { fetch: async () => new Response('x') }, MATOCHMATT: minnesKV(), MATOCHMATT_ADMIN: ADMIN, ...extra };
+  return { ASSETS: { fetch: async () => new Response('x') }, MATOCHMATT: minnesKV(), MATOCHMATT_ADMIN: ADMIN, MATOCHMATT_SWISH: '123 456 78 90', ...extra };
 }
 
 // En liten webbläsare som kommer ihåg kakorna mellan anropen.
@@ -154,6 +154,19 @@ test('admin kan ta bort ett konto, och då slutar inloggningen fungera', async (
   assert.equal((await admin.anrop('admin/ta-bort', { epost: 'anna@example.com' })).status, 200);
   assert.equal((await admin.anrop('admin/konton')).data.konton.length, 0);
   assert.equal((await kund.anrop('jag')).data.inloggad, false);
+});
+
+test('utan Swish-nummer är köpet pausat, men inloggningen fungerar', async () => {
+  const env = miljo();
+  await besokare(env).anrop('registrera', ny);
+  const pausad = { ...env, MATOCHMATT_SWISH: '' };
+  const r = await besokare(pausad).anrop('registrera', { ...ny, epost: 'ny@example.com' });
+  assert.equal(r.status, 503);
+  assert.equal(r.data.error, 'kop_pausat');
+  const jag = await besokare(pausad).anrop('jag');
+  assert.equal(jag.data.kop, false);
+  assert.equal((await besokare(pausad).anrop('logga-in', { epost: 'anna@example.com', losen: 'langtlosen1' })).status, 200);
+  assert.equal((await besokare(env).anrop('jag')).data.swish, '123 456 78 90');
 });
 
 test('anrop från en annan sajt nekas, och utan lagring säger API:et att det inte är kopplat', async () => {

@@ -1,10 +1,10 @@
 // Mät & Mätt UF: kontaktformuläret på startsidan. Köp och inloggning finns i js/konto.js.
 //
 // Kontaktformuläret blir ett färdigskrivet mejl (mailto:) till företaget. Mejlet är inte skickat
-// förrän besökaren trycker på skicka i sitt mejlprogram. Så länge sidan är ett utkast (DRAFT)
+// förrän besökaren trycker på skicka i sitt mejlprogram. Med DRAFT = true
 // öppnas inget mejl.
 
-const DRAFT = true;
+const DRAFT = false;
 const EPOST = 'macrobook65@gmail.com';
 
 const $ = (s, r = document) => r.querySelector(s);

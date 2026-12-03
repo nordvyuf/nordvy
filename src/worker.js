@@ -372,6 +372,7 @@ export const SHORT_PATHS = {
 //               och nordvyuf.se/kund/<dir>/ och den korta adressen skickas vidare dit med 301.
 export const SUBDOMAINS = {
   reboard: { dir: 'reboard', live: true },
+  matochmatt: { dir: 'matochmatt', live: false },
 };
 export const ROOT_DOMAIN = 'nordvyuf.se';
 const subdomainUrl = (name) => `https://${name}.${ROOT_DOMAIN}/`;

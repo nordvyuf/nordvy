@@ -11,8 +11,8 @@ export const EXEMPELBOK = {
     {
       id: 'saffranspasta',
       namn: 'Saffranspasta',
-      portioner: '',
-      tid: '',
+      portioner: '1',
+      tid: '15–25 min',
       ingredienser: [
         { grupp: '', rader: [['50 g', 'valfri pasta'], ['150 g', 'skalade räkor']] },
         {
@@ -36,7 +36,7 @@ export const EXEMPELBOK = {
         'Ta pannan från plattan. Vänd ner räkorna och låt dem ligga i 1 minut, så att de blir genomvarma av restvärmen.',
         'Smaka av med salt, peppar och några droppar citronsaft.',
       ],
-      naring: { per: 'Hela receptet', energi: '421 kcal', protein: '51 g', kolhydrater: '46 g', fett: '3,5 g', fiber: '2,5 g' },
+      naring: { per: 'Per portion', energi: '421 kcal', protein: '51 g', kolhydrater: '46 g', fett: '3,5 g', fiber: '2,5 g' },
     },
   ],
 };

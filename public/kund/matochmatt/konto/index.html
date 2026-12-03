@@ -14,9 +14,6 @@
 <body>
 <a class="skip" href="#innehall">Hoppa till innehållet</a>
 
-<div class="utkast" role="note">
-  <div class="wrap">Utkast från Nordvy UF. <mark class="todo">Gult</mark> = uppgifter vi väntar på från er. Konton här är bara för test.</div>
-</div>
 
 <header class="huvud">
   <div class="wrap">
@@ -69,7 +66,7 @@
         <p class="svar" id="skapa-svar" role="alert"></p>
       </form>
       <p class="byt">Har du redan ett konto? <button class="knapp-text" type="button" data-vy="logga-in">Logga in</button></p>
-      <p class="liten-text">Vi sparar ditt namn, din e-post och ditt lösenord (krypterat) så att du kan logga in och läsa boken. Uppgifterna sparas hos Cloudflare, som driver sidan. Vill du att vi tar bort ditt konto? Mejla <a href="mailto:macrobook65@gmail.com">macrobook65@gmail.com</a>. <mark class="todo">Stämmer texten för er?</mark></p>
+      <p class="liten-text">Vi sparar ditt namn, din e-post och ditt lösenord (krypterat) så att du kan logga in och läsa boken. Uppgifterna sparas hos Cloudflare, som driver sidan. Vill du att vi tar bort ditt konto? Mejla <a href="mailto:macrobook65@gmail.com">macrobook65@gmail.com</a>.</p>
     </section>
 
     <section id="vy-logga-in" hidden aria-labelledby="in-rubrik">
@@ -113,10 +110,10 @@
       <div class="betala">
         <dl>
           <dt>Belopp</dt><dd>49 kr</dd>
-          <dt>Swish till</dt><dd><mark class="todo">Swish-nummer</mark></dd>
+          <dt>Swish till</dt><dd id="v-swish"></dd>
           <dt>Meddelande</dt><dd id="v-epost"></dd>
         </dl>
-        <p>När vi har sett betalningen öppnas boken, och du läser den under Se boken. <mark class="todo">Hur snabbt godkänner ni betalningar?</mark></p>
+        <p>När vi har sett betalningen öppnas boken, och du läser den under Se boken.</p>
       </div>
       <div class="knapprad">
         <a class="knapp knapp-oliv r-knapp" href="../boken/">Se boken</a>
@@ -125,8 +122,9 @@
     </section>
 
     <section id="vy-fel" hidden aria-labelledby="fel-rubrik">
-      <h1 id="fel-rubrik" tabindex="-1">Snart här</h1>
+      <h1 id="fel-rubrik" tabindex="-1">Köpet öppnar snart</h1>
       <p class="ingress" id="fel-text"></p>
+      <p class="byt">Har du redan ett konto? <button class="knapp-text" type="button" data-vy="logga-in">Logga in</button></p>
       <p class="byt"><a href="../">Till startsidan</a></p>
     </section>
 

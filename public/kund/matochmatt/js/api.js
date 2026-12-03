@@ -12,6 +12,7 @@ const TEXTER = {
   ogiltig_kod: 'Länken fungerar inte längre. Be om en ny.',
   for_manga_forsok: 'För många försök. Vänta en minut och prova igen.',
   inte_kopplad: 'Inloggningen är inte kopplad än. Den öppnar snart.',
+  kop_pausat: `Online-kokboken går snart att köpa här. Vill du veta när? Mejla ${'macrobook65@gmail.com'}.`,
   admin_saknas: 'Adminsidan är inte kopplad än. Nordvy behöver lägga in lösenordet.',
   natverk: 'Det gick inte att nå servern. Kontrollera internet och prova igen.',
 };

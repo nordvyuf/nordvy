@@ -51,3 +51,8 @@ Sidan bärs typografiskt: loggan i full storlek på första skärmen, det stora 
 - **Lagring:** Cloudflare KV i bindningen `MATOCHMATT`. Adminlösenordet är hemligheten `MATOCHMATT_ADMIN`. Saknas de svarar API:et "inte kopplad", och sidorna säger det.
 - **Boken:** repot är publikt, så bara exempelreceptet ligger i koden (`src/matochmatt-bok.js`). De 25 recepten sparas i KV under nyckeln `bok` och visas bara via API:et, aldrig som en fil i `public/`.
 - **Glömt lösenord:** mejla Mät & Mätt. Adminsidan ger en engångslänk (7 dagar) som de mejlar till köparen. Inga mejl skickas automatiskt, eftersom Apps Script bara klarar 30 per dag.
+
+## Live (3/12)
+- Utkastraden, `noindex` på startsidan och de gula rutorna är borta. Kontaktformuläret öppnar ett mejl (`DRAFT = false`).
+- **Köpet är pausat tills Swish-numret finns:** `SWISH` i `src/matochmatt.js` är tom. Då visar köpsidan "Köpet öppnar snart", men inloggningen fungerar. Köpet öppnas när numret skrivs in där (eller sätts i variabeln `MATOCHMATT_SWISH`). Numret visas sedan automatiskt på kontosidan och boksidan.
+- Underadressen `matochmatt.nordvyuf.se` finns i `SUBDOMAINS` med `live: false` tills Custom domain är tillagd i Cloudflare.

@@ -55,6 +55,7 @@ $$('[data-logga-ut]').forEach((b) => b.addEventListener('click', async () => {
   $('[data-logga-ut]').hidden = !svar.konto;
   if (svar.error === 'vantar_pa_betalning') {
     $('#v-epost').textContent = svar.konto.epost;
+    $('#v-swish').textContent = svar.swish || 'Swish-numret, som kommer snart,';
     return visa('vantar');
   }
   if (!svar.ok) {

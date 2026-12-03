@@ -142,7 +142,7 @@ mark.todo{background:var(--todo);color:var(--svart);padding:1px 6px;border-radiu
 .om .lista div{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 24px;padding-block:18px;border-bottom:1px solid var(--linje)}
 .om dt{font:750 clamp(1.7rem,4.5vw,2.4rem)/1.1 var(--rubrik)}
 .om dd{font-size:clamp(1.1rem,2vw,1.25rem)}
-@media (min-width:900px){.om .innehall{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:72px;align-items:start}.ph-grupp{margin-top:0}}
+@media (min-width:900px){.om .lista{max-width:720px}}
 
 /* Kontakt */
 .kontakt{background:var(--vit);border-top:2px solid var(--svart)}
