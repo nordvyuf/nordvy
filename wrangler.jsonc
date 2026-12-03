@@ -23,6 +23,11 @@
     { "name": "RATE_LIMITER", "namespace_id": "1001", "simple": { "limit": 30, "period": 60 } }
   ],
 
+  // Mät & Mätt UF: konton, köp och online-kokboken (src/matochmatt.js). Adminlösenordet är hemligheten MATOCHMATT_ADMIN.
+  "kv_namespaces": [
+    { "binding": "MATOCHMATT", "id": "b7f4fab975de4da68c7aea198a7880e0" }
+  ],
+
   "vars": {
     // Modellen som ställer frågorna och skriver utkastet.
     "AI_MODEL": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
@@ -45,7 +50,11 @@
     "ratelimits": [
       { "name": "RATE_LIMITER", "namespace_id": "1002", "simple": { "limit": 30, "period": 60 } }
     ],
-    "ai": { "binding": "AI" }
+    "ai": { "binding": "AI" },
+    // Samma lagring som den riktiga sidan, så testkonton syns på adminsidan. Ta bort dem där.
+    "kv_namespaces": [
+      { "binding": "MATOCHMATT", "id": "b7f4fab975de4da68c7aea198a7880e0" }
+    ]
   },
 
   "observability": { "enabled": true }
