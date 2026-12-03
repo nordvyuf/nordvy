@@ -3,12 +3,12 @@
 Byggt om från grunden efter kundens nya intervju 3/12. Det första utkastet (17/11) bedömdes som "väldigt AI-genererat": krämvit bakgrund, serifrubrik med ett kursivt ord, ritad bok, svävande etiketter. Inget av det är kvar.
 
 ## Vem sidan är för och vad besökaren ska göra
-Äldre och träningsintresserade. Besökaren ska köpa **online-kokboken för 49 kr**, som är kundens huvudsak. Den tryckta boken (runt 249 kr) kommer i andra hand.
+Äldre och träningsintresserade. Besökaren ska köpa **online-kokboken för 49 kr**, som är kundens huvudsak.
 
 **Ändrat 3/12 efter Pelles svar:** Den tryckta boken är borttagen tills den börjar tryckas. Online-kokboken ska läsas här på sidan efter inloggning. Köparen skapar ett konto och swishar, och Mät & Mätt godkänner betalningen i en enkel adminsida. Då öppnas boken i kontot. Inloggningen och den digitala boken byggs när mer information har kommit. Tills dess öppnar köpknappen en ruta som säger "Köpet öppnar snart". Pelle får det inom UF-paketet (Måns beslut).
 
 ## Det enda djärva draget
-**Receptkortet med en näringsruta.** Namnet "Mät & Mätt" betyder att man mäter, och kunden säger att recepten är planerade efter vitaminer och mineraler. Sektionen Recepten visar ett riktigt receptkort med en mängdkolumn för ingredienserna, "Gör så här" och en näringsruta som liknar en livsmedelsetikett (svart ram och kraftiga linjer). Kortet visar kundens eget recept, saffranspasta, med deras näringsvärden: kalorier, protein, kolhydrater, fett och fiber. Det är produkten de säljer, inte en utritad metafor. Allt annat på sidan är lugnt.
+**Receptkortet med en näringsruta.** Namnet "Mät & Mätt" betyder att man mäter, och recepten är planerade efter kalorier, protein, kolhydrater, fett och fiber. Sektionen Recepten visar ett riktigt receptkort med en mängdkolumn för ingredienserna, "Gör så här" och en näringsruta som liknar en livsmedelsetikett (svart ram och kraftiga linjer). Kortet visar kundens eget recept, saffranspasta, med deras näringsvärden: kalorier, protein, kolhydrater, fett och fiber. Det är produkten de säljer, inte en utritad metafor. Allt annat på sidan är lugnt.
 
 ## Färger (från loggan)
 - Olivgrön `#354621`: loggans cirkel. Bandet för online-kokboken, rubriker och fokusmarkering.
@@ -22,7 +22,7 @@ Byggt om från grunden efter kundens nya intervju 3/12. Det första utkastet (17
 - Work Sans: brödtext, 19 px på mobil och 20 px på dator. Inga små grå texter.
 
 ## Ordning och varför
-1. **Start:** loggan, en mening med kundens egna ord ("Vi gör en kokbok och kokrecept online"), en röd knapp för 49 kr och en sekundär knapp för den tryckta boken.
+1. **Start:** loggan, en mening med kundens egna ord ("Vi gör en kokbok och kokrecept online"), en röd knapp för 49 kr och en sekundär knapp till receptet.
 2. **Online-kokboken:** ett olivgrönt band. Priset är stort, köpet beskrivs i fyra steg (en riktig ordning) och rutan "Bra att veta före köpet" visar pris, betalning, leverans och ångerrätt, som lagen kräver.
 3. **Recepten:** receptkortet.
 4. **Om oss:** de fem med roller som en lista med stora namn, och en platshållare för gruppbilden.
