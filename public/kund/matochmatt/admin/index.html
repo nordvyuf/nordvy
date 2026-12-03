@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Admin – Mät &amp; Mätt UF</title>
+<meta name="theme-color" content="#354621">
+<link rel="icon" href="../bilder/favicon.png" type="image/png">
+<link rel="stylesheet" href="/assets/fonts/kund/typsnitt.css">
+<link rel="stylesheet" href="/assets/kund/rorelse.css">
+<link rel="stylesheet" href="../stil.css">
+</head>
+<body>
+<a class="skip" href="#innehall">Hoppa till innehållet</a>
+
+<header class="huvud">
+  <div class="wrap">
+    <a class="hem" href="../" aria-label="Mät &amp; Mätt UF, till startsidan">
+      <img src="../bilder/logga-symbol.webp" width="48" height="48" alt="">
+      <img class="namn" src="../bilder/logga-namn.webp" width="150" height="23" alt="">
+    </a>
+    <button class="knapp knapp-liten r-knapp se-boken" type="button" data-logga-ut hidden>Logga ut</button>
+  </div>
+</header>
+
+<main id="innehall" class="sektion sida admin">
+  <div class="wrap smal">
+    <h1 id="admin-rubrik" tabindex="-1">Köpare av online-kokboken</h1>
+
+    <section id="vy-in" hidden>
+      <p class="ingress">Bara för Mät &amp; Mätt. Logga in med adminlösenordet.</p>
+      <form id="adminform" novalidate>
+        <div class="falt">
+          <label for="aLosen">Adminlösenord</label>
+          <input id="aLosen" type="password" autocomplete="current-password" aria-describedby="aLosen-fel">
+          <p class="felrad" id="aLosen-fel"></p>
+        </div>
+        <button class="knapp knapp-oliv r-knapp" type="submit">Logga in</button>
+        <p class="svar" id="admin-svar" role="alert"></p>
+      </form>
+    </section>
+
+    <section id="vy-lista" hidden>
+      <p class="ingress">När en betalning har kommit i Swish: leta upp köparen här (meddelandet i Swish är köparens e-post) och tryck på Godkänn. Då öppnas boken för köparen.</p>
+      <p class="svar" id="lista-svar" role="status"></p>
+      <h2 id="vantar-rubrik">Väntar på betalning</h2>
+      <ul class="konton" id="vantar" aria-labelledby="vantar-rubrik"></ul>
+      <h2 id="godkand-rubrik">Har tillgång till boken</h2>
+      <ul class="konton" id="godkanda" aria-labelledby="godkand-rubrik"></ul>
+    </section>
+  </div>
+</main>
+
+<script src="/assets/kund/rorelse.js" defer></script>
+<script src="../js/admin.js" type="module"></script>
+</body>
+</html>

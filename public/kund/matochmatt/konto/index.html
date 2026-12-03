@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Köp och logga in – Mät &amp; Mätt UF</title>
+<meta name="theme-color" content="#354621">
+<link rel="icon" href="../bilder/favicon.png" type="image/png">
+<link rel="stylesheet" href="/assets/fonts/kund/typsnitt.css">
+<link rel="stylesheet" href="/assets/kund/rorelse.css">
+<link rel="stylesheet" href="../stil.css">
+</head>
+<body>
+<a class="skip" href="#innehall">Hoppa till innehållet</a>
+
+
+<header class="huvud">
+  <div class="wrap">
+    <a class="hem" href="../" aria-label="Mät &amp; Mätt UF, till startsidan">
+      <img src="../bilder/logga-symbol.webp" width="48" height="48" alt="">
+      <img class="namn" src="../bilder/logga-namn.webp" width="150" height="23" alt="">
+    </a>
+    <a class="knapp knapp-liten r-knapp se-boken" href="../boken/">Se boken</a>
+    <nav aria-label="Huvudmeny">
+      <ul>
+        <li><a href="../#online">Kokboken</a></li>
+        <li><a href="../#om">Om oss</a></li>
+        <li><a href="../#kontakt">Kontakt</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="innehall" class="sektion sida">
+  <div class="wrap smal">
+
+    <p class="laddar" id="laddar" role="status">Laddar…</p>
+    <noscript><p>Sidan behöver JavaScript för att du ska kunna logga in. Mejla <a href="mailto:macrobook65@gmail.com">macrobook65@gmail.com</a> om det inte fungerar.</p></noscript>
+
+    <section id="vy-skapa" hidden aria-labelledby="skapa-rubrik">
+      <h1 id="skapa-rubrik" tabindex="-1">Köp online-kokboken</h1>
+      <p class="ingress">49 kr. Skapa ett konto, betala med Swish och läs boken här på sidan.</p>
+      <form id="skapaform" novalidate>
+        <div class="falt">
+          <label for="sNamn">Namn</label>
+          <input id="sNamn" autocomplete="name" aria-describedby="sNamn-fel">
+          <p class="felrad" id="sNamn-fel"></p>
+        </div>
+        <div class="falt">
+          <label for="sEpost">E-post</label>
+          <input id="sEpost" type="email" autocomplete="email" aria-describedby="sEpost-fel">
+          <p class="felrad" id="sEpost-fel"></p>
+        </div>
+        <div class="falt">
+          <label for="sLosen">Välj ett lösenord</label>
+          <input id="sLosen" type="password" autocomplete="new-password" aria-describedby="sLosen-hjalp sLosen-fel">
+          <p class="hjalp" id="sLosen-hjalp">Minst 8 tecken.</p>
+          <p class="felrad" id="sLosen-fel"></p>
+        </div>
+        <div class="falt">
+          <label class="val"><input type="checkbox" id="sSamtycke" aria-describedby="sSamtycke-fel"> <span>Jag vill få tillgång till online-kokboken direkt när betalningen har kommit, och jag förstår att det då inte finns någon ångerrätt.</span></label>
+          <p class="felrad" id="sSamtycke-fel"></p>
+        </div>
+        <button class="knapp knapp-kop r-knapp" type="submit">Skapa konto – 49 kr</button>
+        <p class="svar" id="skapa-svar" role="alert"></p>
+      </form>
+      <p class="byt">Har du redan ett konto? <button class="knapp-text" type="button" data-vy="logga-in">Logga in</button></p>
+      <p class="liten-text">Vi sparar ditt namn, din e-post och ditt lösenord (krypterat) så att du kan logga in och läsa boken. Uppgifterna sparas hos Cloudflare, som driver sidan. Vill du att vi tar bort ditt konto? Mejla <a href="mailto:macrobook65@gmail.com">macrobook65@gmail.com</a>.</p>
+    </section>
+
+    <section id="vy-logga-in" hidden aria-labelledby="in-rubrik">
+      <h1 id="in-rubrik" tabindex="-1">Logga in</h1>
+      <p class="ingress">Logga in för att läsa online-kokboken.</p>
+      <form id="inform" novalidate>
+        <div class="falt">
+          <label for="iEpost">E-post</label>
+          <input id="iEpost" type="email" autocomplete="email" aria-describedby="iEpost-fel">
+          <p class="felrad" id="iEpost-fel"></p>
+        </div>
+        <div class="falt">
+          <label for="iLosen">Lösenord</label>
+          <input id="iLosen" type="password" autocomplete="current-password" aria-describedby="iLosen-fel">
+          <p class="felrad" id="iLosen-fel"></p>
+        </div>
+        <button class="knapp knapp-oliv r-knapp" type="submit">Logga in</button>
+        <p class="svar" id="in-svar" role="alert"></p>
+      </form>
+      <p class="byt">Har du glömt lösenordet? Mejla <a href="mailto:macrobook65@gmail.com">macrobook65@gmail.com</a>, så skickar vi en länk där du väljer ett nytt.</p>
+      <p class="byt">Inget konto än? <button class="knapp-text" type="button" data-vy="skapa">Köp online-kokboken</button></p>
+    </section>
+
+    <section id="vy-aterstall" hidden aria-labelledby="ny-rubrik">
+      <h1 id="ny-rubrik" tabindex="-1">Välj ett nytt lösenord</h1>
+      <form id="nyform" novalidate>
+        <div class="falt">
+          <label for="nLosen">Nytt lösenord</label>
+          <input id="nLosen" type="password" autocomplete="new-password" aria-describedby="nLosen-hjalp nLosen-fel">
+          <p class="hjalp" id="nLosen-hjalp">Minst 8 tecken.</p>
+          <p class="felrad" id="nLosen-fel"></p>
+        </div>
+        <button class="knapp knapp-oliv r-knapp" type="submit">Spara och logga in</button>
+        <p class="svar" id="ny-svar" role="alert"></p>
+      </form>
+    </section>
+
+    <section id="vy-vantar" hidden aria-labelledby="vantar-rubrik">
+      <h1 id="vantar-rubrik" tabindex="-1">Nästan klart</h1>
+      <p class="ingress">Ditt konto är skapat. Nu betalar du med Swish:</p>
+      <div class="betala">
+        <dl>
+          <dt>Belopp</dt><dd>49 kr</dd>
+          <dt>Swish till</dt><dd id="v-swish"></dd>
+          <dt>Meddelande</dt><dd id="v-epost"></dd>
+        </dl>
+        <p>När vi har sett betalningen öppnas boken, och du läser den under Se boken.</p>
+      </div>
+      <div class="knapprad">
+        <a class="knapp knapp-oliv r-knapp" href="../boken/">Se boken</a>
+        <button class="knapp knapp-linje r-knapp" type="button" data-logga-ut>Logga ut</button>
+      </div>
+    </section>
+
+    <section id="vy-fel" hidden aria-labelledby="fel-rubrik">
+      <h1 id="fel-rubrik" tabindex="-1">Köpet öppnar snart</h1>
+      <p class="ingress" id="fel-text"></p>
+      <p class="byt">Har du redan ett konto? <button class="knapp-text" type="button" data-vy="logga-in">Logga in</button></p>
+      <p class="byt"><a href="../">Till startsidan</a></p>
+    </section>
+
+  </div>
+</main>
+
+<footer class="fot">
+  <div class="wrap">
+    <strong>Mät &amp; Mätt UF</strong>
+    <p>UF-företag i Malmö inom Ung Företagsamhet. <a href="mailto:macrobook65@gmail.com">macrobook65@gmail.com</a></p>
+    <p>Hemsidan är gjord av Nordvy UF.</p>
+  </div>
+</footer>
+
+<script src="/assets/kund/rorelse.js" defer></script>
+<script src="../js/konto.js" type="module"></script>
+</body>
+</html>

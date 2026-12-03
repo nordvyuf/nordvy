@@ -11,6 +11,7 @@ import { readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import worker from '../src/worker.js';
+import { minnesKV } from '../src/matochmatt.js';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const port = Number(process.env.PORT || 8788);
@@ -83,6 +84,10 @@ const env = {
   AI: process.env.MOCK_AI ? MOCK_AI : undefined,
   CONTACT_ENDPOINT: 'https://script.google.com/dev-server',
   SITE_URL: '',
+  // Mät & Mätts konton sparas i minnet lokalt och försvinner när servern startas om.
+  // Adminsidan fungerar lokalt bara om MATOCHMATT_ADMIN är satt när servern startar.
+  MATOCHMATT: minnesKV(),
+  MATOCHMATT_ADMIN: process.env.MATOCHMATT_ADMIN || undefined,
 };
 
 // Inga riktiga mejl från den lokala servern.
