@@ -7,10 +7,13 @@
 //   POST /api/contact           mejlar kontaktformuläret till Nordvy
 //   POST /api/review            mejlar ett omdöme från en besökare till Nordvy (visas först när kunden godkänt)
 //   /api/matochmatt/…           Mät & Mätt UF: konton, inloggning och online-kokboken (se src/matochmatt.js)
+//   /admin/ och /api/admin/…    Nordvys interna adminsida, bara på nordvyuf.se bakom Cloudflare Access (se src/admin/ och docs/admin.md)
 
 import { interviewTurn, draftCopy, packageFor, buildSpec, transcribe } from './interview.js';
 import { readReview, reviewMail } from './reviews.js';
 import { handleMatochmatt } from './matochmatt.js';
+import { handleAdmin } from './admin/index.js';
+import { isAdminPath } from './admin/auth.js';
 import {
   PACKAGES,
   cleanText,
@@ -307,7 +310,7 @@ async function handleApi(request, env, url) {
 }
 
 function robots(origin) {
-  return new Response(`User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /demo/\n\nSitemap: ${origin}/sitemap.xml\n`, {
+  return new Response(`User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /demo/\nDisallow: /admin/\n\nSitemap: ${origin}/sitemap.xml\n`, {
     headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=3600' },
   });
 }
@@ -399,6 +402,16 @@ function livePageRedirect(url) {
 export default {
   async fetch(request, env) {
     let url = new URL(request.url);
+
+    // Adminsidan först, före underadresser och korta adresser. Den kontrollerar själv värd och inloggning.
+    if (isAdminPath(url.pathname)) {
+      try {
+        return await handleAdmin(request, env, url, { secure });
+      } catch (error) {
+        console.error('admin error', error?.stack || error);
+        return json({ ok: false, error: 'server_error' }, 500);
+      }
+    }
 
     // Kundens egen underadress, till exempel reboard.nordvyuf.se.
     const sub = subdomainOf(url.hostname);
