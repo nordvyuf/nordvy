@@ -1,5 +1,5 @@
 // Idag: allt den inloggade behöver se på morgonen, i ett anrop. Plus godkännande av morgonagentens förslag.
-import { adminJson, fel, readFields, todayStockholm } from './util.js';
+import { adminJson, fel, readFields, todayStockholm, SPARR_SQL } from './util.js';
 import { setLeadStatus } from './leads.js';
 
 export const MEJLGRANS = 30;
@@ -63,8 +63,24 @@ export async function idag(db, who, now = new Date()) {
       .all()
   ).results;
 
+  // Ring nästa: ej kontaktade utan datum som inte är spärrade, mina eller utan ägare, högst poäng först.
+  const ringBas = `FROM leads l WHERE l.status = 'ej_kontaktad' AND l.nasta_datum IS NULL AND ${SPARR_SQL} IS NULL`;
+  const ringNasta = (
+    await db
+      .prepare(
+        `SELECT l.id, l.foretag, l.ort, l.bransch, l.telefon, l.bolagsform, l.poang, l.nasta_steg, l.anteckning, l.agare ${ringBas}
+         AND (l.agare IS NULL OR l.agare = '' OR l.agare = ?)
+         ORDER BY CASE WHEN l.agare = ? THEN 0 ELSE 1 END, l.poang IS NULL, l.poang DESC, l.id LIMIT 3`,
+      )
+      .bind(who.namn, who.namn)
+      .all()
+  ).results;
+  const attRinga = (await db.prepare(`SELECT COUNT(*) AS n ${ringBas}`).first('n')) || 0;
+
   return adminJson({
     datum,
+    antal: { att_ringa: attRinga, folj_upp: foljUpp.length, uppgifter: minaUppgifter.length },
+    ring_nasta: ringNasta,
     jag: who.namn,
     morgon: morgonRad ? { sammanfattning: morgonRad.sammanfattning, skapad: morgonRad.skapad } : null,
     mejlkvot: morgonRad && Number.isFinite(Number(raw.mejlkvot_kvar)) ? { kvar: Number(raw.mejlkvot_kvar), grans: MEJLGRANS } : null,

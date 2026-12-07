@@ -3,7 +3,7 @@
 //   POST /api/admin/ingest/leads    den framtida leadsagenten (byggs inte än)
 // Allt blir förslag. Inget ändrar leads, kunder eller uppgifter förrän någon har godkänt det på Idag.
 
-import { adminJson, fel, text, isDate, nowIso, norms, normName, normEmail, findMatch, STATUS } from './util.js';
+import { adminJson, fel, text, isDate, nowIso, norms, normName, normEmail, findMatch, STATUS, teamNamn } from './util.js';
 import { readLead } from './leads.js';
 
 const MAX_LISTA = 30;
@@ -95,8 +95,8 @@ export async function ingestMorning(db, input) {
   if (r.error) return fel(r.error);
   const d = r.data;
   const now = nowIso();
-  const team = (await db.prepare('SELECT namn FROM team WHERE aktiv = 1').all()).results.map((x) => x.namn);
-  const teamNamn = (g) => (g ? team.find((t) => t.toLowerCase() === g.toLowerCase()) || null : null);
+  const team = await teamNamn(db);
+  const iTeamet = (g) => (g ? team.find((t) => t.toLowerCase() === g.toLowerCase()) || null : null);
 
   const st = [
     db
@@ -116,7 +116,7 @@ export async function ingestMorning(db, input) {
   const count = { uppgifter: 0, lead_forslag: 0, okanda: 0 };
   for (const u of d.forslag_uppgifter) {
     const kund = u.kund ? await db.prepare('SELECT id FROM kunder WHERE lower(namn) = lower(?) LIMIT 1').bind(u.kund).first() : null;
-    st.push(uppgift(u.titel, { ansvarig: teamNamn(u.ansvarig_gissning), kund_id: kund?.id ?? null, bradskande: u.bradskande }));
+    st.push(uppgift(u.titel, { ansvarig: iTeamet(u.ansvarig_gissning), kund_id: kund?.id ?? null, bradskande: u.bradskande }));
     count.uppgifter += 1;
   }
   const planned = new Set();
