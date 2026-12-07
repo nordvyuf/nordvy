@@ -37,6 +37,50 @@ export function text(value, max) {
   return s || null;
 }
 
+// Svenska namn på fälten, till felmeddelanden.
+const LABEL = {
+  foretag: 'Företaget', bolagsform: 'Bolagsformen', bransch: 'Branschen', ort: 'Orten', telefon: 'Telefonnumret', epost: 'E-postadressen',
+  webb_social: 'Webbadressen', kalla: 'Källan', tipsad_av: 'Tipsad av', poang: 'Poängen', agare: 'Ägaren', status: 'Statusen',
+  nasta_steg: 'Nästa steg', nasta_datum: 'Nästa datum', anteckning: 'Anteckningen', namn: 'Namnet', paket: 'Paketet',
+  adress_sida: 'Adressen till sidan', ansvarig: 'Ansvarig', betalt: 'Betalt', belopp: 'Beloppet', titel: 'Titeln', klart_senast: 'Datumet',
+};
+
+// Kontrollerar fälten i input enligt rules: { fält: maxlängd | [tillåtna värden] | { int: [min, max] } | 'date' | 'url' }.
+// Bara fält som skickas med kontrolleras. Tillåtna värden får aldrig vara tomma.
+// Ger { ok: true, values } eller { ok: false, error }.
+export function readFields(input, rules) {
+  const values = {};
+  for (const [key, rule] of Object.entries(rules)) {
+    if (!(key in input)) continue;
+    const raw = input[key];
+    const name = LABEL[key] || key;
+    const empty = raw === null || raw === '';
+    if (Array.isArray(rule)) {
+      if (!rule.includes(raw)) return { ok: false, error: `${name} har ett ogiltigt värde.` };
+      values[key] = raw;
+    } else if (rule?.int) {
+      const n = Number(raw);
+      if (empty) values[key] = null;
+      else if (typeof raw === 'boolean' || !Number.isInteger(n) || n < rule.int[0] || n > rule.int[1]) return { ok: false, error: `${name} ska vara ett heltal mellan ${rule.int[0]} och ${rule.int[1]}.` };
+      else values[key] = n;
+    } else if (rule === 'date') {
+      if (empty) values[key] = null;
+      else if (!isDate(raw)) return { ok: false, error: `${name} ska skrivas ÅÅÅÅ-MM-DD.` };
+      else values[key] = raw;
+    } else if (rule === 'url') {
+      const v = text(raw, 300);
+      if (v === undefined) return { ok: false, error: `${name} är för lång.` };
+      if (v && !/^https:\/\/[a-z0-9.-]+\.[a-z]{2,}(\/[^\s]*)?$/i.test(v)) return { ok: false, error: `${name} ska börja med https://.` };
+      values[key] = v;
+    } else {
+      const v = text(raw, rule);
+      if (v === undefined) return { ok: false, error: `${name} är för lång (högst ${rule} tecken).` };
+      values[key] = v;
+    }
+  }
+  return { ok: true, values };
+}
+
 export function isDate(s) {
   if (typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
   const d = new Date(`${s}T00:00:00Z`);

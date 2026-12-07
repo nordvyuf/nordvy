@@ -1,6 +1,6 @@
 -- Påhittade testdata för adminsidan lokalt. Bara för "wrangler dev" och skärmbilder, aldrig på riktiga databasen.
 -- npx wrangler d1 execute nordvy-admin --local --file scripts/admin-testdata.sql
-DELETE FROM lead_events; DELETE FROM lead_forslag; DELETE FROM uppgifter; DELETE FROM leads; DELETE FROM sparr; DELETE FROM kunder; DELETE FROM morgon; DELETE FROM status_koll; DELETE FROM team;
+DELETE FROM lead_events; DELETE FROM lead_forslag; DELETE FROM uppgifter; DELETE FROM leads; DELETE FROM sparr; DELETE FROM kunder; DELETE FROM morgon; DELETE FROM status_koll; DELETE FROM team; DELETE FROM sqlite_sequence;
 INSERT INTO team (email, namn) VALUES ('test@example.com', 'Alex'), ('test2@example.com', 'Bea'), ('test3@example.com', 'Cid'), ('test4@example.com', 'Dani');
 
 INSERT INTO leads (foretag, bolagsform, bransch, ort, telefon, epost, webb_social, kalla, agare, status, nasta_steg, nasta_datum, anteckning, namn_norm, ort_norm, tel_norm, epost_norm, skapad, uppdaterad) VALUES
@@ -26,3 +26,16 @@ INSERT INTO lead_events (lead_id, typ, fran, till, kanal, vem, tid) SELECT id, '
 INSERT INTO lead_events (lead_id, typ, fran, till, kanal, vem, tid) SELECT id, 'status', 'svarat', 'intervju', 'besök', agare, datetime('now','-1 day') FROM leads WHERE status IN ('intervju','kund');
 INSERT INTO lead_events (lead_id, typ, fran, till, kanal, vem, tid) SELECT id, 'status', 'kontaktad', 'nej_tack', 'ring', agare, datetime('now','-2 day') FROM leads WHERE status = 'nej_tack';
 INSERT INTO lead_events (lead_id, typ, kanal, text, vem, tid) SELECT id, 'kontakt', 'ring', 'Inget svar', agare, datetime('now','-3 hour') FROM leads WHERE foretag LIKE 'Testfirman%';
+
+INSERT INTO kunder (namn, paket, status, adress_sida, ansvarig, nasta_steg, nasta_datum, betalt, belopp, anteckning, uppdaterad) VALUES
+('Sommarglass UF', 'UF', 'live', 'https://example.com/', 'Alex', 'Fråga om nya produktbilder', date('now','+5 day'), 'ja', 499, NULL, datetime('now','-4 day')),
+('Testbyggarna AB', 'Bas', 'utkast', NULL, 'Cid', 'Skicka utkastet', date('now','-1 day'), 'nej', NULL, 'Vill ha bokning i version 2.', datetime('now','-1 day')),
+('Exempelsalongen', 'Premium', 'väntar_på_kund', 'https://example.org/', 'Bea', 'Väntar på logga och bilder', date('now','+2 day'), 'delvis', 2999, NULL, datetime('now','-3 day'));
+
+INSERT INTO uppgifter (titel, ansvarig, klart_senast, status, kalla, bradskande, kund_id, lead_id, skapad, klar_tid) VALUES
+('Skicka utkastet till Testbyggarna', 'Alex', date('now'), 'öppen', 'manuell', 0, 2, NULL, datetime('now','-2 day'), NULL),
+('Ring Testfirman Café igen', 'Alex', date('now','-1 day'), 'öppen', 'manuell', 0, NULL, 1, datetime('now','-3 day'), NULL),
+('Beställ visitkort till mässan', 'Bea', date('now','+4 day'), 'öppen', 'manuell', 0, NULL, NULL, datetime('now','-1 day'), NULL),
+('Uppdatera prislistan i Canva', 'Dani', NULL, 'öppen', 'manuell', 0, NULL, NULL, datetime('now','-1 day'), NULL),
+('Svara Exempelsalongen om bilderna', 'Alex', date('now'), 'förslag', 'morgonagent', 1, 3, NULL, datetime('now','-2 hour'), NULL),
+('Lägg upp inlägg om Sommarglass', 'Alex', NULL, 'klar', 'manuell', 0, 1, NULL, datetime('now','-5 day'), datetime('now','-1 day'));

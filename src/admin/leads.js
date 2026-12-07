@@ -5,7 +5,7 @@ import {
   adminJson,
   fel,
   text,
-  isDate,
+  readFields,
   nowIso,
   todayStockholm,
   addWeekdays,
@@ -34,7 +34,7 @@ const FIELDS = {
   webb_social: 300,
   kalla: KALLA,
   tipsad_av: 80,
-  poang: 'int',
+  poang: { int: [-1000, 1000] },
   agare: 60,
   status: STATUS,
   nasta_steg: 300,
@@ -44,30 +44,9 @@ const FIELDS = {
 
 // Kontrollerar indata. Ger { ok, values } eller { ok: false, error }.
 export function readLead(input, { partial = false } = {}) {
-  const values = {};
-  for (const [key, rule] of Object.entries(FIELDS)) {
-    if (!(key in input)) continue;
-    const raw = input[key];
-    if (Array.isArray(rule)) {
-      if (raw === null || raw === '') {
-        if (key === 'status' || key === 'kalla' || key === 'bolagsform') return { ok: false, error: `Ogiltigt värde för ${key}.` };
-        values[key] = null;
-      } else if (!rule.includes(raw)) return { ok: false, error: `Ogiltigt värde för ${key}.` };
-      else values[key] = raw;
-    } else if (rule === 'int') {
-      if (raw === null || raw === '') values[key] = null;
-      else if (!Number.isInteger(Number(raw)) || Math.abs(Number(raw)) > 1000) return { ok: false, error: 'Poängen ska vara ett heltal.' };
-      else values[key] = Number(raw);
-    } else if (rule === 'date') {
-      if (raw === null || raw === '') values[key] = null;
-      else if (!isDate(raw)) return { ok: false, error: 'Datumet ska skrivas ÅÅÅÅ-MM-DD.' };
-      else values[key] = raw;
-    } else {
-      const v = text(raw, rule);
-      if (v === undefined) return { ok: false, error: `${key} är för långt eller har fel format.` };
-      values[key] = v;
-    }
-  }
+  const r = readFields(input, FIELDS);
+  if (!r.ok) return r;
+  const values = r.values;
   if (!partial && !values.foretag) return { ok: false, error: 'Skriv företagets namn.' };
   if ('foretag' in values && !values.foretag) return { ok: false, error: 'Företaget måste ha ett namn.' };
   if (values.epost && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.epost)) return { ok: false, error: 'E-postadressen ser fel ut.' };

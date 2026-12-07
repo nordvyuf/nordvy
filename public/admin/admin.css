@@ -570,3 +570,24 @@ tr.t-ogiltig td {
     bottom: 1.5rem;
   }
 }
+
+/* Uppgifter och kundkort */
+.task {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.task > div:first-child {
+  min-width: 0;
+}
+.cards {
+  gap: 0.75rem;
+}
+.task > .seg {
+  flex: 0 0 6.5rem;
+  flex-direction: column;
+}
+.task > .seg button {
+  width: 100%;
+}

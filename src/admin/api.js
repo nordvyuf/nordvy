@@ -4,6 +4,8 @@ import { adminJson, fel, readBody } from './util.js';
 import { normalPath } from './auth.js';
 import { listLeads, createLead, showLead, updateLead, leadAction } from './leads.js';
 import { importPreview, importCommit, MAX_CSV } from './import.js';
+import { listKunder, createKund, updateKund } from './kunder.js';
+import { listUppgifter, createUppgift, updateUppgift } from './uppgifter.js';
 
 export async function routeApi(request, env, url, who) {
   const path = normalPath(url.pathname).replace(/\/+$/, '');
@@ -46,6 +48,20 @@ export async function routeApi(request, env, url, who) {
     m = path.match(/^\/api\/admin\/leads\/(\d{1,9})\/events$/);
     if (m && method === 'POST') return leadAction(db, Number(m[1]), await body(), who);
     if (m && method === 'GET') return showLead(db, Number(m[1]));
+
+    if (path === '/api/admin/kunder') {
+      if (method === 'GET') return listKunder(db);
+      if (method === 'POST') return createKund(db, await body());
+    }
+    m = path.match(/^\/api\/admin\/kunder\/(\d{1,9})$/);
+    if (m && method === 'PATCH') return updateKund(db, Number(m[1]), await body());
+
+    if (path === '/api/admin/uppgifter') {
+      if (method === 'GET') return listUppgifter(db, url.searchParams, who);
+      if (method === 'POST') return createUppgift(db, await body(), who);
+    }
+    m = path.match(/^\/api\/admin\/uppgifter\/(\d{1,9})$/);
+    if (m && method === 'PATCH') return updateUppgift(db, Number(m[1]), await body());
 
     if (path === '/api/admin/import/preview' && method === 'POST') return importPreview(db, await body(MAX_CSV + 10_000));
     if (path === '/api/admin/import/commit' && method === 'POST') return importCommit(db, await body(MAX_CSV + 10_000), who);
