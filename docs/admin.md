@@ -32,9 +32,7 @@ npx wrangler login
 npx wrangler d1 create nordvy-admin
 ```
 
-Kopiera `database_id` från svaret och klistra in den i `wrangler.jsonc`, där det nu står `00000000-0000-0000-0000-000000000000`. Commita det på grenen `admin-dashboard`, eller be Claude göra det. Id:t är ingen hemlighet.
-
-**Viktigt:** slå inte ihop PR:en förrän id:t är inlagt. Annars misslyckas publiceringen, men den gamla versionen av sajten ligger kvar.
+Klart 7 december 2026: databasen finns, id:t står i `wrangler.jsonc` och migrationerna är körda. Nya migrationer körs så här:
 
 ```bash
 npx wrangler d1 migrations apply nordvy-admin --remote
