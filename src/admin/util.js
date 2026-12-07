@@ -42,7 +42,7 @@ const LABEL = {
   foretag: 'Företaget', bolagsform: 'Bolagsformen', bransch: 'Branschen', ort: 'Orten', telefon: 'Telefonnumret', epost: 'E-postadressen',
   webb_social: 'Webbadressen', kalla: 'Källan', tipsad_av: 'Tipsad av', poang: 'Poängen', agare: 'Ägaren', status: 'Statusen',
   nasta_steg: 'Nästa steg', nasta_datum: 'Nästa datum', anteckning: 'Anteckningen', namn: 'Namnet', paket: 'Paketet',
-  adress_sida: 'Adressen till sidan', ansvarig: 'Ansvarig', betalt: 'Betalt', belopp: 'Beloppet', titel: 'Titeln', klart_senast: 'Datumet',
+  adress_sida: 'Adressen till sidan', ansvarig: 'Ansvarig', betalt: 'Betalt', belopp: 'Beloppet', titel: 'Titeln', klart_senast: 'Datumet', veckomal: 'Veckomålet',
 };
 
 // Kontrollerar fälten i input enligt rules: { fält: maxlängd | [tillåtna värden] | { int: [min, max] } | 'date' | 'url' }.
@@ -177,3 +177,34 @@ export const SPARR_SQL = `(SELECT s.datum FROM sparr s WHERE (s.tel_norm IS NOT 
   OR (s.epost_norm IS NOT NULL AND s.epost_norm = l.epost_norm)
   OR (s.namn_norm IS NOT NULL AND s.ort_norm IS NOT NULL AND s.namn_norm = l.namn_norm AND s.ort_norm = l.ort_norm)
   ORDER BY s.datum LIMIT 1)`;
+
+// Hur många millisekunder Sverige ligger före UTC vid tidpunkten t (1 eller 2 timmar).
+function stockholmOffset(t) {
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Stockholm', hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' })
+      .formatToParts(new Date(t))
+      .map((p) => [p.type, p.value]),
+  );
+  return Date.UTC(+parts.year, +parts.month - 1, +parts.day, +parts.hour, +parts.minute, +parts.second) - Math.floor(t / 1000) * 1000;
+}
+
+// Midnatt svensk tid för ett datum (YYYY-MM-DD), som tidpunkt i UTC (ISO 8601).
+export function stockholmMidnight(date) {
+  const wall = Date.parse(`${date}T00:00:00Z`);
+  let t = wall - stockholmOffset(wall);
+  t = wall - stockholmOffset(t);
+  return new Date(t).toISOString();
+}
+
+// Måndagen i den svenska vecka som datumet ligger i.
+export function mondayOf(date) {
+  const d = new Date(`${date}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
+  return d.toISOString().slice(0, 10);
+}
+
+export function addDays(date, n) {
+  const d = new Date(`${date}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}

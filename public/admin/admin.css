@@ -591,3 +591,73 @@ tr.t-ogiltig td {
 .task > .seg button {
   width: 100%;
 }
+
+/* Veckan: siffror och enkla staplar */
+.big {
+  margin: 0.25rem 0 0.4rem;
+}
+.big strong {
+  font-family: var(--serif);
+  font-size: 2.6rem;
+  font-weight: 500;
+  line-height: 1;
+}
+.bar {
+  height: 12px;
+  border-radius: 999px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+.bar span {
+  display: block;
+  height: 100%;
+  background: var(--ice);
+  border-radius: 999px;
+}
+.bar span.full {
+  background: var(--ok);
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.5rem;
+  margin-top: 0.9rem;
+}
+.stats div {
+  background: var(--bg);
+  border-radius: 10px;
+  padding: 0.5rem;
+  text-align: center;
+}
+.stats dt {
+  color: var(--mut);
+  font-size: 0.8rem;
+}
+.stats dd {
+  margin: 0;
+  font-size: 1.4rem;
+  font-weight: 600;
+}
+.people {
+  gap: 0.85rem;
+}
+.person-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.3rem;
+}
+.funnel {
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 0.3rem;
+}
+.funnel strong {
+  font-size: 1.2rem;
+}
+@media (min-width: 600px) {
+  .stats {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}

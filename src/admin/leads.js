@@ -229,3 +229,19 @@ export async function leadAction(db, id, input, who) {
   await db.batch(statements);
   return adminJson({ lead: await getLead(db, id), handelser: await events(db, id) });
 }
+
+// Byter status på en lead utifrån ett godkänt förslag (Idag). Samma regler som knapparna:
+// händelsen loggas, nej tack läggs i spärren och spärrade kan inte sättas till kontaktad.
+// extra = satser som ska köras i samma batch (till exempel att förslaget markeras godkänt).
+// Ger { ok: true } eller { ok: false, error, status }.
+export async function setLeadStatus(db, id, till, who, extra = []) {
+  if (!STATUS.includes(till) || till === 'förslag') return { ok: false, error: 'Ogiltig status.', status: 400 };
+  const lead = await getLead(db, id);
+  if (!lead) return { ok: false, error: 'Leaden finns inte längre.', status: 404 };
+  const now = nowIso();
+  const change = await statusChange(db, lead, till, { vem: who.namn, now });
+  if (change.error) return { ok: false, error: change.error, status: change.status };
+  const clear = AVSLUTADE.includes(till) ? ', nasta_datum = NULL' : '';
+  await db.batch([db.prepare(`UPDATE leads SET status = ?, uppdaterad = ?${clear} WHERE id = ?`).bind(till, now, id), ...change.statements, ...extra]);
+  return { ok: true };
+}
