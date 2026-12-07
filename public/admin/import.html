@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0a1c36">
+<title>Importera leads – Nordvy admin</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/admin/admin.css">
+<script type="module" src="/admin/import.js"></script>
+</head>
+<body>
+<main>
+  <a class="btn small back" href="/admin/leads">← Leads</a>
+  <h1>Importera leads</h1>
+  <p class="muted" style="margin:.4rem 0 1rem">Exportera kalkylarket som CSV (UTF-8). Komma och semikolon fungerar båda. Inget sparas förrän du har sett förhandsvisningen och tryckt på Importera.</p>
+  <form id="form" class="grid">
+    <div>
+      <label for="file">Välj CSV-fil</label>
+      <input id="file" type="file" accept=".csv,text/csv,text/plain">
+    </div>
+    <div>
+      <label for="csv">… eller klistra in texten</label>
+      <textarea id="csv" rows="8" spellcheck="false" style="font-family:ui-monospace,Consolas,monospace;font-size:.9rem"></textarea>
+    </div>
+    <div class="grid-2">
+      <div><label for="kalla">Källa för raderna</label><select id="kalla"></select></div>
+      <div><label for="agare">Ägare om kolumnen saknas</label><select id="agare"></select></div>
+    </div>
+    <button type="submit" class="primary">Förhandsvisa</button>
+  </form>
+  <div id="preview"></div>
+</main>
+</body>
+</html>

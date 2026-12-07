@@ -1,0 +1,28 @@
+-- Påhittade testdata för adminsidan lokalt. Bara för "wrangler dev" och skärmbilder, aldrig på riktiga databasen.
+-- npx wrangler d1 execute nordvy-admin --local --file scripts/admin-testdata.sql
+DELETE FROM lead_events; DELETE FROM lead_forslag; DELETE FROM uppgifter; DELETE FROM leads; DELETE FROM sparr; DELETE FROM kunder; DELETE FROM morgon; DELETE FROM status_koll; DELETE FROM team;
+INSERT INTO team (email, namn) VALUES ('test@example.com', 'Alex'), ('test2@example.com', 'Bea'), ('test3@example.com', 'Cid'), ('test4@example.com', 'Dani');
+
+INSERT INTO leads (foretag, bolagsform, bransch, ort, telefon, epost, webb_social, kalla, agare, status, nasta_steg, nasta_datum, anteckning, namn_norm, ort_norm, tel_norm, epost_norm, skapad, uppdaterad) VALUES
+('Testfirman Café AB', 'AB', 'Café', 'Ystad', '070-000 00 01', 'hej@example.com', 'instagram.com/testfirman', 'lista1', 'Alex', 'kontaktad', 'Ring igen', date('now','-1 day'), 'Ägaren är där före 10.', 'testfirman café', 'ystad', '0700000001', 'hej@example.com', datetime('now','-9 day'), datetime('now','-2 day')),
+('Ängens Blommor', 'EF', 'Blommor', 'Malmö', '070-000 00 02', 'blommor@example.com', NULL, 'lista1', 'Alex', 'ej_kontaktad', NULL, date('now'), NULL, 'ängens blommor', 'malmö', '0700000002', 'blommor@example.com', datetime('now','-9 day'), datetime('now','-9 day')),
+('Bageri Exempel HB', 'HB', 'Bageri', 'Lund', '070-000 00 03', NULL, 'exempel.se', 'lista2', 'Bea', 'svarat', 'Boka intervju', date('now','+1 day'), NULL, 'bageri exempel', 'lund', '0700000003', NULL, datetime('now','-8 day'), datetime('now','-1 day')),
+('Testbyggarna AB', 'AB', 'Bygg', 'Trelleborg', '070-000 00 04', 'info@example.com', NULL, 'lista2', 'Cid', 'intervju', 'Skicka utkast', date('now','+2 day'), NULL, 'testbyggarna', 'trelleborg', '0700000004', 'info@example.com', datetime('now','-8 day'), datetime('now','-1 day')),
+('Frisör Påhitt', 'EF', 'Frisör', 'Ystad', '070-000 00 05', NULL, NULL, 'mässa', 'Dani', 'ej_kontaktad', NULL, NULL, NULL, 'frisör påhitt', 'ystad', '0700000005', NULL, datetime('now','-7 day'), datetime('now','-7 day')),
+('Gårdsbutiken Test', 'AB', 'Livsmedel', 'Skurup', '070-000 00 06', 'gard@example.com', NULL, 'tips', NULL, 'ej_kontaktad', NULL, NULL, NULL, 'gårdsbutiken test', 'skurup', '0700000006', 'gard@example.com', datetime('now','-6 day'), datetime('now','-6 day')),
+('Cykelverkstan Exempel', 'EF', 'Cykel', 'Malmö', '070-000 00 07', NULL, NULL, 'lista1', 'Bea', 'kontaktad', NULL, date('now','-3 day'), NULL, 'cykelverkstan exempel', 'malmö', '0700000007', NULL, datetime('now','-6 day'), datetime('now','-3 day')),
+('Nejtack Måleri AB', 'AB', 'Måleri', 'Lund', '070-000 00 08', 'nej@example.com', NULL, 'lista2', 'Cid', 'nej_tack', NULL, NULL, NULL, 'nejtack måleri', 'lund', '0700000008', 'nej@example.com', datetime('now','-5 day'), datetime('now','-2 day')),
+('Sommarglass UF', 'UF', 'Glass', 'Ystad', NULL, 'glass@example.com', NULL, 'tips', 'Alex', 'kund', NULL, NULL, NULL, 'sommarglass', 'ystad', NULL, 'glass@example.com', datetime('now','-20 day'), datetime('now','-4 day')),
+('Hundtrim Test', 'EF', 'Djur', 'Svedala', '070-000 00 09', NULL, NULL, 'agent', NULL, 'förslag', NULL, NULL, 'Hittad på en lokal Facebook-grupp.', 'hundtrim test', 'svedala', '0700000009', NULL, datetime('now','-1 day'), datetime('now','-1 day')),
+('Kaffebaren Exempel', 'AB', 'Café', 'Lund', '070-000 00 10', NULL, NULL, 'agent', NULL, 'förslag', NULL, NULL, 'Saknar hemsida.', 'kaffebaren exempel', 'lund', '0700000010', NULL, datetime('now','-1 day'), datetime('now','-1 day'));
+
+INSERT INTO sparr (foretag, ort, epost, telefon, datum, namn_norm, ort_norm, tel_norm, epost_norm) VALUES
+('Nejtack Måleri AB', 'Lund', 'nej@example.com', '070-000 00 08', datetime('now','-2 day'), 'nejtack måleri', 'lund', '0700000008', 'nej@example.com');
+
+INSERT INTO lead_events (lead_id, typ, fran, till, kanal, text, vem, tid)
+SELECT id, 'anteckning', NULL, NULL, NULL, 'Importerad', 'Alex', skapad FROM leads;
+INSERT INTO lead_events (lead_id, typ, fran, till, kanal, vem, tid) SELECT id, 'status', 'ej_kontaktad', 'kontaktad', 'ring', agare, datetime('now','-4 day') FROM leads WHERE status IN ('kontaktad','svarat','intervju','nej_tack','kund');
+INSERT INTO lead_events (lead_id, typ, fran, till, kanal, vem, tid) SELECT id, 'status', 'kontaktad', 'svarat', 'ring', agare, datetime('now','-2 day') FROM leads WHERE status IN ('svarat','intervju','kund');
+INSERT INTO lead_events (lead_id, typ, fran, till, kanal, vem, tid) SELECT id, 'status', 'svarat', 'intervju', 'besök', agare, datetime('now','-1 day') FROM leads WHERE status IN ('intervju','kund');
+INSERT INTO lead_events (lead_id, typ, fran, till, kanal, vem, tid) SELECT id, 'status', 'kontaktad', 'nej_tack', 'ring', agare, datetime('now','-2 day') FROM leads WHERE status = 'nej_tack';
+INSERT INTO lead_events (lead_id, typ, kanal, text, vem, tid) SELECT id, 'kontakt', 'ring', 'Inget svar', agare, datetime('now','-3 hour') FROM leads WHERE foretag LIKE 'Testfirman%';

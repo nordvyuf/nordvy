@@ -1,20 +1,58 @@
 // JSON-API:t för adminsidan, /api/admin/*. Anropen är redan inloggade och kontrollerade i index.js.
 
-import { adminJson } from './util.js';
+import { adminJson, fel, readBody } from './util.js';
 import { normalPath } from './auth.js';
+import { listLeads, createLead, showLead, updateLead, leadAction } from './leads.js';
+import { importPreview, importCommit, MAX_CSV } from './import.js';
 
 export async function routeApi(request, env, url, who) {
   const path = normalPath(url.pathname).replace(/\/+$/, '');
   const method = request.method;
-
-  if (path === '/api/admin/me' && method === 'GET') {
-    return adminJson(who.kind === 'user' ? { email: who.email, namn: who.namn } : { tjanst: true });
-  }
+  const db = env.ADMIN_DB;
 
   if (path.startsWith('/api/admin/ingest/')) {
-    if (who.kind !== 'service') return adminJson({ error: 'Bara morgonagenten får skicka hit.' }, 403);
-    return adminJson({ error: 'Inte byggt än.' }, 501);
+    if (who.kind !== 'service') return fel('Bara morgonagenten får skicka hit.', 403);
+    return fel('Inte byggt än.', 501);
+  }
+  if (who.kind !== 'user') return fel('Ingen behörighet.', 403);
+  if (!db) return fel('Databasen är inte kopplad.', 503);
+
+  const body = async (max) => {
+    const data = await readBody(request, max);
+    if (!data) throw Object.assign(new Error('bad body'), { badBody: true });
+    return data;
+  };
+
+  try {
+    if (path === '/api/admin/me' && method === 'GET') return adminJson({ email: who.email, namn: who.namn });
+
+    if (path === '/api/admin/team' && method === 'GET') {
+      const { results } = await db.prepare('SELECT namn FROM team WHERE aktiv = 1 ORDER BY namn').all();
+      return adminJson({ team: results.map((r) => r.namn), jag: who.namn });
+    }
+
+    if (path === '/api/admin/leads') {
+      if (method === 'GET') return adminJson(await listLeads(db, url.searchParams));
+      if (method === 'POST') return createLead(db, await body(), who);
+    }
+
+    let m = path.match(/^\/api\/admin\/leads\/(\d{1,9})$/);
+    if (m) {
+      const id = Number(m[1]);
+      if (method === 'GET') return showLead(db, id);
+      if (method === 'PATCH') return updateLead(db, id, await body(), who);
+    }
+
+    m = path.match(/^\/api\/admin\/leads\/(\d{1,9})\/events$/);
+    if (m && method === 'POST') return leadAction(db, Number(m[1]), await body(), who);
+    if (m && method === 'GET') return showLead(db, Number(m[1]));
+
+    if (path === '/api/admin/import/preview' && method === 'POST') return importPreview(db, await body(MAX_CSV + 10_000));
+    if (path === '/api/admin/import/commit' && method === 'POST') return importCommit(db, await body(MAX_CSV + 10_000), who);
+  } catch (error) {
+    if (error?.badBody) return fel('Ogiltig eller för stor JSON.');
+    throw error;
   }
 
-  return adminJson({ error: 'Finns inte.' }, 404);
+  return fel('Finns inte.', 404);
 }

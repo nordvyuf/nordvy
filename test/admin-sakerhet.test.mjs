@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import worker from '../src/worker.js';
 import { resetCertCache, isAdminPath } from '../src/admin/auth.js';
-import { testD1 } from './helpers/d1.mjs';
+import { sqliteD1 as testD1 } from '../scripts/sqlite-d1.mjs';
 
 const TEAM = 'testteam.cloudflareaccess.com';
 const AUD = 'test-aud-0000';

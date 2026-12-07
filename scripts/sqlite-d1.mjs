@@ -1,9 +1,10 @@
-// En liten D1 för testerna, byggd på node:sqlite. Kör alla migrationer i migrations/.
+// En liten D1 för testerna och den lokala servern, byggd på node:sqlite.
+// Kör alla migrationer i migrations/ när databasen är ny.
 import { DatabaseSync } from 'node:sqlite';
-import { readdirSync, readFileSync } from 'node:fs';
+import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-const MIGRATIONS = fileURLToPath(new URL('../../migrations/', import.meta.url));
+const MIGRATIONS = fileURLToPath(new URL('../migrations/', import.meta.url));
 
 class Statement {
   constructor(db, sql, params = []) {
@@ -32,10 +33,13 @@ class Statement {
   }
 }
 
-export function testD1() {
-  const db = new DatabaseSync(':memory:');
-  for (const file of readdirSync(MIGRATIONS).filter((f) => f.endsWith('.sql')).sort()) db.exec(readFileSync(MIGRATIONS + file, 'utf8'));
+export function sqliteD1(file = ':memory:') {
+  const fresh = file === ':memory:' || !existsSync(file);
+  const db = new DatabaseSync(file);
+  db.exec('PRAGMA foreign_keys = ON');
+  if (fresh) for (const f of readdirSync(MIGRATIONS).filter((x) => x.endsWith('.sql')).sort()) db.exec(readFileSync(MIGRATIONS + f, 'utf8'));
   return {
+    fresh,
     raw: db,
     prepare: (sql) => new Statement(db, sql),
     async batch(statements) {
