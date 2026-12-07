@@ -15,6 +15,7 @@ import { handleMatochmatt } from './matochmatt.js';
 import { handleAdmin } from './admin/index.js';
 import { isAdminPath } from './admin/auth.js';
 import { runStatusCheck } from './admin/statuskoll.js';
+import { gallra } from './admin/gallring.js';
 import {
   PACKAGES,
   cleanText,
@@ -456,10 +457,14 @@ const handler = {
     }
   },
 
-  // Statuskollen var 30:e minut (Cron Trigger i wrangler.jsonc). Anropar vår egen fetch direkt i koden, se src/admin/statuskoll.js.
+  // Var 30:e minut (Cron Trigger i wrangler.jsonc): statuskollen och gallringen efter 12 månader.
+  // Statuskollen anropar vår egen fetch direkt i koden, se src/admin/statuskoll.js.
   async scheduled(controller, env, ctx) {
     ctx.waitUntil(
-      runStatusCheck(env, (request) => handler.fetch(request, env)).catch((error) => console.error('statuskoll: fel', error?.stack || error)),
+      Promise.all([
+        runStatusCheck(env, (request) => handler.fetch(request, env)).catch((error) => console.error('statuskoll: fel', error?.stack || error)),
+        gallra(env.ADMIN_DB).catch((error) => console.error('gallring: fel', error?.stack || error)),
+      ]),
     );
   },
 };

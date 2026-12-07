@@ -17,6 +17,8 @@ Hemsidan för Nordvy UF, självintervjun och fyra demosidor. Rena HTML-, CSS- oc
 | `src/interview.js` | Reglerna för intervjun och anropen till Claude, Groq, Gemini och Workers AI. |
 | `src/reviews.js` | Kontroll och mejl för omdömen från besökare på kundsidor (`POST /api/review`). |
 | `public/assets/omdomen.js` | Rutan med omdömen och formulär som kundsidor lägger in. Se skillen `kundsida`. |
+| `public/admin/`, `src/admin/` | Den interna adminsidan (`nordvyuf.se/admin`) för teamet: leads, kunder, uppgifter, veckans siffror och statuskollen. Data i D1 (`migrations/`). Se [`docs/admin.md`](docs/admin.md). |
+| `tools/morgonkoll/` | Morgonagenten (Google Apps Script) som sammanfattar Gmail till adminsidan varje morgon. |
 | `test/` | Tester. Kör med `npm test`. |
 | `scripts/dev-server.mjs` | Lokal förhandsvisning. Kör med `npm run preview`. |
 
