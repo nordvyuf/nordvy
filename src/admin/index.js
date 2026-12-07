@@ -3,7 +3,7 @@
 
 import { allowedHost, identify, isLocalDev, normalPath } from './auth.js';
 import { routeApi } from './api.js';
-import { adminJson } from './util.js';
+import { adminJson, teamNamn } from './util.js';
 
 const MUTATING = new Set(['POST', 'PATCH', 'PUT', 'DELETE']);
 
@@ -59,7 +59,18 @@ export async function handleAdmin(request, env, url, { secure }) {
 
   const id = await identify(request, env, url);
   if (!id.ok) return done(id.status === 403 ? forbidden(isApi, id.error) : adminJson({ error: id.error }, id.status));
-  const who = id.who;
+  let who = id.who;
+  // Delat konto: rubriken x-nordvy-som säger vem i teamet som använder sidan (vald i webbläsaren).
+  // Den ger ingen extra behörighet, bara namnet på det man gör. Okända namn ignoreras.
+  if (who.kind === 'user' && env.ADMIN_DB) {
+    let som = '';
+    try {
+      som = decodeURIComponent(request.headers.get('x-nordvy-som') || '').trim();
+    } catch {
+      som = '';
+    }
+    if (som && (await teamNamn(env.ADMIN_DB)).includes(som)) who = { ...who, konto: who.namn, namn: som, som: true };
+  }
 
   if (!isApi) {
     // Sidorna och deras filer i public/admin/. Bara GET.

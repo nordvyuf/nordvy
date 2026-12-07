@@ -1,6 +1,6 @@
 // JSON-API:t för adminsidan, /api/admin/*. Anropen är redan inloggade och kontrollerade i index.js.
 
-import { adminJson, fel, readBody } from './util.js';
+import { adminJson, fel, readBody, teamNamn } from './util.js';
 import { normalPath } from './auth.js';
 import { listLeads, createLead, showLead, updateLead, leadAction } from './leads.js';
 import { importPreview, importCommit, MAX_CSV } from './import.js';
@@ -40,8 +40,7 @@ export async function routeApi(request, env, url, who) {
     if (path === '/api/admin/me' && method === 'GET') return adminJson({ email: who.email, namn: who.namn });
 
     if (path === '/api/admin/team' && method === 'GET') {
-      const { results } = await db.prepare('SELECT namn FROM team WHERE aktiv = 1 ORDER BY namn').all();
-      return adminJson({ team: results.map((r) => r.namn), jag: who.namn });
+      return adminJson({ team: await teamNamn(db), jag: who.namn, valt: who.som === true });
     }
 
     if (path === '/api/admin/leads') {

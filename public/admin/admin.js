@@ -1,10 +1,22 @@
-// Gemensamt för adminsidorna: anrop till API:t, menyn, datum och ett litet verktyg för att bygga
-// element. All text sätts med textContent, aldrig innerHTML.
+// Gemensamt för adminsidorna: anrop till API:t, "Vem är du?", menyn, ikoner, datum och ett litet
+// verktyg för att bygga element. All text sätts med textContent, aldrig innerHTML.
 
 const TZ = 'Europe/Stockholm';
+const SOM_KEY = 'nordvy-som';
+
+// Vem i teamet som använder den här webbläsaren (alla delar samma inloggning).
+export const som = () => {
+  try {
+    return localStorage.getItem(SOM_KEY) || '';
+  } catch {
+    return '';
+  }
+};
 
 export async function api(path, { method = 'GET', body } = {}) {
   const init = { method, headers: { accept: 'application/json' }, credentials: 'same-origin' };
+  const namn = som();
+  if (namn) init.headers['x-nordvy-som'] = encodeURIComponent(namn);
   if (body !== undefined) {
     init.headers['content-type'] = 'application/json';
     init.body = JSON.stringify(body);
@@ -27,12 +39,11 @@ export function h(tag, attrs = {}, ...children) {
     if (v === null || v === undefined || v === false) continue;
     if (k.startsWith('on') && typeof v === 'function') el.addEventListener(k.slice(2), v);
     else if (k === 'class') el.className = v;
-    else if (k === 'dataset') Object.assign(el.dataset, v);
     else if (v === true) el.setAttribute(k, '');
     else el.setAttribute(k, String(v));
   }
   for (const c of children.flat(Infinity)) {
-    if (c === null || c === undefined || c === false) continue;
+    if (c === null || c === undefined || c === false || c === '') continue;
     el.append(c instanceof Node ? c : document.createTextNode(String(c)));
   }
   return el;
@@ -42,20 +53,63 @@ export const $ = (sel, root = document) => root.querySelector(sel);
 
 // Byter innehållet i el. Hoppar över null, undefined och false (replaceChildren skulle skriva ut dem som text).
 export function set(el, ...children) {
-  el.replaceChildren(...children.flat(Infinity).filter((c) => c !== null && c !== undefined && c !== false));
+  el.replaceChildren(...children.flat(Infinity).filter((c) => c !== null && c !== undefined && c !== false && c !== ''));
+}
+
+export function fill(select, list, selected = '') {
+  select.replaceChildren(
+    ...list.map(([value, label]) => {
+      const o = h('option', { value }, label);
+      if (value === selected) o.selected = true;
+      return o;
+    }),
+  );
+}
+
+// Ikoner (24 x 24, streck). Ritade här, inga bibliotek.
+const ICONS = {
+  idag: ['M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0', 'M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4'],
+  ring: ['M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2'],
+  kunder: ['M3 10l9-6 9 6', 'M5 9v11h14V9', 'M10 20v-6h4v6'],
+  uppgifter: ['M4 4h16v16H4z', 'M8 12l3 3 5-6'],
+  veckan: ['M5 20V11M11 20V5M17 20v-7M3 20h18'],
+  klar: ['M5 12.5l4.5 4.5L19 7.5'],
+  filter: ['M4 6h16M7 12h10M10 18h4'],
+};
+export function icon(name) {
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('fill', 'none');
+  svg.setAttribute('stroke', 'currentColor');
+  svg.setAttribute('stroke-width', '2');
+  svg.setAttribute('stroke-linecap', 'round');
+  svg.setAttribute('stroke-linejoin', 'round');
+  svg.setAttribute('aria-hidden', 'true');
+  for (const d of ICONS[name] || []) {
+    const p = document.createElementNS(NS, 'path');
+    p.setAttribute('d', d);
+    svg.append(p);
+  }
+  return svg;
 }
 
 // Dagens datum i Sverige, YYYY-MM-DD.
 export const today = () => new Intl.DateTimeFormat('sv-SE', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
 
-// "mån 8 dec" för ett datum (YYYY-MM-DD). I dag och i morgon skrivs ut.
+export function addDays(date, n) {
+  const d = new Date(`${date}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+
+// "i dag", "i morgon", "i går" eller "tis 8 dec" för ett datum (YYYY-MM-DD).
 export function fmtDate(d) {
   if (!d) return '';
   const t = today();
   if (d === t) return 'i dag';
-  const tomorrow = new Date(`${t}T12:00:00Z`);
-  tomorrow.setUTCDate(tomorrow.getUTCDate() + 1);
-  if (d === tomorrow.toISOString().slice(0, 10)) return 'i morgon';
+  if (d === addDays(t, 1)) return 'i morgon';
+  if (d === addDays(t, -1)) return 'i går';
   return new Intl.DateTimeFormat('sv-SE', { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short' }).format(new Date(`${d}T12:00:00Z`));
 }
 
@@ -66,6 +120,7 @@ export function fmtTime(iso) {
 }
 
 export const isLate = (d) => Boolean(d) && d < today();
+export const isDue = (d) => Boolean(d) && d <= today();
 
 let toastTimer;
 export function toast(message, bad = false) {
@@ -95,44 +150,90 @@ export const STATUS_TEXT = {
 export const KALLA_TEXT = { lista1: 'Lista 1', lista2: 'Lista 2', mässa: 'Mässa', tips: 'Tips', agent: 'Agent', annat: 'Annat' };
 export const KANAL_TEXT = { ring: 'Ring', besök: 'Besök', mejl: 'Mejl', dm: 'DM', mässa: 'Mässa' };
 
-export function statusChip(status) {
-  const tone = { kund: 'ok', intervju: 'ok', utkast: 'ok', svarat: 'ok', nej_tack: 'bad', inte_aktuell: 'bad', förslag: 'warn' }[status] || '';
-  return h('span', { class: `chip ${tone}` }, STATUS_TEXT[status] || status);
+// Status som en färgad prick och text.
+export function statusTag(status, text = STATUS_TEXT[status] || status) {
+  return h('span', { class: `st st-${status}` }, text);
 }
 
-// Vem som är inloggad, och teamets namn. Hämtas en gång per sida.
+// "Vad vi säger: …" ur anteckningen (från importen), och resten av anteckningen.
+export function splitNote(anteckning) {
+  const parts = String(anteckning || '').split(/\n\s*\n/);
+  const i = parts.findIndex((p) => /^Vad vi säger:/i.test(p.trim()));
+  if (i < 0) return { say: '', rest: String(anteckning || '').trim() };
+  const say = parts[i].trim().replace(/^Vad vi säger:\s*/i, '');
+  return { say, rest: parts.filter((_, j) => j !== i).join('\n\n').trim() };
+}
+
+// Teamet och vem man är. Hämtas en gång per sida.
 let teamPromise;
 export function team() {
   teamPromise ||= api('team');
   return teamPromise;
 }
 
+// "Vem är du?" – visas första gången i en webbläsare, och när man trycker på namnet uppe till höger.
+function askWho(names, current) {
+  return new Promise((resolve) => {
+    const dialog = h('dialog', { 'aria-labelledby': 'who-title' });
+    const pick = (n) => {
+      try {
+        localStorage.setItem(SOM_KEY, n);
+      } catch {
+        // privat läge: valet gäller bara den här sidan
+      }
+      dialog.close();
+      resolve(n);
+    };
+    dialog.append(
+      h('h2', { id: 'who-title' }, 'Vem är du?'),
+      h('p', { class: 'muted', style: 'margin-top:.3rem' }, 'Ni delar inloggning. Välj ditt namn, så hamnar det du gör på dig. Valet sparas i den här webbläsaren.'),
+      h('div', { class: 'picker' }, names.map((n) => h('button', { type: 'button', class: n === current ? 'primary' : '', onclick: () => pick(n) }, n))),
+    );
+    dialog.addEventListener('cancel', (e) => {
+      if (!current) e.preventDefault();
+    });
+    dialog.addEventListener('close', () => dialog.remove());
+    document.body.append(dialog);
+    dialog.showModal();
+  });
+}
+
 const MENU = [
-  ['/admin/', 'Idag'],
-  ['/admin/leads', 'Leads'],
-  ['/admin/kunder', 'Kunder'],
-  ['/admin/uppgifter', 'Uppgifter'],
-  ['/admin/veckan', 'Veckan'],
+  ['/admin/', 'Idag', 'idag'],
+  ['/admin/leads', 'Leads', 'ring'],
+  ['/admin/kunder', 'Kunder', 'kunder'],
+  ['/admin/uppgifter', 'Uppgifter', 'uppgifter'],
+  ['/admin/veckan', 'Veckan', 'veckan'],
 ];
 
-// Sidhuvud med meny och "Inloggad som …". active = sökvägen i MENU.
+// Sidhuvud med meny och namnet på den som är inloggad. active = sökvägen i MENU.
+// Ger { team, jag } när man har valt vem man är.
 export async function shell(active) {
-  const who = h('div', { class: 'who' });
+  const who = h('button', { type: 'button', class: 'who', 'aria-label': 'Byt person' });
   const nav = h(
     'nav',
     { class: 'nav', 'aria-label': 'Meny' },
-    MENU.map(([href, label]) => h('a', { href, 'aria-current': href === active ? 'page' : null }, label)),
+    MENU.map(([href, label, ic]) => h('a', { href, 'aria-current': href === active ? 'page' : null }, icon(ic), h('span', {}, label))),
   );
-  document.body.prepend(h('header', { class: 'top' }, h('a', { class: 'brand', href: '/admin/' }, 'Nordvy ', h('span', {}, 'admin')), nav, who));
+  document.body.prepend(h('header', { class: 'top' }, h('a', { class: 'brand', href: '/admin/' }, 'Nordvy'), nav, who));
+  let t;
   try {
-    const t = await team();
-    who.textContent = `Inloggad som ${t.jag}`;
-    return t;
+    t = await team();
   } catch (error) {
-    who.textContent = '';
     $('main').prepend(h('p', { class: 'note-bad' }, error.message));
     throw error;
   }
+  if (!t.valt && t.team.length) {
+    await askWho(t.team, '');
+    location.reload();
+    return new Promise(() => {});
+  }
+  who.textContent = t.jag;
+  who.addEventListener('click', async () => {
+    const n = await askWho(t.team, t.jag);
+    if (n !== t.jag) location.reload();
+  });
+  return t;
 }
 
 // Säker länk till en webbadress eller social profil. Annat visas som text.

@@ -6,6 +6,7 @@ import {
   fel,
   text,
   readFields,
+  isDate,
   nowIso,
   todayStockholm,
   addWeekdays,
@@ -20,6 +21,7 @@ import {
 
 const LEAD_COLS = 'l.id, l.foretag, l.bolagsform, l.bransch, l.ort, l.telefon, l.epost, l.webb_social, l.kalla, l.tipsad_av, l.poang, l.agare, l.status, l.nasta_steg, l.nasta_datum, l.anteckning, l.skapad, l.uppdaterad';
 const AVSLUTADE = ['nej_tack', 'inte_aktuell'];
+const SV = new Intl.Collator('sv', { sensitivity: 'base' });
 // Statusar som räknas som "kontakta" och därför stoppas av spärren.
 const KONTAKT_STATUS = ['kontaktad'];
 
@@ -89,6 +91,22 @@ async function statusChange(db, lead, till, { vem, kanal = null, now }) {
   return { statements: out };
 }
 
+// Sortering i koden, så att Å, Ä och Ö hamnar rätt (databasen lägger Ä före Å).
+// prio (standard) = försenade och dagens först (äldst först), sedan högst poäng, sedan namn.
+// namn = A–Ö. nasta = nästa datum, utan datum sist.
+function sorter(sort, today) {
+  const namn = (a, b) => SV.compare(a.foretag, b.foretag);
+  if (sort === 'namn') return namn;
+  if (sort === 'nasta') return (a, b) => (a.nasta_datum ? 0 : 1) - (b.nasta_datum ? 0 : 1) || String(a.nasta_datum).localeCompare(String(b.nasta_datum)) || namn(a, b);
+  const due = (l) => Boolean(l.nasta_datum) && l.nasta_datum <= today;
+  return (a, b) =>
+    (due(a) ? 0 : 1) - (due(b) ? 0 : 1) ||
+    (due(a) && due(b) ? a.nasta_datum.localeCompare(b.nasta_datum) : 0) ||
+    (a.poang == null ? 1 : 0) - (b.poang == null ? 1 : 0) ||
+    (b.poang ?? 0) - (a.poang ?? 0) ||
+    namn(a, b);
+}
+
 export async function listLeads(db, params) {
   const where = [];
   const args = [];
@@ -120,9 +138,9 @@ export async function listLeads(db, params) {
     where.push("(l.foretag LIKE ? ESCAPE '\\' OR l.ort LIKE ? ESCAPE '\\' OR l.bransch LIKE ? ESCAPE '\\' OR l.epost LIKE ? ESCAPE '\\' OR l.telefon LIKE ? ESCAPE '\\')");
     args.push(like, like, like, like, like);
   }
-  const sql = `SELECT ${LEAD_COLS}, ${SPARR_SQL} AS sparr_datum FROM leads l WHERE ${where.join(' AND ')}
-    ORDER BY l.nasta_datum IS NULL, l.nasta_datum, l.foretag COLLATE NOCASE LIMIT 1000`;
+  const sql = `SELECT ${LEAD_COLS}, ${SPARR_SQL} AS sparr_datum FROM leads l WHERE ${where.join(' AND ')} ORDER BY l.id LIMIT 1000`;
   const { results } = await db.prepare(sql).bind(...args).all();
+  results.sort(sorter(params.get('sort'), todayStockholm()));
   const orter = (await db.prepare("SELECT DISTINCT ort FROM leads WHERE ort IS NOT NULL AND ort != '' ORDER BY ort COLLATE NOCASE").all()).results.map((r) => r.ort);
   const forslag = (await db.prepare("SELECT COUNT(*) AS n FROM leads WHERE status = 'förslag'").first('n')) || 0;
   return { leads: results, orter, antal_forslag: forslag };
@@ -215,7 +233,9 @@ export async function leadAction(db, id, input, who) {
     if (lead.sparr_datum) return fel(spärrFel(lead.sparr_datum), 409);
     statements.push(eventStatement(db, { lead_id: id, typ: 'kontakt', kanal, text: 'Inget svar', vem: who.namn, tid: now }));
     sets.push('nasta_datum = ?');
-    args.push(addWeekdays(todayStockholm(), 2));
+    // Standard: om två vardagar. Snabbvalen ("i morgon", "om en vecka") skickar ett eget datum.
+    if (input.nasta_datum != null && input.nasta_datum !== '' && !isDate(input.nasta_datum)) return fel('Datumet ska skrivas ÅÅÅÅ-MM-DD.');
+    args.push(input.nasta_datum || addWeekdays(todayStockholm(), 2));
   } else {
     if (lead.status === h.till) return fel('Leaden har redan den statusen.');
     const change = await statusChange(db, lead, h.till, { vem: who.namn, kanal, now });

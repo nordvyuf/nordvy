@@ -32,7 +32,7 @@ const morning = (extra = {}) => ({
   mejlkvot_kvar: 27,
   osanda_utkast: [{ amne: 'Ditt utkast', till_doman: 'example.com', alder_timmar: 30 }],
   forslag_uppgifter: [
-    { titel: 'Svara Sommarglass om bilderna', ansvarig_gissning: 'tvåan', kund: 'sommarglass uf', bradskande: true },
+    { titel: 'Svara Sommarglass om bilderna', ansvarig_gissning: 'wille', kund: 'sommarglass uf', bradskande: true },
     { titel: 'Uppdatera prislistan', bradskande: false },
   ],
   forslag_leads: [
@@ -63,7 +63,7 @@ test('morgonen sparas och allt blir förslag som syns på Idag', async () => {
   const titlar = idag.att_godkanna.uppgifter.map((u) => u.titel);
   assert.deepEqual(titlar, ['Svara Sommarglass om bilderna', 'Uppdatera prislistan', 'Okänt svar från Okänd Firma AB: Frågade om priser', 'Nytt intervjuunderlag från Helt Ny Frisör – lägg in som lead']);
   const forsta = idag.att_godkanna.uppgifter[0];
-  assert.equal(forsta.ansvarig, 'Tvåan');
+  assert.equal(forsta.ansvarig, 'Wille');
   assert.equal(forsta.kund_namn, 'Sommarglass UF');
   assert.equal(forsta.bradskande, 1);
   const lf = idag.att_godkanna.leads.map((f) => `${f.foretag}→${f.ny_status}`);

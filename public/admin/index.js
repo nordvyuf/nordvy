@@ -1,22 +1,14 @@
-// Idag: morgonsammanfattningen, förslag att godkänna, dina uppgifter, uppföljningar, osända utkast,
-// systemstatus och mejlkvoten.
-import { api, h, $, set, shell, fmtDate, fmtTime, isLate, toast, statusChip, STATUS_TEXT } from './admin.js';
+// Idag: tre siffror, Ring nästa, morgonkollen, förslag att godkänna, dina uppgifter, uppföljningar,
+// osända utkast och längst ner systemstatus och mejlkvot.
+import { api, h, $, set, fill, shell, icon, fmtDate, fmtTime, isLate, toast, statusTag, STATUS_TEXT, splitNote, telHref } from './admin.js';
 
 let team = [];
-
-function fill(select, list, selected = '') {
-  select.replaceChildren(...list.map(([v, label]) => {
-    const o = h('option', { value: v }, label);
-    if (v === selected) o.selected = true;
-    return o;
-  }));
-}
+let nextIndex = 0;
 
 const longDate = (d) => new Intl.DateTimeFormat('sv-SE', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(`${d}T12:00:00Z`));
-const clock = (iso) => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Stockholm', hour: '2-digit', minute: '2-digit' }).format(new Date(iso));
 const age = (hours) => (hours < 24 ? `${hours} timmar` : `${Math.floor(hours / 24)} ${Math.floor(hours / 24) === 1 ? 'dag' : 'dagar'}`);
 
-// En liten dialog för "Ändra" på ett förslag. fields: [{ name, label, type, value, options }]
+// En liten dialog för "Ändra" på ett förslag. fields: [{ name, label, type, value, options, max }]
 function editDialog(title, fields, onSave) {
   const form = h('form', { class: 'grid' }, h('h2', {}, title));
   for (const f of fields) {
@@ -29,8 +21,7 @@ function editDialog(title, fields, onSave) {
     form.append(h('div', {}, h('label', { for: id }, f.label), input));
   }
   const dialog = h('dialog', {}, form);
-  const cancel = h('button', { type: 'button', onclick: () => dialog.close() }, 'Avbryt');
-  form.append(h('div', { class: 'dialog-buttons' }, cancel, h('button', { type: 'submit', class: 'primary' }, 'Godkänn')));
+  form.append(h('div', { class: 'dialog-buttons' }, h('button', { type: 'button', onclick: () => dialog.close() }, 'Avbryt'), h('button', { type: 'submit', class: 'primary' }, 'Godkänn')));
   form.addEventListener('submit', async (ev) => {
     ev.preventDefault();
     if (await onSave(Object.fromEntries(new FormData(form)))) dialog.close();
@@ -40,7 +31,7 @@ function editDialog(title, fields, onSave) {
   dialog.showModal();
 }
 
-async function decide(path, body, message) {
+async function post(path, body, message) {
   try {
     await api(path, { method: 'POST', body });
     toast(message);
@@ -52,47 +43,104 @@ async function decide(path, body, message) {
   }
 }
 
+// ---------- Ring nästa ----------
+
+function nextPanel(list, attRinga) {
+  if (!list.length) {
+    return attRinga ? null : h('p', { class: 'muted', style: 'margin-top:1rem' }, 'Alla leads utan datum är kontaktade. Lägg in fler under Leads.');
+  }
+  const l = list[nextIndex % list.length];
+  const tel = telHref(l.telefon);
+  const { say } = splitNote(l.anteckning);
+  const outcome = (label, handling, cls = '') =>
+    h('button', { type: 'button', class: cls, onclick: () => post(`leads/${l.id}/events`, { handling, kanal: 'ring' }, handling === 'ringde' ? 'Sparat. Försök igen om två vardagar.' : 'Sparat') }, label);
+  return h(
+    'section',
+    { class: 'next', 'aria-label': 'Ring nästa' },
+    h('div', { class: 'label' }, 'Ring nästa'),
+    h('h2', {}, h('a', { href: `/admin/leads#${l.id}` }, l.foretag)),
+    h(
+      'div',
+      { class: 'meta' },
+      l.ort ? h('span', {}, l.ort) : null,
+      l.bransch ? h('span', {}, l.bransch) : null,
+      l.poang != null ? h('span', {}, `Poäng ${l.poang}`) : null,
+      l.bolagsform === 'EF' ? h('span', {}, 'Enskild firma') : null,
+    ),
+    say ? h('blockquote', { class: 'say' }, h('span', { class: 'say-label' }, 'Vad vi säger'), say) : null,
+    tel
+      ? h('a', { class: 'btn call big', href: tel }, icon('ring'), `Ring ${l.telefon}`)
+      : h('p', { class: 'note-warn' }, `Inget telefonnummer. ${l.nasta_steg || 'Besök eller skicka ett DM.'}`),
+    h('div', { class: 'outcomes' }, outcome('Inget svar', 'ringde'), outcome('Svarade', 'svarat'), outcome('Nej tack', 'nej_tack', 'danger')),
+    list.length > 1
+      ? h(
+          'div',
+          { class: 'skip' },
+          h('span', {}, `${(nextIndex % list.length) + 1} av ${list.length} förslag`),
+          h('button', { type: 'button', class: 'quiet small', onclick: () => {
+            nextIndex += 1;
+            load();
+          } }, 'Visa nästa'),
+        )
+      : null,
+  );
+}
+
+// ---------- Att godkänna ----------
+
 function approvals(att) {
   const items = [];
   for (const u of att.uppgifter) {
     const edit = () =>
-      editDialog('Ändra uppgiften', [
-        { name: 'titel', label: 'Uppgift', value: u.titel, max: 200 },
-        { name: 'ansvarig', label: 'Vem', value: u.ansvarig || '', options: [['', 'Ingen'], ...team.map((n) => [n, n])] },
-        { name: 'klart_senast', label: 'Senast', type: 'date', value: u.klart_senast || '' },
-      ], (v) => decide(`forslag/uppgifter/${u.id}`, { beslut: 'godkann', ...v }, 'Uppgiften är tillagd'));
+      editDialog(
+        'Ändra uppgiften',
+        [
+          { name: 'titel', label: 'Uppgift', value: u.titel, max: 200 },
+          { name: 'ansvarig', label: 'Vem', value: u.ansvarig || '', options: [['', 'Ingen'], ...team.map((n) => [n, n])] },
+          { name: 'klart_senast', label: 'Senast', type: 'date', value: u.klart_senast || '' },
+        ],
+        (v) => post(`forslag/uppgifter/${u.id}`, { beslut: 'godkann', ...v }, 'Uppgiften är tillagd'),
+      );
     items.push(
       h(
         'li',
-        { class: 'card' },
-        h('div', { class: 'row-title' }, u.titel),
-        h('div', { class: 'row-meta' }, h('span', {}, 'Ny uppgift'), u.bradskande ? h('span', { class: 'chip bad' }, 'Brådskande') : null, u.kund_namn ? h('span', {}, u.kund_namn) : null, u.ansvarig ? h('span', {}, u.ansvarig) : null),
+        { class: 'item' },
         h(
           'div',
-          { class: 'seg', style: 'margin-top:.6rem' },
-          h('button', { type: 'button', class: 'primary small', onclick: () => decide(`forslag/uppgifter/${u.id}`, { beslut: 'godkann' }, 'Uppgiften är tillagd') }, 'Godkänn'),
-          h('button', { type: 'button', class: 'small', onclick: edit }, 'Ändra'),
-          h('button', { type: 'button', class: 'small danger', onclick: () => decide(`forslag/uppgifter/${u.id}`, { beslut: 'ta_bort' }, 'Borttagen') }, 'Ta bort'),
+          { class: 'main' },
+          h('div', { class: 'title' }, u.titel),
+          h('div', { class: 'meta' }, h('span', {}, 'Ny uppgift'), u.bradskande ? h('span', { class: 'urgent' }, 'Brådskande') : null, u.kund_namn ? h('span', {}, u.kund_namn) : null, u.ansvarig ? h('span', {}, u.ansvarig) : null),
+          h(
+            'div',
+            { class: 'row-btns', style: 'margin-top:.5rem' },
+            h('button', { type: 'button', class: 'primary small', onclick: () => post(`forslag/uppgifter/${u.id}`, { beslut: 'godkann' }, 'Uppgiften är tillagd') }, 'Godkänn'),
+            h('button', { type: 'button', class: 'small', onclick: edit }, 'Ändra'),
+            h('button', { type: 'button', class: 'quiet small', onclick: () => post(`forslag/uppgifter/${u.id}`, { beslut: 'ta_bort' }, 'Borttagen') }, 'Ta bort'),
+          ),
         ),
       ),
     );
   }
   for (const f of att.leads) {
     const statuses = Object.entries(STATUS_TEXT).filter(([k]) => k !== 'förslag');
-    const edit = () => editDialog(`Ändra status för ${f.foretag || 'leaden'}`, [{ name: 'ny_status', label: 'Ny status', value: f.ny_status, options: statuses }], (v) => decide(`forslag/leads/${f.id}`, { beslut: 'godkann', ny_status: v.ny_status }, 'Leaden är uppdaterad'));
+    const edit = () => editDialog(`Ändra status för ${f.foretag || 'leaden'}`, [{ name: 'ny_status', label: 'Ny status', value: f.ny_status, options: statuses }], (v) => post(`forslag/leads/${f.id}`, { beslut: 'godkann', ny_status: v.ny_status }, 'Leaden är uppdaterad'));
     items.push(
       h(
         'li',
-        { class: 'card' },
-        h('div', { class: 'row-title' }, f.lead_id ? h('a', { href: `/admin/leads#${f.lead_id}` }, f.foretag) : f.foretag || 'Okänd lead'),
-        h('div', { class: 'row-meta' }, f.nu_status ? statusChip(f.nu_status) : null, h('span', {}, '→'), statusChip(f.ny_status)),
-        f.varfor ? h('p', { class: 'muted', style: 'margin-top:.3rem' }, f.varfor) : null,
+        { class: 'item' },
         h(
           'div',
-          { class: 'seg', style: 'margin-top:.6rem' },
-          h('button', { type: 'button', class: 'primary small', disabled: !f.lead_id, onclick: () => decide(`forslag/leads/${f.id}`, { beslut: 'godkann' }, 'Leaden är uppdaterad') }, 'Godkänn'),
-          h('button', { type: 'button', class: 'small', disabled: !f.lead_id, onclick: edit }, 'Ändra'),
-          h('button', { type: 'button', class: 'small danger', onclick: () => decide(`forslag/leads/${f.id}`, { beslut: 'ta_bort' }, 'Borttaget') }, 'Ta bort'),
+          { class: 'main' },
+          h('div', { class: 'title' }, f.lead_id ? h('a', { href: `/admin/leads#${f.lead_id}` }, f.foretag) : f.foretag || 'Okänd lead'),
+          h('div', { class: 'meta' }, h('span', {}, 'Ändra status från'), f.nu_status ? statusTag(f.nu_status) : null, h('span', {}, 'till'), statusTag(f.ny_status)),
+          f.varfor ? h('p', { class: 'muted', style: 'margin-top:.25rem' }, f.varfor) : null,
+          h(
+            'div',
+            { class: 'row-btns', style: 'margin-top:.5rem' },
+            h('button', { type: 'button', class: 'primary small', disabled: !f.lead_id, onclick: () => post(`forslag/leads/${f.id}`, { beslut: 'godkann' }, 'Leaden är uppdaterad') }, 'Godkänn'),
+            h('button', { type: 'button', class: 'small', disabled: !f.lead_id, onclick: edit }, 'Ändra'),
+            h('button', { type: 'button', class: 'quiet small', onclick: () => post(`forslag/leads/${f.id}`, { beslut: 'ta_bort' }, 'Borttaget') }, 'Ta bort'),
+          ),
         ),
       ),
     );
@@ -103,44 +151,58 @@ function approvals(att) {
 async function done(u) {
   try {
     await api(`uppgifter/${u.id}`, { method: 'PATCH', body: { status: 'klar' } });
-    toast('Bra jobbat!');
+    toast('Klar');
     load();
   } catch (e) {
     toast(e.message, true);
   }
 }
 
+const secHead = (title, count) => h('div', { class: 'sec-head' }, h('h2', {}, title), count ? h('span', { class: 'count' }, String(count)) : null);
+
 function render(d) {
   const att = d.att_godkanna;
   const antalForslag = att.uppgifter.length + att.leads.length;
   const sys = d.system;
-  const sysClass = sys.ok === true ? 'note-ok' : sys.ok === false ? 'note-bad' : 'note-warn';
   const kvot = d.mejlkvot;
+  const sysText = sys.ok === true ? 'Systemstatus: allt fungerar' : `Systemstatus: ${sys.text}`;
 
   set(
     $('#main'),
-    h('div', { class: 'head' }, h('h1', {}, 'Idag'), h('span', { class: 'muted' }, longDate(d.datum))),
+    h('div', { class: 'head' }, h('h1', {}, 'Idag'), h('span', { class: 'sub' }, longDate(d.datum))),
+    h(
+      'nav',
+      { class: 'counts', 'aria-label': 'Siffror för i dag' },
+      h('a', { href: '/admin/leads?status=ej_kontaktad' }, h('strong', {}, d.antal.att_ringa), h('span', {}, 'att ringa')),
+      h('a', { href: '#folj-upp' }, h('strong', {}, d.antal.folj_upp), h('span', {}, 'följ upp i dag')),
+      h('a', { href: '/admin/uppgifter' }, h('strong', {}, d.antal.uppgifter), h('span', {}, 'uppgifter i dag')),
+    ),
+    nextPanel(d.ring_nasta, d.antal.att_ringa),
 
-    d.morgon
-      ? h('section', { class: 'card' }, h('h2', {}, 'Morgonkollen'), h('p', { class: 'muted', style: 'margin:-.4rem 0 .5rem' }, `${fmtTime(d.morgon.skapad)}`), h('p', { style: 'white-space:pre-line' }, d.morgon.sammanfattning || 'Ingen sammanfattning.'))
-      : h('section', {}, h('p', { class: 'note-warn' }, 'Morgonagenten har inte kört i dag')),
+    h(
+      'section',
+      { class: 'morning' },
+      d.morgon
+        ? [secHead('Morgonkollen'), h('div', { class: 'panel pad' }, h('p', { class: 'muted', style: 'font-size:.88rem;margin-bottom:.35rem' }, fmtTime(d.morgon.skapad)), h('p', { class: 'pre' }, d.morgon.sammanfattning || 'Ingen sammanfattning.'))]
+        : h('p', { class: 'note-warn' }, 'Morgonagenten har inte kört i dag'),
+    ),
 
-    antalForslag ? h('section', {}, h('h2', {}, `Att godkänna (${antalForslag})`), h('ul', { class: 'list' }, approvals(att))) : null,
+    antalForslag ? h('section', {}, secHead('Att godkänna', antalForslag), h('ul', { class: 'rows' }, approvals(att))) : null,
 
     h(
       'section',
       {},
-      h('h2', {}, 'Dina uppgifter i dag'),
+      secHead('Dina uppgifter i dag', d.mina_uppgifter.length),
       d.mina_uppgifter.length
         ? h(
             'ul',
-            { class: 'list' },
+            { class: 'rows' },
             d.mina_uppgifter.map((u) =>
               h(
                 'li',
-                { class: 'card task' },
-                h('div', {}, h('div', { class: 'row-title' }, u.titel), h('div', { class: 'row-meta' }, h('span', { class: isLate(u.klart_senast) ? 'late' : '' }, `Senast ${fmtDate(u.klart_senast)}`), u.bradskande ? h('span', { class: 'chip bad' }, 'Brådskande') : null)),
-                h('div', { class: 'seg' }, h('button', { type: 'button', class: 'primary', onclick: () => done(u) }, 'Klar')),
+                { class: 'item' },
+                h('button', { type: 'button', class: 'done-btn', 'aria-label': `Klar: ${u.titel}`, onclick: () => done(u) }, icon('klar')),
+                h('div', { class: 'main' }, h('div', { class: 'title' }, u.titel), h('div', { class: 'meta' }, h('span', { class: isLate(u.klart_senast) ? 'late' : '' }, `Senast ${fmtDate(u.klart_senast)}`), u.bradskande ? h('span', { class: 'urgent' }, 'Brådskande') : null)),
               ),
             ),
           )
@@ -149,25 +211,27 @@ function render(d) {
 
     h(
       'section',
-      {},
-      h('h2', {}, `Följ upp i dag${d.folj_upp.length ? ` (${d.folj_upp.length})` : ''}`),
+      { id: 'folj-upp' },
+      secHead('Följ upp i dag', d.folj_upp.length),
       d.folj_upp.length
         ? h(
             'ul',
-            { class: 'list' },
-            d.folj_upp.map((l) =>
-              h(
+            { class: 'rows' },
+            d.folj_upp.map((l) => {
+              const tel = telHref(l.telefon);
+              return h(
                 'li',
-                {},
+                { class: 'item' },
                 h(
                   'a',
-                  { class: 'row', href: `/admin/leads#${l.id}` },
-                  h('div', { class: 'row-title' }, l.foretag),
-                  h('div', { class: 'row-meta' }, l.ort ? h('span', {}, l.ort) : null, statusChip(l.status), h('span', { class: l.agare === d.jag ? '' : 'muted' }, l.agare || 'Ingen ägare'), h('span', { class: isLate(l.nasta_datum) ? 'late' : '' }, fmtDate(l.nasta_datum))),
-                  l.nasta_steg ? h('div', { class: 'muted' }, l.nasta_steg) : null,
+                  { class: 'main', href: `/admin/leads#${l.id}` },
+                  h('div', { class: 'title' }, l.foretag),
+                  h('div', { class: 'meta' }, statusTag(l.status), h('span', { class: isLate(l.nasta_datum) ? 'late' : '' }, fmtDate(l.nasta_datum)), h('span', {}, l.agare || 'Ingen ägare'), l.ort ? h('span', {}, l.ort) : null),
+                  l.nasta_steg ? h('div', { class: 'muted', style: 'font-size:.9rem;margin-top:.15rem' }, l.nasta_steg) : null,
                 ),
-              ),
-            ),
+                tel ? h('div', { class: 'end' }, h('a', { class: 'btn callq round', href: tel, 'aria-label': `Ring ${l.foretag}` }, icon('ring'))) : null,
+              );
+            }),
           )
         : h('p', { class: 'empty' }, 'Ingen att följa upp i dag.'),
     ),
@@ -176,36 +240,33 @@ function render(d) {
       ? h(
           'section',
           {},
-          h('h2', {}, 'Osända utkast'),
+          secHead('Osända utkast i Gmail', d.osanda_utkast.length),
           h(
             'ul',
-            { class: 'list' },
+            { class: 'rows' },
             d.osanda_utkast.map((u) =>
-              h('li', { class: `card${u.alder_timmar > 24 ? ' blocked' : ''}` }, h('div', { class: 'row-title' }, u.amne || '(utan ämne)'), h('div', { class: 'row-meta' }, u.till_doman ? h('span', {}, `Till ${u.till_doman}`) : null, h('span', { class: u.alder_timmar > 24 ? 'late' : '' }, `Har legat i ${age(u.alder_timmar)}`))),
+              h('li', { class: 'item' }, h('div', { class: 'main' }, h('div', { class: 'title' }, u.amne || '(utan ämne)'), h('div', { class: 'meta' }, u.till_doman ? h('span', {}, `Till ${u.till_doman}`) : null, h('span', { class: u.alder_timmar > 24 ? 'urgent' : '' }, `Har legat i ${age(u.alder_timmar)}`)))),
             ),
           ),
         )
       : null,
 
     h(
-      'section',
-      { class: 'grid' },
+      'footer',
+      { class: 'footer-status' },
       h(
         'div',
-        { class: sysClass },
-        sys.text,
-        sys.fel?.length
-          ? h('ul', { style: 'margin:.4rem 0 0;padding-left:1.1rem;font-weight:400' }, sys.fel.map((f) => h('li', {}, `${f.mal}: ${f.detalj || (f.http ? `svarade ${f.http}` : 'svarar inte')} (${fmtTime(f.tid)})`)))
-          : null,
+        {},
+        h('span', { class: `st ${sys.ok === true ? 'st-ok' : sys.ok === false ? 'st-bad' : 'st-warn'}` }, sysText),
+        sys.fel?.length ? h('ul', {}, sys.fel.map((f) => h('li', { class: 'urgent' }, `${f.mal}: ${f.detalj || (f.http ? `svarade ${f.http}` : 'svarar inte')} (${fmtTime(f.tid)})`))) : null,
       ),
-      kvot
-        ? h(
-            'div',
-            { class: kvot.kvar < 5 ? 'note-warn' : 'card' },
-            kvot.kvar <= kvot.grans ? `${kvot.kvar} av ${kvot.grans} mejl kvar i dag` : `Google säger ${kvot.kvar} mejl kvar i dag. Vår egen gräns är ${kvot.grans}.`,
-            h('div', { class: 'muted', style: 'font-weight:400;font-size:.9rem' }, 'Enligt morgonagenten kl. 07. Kvoten gäller hela Nordvys Gmail-konto, så formulären och självintervjun delar på den.'),
-          )
-        : h('div', { class: 'card muted' }, 'Mejlkvoten är okänd tills morgonagenten har kört.'),
+      h(
+        'div',
+        {},
+        kvot
+          ? h('span', { class: `st ${kvot.kvar < 5 ? 'st-warn' : 'st-ok'}` }, kvot.kvar <= kvot.grans ? `${kvot.kvar} av ${kvot.grans} mejl kvar i dag` : `Google säger ${kvot.kvar} mejl kvar i dag. Vår egen gräns är ${kvot.grans}.`)
+          : h('span', { class: 'st' }, 'Mejlkvoten syns när morgonagenten har kört'),
+      ),
     ),
   );
 }

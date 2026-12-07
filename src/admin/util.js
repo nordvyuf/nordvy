@@ -11,6 +11,21 @@ export const KALLA = ['lista1', 'lista2', 'mässa', 'tips', 'agent', 'annat'];
 export const STATUS = ['förslag', 'ej_kontaktad', 'kontaktad', 'svarat', 'intervju', 'utkast', 'kund', 'nej_tack', 'inte_aktuell'];
 export const KANAL = ['ring', 'besök', 'mejl', 'dm', 'mässa'];
 
+// Teamets förnamn. Alla loggar in med samma konto, så var och en väljer vem den är i webbläsaren
+// ("Vem är du?"). Namnen kan ändras i tabellen installningar (nyckeln team_namn, en JSON-lista).
+export const TEAM_NAMN = ['Måns', 'Wille', 'Philip', 'Noah'];
+
+export async function teamNamn(db) {
+  try {
+    const v = await db.prepare("SELECT varde FROM installningar WHERE nyckel = 'team_namn'").first('varde');
+    const list = JSON.parse(v || 'null');
+    if (Array.isArray(list) && list.length && list.every((n) => typeof n === 'string' && n.trim() && n.length <= 40)) return list.map((n) => n.trim());
+  } catch {
+    // ogiltig lista: använd standard
+  }
+  return TEAM_NAMN;
+}
+
 // Läser JSON-kroppen med en storleksgräns. Ger null vid fel.
 export async function readBody(request, max = 64_000) {
   const length = Number(request.headers.get('content-length') || 0);

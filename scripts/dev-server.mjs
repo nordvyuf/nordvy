@@ -8,6 +8,7 @@
 //  - adminsidan (http://localhost:8788/admin/) körs med ADMIN_DEV=1 mot en lokal SQLite-fil i stället för D1:
 //      ADMIN_DEV=1 node scripts/dev-server.mjs                 (tom databas, du är test@example.com)
 //      ADMIN_DEV=1 ADMIN_TESTDATA=1 node scripts/dev-server.mjs  (påhittade testdata från scripts/admin-testdata.sql)
+//      ADMIN_DEV_SOM=Måns  (valfritt: hoppar över "Vem är du?", till exempel för granskningsverktyg)
 
 import http from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
@@ -126,9 +127,12 @@ http
   .createServer(async (req, res) => {
     const chunks = [];
     for await (const c of req) chunks.push(c);
+    // ADMIN_DEV_SOM=Måns: låtsas att den personen är vald i "Vem är du?" (för skärmbilder och granskningsverktyg).
+    const reqHeaders = { ...req.headers };
+    if (process.env.ADMIN_DEV_SOM && !reqHeaders['x-nordvy-som']) reqHeaders['x-nordvy-som'] = encodeURIComponent(process.env.ADMIN_DEV_SOM);
     const request = new Request(`http://${req.headers.host}${req.url}`, {
       method: req.method,
-      headers: req.headers,
+      headers: reqHeaders,
       body: ['GET', 'HEAD'].includes(req.method) ? undefined : Buffer.concat(chunks),
     });
     const response = await worker.fetch(request, env);
