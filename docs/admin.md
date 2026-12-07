@@ -65,6 +65,14 @@ npx wrangler d1 execute nordvy-admin --remote --command "INSERT INTO team (email
 
 Namnen syns på sidan ("Inloggad som Wille") och används som ägare på leads och uppgifter. Ta bort någon: `UPDATE team SET aktiv = 0 WHERE email = '<adress>'`.
 
+### Vem är du? (delat konto)
+
+Alla loggar in med samma konto. Första gången i en ny webbläsare frågar sidan "Vem är du?", och då väljer man sitt namn. Valet sparas i webbläsaren och kan bytas med knappen uppe till höger. Namnet hamnar på det man gör (historik, ägare, uppgifter och Veckan), men det ger ingen extra behörighet. Namnen är Måns, Wille, Philip och Noah. Vill ni ändra dem:
+
+```bash
+npx wrangler d1 execute nordvy-admin --remote --command "INSERT INTO installningar (nyckel, varde) VALUES ('team_namn', '[\"Måns\",\"Wille\",\"Philip\",\"Noah\"]') ON CONFLICT (nyckel) DO UPDATE SET varde = excluded.varde"
+```
+
 ### 4. Hemligheterna
 
 ```bash

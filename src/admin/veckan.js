@@ -7,7 +7,7 @@
 //   Intervjuer, Utkast, Nya kunder = statusbyten till intervju, utkast och kund.
 // Händelser vars lead har raderats (gallringen efter 12 månader) räknas var för sig.
 
-import { adminJson, fel, readFields, todayStockholm, mondayOf, addDays, stockholmMidnight } from './util.js';
+import { adminJson, fel, readFields, todayStockholm, mondayOf, addDays, stockholmMidnight, teamNamn } from './util.js';
 
 const KEY = 'COALESCE(lead_id, -id)';
 const KONTAKT = "(typ = 'kontakt' OR (typ = 'status' AND till = 'kontaktad'))";
@@ -34,7 +34,7 @@ async function week(db, monday) {
 export async function veckan(db, now = new Date()) {
   const monday = mondayOf(todayStockholm(now));
   const mal = Number((await db.prepare("SELECT varde FROM installningar WHERE nyckel = 'veckomal'").first('varde')) || 32);
-  const team = (await db.prepare('SELECT namn FROM team WHERE aktiv = 1 ORDER BY namn').all()).results.map((r) => r.namn);
+  const team = await teamNamn(db);
   const sedanStart = await db
     .prepare(
       `SELECT COUNT(DISTINCT CASE WHEN ${KONTAKT} THEN ${KEY} END) AS kontakter,

@@ -44,7 +44,7 @@ function render(data) {
           'section',
           {},
           h('h2', {}, 'Förhandsvisning'),
-          h('div', { class: 'sum', style: 'margin-bottom:.75rem' }, h('span', { class: 'chip ok' }, `${sum.ny} ${sum.ny === 1 ? 'ny' : 'nya'}`), h('span', { class: 'chip' }, `${sum.dublett} dubbletter`), h('span', { class: 'chip bad' }, `${sum.sparr} spärrade`), h('span', { class: 'chip bad' }, `${sum.ogiltig} med fel`)),
+          h('div', { class: 'sum', style: 'margin-bottom:.75rem' }, h('span', { class: 'st st-ok' }, `${sum.ny} ${sum.ny === 1 ? 'ny' : 'nya'}`), h('span', { class: 'st' }, `${sum.dublett} dubbletter`), h('span', { class: 'st st-bad' }, `${sum.sparr} spärrade`), h('span', { class: 'st st-bad' }, `${sum.ogiltig} med fel`)),
           h('p', { class: 'muted', style: 'margin-bottom:.75rem' }, 'Bara nya rader sparas. Dubbletter och de som har sagt nej tack hoppas över.'),
           h('div', { class: 'table-wrap' }, h('table', {}, h('thead', {}, h('tr', {}, ['Rad', 'Blir', 'Företag', 'Ort', 'Telefon', 'Info'].map((t) => h('th', {}, t)))), h('tbody', {}, rows))),
           data.rader.length > 300 ? h('p', { class: 'muted' }, `Visar 300 av ${data.rader.length} rader.`) : null,

@@ -4,31 +4,32 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#0a1c36">
+<meta name="theme-color" content="#0a1424">
 <title>Leads – Nordvy admin</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/admin/admin.css">
 <script type="module" src="/admin/leads.js"></script>
 </head>
 <body>
-<main>
+<main class="wide">
   <div id="listview">
     <div class="head">
       <h1>Leads</h1>
-      <div class="seg">
-        <a class="btn small" href="/admin/import">Importera</a>
+      <div class="row-btns">
+        <a class="btn quiet" href="/admin/import">Importera</a>
         <button type="button" class="primary" id="new">Ny lead</button>
       </div>
     </div>
     <div class="tabs" role="tablist">
-      <button type="button" class="small" role="tab" id="tab-leads" aria-selected="true">Leads</button>
-      <button type="button" class="small" role="tab" id="tab-forslag" aria-selected="false">Förslag</button>
+      <button type="button" role="tab" id="tab-leads" aria-selected="true">Leads</button>
+      <button type="button" role="tab" id="tab-forslag" aria-selected="false">Förslag</button>
     </div>
-    <form class="filters" id="filters">
-      <div class="wide">
-        <label for="f-q">Sök</label>
-        <input id="f-q" name="q" type="search" placeholder="Företag, ort, bransch …" autocomplete="off">
-      </div>
+    <div class="searchbar" id="searchbar">
+      <label class="sr" for="f-q">Sök</label>
+      <input id="f-q" name="q" type="search" placeholder="Sök företag, ort eller bransch" autocomplete="off" form="filters">
+      <button type="button" id="filter-btn" aria-expanded="false" aria-controls="filters">Filter</button>
+    </div>
+    <form class="filters" id="filters" hidden>
       <div>
         <label for="f-agare">Ägare</label>
         <select id="f-agare" name="agare"></select>
@@ -45,17 +46,23 @@
         <label for="f-kalla">Källa</label>
         <select id="f-kalla" name="kalla"></select>
       </div>
+      <div>
+        <label for="f-sort">Sortera</label>
+        <select id="f-sort" name="sort"></select>
+      </div>
       <label class="check wide"><input type="checkbox" name="avslutade" id="f-avslutade"> Visa nej tack och inte aktuella</label>
     </form>
-    <p class="muted" id="count" aria-live="polite"></p>
-    <ul class="list" id="list"></ul>
+    <div class="listinfo"><span id="count" aria-live="polite"></span><button type="button" class="quiet small" id="clear" hidden>Rensa filter</button></div>
+    <div class="ltable table-wrap" id="ltable"></div>
+    <ul class="rows lcards" id="lcards"></ul>
+    <ul class="rows" id="forslag" hidden></ul>
   </div>
 
   <div id="detailview" hidden></div>
 </main>
 
 <dialog id="newdialog" aria-labelledby="newtitle">
-  <form id="newform" method="dialog" class="grid">
+  <form id="newform" class="grid">
     <h2 id="newtitle">Ny lead</h2>
     <div><label for="n-foretag">Företag *</label><input id="n-foretag" name="foretag" required maxlength="120" autocomplete="off"></div>
     <div class="grid-2">
@@ -71,8 +78,9 @@
     </div>
     <div class="grid-2">
       <div><label for="n-agare">Ägare</label><select id="n-agare" name="agare"></select></div>
-      <div><label for="n-tipsad">Tipsad av</label><input id="n-tipsad" name="tipsad_av" maxlength="80"></div>
+      <div><label for="n-poang">Poäng</label><input id="n-poang" name="poang" type="number" inputmode="numeric" min="0" max="10"></div>
     </div>
+    <div><label for="n-tipsad">Tipsad av</label><input id="n-tipsad" name="tipsad_av" maxlength="80"></div>
     <div><label for="n-datum">Nästa datum</label><input id="n-datum" name="nasta_datum" type="date"></div>
     <div><label for="n-anteckning">Anteckning</label><textarea id="n-anteckning" name="anteckning" maxlength="2000"></textarea></div>
     <p class="note-bad" id="newerror" hidden></p>
