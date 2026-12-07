@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0a1c36">
+<title>Leads – Nordvy admin</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/admin/admin.css">
+<script type="module" src="/admin/leads.js"></script>
+</head>
+<body>
+<main>
+  <div id="listview">
+    <div class="head">
+      <h1>Leads</h1>
+      <div class="seg">
+        <a class="btn small" href="/admin/import">Importera</a>
+        <button type="button" class="primary" id="new">Ny lead</button>
+      </div>
+    </div>
+    <div class="tabs" role="tablist">
+      <button type="button" class="small" role="tab" id="tab-leads" aria-selected="true">Leads</button>
+      <button type="button" class="small" role="tab" id="tab-forslag" aria-selected="false">Förslag</button>
+    </div>
+    <form class="filters" id="filters">
+      <div class="wide">
+        <label for="f-q">Sök</label>
+        <input id="f-q" name="q" type="search" placeholder="Företag, ort, bransch …" autocomplete="off">
+      </div>
+      <div>
+        <label for="f-agare">Ägare</label>
+        <select id="f-agare" name="agare"></select>
+      </div>
+      <div>
+        <label for="f-status">Status</label>
+        <select id="f-status" name="status"></select>
+      </div>
+      <div>
+        <label for="f-ort">Ort</label>
+        <select id="f-ort" name="ort"></select>
+      </div>
+      <div>
+        <label for="f-kalla">Källa</label>
+        <select id="f-kalla" name="kalla"></select>
+      </div>
+      <label class="check wide"><input type="checkbox" name="avslutade" id="f-avslutade"> Visa nej tack och inte aktuella</label>
+    </form>
+    <p class="muted" id="count" aria-live="polite"></p>
+    <ul class="list" id="list"></ul>
+  </div>
+
+  <div id="detailview" hidden></div>
+</main>
+
+<dialog id="newdialog" aria-labelledby="newtitle">
+  <form id="newform" method="dialog" class="grid">
+    <h2 id="newtitle">Ny lead</h2>
+    <div><label for="n-foretag">Företag *</label><input id="n-foretag" name="foretag" required maxlength="120" autocomplete="off"></div>
+    <div class="grid-2">
+      <div><label for="n-ort">Ort</label><input id="n-ort" name="ort" maxlength="80"></div>
+      <div><label for="n-bransch">Bransch</label><input id="n-bransch" name="bransch" maxlength="80"></div>
+    </div>
+    <div><label for="n-telefon">Telefon</label><input id="n-telefon" name="telefon" type="tel" maxlength="40"></div>
+    <div><label for="n-epost">E-post</label><input id="n-epost" name="epost" type="email" maxlength="254"></div>
+    <div><label for="n-webb">Webb eller sociala medier</label><input id="n-webb" name="webb_social" maxlength="300"></div>
+    <div class="grid-2">
+      <div><label for="n-bolagsform">Bolagsform</label><select id="n-bolagsform" name="bolagsform"></select></div>
+      <div><label for="n-kalla">Källa</label><select id="n-kalla" name="kalla"></select></div>
+    </div>
+    <div class="grid-2">
+      <div><label for="n-agare">Ägare</label><select id="n-agare" name="agare"></select></div>
+      <div><label for="n-tipsad">Tipsad av</label><input id="n-tipsad" name="tipsad_av" maxlength="80"></div>
+    </div>
+    <div><label for="n-datum">Nästa datum</label><input id="n-datum" name="nasta_datum" type="date"></div>
+    <div><label for="n-anteckning">Anteckning</label><textarea id="n-anteckning" name="anteckning" maxlength="2000"></textarea></div>
+    <p class="note-bad" id="newerror" hidden></p>
+    <div class="dialog-buttons">
+      <button type="button" id="newcancel">Avbryt</button>
+      <button type="submit" class="primary">Spara</button>
+    </div>
+  </form>
+</dialog>
+</body>
+</html>

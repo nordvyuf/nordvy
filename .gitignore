@@ -3,3 +3,7 @@ node_modules/
 .DS_Store
 .claude/settings.local.json
 testresultat/
+.dev.vars
+.dev.vars.*
+*.csv
+!test/fixtures/*.csv

@@ -1,0 +1,6 @@
+﻿Företag;Ort;Telefon;E-post;Bransch;Bolagsform;Kommentar
+Testfirman AB;Ystad;070-000 00 01;test@example.com;Café;AB;"Öppet ""året runt""; fråga Åsa"
+Ängens Blommor;Malmö;+46 70 000 00 02;;Blommor;Enskild firma;
+Testfirman;Ystad;;;Café;;Samma som rad 2
+Nejtack Bygg HB;Lund;0700000003;nej@example.com;Bygg;HB;
+;Lund;;;;;Saknar namn

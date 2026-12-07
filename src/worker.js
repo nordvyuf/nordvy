@@ -7,10 +7,15 @@
 //   POST /api/contact           mejlar kontaktformuläret till Nordvy
 //   POST /api/review            mejlar ett omdöme från en besökare till Nordvy (visas först när kunden godkänt)
 //   /api/matochmatt/…           Mät & Mätt UF: konton, inloggning och online-kokboken (se src/matochmatt.js)
+//   /admin/ och /api/admin/…    Nordvys interna adminsida, bara på nordvyuf.se bakom Cloudflare Access (se src/admin/ och docs/admin.md)
 
 import { interviewTurn, draftCopy, packageFor, buildSpec, transcribe } from './interview.js';
 import { readReview, reviewMail } from './reviews.js';
 import { handleMatochmatt } from './matochmatt.js';
+import { handleAdmin } from './admin/index.js';
+import { isAdminPath } from './admin/auth.js';
+import { runStatusCheck } from './admin/statuskoll.js';
+import { gallra } from './admin/gallring.js';
 import {
   PACKAGES,
   cleanText,
@@ -307,7 +312,7 @@ async function handleApi(request, env, url) {
 }
 
 function robots(origin) {
-  return new Response(`User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /demo/\n\nSitemap: ${origin}/sitemap.xml\n`, {
+  return new Response(`User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /demo/\nDisallow: /admin/\n\nSitemap: ${origin}/sitemap.xml\n`, {
     headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=3600' },
   });
 }
@@ -396,9 +401,19 @@ function livePageRedirect(url) {
   return null;
 }
 
-export default {
+const handler = {
   async fetch(request, env) {
     let url = new URL(request.url);
+
+    // Adminsidan först, före underadresser och korta adresser. Den kontrollerar själv värd och inloggning.
+    if (isAdminPath(url.pathname)) {
+      try {
+        return await handleAdmin(request, env, url, { secure });
+      } catch (error) {
+        console.error('admin error', error?.stack || error);
+        return json({ ok: false, error: 'server_error' }, 500);
+      }
+    }
 
     // Kundens egen underadress, till exempel reboard.nordvyuf.se.
     const sub = subdomainOf(url.hostname);
@@ -441,4 +456,17 @@ export default {
       return json({ ok: false, error: 'server_error' }, 500);
     }
   },
+
+  // Var 30:e minut (Cron Trigger i wrangler.jsonc): statuskollen och gallringen efter 12 månader.
+  // Statuskollen anropar vår egen fetch direkt i koden, se src/admin/statuskoll.js.
+  async scheduled(controller, env, ctx) {
+    ctx.waitUntil(
+      Promise.all([
+        runStatusCheck(env, (request) => handler.fetch(request, env)).catch((error) => console.error('statuskoll: fel', error?.stack || error)),
+        gallra(env.ADMIN_DB).catch((error) => console.error('gallring: fel', error?.stack || error)),
+      ]),
+    );
+  },
 };
+
+export default handler;

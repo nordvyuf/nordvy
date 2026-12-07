@@ -28,6 +28,16 @@
     { "binding": "MATOCHMATT", "id": "b7f4fab975de4da68c7aea198a7880e0" }
   ],
 
+  // Adminsidan (nordvyuf.se/admin): leads, kunder, uppgifter och statuskollen. Se docs/admin.md.
+  // Bara här på toppnivå, inte under previews: förhandsvisningarna ska inte nå databasen.
+  // Databasen skapades med "npx wrangler d1 create nordvy-admin". Id:t är ingen hemlighet.
+  "d1_databases": [
+    { "binding": "ADMIN_DB", "database_name": "nordvy-admin", "database_id": "2e64951e-188a-4447-8079-1bc31a313f79", "migrations_dir": "migrations" }
+  ],
+
+  // Statuskollen för adminsidan var 30:e minut (src/admin/statuskoll.js). Körs bara på den riktiga sidan.
+  "triggers": { "crons": ["*/30 * * * *"] },
+
   "vars": {
     // Modellen som ställer frågorna och skriver utkastet.
     "AI_MODEL": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
