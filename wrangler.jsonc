@@ -35,6 +35,9 @@
     { "binding": "ADMIN_DB", "database_name": "nordvy-admin", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" }
   ],
 
+  // Statuskollen för adminsidan var 30:e minut (src/admin/statuskoll.js). Körs bara på den riktiga sidan.
+  "triggers": { "crons": ["*/30 * * * *"] },
+
   "vars": {
     // Modellen som ställer frågorna och skriver utkastet.
     "AI_MODEL": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",

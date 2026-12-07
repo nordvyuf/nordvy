@@ -16,7 +16,7 @@ function parse(json) {
 
 async function systemStatus(db, now = Date.now()) {
   const { results } = await db
-    .prepare('SELECT s.mal, s.ok, s.http, s.ms, s.detalj, s.tid FROM status_koll s JOIN (SELECT mal, MAX(tid) AS tid FROM status_koll GROUP BY mal) m ON m.mal = s.mal AND m.tid = s.tid ORDER BY s.mal')
+    .prepare('SELECT mal, ok, http, ms, detalj, tid FROM status_koll WHERE tid = (SELECT MAX(tid) FROM status_koll) ORDER BY mal')
     .all();
   if (!results.length) return { ok: null, text: 'Statuskollen har inte kört än.', fel: [] };
   const senast = results.reduce((a, r) => (r.tid > a ? r.tid : a), '');

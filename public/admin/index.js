@@ -195,7 +195,7 @@ function render(d) {
         { class: sysClass },
         sys.text,
         sys.fel?.length
-          ? h('ul', { style: 'margin:.4rem 0 0 1.1rem;font-weight:400' }, sys.fel.map((f) => h('li', {}, `${f.mal}: ${f.detalj || (f.http ? `svarade ${f.http}` : 'svarar inte')} (${fmtTime(f.tid)})`)))
+          ? h('ul', { style: 'margin:.4rem 0 0;padding-left:1.1rem;font-weight:400' }, sys.fel.map((f) => h('li', {}, `${f.mal}: ${f.detalj || (f.http ? `svarade ${f.http}` : 'svarar inte')} (${fmtTime(f.tid)})`)))
           : null,
       ),
       kvot

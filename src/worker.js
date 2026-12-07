@@ -14,6 +14,7 @@ import { readReview, reviewMail } from './reviews.js';
 import { handleMatochmatt } from './matochmatt.js';
 import { handleAdmin } from './admin/index.js';
 import { isAdminPath } from './admin/auth.js';
+import { runStatusCheck } from './admin/statuskoll.js';
 import {
   PACKAGES,
   cleanText,
@@ -399,7 +400,7 @@ function livePageRedirect(url) {
   return null;
 }
 
-export default {
+const handler = {
   async fetch(request, env) {
     let url = new URL(request.url);
 
@@ -454,4 +455,13 @@ export default {
       return json({ ok: false, error: 'server_error' }, 500);
     }
   },
+
+  // Statuskollen var 30:e minut (Cron Trigger i wrangler.jsonc). Anropar vår egen fetch direkt i koden, se src/admin/statuskoll.js.
+  async scheduled(controller, env, ctx) {
+    ctx.waitUntil(
+      runStatusCheck(env, (request) => handler.fetch(request, env)).catch((error) => console.error('statuskoll: fel', error?.stack || error)),
+    );
+  },
 };
+
+export default handler;

@@ -16,6 +16,7 @@ import { fileURLToPath } from 'node:url';
 import worker from '../src/worker.js';
 import { minnesKV } from '../src/matochmatt.js';
 import { sqliteD1 } from './sqlite-d1.mjs';
+import { runStatusCheck } from '../src/admin/statuskoll.js';
 import { mkdirSync, readFileSync } from 'node:fs';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'public');
@@ -137,4 +138,8 @@ http
     res.writeHead(response.status, headers);
     res.end(Buffer.from(await response.arrayBuffer()));
   })
-  .listen(port, () => console.log(`Nordvy lokalt: http://localhost:${port}  (AI: ${env.AI ? 'låtsas' : 'av, reservfrågor'})`));
+  .listen(port, async () => {
+    // Statuskollen körs var 30:e minut på riktigt (cron). Lokalt körs den en gång vid start.
+    if (env.ADMIN_DB) console.log('Statuskoll:', await runStatusCheck(env, (r) => worker.fetch(r, env)).catch((e) => e.message));
+  })
+  .on('listening', () => console.log(`Nordvy lokalt: http://localhost:${port}  (AI: ${env.AI ? 'låtsas' : 'av, reservfrågor'})`));
