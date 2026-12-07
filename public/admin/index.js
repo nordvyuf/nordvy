@@ -199,7 +199,12 @@ function render(d) {
           : null,
       ),
       kvot
-        ? h('div', { class: kvot.kvar < 5 ? 'note-warn' : 'card' }, `${kvot.kvar} av ${kvot.grans} mejl kvar i dag`, h('div', { class: 'muted', style: 'font-weight:400;font-size:.9rem' }, 'Enligt morgonagenten. Kvoten gäller hela Nordvys Gmail-konto, så formulären och självintervjun delar på den.'))
+        ? h(
+            'div',
+            { class: kvot.kvar < 5 ? 'note-warn' : 'card' },
+            kvot.kvar <= kvot.grans ? `${kvot.kvar} av ${kvot.grans} mejl kvar i dag` : `Google säger ${kvot.kvar} mejl kvar i dag. Vår egen gräns är ${kvot.grans}.`,
+            h('div', { class: 'muted', style: 'font-weight:400;font-size:.9rem' }, 'Enligt morgonagenten kl. 07. Kvoten gäller hela Nordvys Gmail-konto, så formulären och självintervjun delar på den.'),
+          )
         : h('div', { class: 'card muted' }, 'Mejlkvoten är okänd tills morgonagenten har kört.'),
     ),
   );

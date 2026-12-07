@@ -8,24 +8,33 @@ import { listKunder, createKund, updateKund } from './kunder.js';
 import { listUppgifter, createUppgift, updateUppgift } from './uppgifter.js';
 import { idag, decideLeadForslag, approveUppgift } from './idag.js';
 import { veckan, getInstallningar, setInstallningar } from './veckan.js';
+import { ingestMorning, ingestLeads } from './ingest.js';
 
 export async function routeApi(request, env, url, who) {
   const path = normalPath(url.pathname).replace(/\/+$/, '');
   const method = request.method;
   const db = env.ADMIN_DB;
 
-  if (path.startsWith('/api/admin/ingest/')) {
-    if (who.kind !== 'service') return fel('Bara morgonagenten får skicka hit.', 403);
-    return fel('Inte byggt än.', 501);
-  }
-  if (who.kind !== 'user') return fel('Ingen behörighet.', 403);
   if (!db) return fel('Databasen är inte kopplad.', 503);
-
   const body = async (max) => {
     const data = await readBody(request, max);
     if (!data) throw Object.assign(new Error('bad body'), { badBody: true });
     return data;
   };
+
+  if (path.startsWith('/api/admin/ingest/')) {
+    if (who.kind !== 'service') return fel('Bara morgonagenten får skicka hit.', 403);
+    if (method !== 'POST') return fel('Fel metod.', 405);
+    try {
+      if (path === '/api/admin/ingest/morning') return await ingestMorning(db, await body(64_000));
+      if (path === '/api/admin/ingest/leads') return await ingestLeads(db, await body(300_000));
+    } catch (error) {
+      if (error?.badBody) return fel('Ogiltig eller för stor JSON.');
+      throw error;
+    }
+    return fel('Finns inte.', 404);
+  }
+  if (who.kind !== 'user') return fel('Ingen behörighet.', 403);
 
   try {
     if (path === '/api/admin/me' && method === 'GET') return adminJson({ email: who.email, namn: who.namn });

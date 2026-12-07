@@ -91,6 +91,7 @@ CREATE TABLE uppgifter (
   bradskande   INTEGER NOT NULL DEFAULT 0,
   kund_id      INTEGER REFERENCES kunder (id) ON DELETE SET NULL,
   lead_id      INTEGER REFERENCES leads (id) ON DELETE SET NULL,
+  morgon_datum TEXT, -- dagen morgonagenten föreslog uppgiften (så att en ny körning samma dag ersätter förslagen)
   skapad       TEXT NOT NULL,
   klar_tid     TEXT
 );
