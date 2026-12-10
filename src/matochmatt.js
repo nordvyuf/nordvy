@@ -17,10 +17,12 @@
 
 import { EXEMPELBOK } from './matochmatt-bok.js';
 
-// Swish-numret (Swish Företag) som köparen betalar till. Tomt = köpet är pausat: den som redan har
-// ett konto kan logga in, men inga nya konton kan skapas. Kan också sättas med variabeln MATOCHMATT_SWISH.
+// Swish-numret (Swish Företag) som köparen betalar till. Tomt går bra: då betalar köparen med Mät & Mätts
+// Swish-kod (QR) i montern på UF-mässan, eller mejlar och får uppgifterna. Kan också sättas med variabeln MATOCHMATT_SWISH.
 export const SWISH = '';
 const swishNr = (env) => String(env.MATOCHMATT_SWISH || SWISH).trim();
+// Köpet kan pausas utan kodändring med variabeln MATOCHMATT_KOP = "pausat". Inloggningen fungerar ändå.
+const kopOppet = (env) => String(env.MATOCHMATT_KOP || '').trim() !== 'pausat';
 
 const API = '/api/matochmatt/';
 const SIDA = '/kund/matochmatt/';
@@ -122,7 +124,7 @@ async function loggaInSvar(kv, konto) {
 }
 
 async function registrera(kv, request, env) {
-  if (!swishNr(env)) return fel('kop_pausat', 503);
+  if (!kopOppet(env)) return fel('kop_pausat', 503);
   const in_ = await lasJson(request);
   if (!in_) return fel('ogiltig_begaran');
   const namn = rensa(in_.namn, 100).replace(/\s+/g, ' ');
@@ -243,7 +245,7 @@ export async function handleMatochmatt(request, env, url, { limited, sameOrigin,
   if (request.method === 'GET') {
     if (vag === 'jag') {
       const konto = await inloggadKund(kv, request);
-      const kop = { kop: Boolean(swishNr(env)), swish: swishNr(env) };
+      const kop = { kop: kopOppet(env), swish: swishNr(env) };
       return svar(konto ? { ok: true, inloggad: true, konto: publikt(konto), ...kop } : { ok: true, inloggad: false, ...kop });
     }
     if (vag === 'bok') {

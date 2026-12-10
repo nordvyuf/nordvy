@@ -93,9 +93,13 @@ const env = {
   SITE_URL: '',
   // Mät & Mätts konton sparas i minnet lokalt och försvinner när servern startas om.
   // Adminsidan fungerar lokalt bara om MATOCHMATT_ADMIN är satt när servern startar.
+  // Med MATOCHMATT_BOK=<sökväg till bok.json> läggs hela boken i minnet, annars visas exempelreceptet.
   MATOCHMATT: minnesKV(),
   MATOCHMATT_ADMIN: process.env.MATOCHMATT_ADMIN || undefined,
 };
+if (process.env.MATOCHMATT_BOK) {
+  await env.MATOCHMATT.put('bok', await readFile(process.env.MATOCHMATT_BOK, 'utf8'));
+}
 
 // Adminsidan lokalt. Databasen ligger i .wrangler/ (committas inte).
 if (process.env.ADMIN_DEV === '1') {

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>Online-kokboken – Mät &amp; Mätt UF</title>
+<title>The Macro Book – Mät &amp; Mätt UF</title>
 <meta name="theme-color" content="#354621">
 <link rel="icon" href="../bilder/favicon.png" type="image/png">
 <link rel="stylesheet" href="/assets/fonts/kund/typsnitt.css">
@@ -39,17 +39,65 @@
 
     <section id="vy-bok" hidden aria-labelledby="bok-rubrik">
       <div class="bok-topp">
-        <h1 id="bok-rubrik" tabindex="-1">Online-kokboken</h1>
+        <p class="overrad">Online-kokboken från Mät &amp; Mätt UF</p>
+        <h1 id="bok-rubrik" tabindex="-1">The Macro Book</h1>
         <p id="inloggad-som"></p>
       </div>
       <p class="ingress" id="bok-exempel" hidden>Här är det första receptet. Fler recept läggs in snart.</p>
-      <ul class="innehall-lista" id="innehall-lista" aria-label="Recepten"></ul>
-      <div id="recepten"></div>
+
+      <div id="vy-innehall">
+        <details class="kalkyl-ruta">
+          <summary>Näringsberäkning: hur mycket ska du äta per dag?</summary>
+          <div class="kalkyl-innehall">
+            <p>För att veta hur mycket du ska äta under en dag är det viktigt att hålla koll på dina underhållskalorier. Fyll i, så räknar sidan ut dem med bokens formel.</p>
+            <form id="kalkyl" novalidate>
+              <fieldset class="kon">
+                <legend>Jag är</legend>
+                <label><input type="radio" name="kon" value="man"> Man</label>
+                <label><input type="radio" name="kon" value="kvinna"> Kvinna</label>
+              </fieldset>
+              <div class="kalkyl-falt">
+                <div class="falt"><label for="kVikt">Vikt (kg)</label><input id="kVikt" inputmode="decimal" autocomplete="off"></div>
+                <div class="falt"><label for="kLangd">Längd (cm)</label><input id="kLangd" inputmode="numeric" autocomplete="off"></div>
+                <div class="falt"><label for="kAlder">Ålder (år)</label><input id="kAlder" inputmode="numeric" autocomplete="off"></div>
+              </div>
+              <div class="falt">
+                <label for="kFaktor">Träningsfaktor</label>
+                <select id="kFaktor">
+                  <option value="1.2">1,2: Lite eller ingen träning (stillasittande jobb)</option>
+                  <option value="1.39" selected>1,375–1,4: Lätt träning 1–3 dagar/vecka</option>
+                  <option value="1.575">1,55–1,6: Måttlig träning 3–5 dagar/vecka</option>
+                  <option value="1.74">1,725–1,75: Hård träning 6–7 dagar/vecka</option>
+                  <option value="1.95">1,9–2,0: Mycket hård träning eller ett fysiskt tungt arbete</option>
+                </select>
+              </div>
+              <button class="knapp knapp-oliv r-knapp" type="submit">Räkna ut</button>
+              <p class="kalkyl-svar" id="kalkyl-svar" role="status"></p>
+            </form>
+            <details class="formel">
+              <summary>Så räknar vi</summary>
+              <p><b>Män:</b> (10 × vikt i kg) + (6,25 × längd i cm) − (5 × ålder i år) + 5</p>
+              <p><b>Kvinnor:</b> (10 × vikt i kg) + (6,25 × längd i cm) − (5 × ålder i år) − 161</p>
+              <p>Svaret multipliceras sedan med din träningsfaktor. När faktorn är ett spann räknar sidan med mitten.</p>
+            </details>
+          </div>
+        </details>
+
+        <h2 class="innehall-rubrik" id="innehall-lista" tabindex="-1">Recepten</h2>
+        <div class="filter" id="filter" role="group" aria-label="Visa recept efter kategori"></div>
+        <p class="antal-visas" id="antal-visas" role="status"></p>
+        <ul class="rutnat" id="rutnat" aria-labelledby="innehall-lista"></ul>
+      </div>
+
+      <div id="vy-recept" hidden>
+        <button class="knapp-text tillbaka" type="button" id="till-innehall">← Alla recept</button>
+        <div id="recept-plats"></div>
+      </div>
     </section>
 
     <section id="vy-vantar" hidden aria-labelledby="vantar-rubrik" class="smal" style="padding:0;margin:0">
       <h1 id="vantar-rubrik" tabindex="-1">Boken öppnas snart</h1>
-      <p class="ingress">Vi har inte sett din betalning än. Swisha 49 kr till <b id="v-swish"></b> och skriv <b id="v-epost"></b> som meddelande. Sedan öppnas boken här.</p>
+      <p class="ingress">Vi har inte godkänt din betalning än. Swisha 49 kr till <b id="v-swish"></b> och skriv <b id="v-epost"></b> som meddelande. Vi godkänner betalningen senast inom en arbetsdag, och då öppnas boken här av sig själv.</p>
       <div class="knapprad">
         <a class="knapp knapp-oliv r-knapp" href="../konto/">Till mitt konto</a>
       </div>
