@@ -56,3 +56,12 @@ Sidan bärs typografiskt: loggan i full storlek på första skärmen, det stora 
 - Utkastraden, `noindex` på startsidan och de gula rutorna är borta. Kontaktformuläret öppnar ett mejl (`DRAFT = false`).
 - **Köpet är pausat tills Swish-numret finns:** `SWISH` i `src/matochmatt.js` är tom. Då visar köpsidan "Köpet öppnar snart", men inloggningen fungerar. Köpet öppnas när numret skrivs in där (eller sätts i variabeln `MATOCHMATT_SWISH`). Numret visas sedan automatiskt på kontosidan och boksidan.
 - Underadressen `matochmatt.nordvyuf.se` finns i `SUBDOMAINS` med `live: false` tills Custom domain är tillagd i Cloudflare.
+
+## The Macro Book i boksidan (10/12)
+- **Källa:** kundens PDF "E-bok Macrobook" (31 sidor). De 25 recepten, med kategori, beskrivning, portioner, tid, ingredienser i grupper, steg och näringsvärden, ligger i KV under `bok`. Källfilen `bok.json` ligger i valvet (`Media/kunder/matochmatt/`), aldrig i repot. Ändra där och lägg upp med `npx wrangler kv key put bok --path <fil> --namespace-id b7f4fab975de4da68c7aea198a7880e0 --remote`.
+- **Teckningarna** ur PDF:en (blyerts, en per recept) ligger i `bilder/recept/<id>.webp`. De är inte boken, så de får vara öppna filer.
+- **Bokens färgkodning:** proteinrika grön `#387A1C`, fiberrika blågrön `#124F5C`, låga kolhydrater mörkröd `#990000`, lågkalori gul `#E9B932`. Bara som en kort färgad linje vid etiketten, aldrig som stora ytor.
+- **Boksidan:** rubrik "The Macro Book", bokens näringsberäkning som kalkylator (hopfälld), filter per kategori, rutnät med teckning, namn, kcal och protein. Ett recept öppnas i en egen vy (`#recept-<id>`) med teckningen, receptkortet och förra/nästa.
+- **Startsidan:** receptkortet har teckningen, och en ny sektion "Det här finns i boken" listar de 25 recepten per kategori.
+- **Köpet är öppet utan Swish-nummer.** På UF-mässan skannar köparen Mät & Mätts Swish-kod i montern. Väntesidan frågar servern var 8:e sekund och öppnar boken av sig själv när Mät & Mätt har godkänt. Köpet kan pausas med variabeln `MATOCHMATT_KOP = pausat`.
+- **Underadressen** `matochmatt.nordvyuf.se` är kopplad som Custom domain och `live: true`.

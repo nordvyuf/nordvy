@@ -60,7 +60,7 @@ test('skapa konto, vänta på godkännande, och se boken när admin har godkänt
   const bok = await kund.anrop('bok');
   assert.equal(bok.status, 200);
   assert.ok(bok.data.bok.recept.length >= 1);
-  assert.equal(bok.data.bok.recept[0].namn, 'Saffranspasta');
+  assert.equal(bok.data.bok.recept[0].namn, 'Saffranspasta med räkor');
   assert.equal(bok.svar.headers.get('cache-control'), 'no-store');
 
   // Godkännandet kan tas tillbaka.
@@ -156,10 +156,19 @@ test('admin kan ta bort ett konto, och då slutar inloggningen fungera', async (
   assert.equal((await kund.anrop('jag')).data.inloggad, false);
 });
 
-test('utan Swish-nummer är köpet pausat, men inloggningen fungerar', async () => {
+test('utan Swish-nummer går det ändå att köpa (Swish-koden på mässan)', async () => {
+  const env = miljo({ MATOCHMATT_SWISH: '' });
+  const r = await besokare(env).anrop('registrera', ny);
+  assert.equal(r.status, 200);
+  const jag = await besokare(env).anrop('jag');
+  assert.equal(jag.data.kop, true);
+  assert.equal(jag.data.swish, '');
+});
+
+test('med MATOCHMATT_KOP = pausat är köpet pausat, men inloggningen fungerar', async () => {
   const env = miljo();
   await besokare(env).anrop('registrera', ny);
-  const pausad = { ...env, MATOCHMATT_SWISH: '' };
+  const pausad = { ...env, MATOCHMATT_KOP: 'pausat' };
   const r = await besokare(pausad).anrop('registrera', { ...ny, epost: 'ny@example.com' });
   assert.equal(r.status, 503);
   assert.equal(r.data.error, 'kop_pausat');

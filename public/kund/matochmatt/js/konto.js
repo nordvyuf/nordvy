@@ -11,11 +11,20 @@ function visa(vy, { fokus = true } = {}) {
 
 let swish = '';
 
+let koll = null;
 function visaKonto(konto) {
   if (konto.status === 'godkand') return location.replace('../boken/');
   $('#v-epost').textContent = konto.epost;
-  $('#v-swish').textContent = swish || 'Numret kommer snart';
+  $('#v-swish').textContent = swish || 'Mät & Mätt';
+  $('#v-utan-nummer').hidden = Boolean(swish);
   visa('vantar');
+  // Boken öppnas av sig själv när Mät & Mätt har godkänt betalningen (till exempel i montern på UF-mässan).
+  clearInterval(koll);
+  koll = setInterval(async () => {
+    if (document.hidden || $('#vy-vantar').hidden) return;
+    const jag = await api('jag');
+    if (jag.konto?.status === 'godkand') { clearInterval(koll); location.replace('../boken/'); }
+  }, 8000);
 }
 
 function serverFel(ruta, svar) {
