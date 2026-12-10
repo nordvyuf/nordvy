@@ -65,3 +65,4 @@ Sidan bärs typografiskt: loggan i full storlek på första skärmen, det stora 
 - **Startsidan:** receptkortet har teckningen, och en ny sektion "Det här finns i boken" listar de 25 recepten per kategori.
 - **Köpet är öppet utan Swish-nummer.** På UF-mässan skannar köparen Mät & Mätts Swish-kod i montern. Väntesidan frågar servern var 8:e sekund och öppnar boken av sig själv när Mät & Mätt har godkänt. Köpet kan pausas med variabeln `MATOCHMATT_KOP = pausat`.
 - **Underadressen** `matochmatt.nordvyuf.se` är kopplad som Custom domain och `live: true`.
+- **Gruppbilden** (10/12) ligger under Om oss, beskuren till 3:2 ur kundens story-bild. Godkännande lovas "senast inom en arbetsdag" (kundens svar).

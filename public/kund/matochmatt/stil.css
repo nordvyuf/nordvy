@@ -306,3 +306,5 @@ form{display:grid;gap:20px;max-width:560px}
 [tabindex="-1"]:focus{outline:none}
 .ruta-text{min-width:0}
 @media (max-width:699px){.ruta-namn{font-size:1rem;overflow-wrap:break-word}.ruta-varden{font-size:14px}}
+.gruppbild{margin:36px 0 0;max-width:900px;border:2px solid var(--svart);border-radius:6px;overflow:hidden}
+.gruppbild img{width:100%;aspect-ratio:3/2;object-fit:cover}
