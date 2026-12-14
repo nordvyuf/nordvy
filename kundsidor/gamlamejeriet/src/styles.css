@@ -1,0 +1,331 @@
+@import "tailwindcss";
+
+/* Gamla Mejeriets färger, hämtade från husets egna ytor (se kunder/gamlamejeriet/DESIGN.md).
+   Värdena är satta efter beskrivningarna och ska stämmas av mot fotona när de har laddats upp. */
+@theme {
+  --color-kalk: #eceeea; /* kall kalkvit med grå ton: sidans bakgrund, inte krämvit */
+  --color-kalk-2: #e1e5df; /* lite mörkare kalk för ytor som ska skiljas av */
+  --color-salvia: #c7d2c2; /* rummens salviagröna väggar: bakgrund på rumssidorna */
+  --color-salvia-mork: #8fa38b;
+  --color-oxblod: #7e2122; /* de röda dörrarna (uppmätt #802121 i dörrfotot): knappar och länkar */
+  --color-oxblod-mork: #5e171a;
+  --color-svartgron: #1d2a24; /* schackgolven: text */
+  --color-raps: #e9c440; /* rapsfältet: bara i kalendern */
+  --color-linje: #b9c2b6;
+  --color-todo: #f3dc8c;
+
+  --font-serif: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-sans: "Work Sans", system-ui, sans-serif;
+  --ease-mjuk: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@layer base {
+  html {
+    background: var(--color-kalk);
+    color: var(--color-svartgron);
+    font-family: var(--font-serif);
+    font-size: 19px;
+    line-height: 1.6;
+    -webkit-text-size-adjust: 100%;
+    font-optical-sizing: auto;
+    scroll-padding-top: 96px;
+  }
+  body { overflow-x: clip; }
+  h1, h2, h3 {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    line-height: 1.08;
+    letter-spacing: -0.012em;
+    text-wrap: balance;
+  }
+  p { text-wrap: pretty; }
+  a { color: inherit; }
+  :focus-visible {
+    outline: 3px solid var(--color-oxblod);
+    outline-offset: 3px;
+  }
+  .pa-mork :focus-visible { outline-color: var(--color-kalk); }
+  ::selection { background: var(--color-salvia); }
+}
+
+/* En behållare och en vänsterkant på alla sidor (design.md punkt 7). */
+.ram {
+  width: 100%;
+  max-width: 1240px;
+  margin-inline: auto;
+  padding-inline: 20px;
+}
+@media (min-width: 768px) {
+  .ram { padding-inline: 48px; }
+}
+.ui { font-family: var(--font-sans); }
+
+/* Textlänkar i löptext: oxblod och understrukna. */
+.lank {
+  color: var(--color-oxblod);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+.lank:hover { text-decoration-thickness: 2px; }
+/* Fristående länkar får en tryckyta på minst 44 px. I lagret components, så att Tailwinds hidden och lg:hidden går före. */
+@layer components {
+  .lank.inline-block, .lank.ui { display: inline-block; padding-block: 0.6rem; }
+  .lank.inline-block { margin-top: 0 !important; }
+}
+
+mark.todo {
+  background: var(--color-todo);
+  color: var(--color-svartgron);
+  padding: 0 0.25em;
+  border-radius: 2px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+/* Bilder: riktiga foton, eller en platshållare i rätt form tills fotot är uppladdat.
+   I lagret components, så att Tailwinds klasser (till exempel hidden och md:block) går före. */
+@layer components {
+.bild { display: block; width: 100%; height: auto; background: var(--color-kalk-2); }
+.bild-tackt { object-fit: cover; height: 100%; }
+.bild-plats {
+  display: flex;
+  align-items: flex-end;
+  width: 100%;
+  padding: 14px 16px;
+  background: var(--color-kalk-2);
+  outline: 1.5px dashed color-mix(in srgb, var(--color-svartgron) 35%, transparent);
+  outline-offset: -10px;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.4;
+  color: color-mix(in srgb, var(--color-svartgron) 80%, transparent);
+}
+
+}
+
+/* ---------------------------------------------------------------- Dörren
+   Utan rörelse (och innan skriptet har startat): dörren och rummet som vanliga bilder.
+   Med rörelse (.dorr-aktiv): scenen står still medan man skrollar, dörren växer tills man är inne,
+   och rummen tonar fram ett i taget. Värdena sätts av Dorren.jsx som CSS-variabler. */
+.dorr-scen {
+  position: relative;
+}
+.dorr-lager { display: none; }
+.dorr-aktiv {
+  height: var(--dorr-hojd, 200vh);
+}
+.dorr-aktiv .dorr-scen {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+.dorr-aktiv .dorr-lager {
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  opacity: 0;
+  will-change: opacity, transform;
+}
+/* Nästa rum ligger över det första, så att det kan svepa in. */
+.dorr-aktiv .dorr-lager.rum-2 { z-index: 40; visibility: hidden; clip-path: inset(100% 0 0 0); }
+.dorr-aktiv .dorr-lager > :is(img, video, .bild-plats) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.dorr-aktiv .dorr-statisk { display: none; }
+/* Den fasta knappen på mobil glider ner medan dörrscenen pågår (Dorren.jsx sätter data-dorr-pa). */
+.fast-knapp {
+  transition: transform 0.35s var(--ease-mjuk), opacity 0.35s var(--ease-mjuk), visibility 0s;
+}
+:root[data-dorr-pa] .fast-knapp,
+.fast-knapp[data-dold] {
+  transform: translateY(100%);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: transform 0.35s var(--ease-mjuk), opacity 0.35s var(--ease-mjuk), visibility 0s 0.35s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fast-knapp, :root[data-dorr-pa] .fast-knapp, .fast-knapp[data-dold] { transition: none; }
+}
+/* Mobil: kortare skroll, så att det känns som ett steg in och inte som en lång film. */
+@media (max-width: 767px) {
+  .dorr-aktiv { --dorr-hojd: 165vh; }
+}
+/* Skrollhint på mobil: i luckan (32 px) mellan dörrfotot och rubriken, över sidans bakgrund, inte över ett foto. */
+.dorr-hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 32px;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 14px;
+  color: var(--color-svartgron);
+  pointer-events: none;
+  transition: opacity 0.3s var(--ease-mjuk);
+}
+/* display i lagret components, så att md:hidden går före. */
+@layer components { .dorr-hint { display: flex; } }
+.dorr-hint-pil { animation: dorr-hint-pil 1.6s ease-in-out infinite; }
+@keyframes dorr-hint-pil {
+  0%, 100% { transform: translateY(-2px); }
+  50% { transform: translateY(3px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dorr-hint-pil { animation: none; }
+}
+.dorr-bild {
+  transform-origin: 50% 45%;
+  perspective: 1400px;
+  will-change: transform;
+}
+/* Dörrbladen: bitar av dörrfotot som svänger på sina gångjärn. */
+.dorr-blad {
+  position: absolute;
+  overflow: hidden;
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+  box-shadow: 0 0 0 0.5px rgba(29, 42, 36, 0.25);
+}
+.dorr-blad img { position: absolute; max-width: none; display: block; }
+.dorr-blad-v { transform-origin: left center; }
+.dorr-blad-h { transform-origin: right center; }
+@media (prefers-reduced-motion: reduce) {
+  .dorr-bild, .dorr-lager { transition: none !important; }
+}
+
+/* ---------------------------------------------------------------- Omdömesbandet
+   Omdömen från Booking som glider långsamt i sidled (ca 30 px per sekund). Två kopior av listan, spåret flyttas
+   exakt en kopia (-50%). Rullar alltid; pausar bara vid tangentbordsfokus och med knappen Pausa. Utan rörelse: en vanlig lista med skroll och snap. */
+.band {
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent);
+}
+.band-spar {
+  display: flex;
+  width: max-content;
+  animation: band-glid var(--dur-m, 120s) linear infinite;
+  will-change: transform;
+}
+@media (min-width: 768px) {
+  .band-spar { animation-duration: var(--dur-d, 130s); }
+}
+/* Ingen paus vid hover eller tryck. Tangentbordsfokus och knappen pausar. */
+.band:focus-visible .band-spar,
+.band:has(:focus-visible) .band-spar,
+.band-pausad .band-spar { animation-play-state: paused; }
+.band-paus {
+  min-height: 44px;
+  padding: 0 10px;
+  margin-bottom: 2px;
+  font-size: 14px;
+  background: none;
+  border: 0;
+  color: color-mix(in srgb, var(--color-svartgron) 80%, transparent);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+.band-paus:hover { color: var(--color-svartgron); }
+@media (prefers-reduced-motion: reduce) { .band-paus { display: none; } }
+.r-av .band-paus { display: none; }
+.band-sprak {
+  margin-left: 2px;
+  padding: 1px 5px;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  border: 1px solid var(--color-linje);
+  border-radius: 2px;
+  vertical-align: 1px;
+}
+@keyframes band-glid {
+  to { transform: translateX(-50%); }
+}
+.band-lista { display: flex; list-style: none; margin: 0; padding: 0; }
+.band-post {
+  box-sizing: content-box;
+  flex: none;
+  width: 290px;
+  padding-left: 18px;
+  padding-right: 40px;
+  border-left: 1px solid var(--color-linje);
+  position: relative;
+}
+/* En liten oxblodsprick på linjen, i stället för citattecken eller stjärnor. */
+.band-post::before {
+  content: "";
+  position: absolute;
+  left: -3px;
+  top: 0.55em;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--color-oxblod);
+}
+.band-post blockquote { margin: 0; font-size: 22px; line-height: 1.3; }
+.band-post p { margin: 12px 0 0; font-size: 14px; letter-spacing: 0.04em; text-transform: uppercase; color: color-mix(in srgb, var(--color-svartgron) 80%, transparent); }
+@media (min-width: 768px) {
+  .band-post { width: 380px; padding-right: 52px; padding-left: 22px; }
+  .band-post blockquote { font-size: 24px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .band { overflow-x: auto; -webkit-mask-image: none; mask-image: none; scroll-snap-type: x mandatory; }
+  .band-spar { animation: none; transform: none; width: auto; }
+  .band-lista[aria-hidden] { display: none; }
+  .band-post { scroll-snap-align: start; }
+}
+.r-av .band { overflow-x: auto; -webkit-mask-image: none; mask-image: none; scroll-snap-type: x mandatory; }
+.r-av .band-spar { animation: none; transform: none; width: auto; }
+.r-av .band-lista[aria-hidden] { display: none; }
+.r-av .band-post { scroll-snap-align: start; }
+
+/* Kalendern: rapsgult är dagarna man har valt. */
+.dag {
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+.dag[aria-pressed="true"] { background: var(--color-raps); color: var(--color-svartgron); font-weight: 600; }
+/* I dag: en liten oxblodsstreck under siffran. */
+.dag.idag { text-decoration: underline; text-decoration-color: var(--color-oxblod); text-decoration-thickness: 2px; text-underline-offset: 5px; }
+.dag:disabled { border-color: transparent; }
+.dag.i-spannet { background: color-mix(in srgb, var(--color-raps) 40%, transparent); }
+.dag:disabled { color: color-mix(in srgb, var(--color-svartgron) 35%, transparent); cursor: default; }
+
+.falt-fel { color: #8a1e1e; font-family: var(--font-sans); font-size: 14px; margin-top: 4px; }
+.falt-fel:empty { display: none; }
+
+/* Dialogrutan */
+.dialog-bakgrund[data-state="open"] { animation: tona-in 0.25s ease-out; }
+.dialog-ruta[data-state="open"] { animation: dialog-in 0.35s var(--ease-mjuk); }
+@keyframes tona-in { from { opacity: 0; } }
+@keyframes dialog-in { from { opacity: 0; transform: translateY(16px); } }
+@media (prefers-reduced-motion: reduce) {
+  .dialog-bakgrund, .dialog-ruta { animation: none !important; }
+}
+.r-av .dialog-bakgrund, .r-av .dialog-ruta { animation: none !important; }
+
+/* Frågor och villkor: inbyggda <details>. */
+.fraga { border-top: 1px solid var(--color-linje); }
+.fraga:last-child { border-bottom: 1px solid var(--color-linje); }
+.fraga summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 0;
+  font-size: 21px;
+}
+.fraga summary::-webkit-details-marker { display: none; }
+.fraga .plus { transition: transform 0.3s var(--ease-mjuk); color: var(--color-oxblod); flex: none; }
+.fraga[open] .plus { transform: rotate(45deg); }
+.fraga > div { padding-bottom: 20px; max-width: 62ch; }
