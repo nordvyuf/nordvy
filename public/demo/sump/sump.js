@@ -28,8 +28,10 @@
   const HOURS = { 0: [10, 16], 1: [7.5, 18], 2: [7.5, 18], 3: [7.5, 18], 4: [7.5, 18], 5: [7.5, 18], 6: [9, 17] };
   const DAYS = ['söndag', 'måndag', 'tisdag', 'onsdag', 'torsdag', 'fredag', 'lördag'];
   const hm = (h) => (h % 1 ? `${Math.floor(h)}.${String(Math.round((h % 1) * 60)).padStart(2, '0')}` : `${h}`);
+  let fmt;
   function stockholmNow() {
-    const parts = new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Stockholm', weekday: 'short', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' }).formatToParts(new Date());
+    fmt = fmt || new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Stockholm', weekday: 'short', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' });
+    const parts = fmt.formatToParts(new Date());
     const get = (t) => parts.find((p) => p.type === t).value;
     const day = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(get('weekday'));
     return { day, h: Number(get('hour')) + Number(get('minute')) / 60 };
@@ -112,17 +114,23 @@
     return big;
   }
   const SPR = { sharp: [], far: [], near: [] };
-  COLS.forEach((col) => {
-    SPR.sharp.push([sprite(128, col, true), sprite(128, col, false)]);
-    SPR.far.push([sprite(96, col, true, 3.2), sprite(96, col, false, 3.2)]);
-    SPR.near.push([sprite(192, col, true, 9), sprite(192, col, false, 9)]);
+  // Bönbilderna ritas en i taget mellan bildrutorna, så att inget långt steg blockerar sidan.
+  const JOBS = [];
+  COLS.forEach((col, i) => {
+    JOBS.push(() => { SPR.sharp[i] = [sprite(128, col, true), sprite(128, col, false)]; });
+    JOBS.push(() => { SPR.far[i] = [sprite(96, col, true, 3.2), sprite(96, col, false, 3.2)]; });
+    JOBS.push(() => { SPR.near[i] = [sprite(192, col, true, 9), sprite(192, col, false, 9)]; });
   });
+  const makeSprites = (done) => {
+    const step = () => { const t = performance.now(); while (JOBS.length && performance.now() - t < 8) JOBS.shift()(); if (JOBS.length) setTimeout(step, 0); else done(); };
+    step();
+  };
 
   let W = 0, H = 0, DPR = 1, beans = [];
   const rnd = (a, b) => a + Math.random() * (b - a);
   function makeBeans() {
     const small = W < 760;
-    const n = { far: small ? 18 : 34, sharp: small ? 18 : 34, near: small ? 4 : 7 };
+    const n = { far: small ? 14 : 34, sharp: small ? 15 : 34, near: small ? 3 : 7 };
     beans = [];
     for (const kind of ['far', 'sharp', 'near']) {
       for (let i = 0; i < n[kind]; i++) {
@@ -144,7 +152,7 @@
   function resize() {
     const r = hero.getBoundingClientRect();
     if (Math.abs(r.width - W) < 2 && Math.abs(r.height - H) < 120 && beans.length) { return; }
-    DPR = Math.min(2, devicePixelRatio || 1);
+    DPR = Math.min(r.width < 760 ? 1.5 : 2, devicePixelRatio || 1);
     W = r.width; H = r.height;
     cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
     makeBeans();
@@ -176,7 +184,9 @@
       const cf = Math.cos(b.flip);
       const sy = 0.32 + 0.68 * Math.abs(cf);
       const s = b.size * (1 + blast * 0.6 * b.z) * (0.4 + 0.6 * it);
-      const img = SPR[b.kind][b.col][cf > 0 ? 0 : 1];
+      const set = SPR[b.kind][b.col];
+      if (!set) continue;
+      const img = set[cf > 0 ? 0 : 1];
       const r = b.rot + spin;
       const cs = Math.cos(r), sn = Math.sin(r);
       ctx.globalAlpha = clamp(it * 2.5) * (b.kind === 'near' ? 0.92 : 1);
@@ -195,11 +205,17 @@
     if (heroOn && !d.hidden) raf = requestAnimationFrame(loop);
   }
   const startLoop = () => { if (!STILL && !raf && heroOn && !d.hidden) { last = 0; raf = requestAnimationFrame(loop); } };
-  new IntersectionObserver(([e]) => { heroOn = e.isIntersecting; startLoop(); }).observe(hero);
-  d.addEventListener('visibilitychange', startLoop);
-  new ResizeObserver(resize).observe(hero);
-  resize();
-  startLoop();
+  // Bönorna startar först när sidan har laddats, så att rubriken syns så snabbt som möjligt.
+  function initBeans() {
+    makeSprites(() => { if (STILL) draw(0, 0); });
+    new IntersectionObserver(([e]) => { heroOn = e.isIntersecting; startLoop(); }).observe(hero);
+    d.addEventListener('visibilitychange', startLoop);
+    new ResizeObserver(resize).observe(hero);
+    resize();
+    startLoop();
+  }
+  if (d.readyState === 'complete') setTimeout(initBeans, 0);
+  else addEventListener('load', () => setTimeout(initBeans, 0), { once: true });
 
   /* ---------- Från bär till kopp ---------- */
   const story = $('#resan');

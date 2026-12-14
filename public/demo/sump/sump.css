@@ -1,5 +1,9 @@
 /* Sump – påhittat kafferosteri i Malmö. Demosida av Nordvy UF.
    Färgerna kommer från kaffets egna stadier: bär, råkaffe, kanel och espresso. Se kunder/demo-sump/DESIGN.md. */
+/* Typsnitten (SIL OFL 1.1) från /assets/fonts/kund/, deklarerade här så att sidan bara behöver en CSS-fil. */
+@font-face{font-family:"Bricolage Grotesque";font-style:normal;font-display:swap;font-weight:200 800;src:url("/assets/fonts/kund/bricolage-grotesque-latin-opsz-normal.woff2") format("woff2-variations")}
+@font-face{font-family:"Work Sans";font-style:normal;font-display:swap;font-weight:100 900;src:url("/assets/fonts/kund/work-sans-latin-wght-normal.woff2") format("woff2-variations")}
+@font-face{font-family:"IBM Plex Mono";font-style:normal;font-display:swap;font-weight:500;src:url("/assets/fonts/kund/ibm-plex-mono-latin-500-normal.woff2") format("woff2")}
 :root{
   --esp:#150D0A; --rost:#2A1A13; --rost2:#3A261C; --raw:#E2E4D6; --raw2:#D3D7C3; --bar:#B3302A; --bar-d:#8F231E;
   --milk:#F4EDE3; --milk2:#CDBFAF; --kanel:#C08A4E; --ink:#150D0A; --ink2:#4A4038; --line:rgba(21,13,10,.16); --line-d:rgba(244,237,227,.16);

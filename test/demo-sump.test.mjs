@@ -47,5 +47,5 @@ test('rörelsen kan stängas av', () => {
 test('en h1 och typsnitt från egen domän', () => {
   assert.equal((html.match(/<h1\b/g) || []).length, 1);
   assert.doesNotMatch(html, /fonts\.googleapis/);
-  assert.match(html, /\/assets\/fonts\/kund\/typsnitt\.css/);
+  assert.match(css, /url\("\/assets\/fonts\/kund\//);
 });
