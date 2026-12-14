@@ -75,15 +75,20 @@
   nav.addEventListener('click', (e) => { if (e.target.closest('a')) setMenu(false); });
   d.addEventListener('keydown', (e) => { if (e.key === 'Escape' && nav.classList.contains('open')) { setMenu(false); menuBtn.focus(); } });
 
-  /* ---------- Hero: rostade bönor i canvas ---------- */
+  /* ---------- Hero: gröna bönor rostas när sidan laddas ----------
+     Bönorna sprängs ut från rubriken, byter färg medan temperaturen stiger och hoppar till vid första knäcket.
+     Färgerna följer temperaturen som i en riktig rostare: grönt, gult, kanel, brunt och mörkt. */
   const cv = $('#beans');
   const hero = cv.parentElement;
   const ctx = cv.getContext('2d');
-  const COLS = [
+  const STAGES = [
+    { l: '#c3c793', m: '#949a62', d: '#5a6036', k: '#d6d8b0' },
+    { l: '#dcc07f', m: '#b48f4f', d: '#6f5329', k: '#5a4120' },
+    { l: '#c58b55', m: '#93592b', d: '#552f14', k: '#2e1708' },
     { l: '#94613b', m: '#5c341e', d: '#26130a', k: '#140702' },
-    { l: '#7f4c2b', m: '#4b2716', d: '#1d0e06', k: '#100501' },
-    { l: '#a3703f', m: '#6a3f22', d: '#2e180c', k: '#170903' },
+    { l: '#6f4329', m: '#3e2213', d: '#170b05', k: '#0c0401' },
   ];
+  const STAGE_AT = [130, 165, 196, 205]; // °C där bönan går över till nästa färg
   function sprite(size, col, front, soft) {
     // soft: ritas litet och förstoras, så blir bönan mjukt suddig (fungerar i alla webbläsare).
     const S = soft ? Math.round(size / soft) : size;
@@ -114,13 +119,13 @@
     return big;
   }
   const SPR = { sharp: [], far: [], near: [] };
-  // Bönbilderna ritas en i taget mellan bildrutorna, så att inget långt steg blockerar sidan.
+  // Bönbilderna ritas en i taget mellan bildrutorna, så att inget långt steg blockerar sidan. Gröna först.
   const JOBS = [];
-  COLS.forEach((col, i) => {
-    JOBS.push(() => { SPR.sharp[i] = [sprite(128, col, true), sprite(128, col, false)]; });
-    JOBS.push(() => { SPR.far[i] = [sprite(96, col, true, 3.2), sprite(96, col, false, 3.2)]; });
-    JOBS.push(() => { SPR.near[i] = [sprite(192, col, true, 9), sprite(192, col, false, 9)]; });
-  });
+  const KIND = { sharp: [128, 0], far: [96, 3.2], near: [192, 9] };
+  (STILL ? [4, 3, 2, 1, 0] : [0, 1, 2, 3, 4]).forEach((s) => ['sharp', 'far', 'near'].forEach((k) => JOBS.push(() => {
+    const [size, soft] = KIND[k];
+    SPR[k][s] = [sprite(size, STAGES[s], true, soft), sprite(size, STAGES[s], false, soft)];
+  })));
   const makeSprites = (done) => {
     const step = () => { const t = performance.now(); while (JOBS.length && performance.now() - t < 8) JOBS.shift()(); if (JOBS.length) setTimeout(step, 0); else done(); };
     step();
@@ -130,7 +135,7 @@
   const rnd = (a, b) => a + Math.random() * (b - a);
   function makeBeans() {
     const small = W < 760;
-    const n = { far: small ? 14 : 34, sharp: small ? 15 : 34, near: small ? 3 : 7 };
+    const n = { far: small ? 18 : 34, sharp: small ? 20 : 34, near: small ? 3 : 7 };
     beans = [];
     for (const kind of ['far', 'sharp', 'near']) {
       for (let i = 0; i < n[kind]; i++) {
@@ -140,9 +145,9 @@
         let x = rnd(0, 1);
         if (kind !== 'far' && !small && x < 0.45 && Math.random() < 0.55) x = rnd(0.48, 1);
         beans.push({
-          kind, z, size, x: x * W, y: rnd(-0.1, 1.05) * H, col: (Math.random() * 3) | 0,
+          kind, z, size, x: x * W, y: rnd(-0.1, 1.05) * H, final: Math.random() < 0.65 ? 3 : 4, jit: rnd(-7, 7),
           vy: (10 + 34 * z) * rnd(0.8, 1.2), sway: rnd(0, Math.PI * 2), rot: rnd(0, Math.PI * 2), vr: rnd(-0.6, 0.6),
-          flip: rnd(0, Math.PI * 2), vf: rnd(0.4, 1.4) * (Math.random() < 0.5 ? -1 : 1), dir: 0, dx: 0, dy: 0,
+          flip: rnd(0, Math.PI * 2), vf: rnd(0.4, 1.4) * (Math.random() < 0.5 ? -1 : 1), dx: 0, dy: 0, popT: -1,
         });
       }
     }
@@ -160,31 +165,54 @@
   }
   let mx = 0.5, my = 0.5, smx = 0.5, smy = 0.5;
   addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') { mx = e.clientX / innerWidth; my = e.clientY / innerHeight; } }, { passive: true });
-  const INTRO = 1.9;
+  const INTRO = 1.9, R0 = 0.45, RDUR = 3.8;
+  const heroTemp = (t) => (STILL ? 210 : 95 + 115 * (1 - Math.pow(1 - clamp((t - R0) / RDUR), 1.6)));
+  const hTemp = $('#hTemp'), hState = $('#hState'), again = $('#roastAgain');
+  let shownTemp = -1, done = false;
+  function readout(temp) {
+    const tt = Math.round(temp);
+    if (tt === shownTemp) return;
+    shownTemp = tt;
+    hTemp.textContent = tt;
+    hState.textContent = tt >= 210 ? 'Nyrostat' : tt >= 196 ? 'Första knäcket' : tt >= 150 ? 'Rostning' : 'Torkning';
+    hState.parentElement.classList.toggle('crack', tt >= 196 && tt < 210);
+    if (tt >= 210 && !done) { done = true; again.hidden = STILL; }
+  }
+  if (!STILL) readout(heroTemp(0));
   function draw(t, dt) {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, cv.width, cv.height);
     smx += (mx - smx) * Math.min(1, dt * 3); smy += (my - smy) * Math.min(1, dt * 3);
     const p = clamp(scrollY / (H || 1), 0, 1.2);
     const blast = Math.pow(p, 1.35);
+    const temp = heroTemp(t);
+    readout(temp);
     for (const b of beans) {
       if (!STILL) {
         b.y += b.vy * dt * (1 + blast * 2);
         b.rot += b.vr * dt; b.flip += b.vf * dt;
         if (b.y > H + b.size) { b.y = -b.size; b.x = rnd(0, W); }
       }
+      const bt = temp + b.jit;
+      let stage = 0;
+      while (stage < b.final && bt >= STAGE_AT[stage]) stage++;
+      // Första knäcket: bönan hoppar och snurrar till.
+      if (!STILL && bt >= 196 && b.popT < 0) b.popT = t;
+      const pk = b.popT < 0 || STILL ? 0 : clamp((t - b.popT) / 0.42);
+      const hop = pk > 0 && pk < 1 ? Math.sin(pk * Math.PI) : 0;
       // Starten: bönorna sprängs ut från mitten av heron.
       const it = STILL ? 1 : ease(clamp((t - b.delay) / INTRO));
       const sx = Math.sin(t * 0.35 + b.sway) * 14 * b.z;
       let x = b.x + sx + (smx - 0.5) * -46 * b.z;
-      let y = b.y + (smy - 0.5) * -26 * b.z;
+      let y = b.y + (smy - 0.5) * -26 * b.z - hop * 34 * b.z;
       x = lerp(W * 0.42, x, it) + b.dx * blast * W * 0.85 * b.z;
       y = lerp(H * 0.52, y, it) + b.dy * blast * H * 0.85 * b.z;
-      const spin = (1 - it) * 7 * (b.vr > 0 ? 1 : -1);
+      const spin = (1 - it) * 7 * (b.vr > 0 ? 1 : -1) + hop * 1.4 * (b.vf > 0 ? 1 : -1);
       const cf = Math.cos(b.flip);
       const sy = 0.32 + 0.68 * Math.abs(cf);
-      const s = b.size * (1 + blast * 0.6 * b.z) * (0.4 + 0.6 * it);
-      const set = SPR[b.kind][b.col];
+      const s = b.size * (1 + blast * 0.6 * b.z) * (0.4 + 0.6 * it) * (1 + hop * 0.22);
+      let set = SPR[b.kind][stage];
+      if (!set) set = SPR[b.kind].find(Boolean);
       if (!set) continue;
       const img = set[cf > 0 ? 0 : 1];
       const r = b.rot + spin;
@@ -205,9 +233,30 @@
     if (heroOn && !d.hidden) raf = requestAnimationFrame(loop);
   }
   const startLoop = () => { if (!STILL && !raf && heroOn && !d.hidden) { last = 0; raf = requestAnimationFrame(loop); } };
+  again.addEventListener('click', () => {
+    if (STILL) return;
+    t0 = 0; done = false; again.hidden = true;
+    beans.forEach((b) => { b.popT = -1; });
+    startLoop();
+  });
+  // Bönorna i kaffelistan använder samma bilder, i varje kaffes rostgrad.
+  const ROW_STAGES = { guji: [2, 2, 2], huila: [2, 3, 2], cerrado: [3, 3, 3], sumpen: [4, 3, 4] };
+  function paintRowBeans() {
+    $$('.br-can').forEach((c) => {
+      const st = ROW_STAGES[c.dataset.id];
+      const r = Math.min(2, devicePixelRatio || 1);
+      c.width = 96 * r; c.height = 96 * r;
+      const x = c.getContext('2d');
+      [[30, 38, -0.5, 58], [64, 34, 0.7, 54], [46, 66, 2.2, 56]].forEach(([px, py, rot, s], i) => {
+        x.setTransform(r, 0, 0, r, px * r, py * r); x.rotate(rot);
+        x.drawImage(SPR.sharp[st[i]][i === 1 ? 1 : 0], -s / 2, -s / 2, s, s);
+      });
+    });
+    root.style.setProperty('--bean', `url(${SPR.sharp[3][0].toDataURL()})`);
+  }
   // Bönorna startar först när sidan har laddats, så att rubriken syns så snabbt som möjligt.
   function initBeans() {
-    makeSprites(() => { if (STILL) draw(0, 0); });
+    makeSprites(() => { if (STILL) draw(0, 0); paintRowBeans(); });
     new IntersectionObserver(([e]) => { heroOn = e.isIntersecting; startLoop(); }).observe(hero);
     d.addEventListener('visibilitychange', startLoop);
     new ResizeObserver(resize).observe(hero);
@@ -279,12 +328,12 @@
       lastStep = step;
     }
     // Orden i rubriken
-    const local = step === 0 ? pre : clamp((q - step) * 2.4);
+    const local = step === 0 ? pre : clamp((q - step) * 4.5);
     const ws = words[step];
     const n = Math.ceil(local * ws.length - 0.001);
     ws.forEach((w, i) => { w.style.color = i < n ? '' : rgb(dim); });
     // Rostkurvan ritas under steg 2
-    const c = clamp((q - 2.02) / 0.85);
+    const c = clamp((q - 2.0) / 0.72);
     cLine.style.setProperty('--draw', (1 - c).toFixed(4));
     const pt = cLine.getPointAtLength(c * cLen);
     cClip.setAttribute('width', pt.x.toFixed(1));
@@ -404,6 +453,7 @@
   const roastBar = (lvl) => `<span class="roast" aria-hidden="true">${ROAST.map((c, i) => `<i style="--c:${c}" class="${i <= lvl ? 'on' : ''}"></i>`).join('')}</span>`;
   $('#beansList').innerHTML = BEANS.map((b) => `
     <li class="bean-row" data-id="${b.id}">
+      <canvas class="br-can" data-id="${b.id}" width="96" height="96" aria-hidden="true"></canvas>
       <div class="br-name"><h3>${b.name}</h3><p>${b.from}</p></div>
       <p class="br-notes">${b.notes}</p>
       <div class="br-roast">${roastBar(b.roast)}<span>${b.roastName}</span></div>
