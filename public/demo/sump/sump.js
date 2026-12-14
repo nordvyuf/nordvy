@@ -241,19 +241,31 @@
   });
   // Bönorna i kaffelistan använder samma bilder, i varje kaffes rostgrad.
   const ROW_STAGES = { guji: [2, 2, 2], huila: [2, 3, 2], cerrado: [3, 3, 3], sumpen: [4, 3, 4] };
+  // Ritas först när kaffelistan närmar sig, en burk i taget, så att starten inte blockeras.
   function paintRowBeans() {
-    $$('.br-can').forEach((c) => {
+    const cans = $$('.br-can');
+    const r = Math.min(2, devicePixelRatio || 1);
+    const one = () => {
+      const c = cans.shift();
+      if (!c) return;
       const st = ROW_STAGES[c.dataset.id];
-      const r = Math.min(2, devicePixelRatio || 1);
       c.width = 96 * r; c.height = 96 * r;
       const x = c.getContext('2d');
       [[30, 38, -0.5, 58], [64, 34, 0.7, 54], [46, 66, 2.2, 56]].forEach(([px, py, rot, s], i) => {
         x.setTransform(r, 0, 0, r, px * r, py * r); x.rotate(rot);
         x.drawImage(SPR.sharp[st[i]][i === 1 ? 1 : 0], -s / 2, -s / 2, s, s);
       });
-    });
-    root.style.setProperty('--bean', `url(${SPR.sharp[3][0].toDataURL()})`);
+      setTimeout(one, 16);
+    };
+    const list = $('#beansList');
+    if (!list) return;
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); one(); } }, { rootMargin: '800px 0px' });
+    io.observe(list);
   }
+  // Bönan som flyger till korgen får samma bild, men den skapas först vid första köpet.
+  window.sumpBean = () => {
+    if (!root.style.getPropertyValue('--bean') && SPR.sharp[3]) root.style.setProperty('--bean', `url(${SPR.sharp[3][0].toDataURL()})`);
+  };
   // Bönorna startar först när sidan har laddats, så att rubriken syns så snabbt som möjligt.
   function initBeans() {
     makeSprites(() => { if (STILL) draw(0, 0); paintRowBeans(); });
@@ -426,6 +438,7 @@
     const x1 = b.left + b.width - 26, y1 = b.top + b.height / 2 - 13;
     const peak = Math.min(y0, y1) - 140;
     const f = d.createElement('div');
+    window.sumpBean?.();
     f.className = 'fly'; f.innerHTML = '<i></i>';
     d.body.appendChild(f);
     const frames = [];
