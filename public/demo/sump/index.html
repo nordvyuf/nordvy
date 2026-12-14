@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Sump – kafferosteri och kafé i Malmö (demo)</title>
+<meta name="description" content="Demosida av Nordvy UF: Sump är ett påhittat kafferosteri och kafé i Malmö med webbshop, bönquiz och rostkurva.">
+<meta name="theme-color" content="#150D0A">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cellipse cx='16' cy='16' rx='11' ry='14' fill='%235a321d' transform='rotate(30 16 16)'/%3E%3Cpath d='M9 22C14 17 18 15 23 10' stroke='%23150D0A' stroke-width='2.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<script>(function(){var d=document.documentElement,s=matchMedia("(prefers-reduced-motion: reduce)").matches||/[?&]utan-rorelse/.test(location.search);d.classList.add("js",s?"still":"motion");if(!s)d.classList.add("js-story")})()</script>
+<link rel="preload" href="/assets/fonts/kund/bricolage-grotesque-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/kund/work-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preconnect" href="https://images.unsplash.com">
+<link rel="stylesheet" href="/assets/fonts/kund/typsnitt.css">
+<link rel="stylesheet" href="sump.css">
+<script src="sump.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Hoppa till innehållet</a>
+
+<header class="top" id="top">
+  <div class="wrap top-in">
+    <a class="mark" href="#main" aria-label="Sump, till början">sump<span aria-hidden="true">.</span></a>
+    <nav class="nav" id="nav" aria-label="Huvudmeny">
+      <ul>
+        <li><a href="#kaffet">Kaffet</a></li>
+        <li><a href="#kafeet">Kaféet</a></li>
+        <li><a href="#rosteriet">Rosteriet</a></li>
+        <li><a href="#kontakt">Kontakt</a></li>
+      </ul>
+    </nav>
+    <button class="menu-btn" type="button" id="menuBtn" aria-expanded="false" aria-controls="nav">Meny</button>
+    <button class="cart-btn" type="button" id="cartBtn" aria-haspopup="dialog" aria-controls="cart">
+      <span>Korg</span> <b id="cartCount" aria-live="polite">0</b><span class="sr"> varor</span>
+    </button>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- HERO: bönorna i canvasen är ritade i kod (sump.js), ingen bild. -->
+<section class="hero" aria-labelledby="h1">
+  <canvas class="beans" id="beans" aria-hidden="true"></canvas>
+  <div class="hero-glow" aria-hidden="true"></div>
+  <div class="wrap hero-in">
+    <p class="live" id="live"><span class="dot" aria-hidden="true"></span><span id="liveText">Kaféet har öppet 7.30–18 i dag</span></p>
+    <h1 id="h1" class="hero-h"><span class="hl">Kafferosteri</span> <span class="hl">och kafé</span> <span class="hl">i Malmö.</span></h1>
+    <p class="hero-p">Vi rostar små satser på tisdagar och torsdagar och säljer bönorna i kaféet och här. Kaffet i hyllan just nu rostades <strong id="roastDay">i tisdags</strong>.</p>
+    <div class="hero-cta">
+      <a class="btn btn-bar" href="#kaffet">Handla kaffe</a>
+      <a class="btn btn-ghost" href="#quiz">Hitta din böna på tre tryck</a>
+    </div>
+  </div>
+  <a class="hero-scroll" href="#resan" aria-label="Scrolla till Från bär till kopp"><span aria-hidden="true"></span></a>
+</section>
+
+<!-- FRÅN BÄR TILL KOPP: fastlåst scen, styrs av scroll i sump.js. Utan JS och med minskad rörelse visas stegen under varandra. -->
+<section class="story" id="resan" aria-labelledby="story-h">
+  <h2 class="sr" id="story-h">Från bär till kopp</h2>
+  <div class="story-stage">
+    <div class="story-media">
+      <figure class="sm" data-step="0">
+        <img src="https://images.unsplash.com/photo-1670758611084-e216510c5433?auto=format&fit=crop&w=1200&q=70" srcset="https://images.unsplash.com/photo-1670758611084-e216510c5433?auto=format&fit=crop&w=640&q=70 640w, https://images.unsplash.com/photo-1670758611084-e216510c5433?auto=format&fit=crop&w=1200&q=70 1200w, https://images.unsplash.com/photo-1670758611084-e216510c5433?auto=format&fit=crop&w=1700&q=70 1700w" sizes="(max-width: 860px) 100vw, 58vw" width="1200" height="800" alt="En hand håller en näve röda, mogna kaffebär över en hög med bär." loading="lazy" decoding="async">
+      </figure>
+      <figure class="sm" data-step="1">
+        <img src="https://images.unsplash.com/photo-1703646619157-eb553d16d402?auto=format&fit=crop&w=1200&q=70" srcset="https://images.unsplash.com/photo-1703646619157-eb553d16d402?auto=format&fit=crop&w=640&q=70 640w, https://images.unsplash.com/photo-1703646619157-eb553d16d402?auto=format&fit=crop&w=1200&q=70 1200w, https://images.unsplash.com/photo-1703646619157-eb553d16d402?auto=format&fit=crop&w=1700&q=70 1700w" sizes="(max-width: 860px) 100vw, 58vw" width="1200" height="800" alt="Gröna, orostade kaffebönor i en hög." loading="lazy" decoding="async">
+      </figure>
+      <figure class="sm" data-step="2">
+        <img src="https://images.unsplash.com/photo-1607681034540-2c46cc71896d?auto=format&fit=crop&w=1200&q=70" srcset="https://images.unsplash.com/photo-1607681034540-2c46cc71896d?auto=format&fit=crop&w=640&q=70 640w, https://images.unsplash.com/photo-1607681034540-2c46cc71896d?auto=format&fit=crop&w=1200&q=70 1200w, https://images.unsplash.com/photo-1607681034540-2c46cc71896d?auto=format&fit=crop&w=1700&q=70 1700w" sizes="(max-width: 860px) 100vw, 58vw" width="1200" height="800" alt="Nyrostade bönor rörs om med en skopa i rostarens kylkar." loading="lazy" decoding="async">
+      </figure>
+      <figure class="sm" data-step="3">
+        <img src="https://images.unsplash.com/photo-1759259639356-7c6e74eed1ec?auto=format&fit=crop&w=1200&q=70" srcset="https://images.unsplash.com/photo-1759259639356-7c6e74eed1ec?auto=format&fit=crop&w=640&q=70 640w, https://images.unsplash.com/photo-1759259639356-7c6e74eed1ec?auto=format&fit=crop&w=1200&q=70 1200w, https://images.unsplash.com/photo-1759259639356-7c6e74eed1ec?auto=format&fit=crop&w=1700&q=70 1700w" sizes="(max-width: 860px) 100vw, 58vw" width="1200" height="800" alt="Hett vatten hälls från en kanna med smal pip över malet kaffe i en vit V60." loading="lazy" decoding="async">
+      </figure>
+    </div>
+
+    <div class="story-text">
+      <ol class="story-rail" aria-hidden="true">
+        <li>Bäret</li><li>Råkaffet</li><li>Rostningen</li><li>Koppen</li>
+      </ol>
+      <article class="st" data-step="0">
+        <h3 class="st-h">Kaffe är kärnan i ett bär.</h3>
+        <p>Bönan är två frön i ett rött kaffebär. Bären plockas när de är mogna, och fruktköttet tvättas eller torkas bort innan fröna skickas iväg.</p>
+      </article>
+      <article class="st" data-step="1">
+        <h3 class="st-h">Grönt, hårt och doftar hö.</h3>
+        <p>Så kommer kaffet till oss: i jutesäckar, grönt och nästan utan doft. Allt det du smakar i koppen finns inne i bönan, men det har inte väckts än.</p>
+      </article>
+      <article class="st" data-step="2">
+        <h3 class="st-h">Tolv minuter avgör allt.</h3>
+        <p>Vi följer temperaturen sekund för sekund. Efter ungefär tio minuter spricker bönorna med ett knäppande ljud. Sedan är det bara en minut kvar innan vi tömmer rostaren.</p>
+        <div class="curve" aria-hidden="true">
+          <div class="curve-read"><span class="curve-temp" id="cTemp">210</span><span class="curve-unit">°C</span><span class="curve-time" id="cTime">12:00</span></div>
+          <svg viewBox="0 0 320 150" class="curve-svg">
+            <defs><linearGradient id="cFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".22"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient><clipPath id="cClip"><rect id="cClipR" x="0" y="0" width="320" height="150"/></clipPath></defs>
+            <path class="curve-grid" d="M0 30H320M0 70H320M0 110H320"/>
+            <path class="curve-area" clip-path="url(#cClip)" d="M0 34.7 C 10 90, 20 121, 35.6 121.2 C 70 121, 100 96, 133 75.9 S 175 58, 200 51.2 S 240 41, 258 38 S 300 29, 320 26.5 V150 H0Z"/>
+            <path class="curve-line" id="cLine" d="M0 34.7 C 10 90, 20 121, 35.6 121.2 C 70 121, 100 96, 133 75.9 S 175 58, 200 51.2 S 240 41, 258 38 S 300 29, 320 26.5" pathLength="1"/>
+            <g class="curve-crack" id="cCrack"><line x1="258" x2="258" y1="4" y2="150"/><text x="252" y="12" text-anchor="end">första knäcket 9:40</text></g>
+            <circle class="curve-dot" id="cDot" r="5" cx="0" cy="34.7"/>
+          </svg>
+          <p class="curve-cap">Bönans temperatur under en rostning</p>
+        </div>
+      </article>
+      <article class="st" data-step="3">
+        <h3 class="st-h">Sedan är det din tur.</h3>
+        <p>Låt bönorna vila några dagar, mal precis innan du brygger och använd vatten som just slutat koka. Vill du se hur vi gör, fråga i baren.</p>
+        <a class="btn btn-bar st-cta" href="#kaffet">Handla kaffe</a>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- HITTA DIN BÖNA -->
+<section class="quiz" id="quiz" aria-labelledby="quiz-h">
+  <div class="wrap quiz-in">
+    <div class="quiz-head">
+      <h2 id="quiz-h" class="h2">Hitta din böna.</h2>
+      <p class="lead">Tre frågor, ett tryck på varje. Sedan vet du vilket av våra kaffen du ska börja med.</p>
+      <figure class="quiz-fig">
+        <img src="https://images.unsplash.com/photo-1609050471053-8636409f9f5b?auto=format&fit=crop&w=900&h=700&q=70" srcset="https://images.unsplash.com/photo-1609050471053-8636409f9f5b?auto=format&fit=crop&w=600&h=467&q=70 600w, https://images.unsplash.com/photo-1609050471053-8636409f9f5b?auto=format&fit=crop&w=900&h=700&q=70 900w" sizes="36vw" width="900" height="700" alt="Espresso rinner ur en portafilter ner i en kopp." loading="lazy" decoding="async">
+      </figure>
+    </div>
+    <div class="quiz-box" id="quizBox">
+      <div class="quiz-prog" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="quiz-q" id="quizQ" aria-live="polite">
+        <fieldset class="q">
+          <legend><span class="q-n">Fråga 1 av 3</span> Hur dricker du ditt kaffe oftast?</legend>
+          <div class="q-opts">
+            <button type="button" class="opt" data-v="0"><b>Bryggt och svart</b><span>Bryggare, V60 eller pressokanna</span></button>
+            <button type="button" class="opt" data-v="1"><b>Som espresso</b><span>Liten, stark och gärna två</span></button>
+            <button type="button" class="opt" data-v="2"><b>Med mjölk</b><span>Latte, cappuccino eller en skvätt</span></button>
+          </div>
+        </fieldset>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- KAFFET / WEBBSHOP -->
+<section class="shop" id="kaffet" aria-labelledby="shop-h">
+  <div class="wrap">
+    <div class="shop-head">
+      <div>
+        <h2 id="shop-h" class="h2">Kaffet</h2>
+        <p class="lead">Fyra kaffen åt gången, rostade i Malmö. Alla priser är för hela bönor och inklusive moms. Fri frakt över 400 kronor.</p>
+      </div>
+      <figure class="shop-fig">
+        <img src="https://images.unsplash.com/photo-1447753072467-2f56032d1d48?auto=format&fit=crop&w=900&h=600&q=70" srcset="https://images.unsplash.com/photo-1447753072467-2f56032d1d48?auto=format&fit=crop&w=600&h=400&q=70 600w, https://images.unsplash.com/photo-1447753072467-2f56032d1d48?auto=format&fit=crop&w=900&h=600&q=70 900w" sizes="(max-width: 860px) 100vw, 40vw" width="900" height="600" alt="Kaffebönor i rader, från gröna och orostade till mörkrostade." loading="lazy" decoding="async">
+        <figcaption>Från grönt till mörkt: samma böna före och efter rostaren.</figcaption>
+      </figure>
+    </div>
+    <ul class="beans-list" id="beansList">
+      <!-- Raderna fylls i av sump.js från BEANS. Utan JS syns listan nedan. -->
+      <li class="bean-row" data-id="guji"><div class="br-name"><h3>Guji</h3><p>Etiopien, naturell</p></div><p class="br-notes">Blåbär, jasmin, bergamott</p><p class="br-price">169 kr <small>250 g</small></p></li>
+      <li class="bean-row" data-id="huila"><div class="br-name"><h3>Huila</h3><p>Colombia, tvättad</p></div><p class="br-notes">Röda vinbär, rörsocker, mjölkchoklad</p><p class="br-price">149 kr <small>250 g</small></p></li>
+      <li class="bean-row" data-id="cerrado"><div class="br-name"><h3>Cerrado</h3><p>Brasilien, naturell</p></div><p class="br-notes">Hasselnöt, mörk choklad, kola</p><p class="br-price">129 kr <small>250 g</small></p></li>
+      <li class="bean-row" data-id="sumpen"><div class="br-name"><h3>Sumpen</h3><p>Husets espresso</p></div><p class="br-notes">Kakao, torkade körsbär, farinsocker</p><p class="br-price">139 kr <small>250 g</small></p></li>
+    </ul>
+  </div>
+</section>
+
+<!-- KAFÉET -->
+<section class="cafe" id="kafeet" aria-labelledby="cafe-h">
+  <figure class="cafe-fig">
+    <img src="https://images.unsplash.com/photo-1514066558159-fc8c737ef259?auto=format&fit=crop&w=1400&h=1600&q=70" srcset="https://images.unsplash.com/photo-1514066558159-fc8c737ef259?auto=format&fit=crop&w=700&h=800&q=70 700w, https://images.unsplash.com/photo-1514066558159-fc8c737ef259?auto=format&fit=crop&w=1400&h=1600&q=70 1400w" sizes="(max-width: 860px) 100vw, 50vw" width="1400" height="1600" alt="En barista häller ångad mjölk i ett glas med espresso och gör ett mönster i skummet." loading="lazy" decoding="async">
+  </figure>
+  <div class="cafe-in">
+    <h2 id="cafe-h" class="h2">Kaféet</h2>
+    <p class="cafe-now" id="cafeNow">Öppet i dag 7.30–18</p>
+    <table class="hours" aria-label="Öppettider">
+      <tbody>
+        <tr data-d="1"><th scope="row">Måndag</th><td>7.30–18</td></tr>
+        <tr data-d="2"><th scope="row">Tisdag</th><td>7.30–18</td></tr>
+        <tr data-d="3"><th scope="row">Onsdag</th><td>7.30–18</td></tr>
+        <tr data-d="4"><th scope="row">Torsdag</th><td>7.30–18</td></tr>
+        <tr data-d="5"><th scope="row">Fredag</th><td>7.30–18</td></tr>
+        <tr data-d="6"><th scope="row">Lördag</th><td>9–17</td></tr>
+        <tr data-d="0"><th scope="row">Söndag</th><td>10–16</td></tr>
+      </tbody>
+    </table>
+    <div class="menu">
+      <h3>I baren</h3>
+      <ul class="menu-list">
+        <li><span>Espresso</span><span>32 kr</span></li>
+        <li><span>Cortado</span><span>42 kr</span></li>
+        <li><span>Cappuccino</span><span>46 kr</span></li>
+        <li><span>Bryggkaffe, påtår ingår</span><span>36 kr</span></li>
+        <li><span>V60 med veckans böna</span><span>52 kr</span></li>
+        <li><span>Kardemummabulle</span><span>38 kr</span></li>
+      </ul>
+      <p class="small">Havre- och laktosfri mjölk utan extra kostnad. Fråga oss om allergener, så berättar vi vad som finns i bakverken.</p>
+    </div>
+  </div>
+  <div class="find">
+    <div class="find-text">
+      <h3>Hitta hit</h3>
+      <address>Sumpgränd 4<br>211 00 Malmö</address>
+      <p class="small">Adressen är påhittad. Det finns inget kafé här.</p>
+      <p class="small">Fem minuter från Triangeln. Cykelställ på gården.</p>
+    </div>
+    <figure class="map" aria-label="Ritad karta över kvarteret runt Sumpgränd 4">
+      <svg viewBox="0 0 600 340" role="img" aria-labelledby="mapT">
+        <title id="mapT">Ritad karta: Sump ligger vid Sumpgränd, mellan parken och kanalen.</title>
+        <rect width="600" height="340" fill="#DCDFCF"/>
+        <path d="M-10 250 C 120 230, 210 290, 330 262 S 520 200, 610 222 L610 350 L-10 350Z" fill="#B9CBC9"/>
+        <path d="M380 20 h150 v120 h-150z" fill="#C5D0B0" rx="10"/>
+        <g fill="none" stroke="#F6F4EC" stroke-linecap="round">
+          <path d="M-10 70 H610" stroke-width="18"/>
+          <path d="M-10 170 H610" stroke-width="12"/>
+          <path d="M120 -10 V240" stroke-width="12"/>
+          <path d="M300 -10 V255" stroke-width="18"/>
+          <path d="M480 150 V215" stroke-width="10"/>
+          <path d="M200 70 L250 170" stroke-width="8"/>
+        </g>
+        <g fill="#5E6253" font-family="Work Sans, sans-serif" font-size="13">
+          <text x="18" y="62">Kanalvägen</text>
+          <text x="312" y="120" transform="rotate(90 312 120)">Rostgatan</text>
+          <text x="410" y="86">Parken</text>
+          <text x="40" y="300">Kanalen</text>
+        </g>
+        <g class="pin" transform="translate(215 125)">
+          <circle class="pin-pulse" r="16" fill="#B3302A" opacity=".35"/>
+          <circle r="9" fill="#B3302A" stroke="#fff" stroke-width="3"/>
+          <text x="16" y="-12" font-family="Bricolage Grotesque, sans-serif" font-weight="800" font-size="20" fill="#150D0A">sump.</text>
+        </g>
+      </svg>
+      <figcaption class="small">Ritad karta, inte skalenlig.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ROSTERIET -->
+<section class="roastery" id="rosteriet" aria-labelledby="ro-h">
+  <div class="wrap ro-in">
+    <figure class="ro-fig">
+      <img src="https://images.unsplash.com/photo-1511537190424-bbbab87ac5eb?auto=format&fit=crop&w=1600&h=1000&q=70" srcset="https://images.unsplash.com/photo-1511537190424-bbbab87ac5eb?auto=format&fit=crop&w=800&h=600&q=70 800w, https://images.unsplash.com/photo-1511537190424-bbbab87ac5eb?auto=format&fit=crop&w=1600&h=1000&q=70 1600w" sizes="(max-width: 860px) 100vw, 64vw" width="1600" height="1000" alt="Gröna bönor hälls ner i en rostare i ett halvmörkt rum med en lampa på väggen." loading="lazy" decoding="async">
+    </figure>
+    <div class="ro-text">
+      <h2 id="ro-h" class="h2">Rosteriet</h2>
+      <p class="lead">Ett garage på gården, en rostare för tolv kilo och två dagar i veckan.</p>
+      <p>Vi rostar ljust för att smaken från gården ska synas, och lite mörkare för espresso. Varje sats provsmakas dagen efter innan den hamnar i hyllan. Det vi inte tycker om säljer vi inte.</p>
+      <dl class="facts">
+        <div><dt>Rostdagar</dt><dd>Tisdag och torsdag</dd></div>
+        <div><dt>Leverans</dt><dd>Med posten, 1–3 vardagar</dd></div>
+        <div><dt>Till kaféer och kontor</dt><dd>Vi rostar åt andra också. <a href="#kontakt">Hör av dig.</a></dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<!-- KONTAKT -->
+<section class="contact" id="kontakt" aria-labelledby="ko-h">
+  <div class="wrap ko-in">
+    <div>
+      <h2 id="ko-h" class="h2">Kontakt</h2>
+      <p class="lead">Frågor om en beställning, om bönor till kontoret eller om något annat.</p>
+      <ul class="ko-list">
+        <li><a href="mailto:hej@sump.example">hej@sump.example</a></li>
+        <li><a href="tel:+46700000000">070-000 00 00</a></li>
+      </ul>
+    </div>
+    <form class="form" id="form" novalidate>
+      <div class="field">
+        <label for="fName">Namn</label>
+        <input id="fName" name="namn" autocomplete="name" required aria-describedby="fNameErr">
+        <p class="err" id="fNameErr"></p>
+      </div>
+      <div class="field">
+        <label for="fMail">E-post</label>
+        <input id="fMail" name="epost" type="email" autocomplete="email" required aria-describedby="fMailErr">
+        <p class="err" id="fMailErr"></p>
+      </div>
+      <div class="field">
+        <label for="fMsg">Meddelande</label>
+        <textarea id="fMsg" name="meddelande" rows="4" required aria-describedby="fMsgErr"></textarea>
+        <p class="err" id="fMsgErr"></p>
+      </div>
+      <button class="btn btn-bar" type="submit">Skicka</button>
+      <p class="form-ok" id="formOk" role="status"></p>
+    </form>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p class="foot-mark" aria-hidden="true">sump<span>.</span></p>
+    <div class="foot-grid">
+      <p><strong>Sump kafferosteri</strong><br>Sumpgränd 4, 211 00 Malmö<br>Org.nr 000000-0000</p>
+      <p class="foot-demo"><strong>Det här är en demosida.</strong> Sump är ett påhittat företag, och inga beställningar eller meddelanden skickas. Sidan är byggd av <a href="https://nordvyuf.se/">Nordvy UF</a>.</p>
+      <p class="foot-credit">Foton från Unsplash: George Dagerotip, wisnu dwi wibowo, Tim Mossholder, Nadia Valko, nousnou iwasaki, Nathan Dumlao, Yanapi Senaud. Bönorna överst är ritade i kod.</p>
+    </div>
+  </div>
+</footer>
+
+<a class="demo-tab" href="https://nordvyuf.se/" aria-label="Demosida av Nordvy UF. Sump är påhittat.">Demo <span>av Nordvy UF. Sump är påhittat.</span></a>
+
+<dialog class="cart" id="cart" aria-labelledby="cart-h">
+  <div class="cart-in">
+    <div class="cart-top">
+      <h2 id="cart-h">Din korg</h2>
+      <button class="x" type="button" id="cartClose" aria-label="Stäng korgen">Stäng</button>
+    </div>
+    <div class="cart-body" id="cartBody"></div>
+  </div>
+</dialog>
+
+</body>
+</html>
