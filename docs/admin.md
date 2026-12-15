@@ -127,6 +127,44 @@ Med `wrangler dev` behövs inloggning hos Cloudflare, eftersom AI-bindningen all
 
 `npm test` kör alla tester. Testerna för adminsidan heter `test/admin-*.test.mjs` och `test/morgonkoll.test.mjs`.
 
+## Omdömen (sidan Omdömen)
+
+Omdömessektionen på nordvyuf.se läser `GET /api/omdomen?site=nordvy`. Svaret är raderna i `public/kund/nordvy/omdomen.json` plus de omdömen som har **Godkänts** på `/admin/omdomen`, med det nyaste först. Svaret cachas i fem minuter.
+
+- Ett omdöme från formuläret på nordvyuf.se sparas som *Väntar* i tabellen `omdomen` och mejlas som förut till Nordvyuf@gmail.com. Mejlet länkar till `/admin/omdomen`. Där trycker ni **Godkänn** (visas på sidan) eller **Neka** (visas aldrig). Båda går att ångra.
+- Lägg inte samma omdöme i `omdomen.json` också. (Skulle det ändå hända visas det bara en gång.)
+- Kundsidornas omdömen (Premium) går inte hit. De mejlas och läggs i kundens egen `omdomen.json` som förut.
+- Utan databas (förhandsvisningar, lokalt utan D1) och innan migrationen `0003_omdomen.sql` har körts fungerar allt som förut: bara mejl, och sidan visar bara JSON-filen.
+
+Migrationen körs en gång efter att grenen har slagits ihop:
+
+```
+npx wrangler d1 migrations apply nordvy-admin --remote
+```
+
+### Google-omdömen automatiskt (avstängt tills nyckeln finns)
+
+Cronen (var 30:e minut) hämtar Nordvys omdömen från Google Places API (New) **högst en gång per dygn**, men bara om både `GOOGLE_PLACES_KEY` och `GOOGLE_PLACE_ID` finns. De läggs som *Väntar* på `/admin/omdomen`, så de måste också godkännas. Samma omdöme läggs aldrig in två gånger (Googles namn på omdömet är unikt). Ändrar skribenten sitt omdöme på Google hamnar det i kön igen. Utan nyckeln gör koden ingenting och skriver inget i loggen.
+
+**Läs först Googles villkor.** Googles policysida för Places API säger att man inte ska kopiera och spara användares omdömen, och att man ska hämta färska uppgifter i stället (https://developers.google.com/maps/documentation/places/web-service/policies, avsnittet om lagring och cachning). Vår kod sparar omdömet i D1 och skriver över texten varje dygn. Om det räcker enligt Googles tjänstevillkor (Service Specific Terms) har vi **inte** kunnat bekräfta. Slå inte på det här innan ni har läst villkoren. Alternativet är att skriva in Google-omdömen för hand i `omdomen.json` med `"kalla": "google"`, som vi gjort med Viktors.
+
+Visas ett omdöme från Google Places API kräver Google källhänvisning: kortet visar skribentens namn och "via Google Maps" med länk till omdömet, och under omdömena står hur de sorteras och väljs ut.
+
+**Så slår du på det (Måns):**
+
+1. Gå till https://console.cloud.google.com/ och skapa ett projekt, till exempel "nordvy-omdomen". Google kräver ett faktureringskonto (kort) för Places API.
+2. *APIs & Services → Library*: sök på **Places API (New)** och tryck *Enable*. (Inte det gamla "Places API".)
+3. *APIs & Services → Credentials → Create credentials → API key*. Öppna nyckeln och välj under *API restrictions* **Restrict key → Places API (New)**, och spara. Lägg inga andra API:er på nyckeln.
+4. Hitta vårt Place ID: öppna https://developers.google.com/maps/documentation/places/web-service/place-id, sök på "Nordvy UF" i kartan och kopiera id:t (börjar ofta med `ChIJ`).
+5. Lägg in nyckeln som hemlighet (den ska aldrig in i repot):
+   ```
+   npx wrangler secret put GOOGLE_PLACES_KEY
+   ```
+6. Lägg Place ID i `wrangler.jsonc` under `"vars"` (inte under `previews`): `"GOOGLE_PLACE_ID": "ChIJ…"`. Place ID får sparas enligt Googles villkor. Committa på en gren och slå ihop som vanligt.
+7. Nästa dygn ligger Googles omdömen (högst fem, det är vad Google skickar) på `/admin/omdomen`.
+
+**Kostnad** (Googles prissida, https://developers.google.com/maps/billing-and-pricing/pricing, läst 2026-12-15): SKU:n *Places API Place Details Enterprise + Atmosphere* kostar 25 USD per 1 000 anrop och har **1 000 gratis anrop per månad**. Vi gör högst ett anrop per dygn, cirka 31 i månaden. **Inte verifierat:** prissidan säger inte vilken SKU fältet `reviews` räknas till. Är det den SKU:n (den dyraste för Place Details) ligger 31 anrop ändå långt under gratisgränsen. Kontrollera i Google Cloud Console (*Billing*) efter första månaden att det står 0 kr, och sätt gärna en budgetvarning.
+
 ## Hur siffrorna räknas
 
 - **Kontakter:** ett företag som fick ett kontaktförsök ("Ringde – inget svar") eller blev kontaktat. Det räknas en gång per person och vecka.

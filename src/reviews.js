@@ -42,8 +42,25 @@ export function reviewLine(review, date) {
   return JSON.stringify({ namn: review.name, betyg: review.rating, text: review.text, datum: date });
 }
 
-export function reviewMail(review, date = new Date().toISOString().slice(0, 10)) {
+// ko: true när omdömet redan ligger i adminsidans kö (omdömen om Nordvy). Då godkänns det där med ett klick,
+// och raden ska inte läggas i JSON-filen (då skulle det visas två gånger).
+export function reviewMail(review, date = new Date().toISOString().slice(0, 10), { ko = false } = {}) {
   const stars = '★'.repeat(review.rating) + '☆'.repeat(5 - review.rating);
+  const steps = ko
+    ? [
+        'SÅ GODKÄNNER NI DET',
+        '1. Öppna https://nordvyuf.se/admin/omdomen.',
+        '2. Tryck Godkänn. Då syns omdömet på nordvyuf.se inom fem minuter.',
+        '3. Är det skräp eller inte ett riktigt omdöme: tryck Neka. Då visas det aldrig.',
+      ]
+    : [
+        'SÅ GODKÄNNER NI DET',
+        `1. Fråga kunden (${review.site}) om omdömet får visas på sidan.`,
+        `2. Lägg raden nedan i listan "reviews" i public/kund/${review.site}/omdomen.json, eller be chatten för kundsidor göra det.`,
+        '3. Är det skräp eller inte ett riktigt omdöme: gör ingenting. Då visas det aldrig.',
+        '',
+        reviewLine(review, date),
+      ];
   const message = [
     `NYTT OMDÖME TILL ${review.site}`,
     '',
@@ -52,12 +69,7 @@ export function reviewMail(review, date = new Date().toISOString().slice(0, 10))
     `Datum: ${date}`,
     `Omdöme: ${review.text}`,
     '',
-    'SÅ GODKÄNNER NI DET',
-    `1. Fråga kunden (${review.site}) om omdömet får visas på sidan.`,
-    `2. Lägg raden nedan i listan "reviews" i public/kund/${review.site}/omdomen.json, eller be chatten för kundsidor göra det.`,
-    '3. Är det skräp eller inte ett riktigt omdöme: gör ingenting. Då visas det aldrig.',
-    '',
-    reviewLine(review, date),
+    ...steps,
   ].join('\n');
   return {
     name: review.name,

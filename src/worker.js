@@ -5,12 +5,15 @@
 //   POST /api/interview/finish  mejlar underlaget till Nordvy, med logga, bilder och byggunderlag (JSON) som bilagor
 //   POST /api/interview/transcribe  mikrofonknappen: tal till text (Whisper på Workers AI)
 //   POST /api/contact           mejlar kontaktformuläret till Nordvy
-//   POST /api/review            mejlar ett omdöme från en besökare till Nordvy (visas först när kunden godkänt)
+//   POST /api/review            mejlar ett omdöme från en besökare till Nordvy (visas först när kunden godkänt).
+//                               Omdömen om Nordvy sparas också i adminsidans kö (src/omdomen.js).
+//   GET  /api/omdomen?site=nordvy   godkända omdömen om Nordvy, till startsidan (src/omdomen.js)
 //   /api/matochmatt/…           Mät & Mätt UF: konton, inloggning och online-kokboken (se src/matochmatt.js)
 //   /admin/ och /api/admin/…    Nordvys interna adminsida, bara på nordvyuf.se bakom Cloudflare Access (se src/admin/ och docs/admin.md)
 
 import { interviewTurn, draftCopy, packageFor, buildSpec, transcribe } from './interview.js';
 import { readReview, reviewMail } from './reviews.js';
+import { saveReview, publicReviews, hamtaGoogle } from './omdomen.js';
 import { handleMatochmatt } from './matochmatt.js';
 import { handleAdmin } from './admin/index.js';
 import { isAdminPath } from './admin/auth.js';
@@ -174,7 +177,15 @@ async function handleReview(request, env, url) {
   const parsed = readReview(input);
   if (!parsed.ok) return json({ ok: false, error: parsed.error }, 400);
   if (!(await reviewsEnabled(env, url, parsed.review.site))) return json({ ok: false, error: 'unknown_site' }, 404);
-  const result = await sendMail(env, reviewMail(parsed.review));
+  const datum = new Date().toISOString().slice(0, 10);
+  // Omdömen om Nordvy hamnar i adminsidans kö (finns databasen), och mejlet skickas som förut.
+  const saved = await saveReview(env, parsed.review, datum);
+  const result = await sendMail(env, reviewMail(parsed.review, datum, { ko: saved }));
+  // Sparat i kön räcker: besökaren ska inte se ett fel för att mejlet inte gick iväg.
+  if (saved && !result.ok) {
+    console.warn('review: mejlet gick inte, men omdömet ligger i kön', result.error);
+    return json({ ok: true });
+  }
   return json(result, result.ok ? 200 : result.error === 'not_configured' ? 503 : 502);
 }
 
@@ -285,6 +296,12 @@ async function handleApi(request, env, url) {
   }
   if (path.startsWith('/api/matochmatt/')) {
     return secure(await handleMatochmatt(request, env, url, { limited, sameOrigin, origin: new URL(request.url).origin }));
+  }
+  if (path === '/api/omdomen' && request.method === 'GET') {
+    const site = String(url.searchParams.get('site') || '').toLowerCase();
+    const { status, data } = await publicReviews(env, url.origin, site);
+    // Kort cache: ett godkänt omdöme syns inom fem minuter.
+    return secure(new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': status === 200 ? 'public, max-age=300' : 'no-store' } }));
   }
   if (request.method !== 'POST') return json({ ok: false, error: 'method_not_allowed' }, 405);
   if (!sameOrigin(request)) return json({ ok: false, error: 'forbidden' }, 403);
@@ -457,13 +474,15 @@ const handler = {
     }
   },
 
-  // Var 30:e minut (Cron Trigger i wrangler.jsonc): statuskollen och gallringen efter 12 månader.
+  // Var 30:e minut (Cron Trigger i wrangler.jsonc): statuskollen, gallringen efter 12 månader och Google-omdömen.
   // Statuskollen anropar vår egen fetch direkt i koden, se src/admin/statuskoll.js.
   async scheduled(controller, env, ctx) {
     ctx.waitUntil(
       Promise.all([
         runStatusCheck(env, (request) => handler.fetch(request, env)).catch((error) => console.error('statuskoll: fel', error?.stack || error)),
         gallra(env.ADMIN_DB).catch((error) => console.error('gallring: fel', error?.stack || error)),
+        // Google-omdömen: gör ingenting förrän GOOGLE_PLACES_KEY och GOOGLE_PLACE_ID finns. Högst en gång per dygn.
+        hamtaGoogle(env).catch((error) => console.error('google-omdömen: fel', error?.stack || error)),
       ]),
     );
   },

@@ -26,6 +26,8 @@
 // omdomen.json:
 //   { "rubrik": "Det säger kunderna", "notis": "valfri liten text",
 //     "reviews": [ { "namn": "Anna", "betyg": 5, "text": "…", "datum": "2026-11-18" } ] }
+//   Valfritt per omdöme: "kalla": "google" (kortet märks "via Google") och "lank": länk till omdömet på Google Maps.
+// data-src kan också vara ett API som svarar i samma format, till exempel /api/omdomen?site=nordvy (startsidan).
 // Ett omdöme visas först när någon har lagt raden där. Ingenting skickas direkt till sidan.
 
 const STYLE_ID = 'nv-om-style';
@@ -41,6 +43,7 @@ const CSS = `
 :where(.nv-om-card){margin:0;padding:16px;border:1px solid var(--line);border-radius:14px;display:grid;gap:8px;align-content:start;min-width:0}
 :where(.nv-om-card) blockquote{margin:0;overflow-wrap:anywhere}
 :where(.nv-om-card) figcaption{font-size:.9em;opacity:.75}
+:where(.nv-om-kalla){color:inherit}
 :where(.nv-om-stars){color:var(--star);letter-spacing:.1em;line-height:1}
 :where(.nv-om-empty,.nv-om-note){margin:0;opacity:.75;font-size:.95em}
 :where(.nv-om-open){justify-self:start;font:inherit;font-weight:600;padding:11px 20px;border-radius:999px;border:1px solid var(--a);background:transparent;color:var(--a);cursor:pointer}
@@ -80,10 +83,28 @@ function el(tag, cls, text) {
 const stars = (n) => '★'.repeat(n) + '☆'.repeat(5 - n);
 const sv = (n) => n.toLocaleString('sv-SE', { maximumFractionDigits: 1 });
 
-function cleanReviews(list) {
+// Bara länkar till Google (omdömet på Google Maps) godtas, så att en rad i omdomen.json aldrig kan peka någon annanstans.
+function googleLink(value) {
+  try {
+    const u = new URL(String(value || ''));
+    return u.protocol === 'https:' && /(^|\.)google\.[a-z.]+$/.test(u.hostname) ? u.href : '';
+  } catch {
+    return '';
+  }
+}
+
+// Exporteras för testerna (test/omdomen-ko.test.mjs).
+export function cleanReviews(list) {
   return (Array.isArray(list) ? list : [])
     .filter((r) => r && typeof r.namn === 'string' && typeof r.text === 'string' && Number.isInteger(r.betyg) && r.betyg >= 1 && r.betyg <= 5)
-    .map((r) => ({ namn: r.namn.slice(0, 40), text: r.text.slice(0, 600), betyg: r.betyg, datum: typeof r.datum === 'string' ? r.datum.slice(0, 10) : '' }))
+    .map((r) => ({
+      namn: r.namn.slice(0, 40),
+      text: r.text.slice(0, 600),
+      betyg: r.betyg,
+      datum: typeof r.datum === 'string' ? r.datum.slice(0, 10) : '',
+      kalla: r.kalla === 'google' ? 'google' : '',
+      lank: r.kalla === 'google' ? googleLink(r.lank) : '',
+    }))
     .sort((a, b) => b.datum.localeCompare(a.datum))
     .slice(0, 60);
 }
@@ -128,7 +149,20 @@ function renderList(root, data, { heading, level }) {
     const card = el('figure', 'nv-om-card');
     const s = el('div', 'nv-om-stars', stars(r.betyg));
     s.setAttribute('aria-hidden', 'true');
-    card.append(s, el('span', 'nv-om-sr', `Betyg ${r.betyg} av 5`), el('blockquote', '', r.text), el('figcaption', '', r.namn));
+    const caption = el('figcaption', '', r.namn);
+    if (r.kalla === 'google') {
+      // Omdömen från Google märks med källan. Finns en länk till omdömet går "via Google Maps" dit.
+      card.classList.add('nv-om-google');
+      caption.append(' · ');
+      if (r.lank) {
+        const a = el('a', 'nv-om-kalla', 'via Google Maps');
+        a.href = r.lank;
+        a.target = '_blank';
+        a.rel = 'noopener';
+        caption.append(a);
+      } else caption.append(el('span', 'nv-om-kalla', 'via Google'));
+    }
+    card.append(s, el('span', 'nv-om-sr', `Betyg ${r.betyg} av 5`), el('blockquote', '', r.text), caption);
     list.append(card);
   }
   root.append(list);
@@ -299,4 +333,4 @@ async function mount(root) {
   if (site || demo) renderForm(root, { site, demo });
 }
 
-document.querySelectorAll('[data-nv-omdomen]').forEach(mount);
+if (typeof document !== 'undefined') document.querySelectorAll('[data-nv-omdomen]').forEach(mount);

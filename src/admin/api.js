@@ -9,6 +9,7 @@ import { listUppgifter, createUppgift, updateUppgift } from './uppgifter.js';
 import { idag, decideLeadForslag, approveUppgift } from './idag.js';
 import { veckan, getInstallningar, setInstallningar } from './veckan.js';
 import { ingestMorning, ingestLeads } from './ingest.js';
+import { listOmdomen, decideOmdome } from './omdomen.js';
 
 export async function routeApi(request, env, url, who) {
   const path = normalPath(url.pathname).replace(/\/+$/, '');
@@ -81,6 +82,10 @@ export async function routeApi(request, env, url, who) {
     }
     m = path.match(/^\/api\/admin\/forslag\/(leads|uppgifter)\/(\d{1,9})$/);
     if (m && method === 'POST') return m[1] === 'leads' ? decideLeadForslag(db, Number(m[2]), await body(), who) : approveUppgift(db, Number(m[2]), await body());
+
+    if (path === '/api/admin/omdomen' && method === 'GET') return listOmdomen(db);
+    m = path.match(/^\/api\/admin\/omdomen\/(\d{1,9})$/);
+    if (m && method === 'PATCH') return decideOmdome(db, Number(m[1]), await body(), who);
 
     if (path === '/api/admin/import/preview' && method === 'POST') return importPreview(db, await body(MAX_CSV + 10_000));
     if (path === '/api/admin/import/commit' && method === 'POST') return importCommit(db, await body(MAX_CSV + 10_000), who);

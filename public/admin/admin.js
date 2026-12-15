@@ -73,6 +73,7 @@ const ICONS = {
   kunder: ['M3 10l9-6 9 6', 'M5 9v11h14V9', 'M10 20v-6h4v6'],
   uppgifter: ['M4 4h16v16H4z', 'M8 12l3 3 5-6'],
   veckan: ['M5 20V11M11 20V5M17 20v-7M3 20h18'],
+  omdomen: ['M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z'],
   klar: ['M5 12.5l4.5 4.5L19 7.5'],
   filter: ['M4 6h16M7 12h10M10 18h4'],
 };
@@ -204,6 +205,7 @@ const MENU = [
   ['/admin/kunder', 'Kunder', 'kunder'],
   ['/admin/uppgifter', 'Uppgifter', 'uppgifter'],
   ['/admin/veckan', 'Veckan', 'veckan'],
+  ['/admin/omdomen', 'Omdömen', 'omdomen'],
 ];
 
 // Sidhuvud med meny och namnet på den som är inloggad. active = sökvägen i MENU.

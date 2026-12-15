@@ -1,3 +1,23 @@
 {
-  "reviews": []
+  "reviews": [
+    {
+      "namn": "Reboard UF",
+      "betyg": 5,
+      "text": "Är verkligen supernöjd med hemsidan jag fick av Nordvy UF! Den blev mycket bättre än jag hade förväntat mig och de fick verkligen till det precis som jag ville ha det. Jag valde premiumhemsidan och kan verkligen rekommendera den, så värt det! Väldigt smidiga att ha att göra med och riktigt bra service. Rekommenderar starkt Nordvy UF!",
+      "datum": "2026-12-04"
+    },
+    {
+      "namn": "Mät o Mätt",
+      "betyg": 5,
+      "text": "Fantastisk upplevelse, snabbt genomfört och proffesionellt gjort. Intervjun var också ett bra möte och hemsidan blev exakt som vi ville!",
+      "datum": "2026-12-04"
+    },
+    {
+      "namn": "Viktor",
+      "betyg": 5,
+      "text": "Fantastikst",
+      "datum": "2026-12-04",
+      "kalla": "google"
+    }
+  ]
 }
