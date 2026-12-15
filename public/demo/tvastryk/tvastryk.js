@@ -94,7 +94,6 @@
     try { await roller.decode(); } catch (e) { /* bilden kan saknas, målningen fungerar ändå */ }
     await new Promise((r) => setTimeout(r, delayMs));
     if (run !== paintRun) return;
-    hero.classList.add('is-painting');
 
     const setRoller = (x, y, tilt) => {
       roller.style.transform = `translate3d(${x - SLEEVE.cx * rw}px,${y - SLEEVE.cy * rh}px,0) rotate(${tilt}deg)`;
@@ -105,6 +104,7 @@
     let finished = false;
     roller.classList.remove('rest');
     setRoller(bands[0].cx, -over, 0);
+    hero.classList.add('is-painting'); // rollern syns först när den står på startplatsen
 
     const frame = (now) => {
       if (run !== paintRun) return;
@@ -223,7 +223,7 @@
     pos = clamp(p, 0, 100);
     stage.style.setProperty('--p', `${pos}%`);
     handle.setAttribute('aria-valuenow', String(Math.round(pos)));
-    handle.setAttribute('aria-valuetext', pos > 98 ? 'Inget målat, bara före' : pos < 2 ? 'Allt målat, bara efter' : `${Math.round(100 - pos)} procent målat`);
+    handle.setAttribute('aria-valuetext', pos > 98 ? 'Inget målat, bara före' : pos < 2 ? 'Allt målat, bara efter' : `Gränsen ${Math.round(pos)} procent från vänster, ${Math.round(100 - pos)} procent målat`);
   }
   let animRun = 0;
   function animatePos(from, to, dur) {
