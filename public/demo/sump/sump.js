@@ -430,7 +430,7 @@
     if (e.target === dlg) { closeCart(); return; }
     const li = e.target.closest('.c-item');
     if (e.target.closest('[data-close]')) { closeCart(); return; }
-    if (e.target.closest('[data-checkout]')) { vt(() => renderCart(true)); $('.c-demo', body)?.focus?.(); return; }
+    if (e.target.closest('[data-checkout]')) { vt(() => renderCart(true)); setTimeout(() => { const n = $('.c-demo', body); if (n) { n.tabIndex = -1; n.focus({ preventScroll: true }); n.scrollIntoView({ block: 'end', behavior: STILL ? 'auto' : 'smooth' }); } }, 60); return; }
     if (!li) return;
     const k = li.dataset.k;
     const qb = e.target.closest('[data-q]');
