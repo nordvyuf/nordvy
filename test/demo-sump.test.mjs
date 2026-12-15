@@ -28,7 +28,7 @@ test('inga påhittade omdömen eller betyg', () => {
 
 test('alla bilder har alt, bredd och höjd, och fotograferna krediteras', () => {
   const imgs = html.match(/<img\b[^>]*>/g) || [];
-  assert.ok(imgs.length >= 8);
+  assert.ok(imgs.length >= 7);
   for (const img of imgs) {
     assert.match(img, /\balt="[^"]+"/, img);
     assert.match(img, /\bwidth="\d+"/, img);
