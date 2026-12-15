@@ -40,7 +40,7 @@ function rad(k) {
     knappar.append(dubbelKnapp('Ta bort tillgången', 'Tryck igen för att ta bort', 'knapp-linje', () => andra('admin/godkann', { epost: k.epost, godkand: false })));
   } else {
     const g = el('button', { class: 'knapp knapp-oliv r-knapp', type: 'button', text: 'Betalningen har kommit – godkänn' });
-    g.addEventListener('click', () => medan(g, () => andra('admin/godkann', { epost: k.epost, godkand: true })));
+    g.addEventListener('click', () => medan(g, () => andra('admin/godkann', { epost: k.epost, godkand: true }, `${k.namn || k.epost} har nu tillgång till boken.`)));
     knappar.append(g);
   }
 
@@ -66,10 +66,28 @@ function fel(svar) {
   $('#lista-svar').textContent = text(svar.error);
 }
 
-async function andra(vag, data) {
+// Listan som visas. Efter Godkänn och Ta bort ändras den direkt med serverns svar, utan att hela listan hämtas om.
+let konton = [];
+
+const ordning = (a, b) => (a.status === b.status ? (b.skapad || '').localeCompare(a.skapad || '') : a.status === 'godkand' ? 1 : -1);
+
+async function andra(vag, data, klart = '') {
   const svar = await api(vag, data);
   if (!svar.ok) return fel(svar);
-  await ladda();
+  if (vag === 'admin/ta-bort') konton = konton.filter((k) => k.epost !== data.epost);
+  else if (svar.konto) konton = [...konton.filter((k) => k.epost !== svar.konto.epost), svar.konto];
+  rita();
+  $('#lista-svar').textContent = klart;
+}
+
+function rita() {
+  konton.sort(ordning);
+  const vantar = konton.filter((k) => k.status !== 'godkand');
+  const godkanda = konton.filter((k) => k.status === 'godkand');
+  $('#vantar-rubrik').textContent = `Väntar på betalning (${vantar.length})`;
+  $('#godkand-rubrik').textContent = `Har tillgång till boken (${godkanda.length})`;
+  $('#vantar').replaceChildren(...(vantar.length ? vantar.map(rad) : [el('li', { class: 'tom', text: 'Ingen väntar just nu.' })]));
+  $('#godkanda').replaceChildren(...(godkanda.length ? godkanda.map(rad) : [el('li', { class: 'tom', text: 'Ingen än.' })]));
 }
 
 async function ladda() {
@@ -79,15 +97,24 @@ async function ladda() {
     $('#admin-svar').textContent = text(svar.error);
     return visa('in');
   }
-  const vantar = svar.konton.filter((k) => k.status !== 'godkand');
-  const godkanda = svar.konton.filter((k) => k.status === 'godkand');
-  $('#vantar-rubrik').textContent = `Väntar på betalning (${vantar.length})`;
-  $('#godkand-rubrik').textContent = `Har tillgång till boken (${godkanda.length})`;
-  $('#vantar').replaceChildren(...(vantar.length ? vantar.map(rad) : [el('li', { class: 'tom', text: 'Ingen väntar just nu.' })]));
-  $('#godkanda').replaceChildren(...(godkanda.length ? godkanda.map(rad) : [el('li', { class: 'tom', text: 'Ingen än.' })]));
+  konton = svar.konton;
+  rita();
   $('#lista-svar').textContent = '';
   visa('lista');
 }
+
+// Nya köpare dyker upp av sig själva var 15:e sekund medan sidan är öppen. Listan ritas inte om
+// mitt i något: inte när en knapp väntar på andra trycket, en länk visas eller fokus är i listan.
+function upptagen() {
+  return Boolean($('#vy-lista [data-redo], #vy-lista .lank-ruta:not([hidden])') || $('#vy-lista').contains(document.activeElement) && document.activeElement !== document.body);
+}
+setInterval(() => {
+  if (document.hidden || $('#vy-lista').hidden || upptagen()) return;
+  ladda();
+}, 15000);
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && !$('#vy-lista').hidden && !upptagen()) ladda();
+});
 
 $('#adminform').addEventListener('submit', async (e) => {
   e.preventDefault();

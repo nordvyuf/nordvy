@@ -200,7 +200,7 @@ $$('[data-logga-ut]').forEach((b) => b.addEventListener('click', async () => {
       if (document.hidden) return;
       const nu = await api('bok');
       if (nu.ok) { clearInterval(koll); location.reload(); }
-    }, 8000);
+    }, 4000);
     return visa('vantar');
   }
   if (!svar.ok) {

@@ -12,8 +12,14 @@
 //   POST /api/matochmatt/admin/aterstall { epost } ger en länk för nytt lösenord
 //   POST /api/matochmatt/admin/ta-bort   { epost }
 //
-// Lagring: Cloudflare KV i bindningen MATOCHMATT. Inga lösenord i klartext (PBKDF2 med salt).
+// Lagring: konton, inloggningar och engångslänkar i D1 (bindningen MATOCHMATT_DB). Boken ligger i KV
+// (bindningen MATOCHMATT, nyckeln "bok"). Inga lösenord i klartext (PBKDF2 med salt).
 // Boken skickas bara via API:et. Den ligger aldrig i public/, eftersom repot är publikt.
+//
+// Varför D1 och inte KV för kontona: KV visar ändringar först efter upp till en minut på andra ställen,
+// och listan i KV ännu senare. Då låg en köpare kvar under "Väntar" efter Godkänn, och boken öppnades
+// inte förrän man hade laddat om flera gånger. D1 visar alltid det senaste.
+// Konton som skapades när allt låg i KV flyttas över automatiskt (importeraFranKV).
 
 import { EXEMPELBOK } from './matochmatt-bok.js';
 
@@ -93,37 +99,102 @@ async function lasJson(request) {
   }
 }
 
-const kontoNyckel = (epost) => `konto:${epost}`;
 const publikt = (k) => ({ namn: k.namn, epost: k.epost, status: k.status });
+const adminRad = (k) => ({ epost: k.epost, namn: k.namn || '', status: k.status || 'vantar', skapad: k.skapad || '' });
+const TOKEN = /^[A-Za-z0-9_-]{30,60}$/;
+const nuSek = () => Math.floor(Date.now() / 1000);
 
-async function sparaKonto(kv, k) {
-  await kv.put(kontoNyckel(k.epost), JSON.stringify(k), { metadata: { namn: k.namn, status: k.status, skapad: k.skapad } });
+/* ------------------------------------------------------------ lagringen (D1) */
+
+const SCHEMA = [
+  `CREATE TABLE IF NOT EXISTS mm_konton (
+    epost TEXT PRIMARY KEY, namn TEXT NOT NULL, salt TEXT NOT NULL, hash TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'vantar', skapad TEXT NOT NULL, samtycke TEXT, andrad TEXT)`,
+  `CREATE TABLE IF NOT EXISTS mm_sessioner (token TEXT PRIMARY KEY, epost TEXT, admin INTEGER NOT NULL DEFAULT 0, utgar INTEGER NOT NULL)`,
+  'CREATE INDEX IF NOT EXISTS mm_sessioner_epost ON mm_sessioner (epost)',
+  `CREATE TABLE IF NOT EXISTS mm_aterstall (kod TEXT PRIMARY KEY, epost TEXT NOT NULL, utgar INTEGER NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS mm_meta (nyckel TEXT PRIMARY KEY, varde TEXT)`,
+];
+
+const LAGG_IN_KONTO = `INSERT OR IGNORE INTO mm_konton (epost, namn, salt, hash, status, skapad, samtycke, andrad) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`;
+const kontoParam = (k) => [k.epost, k.namn || '', k.salt, k.hash, k.status === 'godkand' ? 'godkand' : 'vantar', k.skapad || new Date().toISOString(), k.samtycke || null, k.andrad || null];
+
+// Tabellerna skapas och KV-kontona flyttas över en gång per databas och Worker-instans.
+const redoFor = new WeakMap();
+function redo(db, kv) {
+  if (!redoFor.has(db)) {
+    const p = (async () => {
+      await db.batch(SCHEMA.map((s) => db.prepare(s)));
+      if (kv && !(await db.prepare("SELECT varde FROM mm_meta WHERE nyckel = 'kv_import'").first('varde'))) await importeraFranKV(db, kv);
+    })();
+    redoFor.set(db, p);
+    p.catch(() => redoFor.delete(db));
+  }
+  return redoFor.get(db);
 }
 
-async function nySession(kv, varde, sekunder) {
+// Alla konton som ligger i KV (från tiden före D1) kopieras in. Finns kontot redan i D1 rörs det inte.
+async function importeraFranKV(db, kv) {
+  const rader = [];
+  let cursor;
+  do {
+    const sida = await kv.list({ prefix: 'konto:', cursor });
+    for (const k of sida.keys) {
+      const konto = await kv.get(k.name, 'json');
+      if (konto?.epost && konto.salt && konto.hash) rader.push(db.prepare(LAGG_IN_KONTO).bind(...kontoParam(konto)));
+    }
+    cursor = sida.list_complete ? undefined : sida.cursor;
+  } while (cursor);
+  rader.push(db.prepare("INSERT OR REPLACE INTO mm_meta (nyckel, varde) VALUES ('kv_import', ?)").bind(new Date().toISOString()));
+  await db.batch(rader);
+}
+
+// Ett konto som bara finns i KV (skapat precis när den nya versionen kom ut) hämtas in när det behövs.
+async function hamtaKonto(db, kv, epost) {
+  const k = await db.prepare('SELECT * FROM mm_konton WHERE epost = ?').bind(epost).first();
+  if (k || !kv) return k;
+  const gammalt = await kv.get(`konto:${epost}`, 'json');
+  if (!gammalt?.salt || !gammalt.hash) return null;
+  await db.prepare(LAGG_IN_KONTO).bind(...kontoParam(gammalt)).run();
+  return db.prepare('SELECT * FROM mm_konton WHERE epost = ?').bind(epost).first();
+}
+
+async function nySession(db, { epost = null, admin = false }, sekunder) {
   const t = slump();
-  await kv.put(`session:${t}`, JSON.stringify(varde), { expirationTtl: sekunder });
+  await db.batch([
+    db.prepare('DELETE FROM mm_sessioner WHERE utgar <= ?').bind(nuSek()),
+    db.prepare('INSERT INTO mm_sessioner (token, epost, admin, utgar) VALUES (?, ?, ?, ?)').bind(t, epost, admin ? 1 : 0, nuSek() + sekunder),
+  ]);
   return t;
 }
 
-async function session(kv, request, namn) {
-  const t = lasKaka(request, namn);
-  if (!/^[A-Za-z0-9_-]{30,60}$/.test(t)) return null;
-  return kv.get(`session:${t}`, 'json');
+async function arAdmin(db, request) {
+  const t = lasKaka(request, ADMIN_KAKA);
+  if (!TOKEN.test(t)) return false;
+  return Boolean(await db.prepare('SELECT 1 AS ja FROM mm_sessioner WHERE token = ? AND admin = 1 AND utgar > ?').bind(t, nuSek()).first('ja'));
 }
 
-async function inloggadKund(kv, request) {
-  const s = await session(kv, request, KUND_KAKA);
-  if (!s?.epost) return null;
-  return kv.get(kontoNyckel(s.epost), 'json');
+// Kunden och kontot i ett enda anrop. Inloggningar från tiden före D1 (i KV) flyttas över, så att ingen loggas ut.
+async function inloggadKund(db, kv, request) {
+  const t = lasKaka(request, KUND_KAKA);
+  if (!TOKEN.test(t)) return null;
+  const k = await db.prepare(`SELECT k.* FROM mm_sessioner s JOIN mm_konton k ON k.epost = s.epost
+    WHERE s.token = ? AND s.admin = 0 AND s.utgar > ?`).bind(t, nuSek()).first();
+  if (k || !kv) return k;
+  const gammal = await kv.get(`session:${t}`, 'json');
+  if (!gammal?.epost) return null;
+  const konto = await hamtaKonto(db, kv, gammal.epost);
+  if (!konto) return null;
+  await db.prepare('INSERT OR IGNORE INTO mm_sessioner (token, epost, admin, utgar) VALUES (?, ?, 0, ?)').bind(t, konto.epost, nuSek() + KUND_DAGAR * 86400).run();
+  return konto;
 }
 
-async function loggaInSvar(kv, konto) {
-  const t = await nySession(kv, { epost: konto.epost }, KUND_DAGAR * 86400);
+async function loggaInSvar(db, konto) {
+  const t = await nySession(db, { epost: konto.epost }, KUND_DAGAR * 86400);
   return svar({ ok: true, konto: publikt(konto) }, 200, [kaka(KUND_KAKA, t, KUND_DAGAR * 86400)]);
 }
 
-async function registrera(kv, request, env) {
+async function registrera(db, kv, request, env) {
   if (!kopOppet(env)) return fel('kop_pausat', 503);
   const in_ = await lasJson(request);
   if (!in_) return fel('ogiltig_begaran');
@@ -134,96 +205,106 @@ async function registrera(kv, request, env) {
   if (!EPOST.test(epost)) return fel('ogiltig_epost');
   if (losen.length < 8 || losen.length > 200) return fel('for_kort_losen');
   if (in_.samtycke !== true) return fel('samtycke_kravs');
-  if (await kv.get(kontoNyckel(epost))) return fel('finns_redan', 409);
+  if (await hamtaKonto(db, kv, epost)) return fel('finns_redan', 409);
   const salt = slump(16);
   const nu = new Date().toISOString();
   const konto = { namn, epost, salt, hash: await hasha(losen, salt), status: 'vantar', skapad: nu, samtycke: nu };
-  await sparaKonto(kv, konto);
-  return loggaInSvar(kv, konto);
+  const r = await db.prepare(LAGG_IN_KONTO).bind(...kontoParam(konto)).run();
+  if (!r.meta?.changes) return fel('finns_redan', 409); // två flikar som skapade samma konto samtidigt
+  return loggaInSvar(db, konto);
 }
 
-async function loggaIn(kv, request) {
+async function loggaIn(db, kv, request) {
   const in_ = await lasJson(request);
   if (!in_) return fel('ogiltig_begaran');
   const epost = normEpost(in_.epost);
-  const konto = EPOST.test(epost) ? await kv.get(kontoNyckel(epost), 'json') : null;
+  const konto = EPOST.test(epost) ? await hamtaKonto(db, kv, epost) : null;
   // Räkna ett lösenord även när kontot saknas, så att svarstiden inte avslöjar vilka adresser som finns.
   const hash = await hasha(String(in_.losen ?? ''), konto?.salt || 'saknas');
   if (!konto || !(await lika(hash, konto.hash))) return fel('fel_uppgifter', 401);
-  return loggaInSvar(kv, konto);
+  return loggaInSvar(db, konto);
 }
 
-async function loggaUt(kv, request, namn) {
+async function loggaUt(db, request, namn) {
   const t = lasKaka(request, namn);
-  if (t) await kv.delete(`session:${t}`);
+  if (TOKEN.test(t)) await db.prepare('DELETE FROM mm_sessioner WHERE token = ?').bind(t).run();
   return svar({ ok: true }, 200, [tomKaka(namn)]);
 }
 
-async function aterstall(kv, request) {
+async function aterstall(db, request) {
   const in_ = await lasJson(request);
   const kod = rensa(in_?.kod, 80);
   const losen = String(in_?.losen ?? '');
-  if (!/^[A-Za-z0-9_-]{30,60}$/.test(kod)) return fel('ogiltig_kod');
+  if (!TOKEN.test(kod)) return fel('ogiltig_kod');
   if (losen.length < 8 || losen.length > 200) return fel('for_kort_losen');
-  const epost = await kv.get(`aterstall:${kod}`);
-  const konto = epost ? await kv.get(kontoNyckel(epost), 'json') : null;
+  // Koden tas bort i samma steg som den läses, så att den bara fungerar en gång.
+  const rad = await db.prepare('DELETE FROM mm_aterstall WHERE kod = ? AND utgar > ? RETURNING epost').bind(kod, nuSek()).first();
+  const konto = rad ? await db.prepare('SELECT * FROM mm_konton WHERE epost = ?').bind(rad.epost).first() : null;
   if (!konto) return fel('ogiltig_kod');
-  await kv.delete(`aterstall:${kod}`);
   konto.salt = slump(16);
   konto.hash = await hasha(losen, konto.salt);
-  await sparaKonto(kv, konto);
-  return loggaInSvar(kv, konto);
+  await db.batch([
+    db.prepare('UPDATE mm_konton SET salt = ?, hash = ?, andrad = ? WHERE epost = ?').bind(konto.salt, konto.hash, new Date().toISOString(), konto.epost),
+    // Nytt lösenord loggar ut alla andra inloggningar på kontot.
+    db.prepare('DELETE FROM mm_sessioner WHERE epost = ? AND admin = 0').bind(konto.epost),
+  ]);
+  return loggaInSvar(db, konto);
 }
 
 async function hamtaBok(kv) {
-  return (await kv.get('bok', 'json')) || EXEMPELBOK;
+  return (kv && (await kv.get('bok', 'json'))) || EXEMPELBOK;
 }
 
 /* ------------------------------------------------------------ admin */
 
-async function adminLoggaIn(kv, request, env, limited) {
+async function adminLoggaIn(db, request, env, limited) {
   if (!env.MATOCHMATT_ADMIN) return fel('admin_saknas', 503);
   if (await limited(request, env, 'mm-admin')) return fel('for_manga_forsok', 429);
   const in_ = await lasJson(request);
   if (!(await lika(String(in_?.losen ?? ''), String(env.MATOCHMATT_ADMIN)))) return fel('fel_uppgifter', 401);
-  const t = await nySession(kv, { admin: true }, ADMIN_TIMMAR * 3600);
+  const t = await nySession(db, { admin: true }, ADMIN_TIMMAR * 3600);
   return svar({ ok: true }, 200, [kaka(ADMIN_KAKA, t, ADMIN_TIMMAR * 3600)]);
 }
 
-async function listaKonton(kv) {
-  const konton = [];
-  let cursor;
-  do {
-    const sida = await kv.list({ prefix: 'konto:', cursor });
-    for (const k of sida.keys) konton.push({ epost: k.name.slice(6), namn: k.metadata?.namn || '', status: k.metadata?.status || 'vantar', skapad: k.metadata?.skapad || '' });
-    cursor = sida.list_complete ? undefined : sida.cursor;
-  } while (cursor);
-  return konton.sort((a, b) => (a.status === b.status ? b.skapad.localeCompare(a.skapad) : a.status === 'vantar' ? -1 : 1));
+// Väntande först, nyast överst i varje grupp.
+async function listaKonton(db) {
+  const { results } = await db.prepare(`SELECT epost, namn, status, skapad FROM mm_konton
+    ORDER BY CASE WHEN status = 'godkand' THEN 1 ELSE 0 END, skapad DESC`).all();
+  return results.map(adminRad);
 }
 
-async function admin(kv, request, env, vag, origin) {
-  const s = await session(kv, request, ADMIN_KAKA);
-  if (!s?.admin || !env.MATOCHMATT_ADMIN) return fel('inte_inloggad', 401);
-  if (vag === 'admin/konton' && request.method === 'GET') return svar({ ok: true, konton: await listaKonton(kv) });
+async function admin(db, request, env, vag, origin) {
+  if (!env.MATOCHMATT_ADMIN || !(await arAdmin(db, request))) return fel('inte_inloggad', 401);
+  if (vag === 'admin/konton' && request.method === 'GET') return svar({ ok: true, konton: await listaKonton(db) });
   if (request.method !== 'POST') return fel('fel_metod', 405);
-  if (vag === 'admin/logga-ut') return loggaUt(kv, request, ADMIN_KAKA);
+  if (vag === 'admin/logga-ut') return loggaUt(db, request, ADMIN_KAKA);
   const in_ = await lasJson(request);
   const epost = normEpost(in_?.epost);
-  const konto = EPOST.test(epost) ? await kv.get(kontoNyckel(epost), 'json') : null;
-  if (!konto) return fel('okant_konto', 404);
+  if (!EPOST.test(epost)) return fel('okant_konto', 404);
   if (vag === 'admin/godkann') {
-    konto.status = in_.godkand === true ? 'godkand' : 'vantar';
-    konto.andrad = new Date().toISOString();
-    await sparaKonto(kv, konto);
-    return svar({ ok: true, konto: publikt(konto) });
+    const konto = await db.prepare('UPDATE mm_konton SET status = ?, andrad = ? WHERE epost = ? RETURNING epost, namn, status, skapad')
+      .bind(in_.godkand === true ? 'godkand' : 'vantar', new Date().toISOString(), epost).first();
+    if (!konto) return fel('okant_konto', 404);
+    return svar({ ok: true, konto: adminRad(konto) });
   }
   if (vag === 'admin/aterstall') {
+    if (!(await db.prepare('SELECT 1 AS ja FROM mm_konton WHERE epost = ?').bind(epost).first('ja'))) return fel('okant_konto', 404);
     const kod = slump();
-    await kv.put(`aterstall:${kod}`, epost, { expirationTtl: ATERSTALL_DAGAR * 86400 });
+    await db.batch([
+      db.prepare('DELETE FROM mm_aterstall WHERE utgar <= ?').bind(nuSek()),
+      db.prepare('INSERT INTO mm_aterstall (kod, epost, utgar) VALUES (?, ?, ?)').bind(kod, epost, nuSek() + ATERSTALL_DAGAR * 86400),
+    ]);
     return svar({ ok: true, lank: `${origin}${SIDA}konto/?aterstall=${kod}`, dagar: ATERSTALL_DAGAR });
   }
   if (vag === 'admin/ta-bort') {
-    await kv.delete(kontoNyckel(epost));
+    const [borta] = await db.batch([
+      db.prepare('DELETE FROM mm_konton WHERE epost = ?').bind(epost),
+      db.prepare('DELETE FROM mm_sessioner WHERE epost = ?').bind(epost),
+      db.prepare('DELETE FROM mm_aterstall WHERE epost = ?').bind(epost),
+    ]);
+    if (!borta.meta?.changes) return fel('okant_konto', 404);
+    // Det gamla KV-kontot tas också bort, annars skulle det kunna hämtas in igen.
+    await env.MATOCHMATT?.delete(`konto:${epost}`);
     return svar({ ok: true });
   }
   return fel('hittades_inte', 404);
@@ -234,22 +315,26 @@ async function admin(kv, request, env, vag, origin) {
 // limited(request, env, bucket) och sameOrigin(request) kommer från worker.js.
 export async function handleMatochmatt(request, env, url, { limited, sameOrigin, origin }) {
   const vag = url.pathname.slice(API.length).replace(/\/$/, '');
-  const kv = env.MATOCHMATT;
-  if (!kv) return fel('inte_kopplad', 503);
+  const db = env.MATOCHMATT_DB;
+  const kv = env.MATOCHMATT; // boken, och konton från tiden före D1
+  if (!db) return fel('inte_kopplad', 503);
   if (request.method === 'POST' && !sameOrigin(request)) return fel('forbjuden', 403);
-  if (request.method === 'POST' && (await limited(request, env, 'mm'))) return fel('for_manga_forsok', 429);
+  await redo(db, kv);
 
-  if (vag === 'admin/logga-in' && request.method === 'POST') return adminLoggaIn(kv, request, env, limited);
-  if (vag.startsWith('admin/')) return admin(kv, request, env, vag, origin);
+  // Adminsidan har en egen spärr för lösenordsförsöken. Inloggad admin spärras inte: på UF-mässan delar
+  // Mät & Mätt och alla köpare samma nät (samma IP), och då skulle köparnas anrop stoppa Godkänn.
+  if (vag === 'admin/logga-in' && request.method === 'POST') return adminLoggaIn(db, request, env, limited);
+  if (vag.startsWith('admin/')) return admin(db, request, env, vag, origin);
+  if (request.method === 'POST' && (await limited(request, env, 'mm'))) return fel('for_manga_forsok', 429);
 
   if (request.method === 'GET') {
     if (vag === 'jag') {
-      const konto = await inloggadKund(kv, request);
+      const konto = await inloggadKund(db, kv, request);
       const kop = { kop: kopOppet(env), swish: swishNr(env) };
       return svar(konto ? { ok: true, inloggad: true, konto: publikt(konto), ...kop } : { ok: true, inloggad: false, ...kop });
     }
     if (vag === 'bok') {
-      const konto = await inloggadKund(kv, request);
+      const konto = await inloggadKund(db, kv, request);
       if (!konto) return fel('inte_inloggad', 401);
       if (konto.status !== 'godkand') return svar({ ok: false, error: 'vantar_pa_betalning', konto: publikt(konto), swish: swishNr(env) }, 403);
       return svar({ ok: true, konto: publikt(konto), bok: await hamtaBok(kv) });
@@ -257,10 +342,10 @@ export async function handleMatochmatt(request, env, url, { limited, sameOrigin,
     return fel('hittades_inte', 404);
   }
   if (request.method !== 'POST') return fel('fel_metod', 405);
-  if (vag === 'registrera') return registrera(kv, request, env);
-  if (vag === 'logga-in') return loggaIn(kv, request);
-  if (vag === 'logga-ut') return loggaUt(kv, request, KUND_KAKA);
-  if (vag === 'aterstall') return aterstall(kv, request);
+  if (vag === 'registrera') return registrera(db, kv, request, env);
+  if (vag === 'logga-in') return loggaIn(db, kv, request);
+  if (vag === 'logga-ut') return loggaUt(db, request, KUND_KAKA);
+  if (vag === 'aterstall') return aterstall(db, request);
   return fel('hittades_inte', 404);
 }
 

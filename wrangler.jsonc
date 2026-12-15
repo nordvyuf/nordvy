@@ -31,8 +31,11 @@
   // Adminsidan (nordvyuf.se/admin): leads, kunder, uppgifter och statuskollen. Se docs/admin.md.
   // Bara här på toppnivå, inte under previews: förhandsvisningarna ska inte nå databasen.
   // Databasen skapades med "npx wrangler d1 create nordvy-admin". Id:t är ingen hemlighet.
+  // Mät & Mätts konton, inloggningar och godkännanden ligger i MATOCHMATT_DB (skapad med
+  // "npx wrangler d1 create matochmatt --jurisdiction eu"). Tabellerna skapas av src/matochmatt.js själv.
   "d1_databases": [
-    { "binding": "ADMIN_DB", "database_name": "nordvy-admin", "database_id": "2e64951e-188a-4447-8079-1bc31a313f79", "migrations_dir": "migrations" }
+    { "binding": "ADMIN_DB", "database_name": "nordvy-admin", "database_id": "2e64951e-188a-4447-8079-1bc31a313f79", "migrations_dir": "migrations" },
+    { "binding": "MATOCHMATT_DB", "database_name": "matochmatt", "database_id": "df9cc07c-25e5-4781-93ae-75a02647020d" }
   ],
 
   // Statuskollen för adminsidan var 30:e minut (src/admin/statuskoll.js). Körs bara på den riktiga sidan.
@@ -64,6 +67,10 @@
     // Samma lagring som den riktiga sidan, så testkonton syns på adminsidan. Ta bort dem där.
     "kv_namespaces": [
       { "binding": "MATOCHMATT", "id": "b7f4fab975de4da68c7aea198a7880e0" }
+    ],
+    // Bara Mät & Mätts databas, inte Nordvys adminsida.
+    "d1_databases": [
+      { "binding": "MATOCHMATT_DB", "database_name": "matochmatt", "database_id": "df9cc07c-25e5-4781-93ae-75a02647020d" }
     ]
   },
 
