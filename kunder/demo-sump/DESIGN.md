@@ -64,7 +64,10 @@ Alla adresser har `&sat=-20&sepia=15&con=8`, så att fotona får samma lite däm
 | Rosteriet | Bönor hälls i rostaren | Yanapi Senaud |
 
 ## AI-mönster vi har undvikit
-Ingen etikett i versaler över varje rubrik, inga ikonkort, inga numrerade steg (berättelsen har namn, inte 01–04), inga omdömen eller siffror som låter som statistik, ingen krämvit och terrakotta. Knapparna är raka med liten rundning, inte piller. Ingen jättelogga i sidfoten och ingen ritad karta. Demomärket sitter i sidhuvudet på mobil och som flik på kanten på dator.
+Ingen etikett i versaler över varje rubrik, inga ikonkort, inga numrerade steg (berättelsen har namn, inte 01–04), inga omdömen eller siffror som låter som statistik, ingen krämvit och terrakotta. Knapparna är raka med liten rundning, inte piller. Alla tvåspaltiga sektioner delar ett rutnät (`--gap`), så att högerkolumnerna står på samma linje. Monospace används bara för siffror. Ingen jättelogga i sidfoten och ingen ritad karta. Demomärket sitter i sidhuvudet på mobil och som flik på kanten på dator.
 
 ## Referenser
 Café Pascal (bönor ur rostmaskinen i första bilden), Drop Coffee (produkten stor och varmt ljus) och Hart Bageri (handen och arbetet). Vi lånar idéer, inga bilder eller texter.
+
+## Blindgranskning
+Fem rundor 15/12 gav helhet 7–7,5, wow 6–7 och 45–47 av 52. Vad som lagades efter varje runda står i valvet, `05 Webbyggnad/Demosida – sump.md`.
