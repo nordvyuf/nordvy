@@ -162,9 +162,9 @@
     hero.classList.add('is-done');
     roller.classList.add('rest');
   } else {
-    const startDelay = FILM ? 700 : 250;
+    const startDelay = FILM ? 700 : 40;
     const go = () => paint(startDelay);
-    if (d.fonts && d.fonts.ready) Promise.race([d.fonts.ready, new Promise((r) => setTimeout(r, 900))]).then(go);
+    if (d.fonts && d.fonts.ready) Promise.race([d.fonts.ready, new Promise((r) => setTimeout(r, 500))]).then(go);
     else go();
     again.addEventListener('click', () => paint(120));
     let lastW = innerWidth;
@@ -213,7 +213,7 @@
     const k = KULORER[Number(e.target.value)];
     if (!k) return;
     setKulor(k);
-    if (pos < 30) animatePos(pos, 70, 0.7);
+    if (pos > 70) animatePos(pos, 30, 0.7);
   });
   setKulor(KULORER[0]);
 
@@ -223,7 +223,7 @@
     pos = clamp(p, 0, 100);
     stage.style.setProperty('--p', `${pos}%`);
     handle.setAttribute('aria-valuenow', String(Math.round(pos)));
-    handle.setAttribute('aria-valuetext', pos < 2 ? 'Inget målat, bara före' : pos > 98 ? 'Allt målat, bara efter' : `${Math.round(pos)} procent målat`);
+    handle.setAttribute('aria-valuetext', pos > 98 ? 'Inget målat, bara före' : pos < 2 ? 'Allt målat, bara efter' : `${Math.round(100 - pos)} procent målat`);
   }
   let animRun = 0;
   function animatePos(from, to, dur) {
@@ -274,11 +274,11 @@
   setPos(50);
   // Första gången verktyget syns glider handtaget en gång, så att man ser att det går att dra.
   if (!STILL && 'IntersectionObserver' in window) {
-    setPos(6);
+    setPos(94);
     const io = new IntersectionObserver((ents) => {
       if (!ents.some((en) => en.isIntersecting)) return;
       io.disconnect();
-      if (!touched) setTimeout(() => { if (!touched) animatePos(6, 58, 1.5); }, 250);
+      if (!touched) setTimeout(() => { if (!touched) animatePos(94, 42, 1.5); }, 250);
     }, { threshold: 0.6 });
     io.observe(stage);
   }
@@ -497,7 +497,7 @@
       bar.style.transform = 'scaleX(1)';
       done.hidden = false;
     });
-    setTimeout(() => done.focus({ preventScroll: true }), STILL ? 0 : 360);
+    setTimeout(() => { done.focus({ preventScroll: true }); qf.scrollIntoView({ block: 'start', behavior: STILL ? 'auto' : 'smooth' }); }, STILL ? 0 : 360);
   }
   $('#qfReset').addEventListener('click', () => {
     qf.reset();

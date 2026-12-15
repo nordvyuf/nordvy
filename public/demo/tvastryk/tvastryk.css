@@ -98,7 +98,10 @@ button,input,select,textarea{font:inherit;color:inherit}
 .pr span{font:500 15px/1 var(--sans);margin-right:4px;color:var(--ink2)}
 .pr small{display:block;font:500 15px/1.5 var(--sans);color:var(--ink2)}
 .pr-txt{font-size:clamp(20px,1.8vw,24px);white-space:normal}
-.nav-tel{display:none}
+.nav-tel,.top-ring{display:none}
+.terms{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px 32px;margin-top:clamp(36px,4vw,56px)}
+.terms h3{font:400 21px/1.25 var(--serif);margin-bottom:6px}
+.terms p{font-size:16px;color:var(--ink2)}
 .motion [data-list].is-armed li{opacity:0;transform:translateX(-18px)}
 .motion [data-list] li{transition:opacity .5s var(--ease),transform .6s var(--ease)}
 .motion [data-list].is-in li{opacity:1;transform:none}
@@ -112,7 +115,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .try-pick{grid-area:pick}
 .ba-stage{position:relative;aspect-ratio:1600/1066;overflow:hidden;border-radius:4px;background:#ddd;isolation:isolate;touch-action:pan-y;user-select:none;-webkit-user-select:none;box-shadow:0 30px 60px -40px rgba(10,20,60,.55)}
 .ba-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.ba-paint{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--p,50%)) 0 0);mix-blend-mode:multiply}
+.ba-paint{position:absolute;inset:0;clip-path:inset(0 0 0 var(--p,50%));mix-blend-mode:multiply}
 .ba-wall{position:absolute;inset:0;background:var(--wall,#2B4BE6);-webkit-mask:url("bilder/rum-mask.png") 0 0/100% 100% no-repeat;mask:url("bilder/rum-mask.png") 0 0/100% 100% no-repeat;transition:background-color .7s var(--ease)}
 .ba-tag{position:absolute;top:14px;z-index:2;padding:6px 12px;border-radius:4px;background:rgba(20,26,46,.78);color:#fff;font-size:14px;font-weight:600}
 .ba-tag-a{left:14px}
@@ -194,7 +197,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 /* Om oss */
 .about{--sbg:var(--kalk)}
 .about-q{font:400 clamp(34px,4.6vw,66px)/1.08 var(--serif);letter-spacing:-.015em;max-width:22ch;margin-bottom:clamp(36px,5vw,64px)}
-.about-txt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:20px clamp(28px,5vw,80px);max-width:1080px}
+.about-txt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:20px clamp(28px,5vw,80px)}
 .about-txt>p:first-child{font-size:20px}
 .team{grid-row:1/3;grid-column:2;border-top:2px solid var(--ink)}
 .team li{display:grid;grid-template-columns:110px minmax(0,1fr);gap:16px;padding:16px 0;border-bottom:1px solid var(--line)}
@@ -236,7 +239,8 @@ button,input,select,textarea{font:inherit;color:inherit}
 .field input:focus{border-color:var(--hamn)}
 .err{color:#9B1C1C;font-size:15px;font-weight:600;line-height:1.5;min-height:1.5em}
 .chips+.err{margin-top:8px}
-.chips.is-bad input:focus+span{outline:3px solid #9B1C1C;outline-offset:3px}
+.chips.is-bad span{border-color:#9B1C1C}
+.chips.is-bad input:focus+span{outline:3px solid var(--hamn);outline-offset:3px}
 .is-bad{border-color:#9B1C1C!important}
 .thumbs{display:flex;flex-wrap:wrap;gap:8px}
 .thumbs img{width:76px;height:76px;object-fit:cover;border-radius:4px}
@@ -304,6 +308,7 @@ button,input,select,textarea{font:inherit;color:inherit}
   .priv-txt{grid-template-columns:1fr}
   .st-list{grid-template-columns:repeat(2,minmax(0,1fr))}
   .about-txt{grid-template-columns:1fr}
+  .terms{grid-template-columns:1fr 1fr}
   .team{grid-row:auto;grid-column:auto}
   .foot-grid{grid-template-columns:1fr 1fr}
   .foot-big{grid-column:1/-1}
@@ -315,6 +320,8 @@ button,input,select,textarea{font:inherit;color:inherit}
   .hero-h{font-size:clamp(56px,17.5vw,84px)}
   .hero-chip{position:static;grid-column:1;margin-top:22px;font-size:14px;max-width:none}
   .chip-sw{width:40px;height:40px}
+  .top-cta{display:none}
+  .top-ring{display:inline-flex;min-height:44px;padding:0 16px;font-size:16px}
   .again{top:12px;bottom:auto;right:12px}
   .qf-sum{grid-template-columns:1fr}
   .hero-cta .btn{flex:1 1 auto}
@@ -323,6 +330,7 @@ button,input,select,textarea{font:inherit;color:inherit}
   .pr small{display:inline;margin-left:6px}
   .sw-grid{gap:12px 8px}
   .st-list{grid-template-columns:1fr;gap:34px}
+  .terms{grid-template-columns:1fr}
   .st-list figure{aspect-ratio:16/10}
   .rng{flex-wrap:wrap;gap:6px 12px}
   .rng input[type=range]{flex-basis:100%}
