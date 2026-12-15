@@ -121,7 +121,7 @@
   const SPR = { sharp: [], far: [], near: [] };
   // Bönbilderna ritas en i taget mellan bildrutorna, så att inget långt steg blockerar sidan. Gröna först.
   const JOBS = [];
-  const KIND = { sharp: [128, 0], far: [96, 3.2], near: [192, 9] };
+  const KIND = { sharp: [128, 0], far: [96, 3.2], near: [192, 4.5] };
   (STILL ? [4, 3, 2, 1, 0] : [0, 1, 2, 3, 4]).forEach((s) => ['sharp', 'far', 'near'].forEach((k) => JOBS.push(() => {
     const [size, soft] = KIND[k];
     SPR[k][s] = [sprite(size, STAGES[s], true, soft), sprite(size, STAGES[s], false, soft)];
@@ -131,11 +131,11 @@
     step();
   };
 
-  let W = 0, H = 0, DPR = 1, beans = [];
+  let W = 0, H = 0, DPR = 1, beans = [], chaff = [];
   const rnd = (a, b) => a + Math.random() * (b - a);
   function makeBeans() {
     const small = W < 760;
-    const n = { far: small ? 10 : 34, sharp: small ? 26 : 34, near: small ? 2 : 7 };
+    const n = { far: small ? 10 : 34, sharp: small ? 26 : 34, near: small ? 1 : 4 };
     beans = [];
     for (const kind of ['far', 'sharp', 'near']) {
       for (let i = 0; i < n[kind]; i++) {
@@ -144,6 +144,7 @@
         // Bönorna i mitten håller sig lite åt höger, så att rubriken till vänster får luft.
         let x = rnd(0, 1);
         if (kind !== 'far' && !small && x < 0.45 && Math.random() < 0.55) x = rnd(0.48, 1);
+        if (kind === 'near') x = small ? rnd(0.7, 1.05) : rnd(0.58, 1.02);
         beans.push({
           kind, z, size, x: x * W, y: rnd(-0.1, 1.05) * H, final: Math.random() < 0.65 ? 3 : 4, jit: rnd(-7, 7),
           vy: (10 + 34 * z) * rnd(0.8, 1.2), sway: rnd(0, Math.PI * 2), rot: rnd(0, Math.PI * 2), vr: rnd(-0.6, 0.6),
@@ -203,7 +204,7 @@
       // Mjuk övergång: nästa färg tonas in de sista 16 graderna före gränsen.
       const blend = stage < b.final ? clamp((bt - (STAGE_AT[stage] - 16)) / 16) : 0;
       // Första knäcket: bönan hoppar och snurrar till.
-      if (!STILL && bt >= 196 && b.popT < 0) b.popT = t;
+      if (!STILL && bt >= 196 && b.popT < 0) { b.popT = t; b.spawn = b.kind === 'sharp'; }
       const pk = b.popT < 0 || STILL ? 0 : clamp((t - b.popT) / 0.5);
       const hop = pk > 0 && pk < 1 ? Math.sin(pk * Math.PI) : 0;
       // Starten: bönorna sprängs ut från mitten av heron.
@@ -213,6 +214,8 @@
       let y = b.y + (smy - 0.5) * -26 * b.z - hop * 64 * b.z;
       x = lerp(W * 0.42, x, it) + b.dx * blast * W * 0.85 * b.z;
       y = lerp(H * 0.52, y, it) + b.dy * blast * H * 0.85 * b.z;
+      // Vid knäcket lossnar silverskinn från bönan: små ljusa flagor som yr uppåt.
+      if (b.spawn) { b.spawn = false; for (let k = 0; k < 3; k++) chaff.push({ x, y, vx: rnd(-60, 60), vy: rnd(-150, -70), r: rnd(1.6, 3.6) * (W < 760 ? 1.2 : 1), a: rnd(0, 3), life: 0 }); }
       const spin = (1 - it) * 7 * (b.vr > 0 ? 1 : -1) + hop * 2.2 * (b.vf > 0 ? 1 : -1);
       const cf = Math.cos(b.flip);
       const sy = 0.32 + 0.68 * Math.abs(cf);
@@ -230,6 +233,17 @@
       if (nx) { ctx.globalAlpha *= blend; ctx.drawImage(nx[cf > 0 ? 0 : 1], -s / 2, -s / 2, s, s); }
     }
     ctx.globalAlpha = 1;
+    if (chaff.length) {
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      chaff = chaff.filter((c) => (c.life += dt) < 1.6);
+      for (const c of chaff) {
+        c.vy += 60 * dt; c.x += c.vx * dt; c.y += c.vy * dt; c.a += dt * 4;
+        ctx.globalAlpha = 0.85 * (1 - c.life / 1.6);
+        ctx.fillStyle = '#E9D3AE';
+        ctx.beginPath(); ctx.ellipse(c.x, c.y, c.r * 1.6, c.r * 0.7, c.a, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
   }
   let raf = 0, last = 0, clock = 0, heroOn = true;
   function loop(now) {
@@ -243,7 +257,7 @@
   const startLoop = () => { if (!STILL && !raf && heroOn && !d.hidden) { last = 0; raf = requestAnimationFrame(loop); } };
   again.addEventListener('click', () => {
     if (STILL) return;
-    clock = 0; done = false; again.style.visibility = 'hidden'; shownTemp = -1;
+    clock = 0; done = false; chaff = []; again.style.visibility = 'hidden'; shownTemp = -1;
     beans.forEach((b) => { b.popT = -1; });
     startLoop();
   });
@@ -380,7 +394,7 @@
   const lines = () => Object.entries(cart).filter(([, q]) => q > 0).map(([k, q]) => { const [id, s] = k.split('|'); const b = byId[id]; return { k, b, s: Number(s), q, sum: b.p[s] * q }; });
   const cartBtn = $('#cartBtn'), cartCount = $('#cartCount'), dlg = $('#cart'), body = $('#cartBody');
   function bump() { cartBtn.classList.remove('bump'); void cartBtn.offsetWidth; cartBtn.classList.add('bump'); }
-  function paintCount() { cartCount.textContent = count(); }
+  function paintCount() { const n = count(); cartCount.textContent = n; const s = cartCount.nextElementSibling; if (s) s.textContent = n === 1 ? ' vara' : ' varor'; }
   function renderCart(checkout = false) {
     const ls = lines();
     if (!ls.length) { body.innerHTML = '<p class="c-empty">Korgen är tom. Hitta din böna eller välj direkt från listan.</p><div class="c-foot"><a class="btn btn-bar" href="#kaffet" data-close>Till kaffet</a></div>'; return; }
@@ -398,7 +412,7 @@
         <p class="c-line"><span>Frakt</span><span>${ship ? kr(ship) : 'Fri frakt'}</span></p>
         <p class="c-line c-total"><span>Totalt</span><span>${kr(sub + ship)}</span></p>
         ${checkout
-          ? '<div class="c-step"><p class="c-step-h">Leverans</p><p>Med posten till ditt ombud, 1–3 vardagar.</p><p class="c-step-h">Betala med</p><div class="c-pay"><button type="button" disabled>Swish</button><button type="button" disabled>Kort</button></div></div><div class="c-demo" role="status"><strong>Demo – inga beställningar skickas.</strong>Sump är ett påhittat rosteri. På en riktig sida betalar du här med kort eller Swish, och rosteriet får beställningen direkt.</div>'
+          ? '<div class="c-step"><p class="c-step-h">Leverans</p><p>Med posten till ditt ombud, 1–3 vardagar.</p><p class="c-step-h">Betala med</p><div class="c-pay"><button type="button" disabled>Swish</button><button type="button" disabled>Kort</button></div><p class="c-pay-note">Betalningen är avstängd, eftersom det här är en demo.</p></div><div class="c-demo" role="status"><strong>Demo – inga beställningar skickas.</strong>Sump är ett påhittat rosteri. På en riktig sida betalar du här med kort eller Swish, och rosteriet får beställningen direkt.</div>'
           : '<button type="button" class="btn btn-bar" data-checkout>Till kassan</button>'}
       </div>`;
   }
