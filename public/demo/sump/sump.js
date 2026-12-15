@@ -16,10 +16,10 @@
   /* ---------- Data (påhittat för demon) ---------- */
   const ROAST = ['#9AA36B', '#C9A35F', '#9A6238', '#5E3820', '#2E1A10'];
   const BEANS = [
-    { id: 'guji', name: 'Guji', from: 'Etiopien, naturell process', notes: 'Blåbär, jasmin, bergamott', roast: 1, roastName: 'Ljusrost', p: [169, 589], taste: { Syra: 5, Sötma: 3, Fyllighet: 2 } },
-    { id: 'huila', name: 'Huila', from: 'Colombia, tvättad', notes: 'Röda vinbär, rörsocker, mjölkchoklad', roast: 2, roastName: 'Ljus till medium', p: [149, 519], taste: { Syra: 4, Sötma: 4, Fyllighet: 3 } },
-    { id: 'cerrado', name: 'Cerrado', from: 'Brasilien, naturell process', notes: 'Hasselnöt, mörk choklad, kola', roast: 3, roastName: 'Mellanrost', p: [129, 449], taste: { Syra: 2, Sötma: 4, Fyllighet: 4 } },
-    { id: 'sumpen', name: 'Sumpen', from: 'Husets espresso, Brasilien och Colombia', notes: 'Kakao, torkade körsbär, farinsocker', roast: 4, roastName: 'Mellanmörk', p: [139, 479], taste: { Syra: 2, Sötma: 3, Fyllighet: 5 } },
+    { id: 'guji', origin: 'Etiopien', lab: '#3F4A86', labt: '#F4EDE3', name: 'Guji', from: 'Etiopien, naturell process', notes: 'Blåbär, jasmin, bergamott', roast: 1, roastName: 'Ljusrost', p: [169, 589], taste: { Syra: 5, Sötma: 3, Fyllighet: 2 } },
+    { id: 'huila', origin: 'Colombia', lab: '#B3302A', labt: '#FFFFFF', name: 'Huila', from: 'Colombia, tvättad', notes: 'Röda vinbär, rörsocker, mjölkchoklad', roast: 2, roastName: 'Ljus till medium', p: [149, 519], taste: { Syra: 4, Sötma: 4, Fyllighet: 3 } },
+    { id: 'cerrado', origin: 'Brasilien', lab: '#D9A55E', labt: '#150D0A', name: 'Cerrado', from: 'Brasilien, naturell process', notes: 'Hasselnöt, mörk choklad, kola', roast: 3, roastName: 'Mellanrost', p: [129, 449], taste: { Syra: 2, Sötma: 4, Fyllighet: 4 } },
+    { id: 'sumpen', origin: 'Espresso', lab: '#150D0A', labt: '#F4EDE3', name: 'Sumpen', from: 'Husets espresso, Brasilien och Colombia', notes: 'Kakao, torkade körsbär, farinsocker', roast: 4, roastName: 'Mellanmörk', p: [139, 479], taste: { Syra: 2, Sötma: 3, Fyllighet: 5 } },
   ];
   const SIZES = ['250 g', '1 kg'];
   const byId = Object.fromEntries(BEANS.map((b) => [b.id, b]));
@@ -135,7 +135,7 @@
   const rnd = (a, b) => a + Math.random() * (b - a);
   function makeBeans() {
     const small = W < 760;
-    const n = { far: small ? 18 : 34, sharp: small ? 20 : 34, near: small ? 3 : 7 };
+    const n = { far: small ? 24 : 34, sharp: small ? 24 : 34, near: small ? 3 : 7 };
     beans = [];
     for (const kind of ['far', 'sharp', 'near']) {
       for (let i = 0; i < n[kind]; i++) {
@@ -180,7 +180,7 @@
     hTemp.textContent = tt;
     hState.textContent = tt >= 210 ? 'Nyrostat' : tt >= 196 ? 'Första knäcket' : tt >= 150 ? 'Rostning' : 'Torkning';
     hState.parentElement.classList.toggle('crack', tt >= 196 && tt < 210);
-    if (tt >= 210 && !done) { done = true; again.hidden = STILL; }
+    if (tt >= 210 && !done) { done = true; again.style.visibility = STILL ? 'hidden' : 'visible'; }
   }
   if (!STILL) readout(heroTemp(0));
   function draw(t, dt) {
@@ -243,40 +243,17 @@
   const startLoop = () => { if (!STILL && !raf && heroOn && !d.hidden) { last = 0; raf = requestAnimationFrame(loop); } };
   again.addEventListener('click', () => {
     if (STILL) return;
-    clock = 0; done = false; again.hidden = true; shownTemp = -1;
+    clock = 0; done = false; again.style.visibility = 'hidden'; shownTemp = -1;
     beans.forEach((b) => { b.popT = -1; });
     startLoop();
   });
-  // Bönorna i kaffelistan använder samma bilder, i varje kaffes rostgrad.
-  const ROW_STAGES = { guji: [2, 2, 2], huila: [2, 3, 2], cerrado: [3, 3, 3], sumpen: [4, 3, 4] };
-  // Ritas först när kaffelistan närmar sig, en burk i taget, så att starten inte blockeras.
-  function paintRowBeans() {
-    const cans = $$('.br-can');
-    const r = Math.min(2, devicePixelRatio || 1);
-    const one = () => {
-      const c = cans.shift();
-      if (!c) return;
-      const st = ROW_STAGES[c.dataset.id];
-      c.width = 96 * r; c.height = 96 * r;
-      const x = c.getContext('2d');
-      [[30, 38, -0.5, 58], [64, 34, 0.7, 54], [46, 66, 2.2, 56]].forEach(([px, py, rot, s], i) => {
-        x.setTransform(r, 0, 0, r, px * r, py * r); x.rotate(rot);
-        x.drawImage(SPR.sharp[st[i]][i === 1 ? 1 : 0], -s / 2, -s / 2, s, s);
-      });
-      setTimeout(one, 16);
-    };
-    const list = $('#beansList');
-    if (!list) return;
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); one(); } }, { rootMargin: '800px 0px' });
-    io.observe(list);
-  }
   // Bönan som flyger till korgen får samma bild, men den skapas först vid första köpet.
   window.sumpBean = () => {
     if (!root.style.getPropertyValue('--bean') && SPR.sharp[3]) root.style.setProperty('--bean', `url(${SPR.sharp[3][0].toDataURL()})`);
   };
   // Bönorna startar först när sidan har laddats, så att rubriken syns så snabbt som möjligt.
   function initBeans() {
-    makeSprites(() => { if (STILL) draw(0, 0); paintRowBeans(); });
+    makeSprites(() => { if (STILL) draw(0, 0); });
     new IntersectionObserver(([e]) => { heroOn = e.isIntersecting; startLoop(); }).observe(hero);
     d.addEventListener('visibilitychange', startLoop);
     new ResizeObserver(resize).observe(hero);
@@ -474,7 +451,7 @@
   const roastBar = (lvl) => `<span class="roast" aria-hidden="true">${ROAST.map((c, i) => `<i style="--c:${c}" class="${i <= lvl ? 'on' : ''}"></i>`).join('')}</span>`;
   $('#beansList').innerHTML = BEANS.map((b) => `
     <li class="bean-row" data-id="${b.id}">
-      <canvas class="br-can" data-id="${b.id}" width="96" height="96" aria-hidden="true"></canvas>
+      <div class="bag" style="--lab:${b.lab};--labt:${b.labt}" aria-hidden="true"><span class="bag-top"></span><span class="bag-lab"><b>sump.</b><em>${b.name}</em><small>${b.origin}</small><i>${roastBar(b.roast)}</i></span></div>
       <div class="br-name"><h3>${b.name}</h3><p>${b.from}</p></div>
       <p class="br-notes">${b.notes}</p>
       <div class="br-roast">${roastBar(b.roast)}<span>${b.roastName}</span></div>
