@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Arbete vi gjort | Nordvy</title>
+<meta name="description" content="Hemsidor som Nordvy UF har byggt åt riktiga kunder. Sidorna är live, så du kan klicka runt på dem själv.">
+<meta name="theme-color" content="#071428">
+<link rel="canonical" href="__ORIGIN__/arbete">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="sv_SE">
+<meta property="og:site_name" content="Nordvy">
+<meta property="og:url" content="__ORIGIN__/arbete">
+<meta property="og:title" content="Arbete vi gjort – Nordvy">
+<meta property="og:description" content="Hemsidor som Nordvy UF har byggt åt riktiga kunder.">
+<meta property="og:image" content="__ORIGIN__/assets/img/og.jpg">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/fraunces-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css">
+<script src="/assets/boot.js"></script>
+<script type="module" src="/assets/arbete.js"></script>
+<style>
+  /* Samma komponenter som startsidan (.sec-head, .shot, .demo-text, .demo-meta). Här bara det som är nytt:
+     mobilbilden ovanpå datorbilden och kundens omdöme på kortet. */
+  .arbete-top { padding-top: calc(var(--head) + clamp(2.5rem, 6vw, 4.5rem)); }
+  .arbete-top h1 { font-size: clamp(2.2rem, 5vw, 3.9rem); }
+  .kunder { display: grid; gap: clamp(3.5rem, 7vw, 6rem); margin-top: 3.5rem; }
+  .kund { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(1.75rem, 4vw, 3.5rem); align-items: start; }
+  .kund:nth-child(even) .kund-bild { order: 2; }
+  .kund-bild { position: relative; padding: 0 clamp(1.25rem, 4vw, 2.5rem) clamp(2.5rem, 6vw, 4rem) 0; }
+  .kund-bild .shot-frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+  .kund-mobil { position: absolute; right: 0; bottom: 0; width: 26%; min-width: 92px; border: 1px solid var(--line-2); border-radius: 18px; overflow: hidden; background: #0f2038; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55); }
+  .kund-mobil img { display: block; width: 100%; height: auto; aspect-ratio: 390 / 844; object-fit: cover; object-position: top; }
+  .kund .demo-text h2 { font-family: var(--serif); font-weight: 500; font-size: clamp(1.8rem, 3.5vw, 2.4rem); line-height: 1.1; }
+  .kund-omdome { margin: 0 0 1.4rem; padding: 1.1rem 1.2rem; border: 1px solid var(--line-2); border-radius: 16px; background: var(--glass); }
+  .kund-omdome .stars { color: #f2c14e; letter-spacing: 0.1em; line-height: 1; }
+  .kund-omdome blockquote { margin: 0.6rem 0 0.5rem; color: var(--ink); line-height: 1.6; overflow-wrap: anywhere; }
+  .kund-omdome figcaption { color: var(--mut); font-size: 0.9rem; }
+  .mer { margin-top: clamp(4rem, 8vw, 6rem); padding-top: 2.5rem; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; }
+  .mer h2 { font-family: var(--serif); font-weight: 500; font-size: clamp(1.5rem, 3vw, 2rem); }
+  .mer p { color: var(--mut); margin-top: 0.3rem; }
+  @media (max-width: 860px) {
+    .kund { grid-template-columns: 1fr; }
+    .kund:nth-child(even) .kund-bild { order: 0; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Hoppa till innehållet</a>
+
+<svg width="0" height="0" class="sr" aria-hidden="true">
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 0c.9 6.6 4.4 10.1 12 12-7.6 1.9-11.1 5.4-12 12-.9-6.6-4.4-10.1-12-12C7.6 10.1 11.1 6.6 12 0z"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></symbol>
+</svg>
+
+<!--
+  ARBETE VI GJORT: bara riktiga kunder vars sidor är live. Demosidor (påhittade företag) står aldrig här,
+  de finns på startsidan under #exempel. Skärmbilderna ligger i /assets/img/arbete/ och togs från
+  live-sidorna 2026-12-15. Omdömena är kundernas egna ord, samma som i /kund/nordvy/omdomen.json.
+-->
+
+<header class="head" id="head">
+  <div class="wrap bar">
+    <a class="logo" href="/" aria-label="Nordvy, till startsidan"><svg class="star" aria-hidden="true"><use href="#i-star"/></svg>Nordvy</a>
+    <nav class="nav" id="nav" aria-label="Huvudmeny">
+      <ul>
+        <li><a href="/#sjalvintervju">Självintervjun</a></li>
+        <li><a href="/#sa-funkar-det">Så funkar det</a></li>
+        <li><a href="/#paket">Paket</a></li>
+        <li><a href="/arbete" aria-current="page" class="on">Arbete vi gjort</a></li>
+        <li><a href="/#exempel">Exempel</a></li>
+        <li><a href="/#faq">Frågor</a></li>
+      </ul>
+    </nav>
+    <a class="btn btn-p hd-cta" href="https://cal.com/nordvy-zovyfw" data-cal="nordvy-zovyfw" target="_blank" rel="noopener">Boka möte</a>
+    <button class="burger" type="button" aria-expanded="false" aria-controls="nav" aria-label="Meny"><span></span></button>
+  </div>
+</header>
+
+<main id="main">
+<section class="arbete-top">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <p class="eyebrow">Arbete vi gjort</p>
+      <h1>Sidor vi har byggt åt riktiga kunder.</h1>
+      <p class="lead">Sidorna är live, så du kan klicka runt på dem själv. Under varje sida står vad kunden själv tyckte.</p>
+    </div>
+
+    <div class="kunder">
+      <article class="kund rv">
+        <div class="kund-bild">
+          <a class="shot" href="https://reboard.nordvyuf.se/" target="_blank" rel="noopener" aria-label="Besök ReBoard UF:s sida (öppnas i en ny flik)"><span class="shot-bar" aria-hidden="true"><i></i><i></i><i></i><b>reboard.nordvyuf.se</b></span><span class="shot-frame"><img src="/assets/img/arbete/reboard-dator.webp" alt="ReBoard UF:s startsida på en dator: Skärbrädor av trä som förtjänar en andra chans, från 500 kr." width="1440" height="900" decoding="async"></span></a>
+          <div class="kund-mobil"><img src="/assets/img/arbete/reboard-mobil.webp" alt="Samma sida på en mobil." width="780" height="1688" loading="lazy" decoding="async"></div>
+        </div>
+        <div class="demo-text">
+          <p class="demo-meta"><span>Kund</span><span>UF-paketet</span></p>
+          <h2>ReBoard UF</h2>
+          <p>Handgjorda skärbrädor av återvunnet trä, Malmö</p>
+          <ul><li>Storlekarna visas i skala, med pris</li><li>Beställning direkt på sidan</li><li>Berättelsen om hantverket</li></ul>
+          <figure class="kund-omdome">
+            <div class="stars" aria-hidden="true">★★★★★</div>
+            <span class="sr">Betyg 5 av 5</span>
+            <blockquote>Är verkligen supernöjd med hemsidan jag fick av Nordvy UF! Den blev mycket bättre än jag hade förväntat mig och de fick verkligen till det precis som jag ville ha det. Jag valde premiumhemsidan och kan verkligen rekommendera den, så värt det! Väldigt smidiga att ha att göra med och riktigt bra service. Rekommenderar starkt Nordvy UF!</blockquote>
+            <figcaption>Reboard UF</figcaption>
+          </figure>
+          <a class="btn btn-g" href="https://reboard.nordvyuf.se/" target="_blank" rel="noopener">Besök sidan <svg class="arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        </div>
+      </article>
+
+      <!-- TODO(Måns): Mät & Mätt har INTE bekräftat att de får visas som exempel här. Fråga dem innan grenen slås ihop. Säger de nej: ta bort hela den här <article>. -->
+      <article class="kund rv">
+        <div class="kund-bild">
+          <a class="shot" href="https://matochmatt.nordvyuf.se/" target="_blank" rel="noopener" aria-label="Besök Mät &amp; Mätt UF:s sida (öppnas i en ny flik)"><span class="shot-bar" aria-hidden="true"><i></i><i></i><i></i><b>matochmatt.nordvyuf.se</b></span><span class="shot-frame"><img src="/assets/img/arbete/matochmatt-dator.webp" alt="Mät &amp; Mätt UF:s startsida på en dator: Vi gör en kokbok och kokrecept online." width="1440" height="900" loading="lazy" decoding="async"></span></a>
+          <div class="kund-mobil"><img src="/assets/img/arbete/matochmatt-mobil.webp" alt="Samma sida på en mobil." width="780" height="1688" loading="lazy" decoding="async"></div>
+        </div>
+        <div class="demo-text">
+          <p class="demo-meta"><span>Kund</span><span>UF-paketet</span></p>
+          <h2>Mät &amp; Mätt UF</h2>
+          <p>Kokbok med recept efter näringsvärden, Malmö. UF-paketet med inloggning och digital bok.</p>
+          <ul><li>Konto och inloggning till kokboken</li><li>Köp med Swish, boken öppnas i kontot</li><li>Ett helt recept som smakprov</li></ul>
+          <figure class="kund-omdome">
+            <div class="stars" aria-hidden="true">★★★★★</div>
+            <span class="sr">Betyg 5 av 5</span>
+            <blockquote>Fantastisk upplevelse, snabbt genomfört och proffesionellt gjort. Intervjun var också ett bra möte och hemsidan blev exakt som vi ville!</blockquote>
+            <figcaption>Mät o Mätt</figcaption>
+          </figure>
+          <a class="btn btn-g" href="https://matochmatt.nordvyuf.se/" target="_blank" rel="noopener">Besök sidan <svg class="arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        </div>
+      </article>
+    </div>
+
+    <div class="mer rv">
+      <div>
+        <h2>Vill du se mer?</h2>
+        <p>Våra demosidor visar fler sorters sidor. Företagen där är påhittade.</p>
+      </div>
+      <a class="link" href="/#exempel">Våra demosidor <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <a class="logo" href="/"><svg class="star" aria-hidden="true"><use href="#i-star"/></svg>Nordvy</a>
+        <p class="tagline">Hemsidor som ger dig fler kunder, klara på en vecka.</p>
+        <p>Ett UF-företag inom Ung Företagsamhet, drivet av fyra gymnasieelever i Skåne.</p>
+      </div>
+      <div>
+        <h4>Kontakt</h4>
+        <ul>
+          <li><a href="mailto:Nordvyuf@gmail.com">Nordvyuf@gmail.com</a></li>
+          <li>Malmö, Skåne</li>
+          <li><a href="https://www.instagram.com/nordvy.uf/" target="_blank" rel="noopener">Instagram</a></li>
+          <li><a href="https://g.page/r/CRbeWLr7NfXeEBM/review" target="_blank" rel="noopener">Lämna ett omdöme på Google</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Kom igång</h4>
+        <ul>
+          <li><a href="/intervju">Självintervjun</a></li>
+          <li><a href="https://cal.com/nordvy-zovyfw" data-cal="nordvy-zovyfw" target="_blank" rel="noopener">Boka ett möte</a></li>
+          <li><a href="/#paket">Paket och priser</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 Nordvy UF · <a href="/integritet">Integritetspolicy</a></span>
+      <a href="#main">Till toppen ↑</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

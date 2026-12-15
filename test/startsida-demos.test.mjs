@@ -19,3 +19,41 @@ test('startsidan har fem demosidor, Sump först, alla i samma mönster', () => {
   assert.match(exempel, /Fem demosidor/);
   assert.doesNotMatch(exempel, /Fyra demosidor/);
 });
+
+/* ------------------------------------------------------------- Arbete vi gjort */
+
+const arbete = readFileSync(new URL('../public/arbete.html', import.meta.url), 'utf8');
+
+test('/arbete finns, och huvudmenyn på startsidan och på /arbete länkar dit', async () => {
+  const nav = (html) => html.slice(html.indexOf('<nav class="nav" id="nav"'), html.indexOf('</nav>'));
+  assert.match(nav(index), /<a href="\/arbete">Arbete vi gjort<\/a>/);
+  assert.match(nav(arbete), /<a href="\/arbete" aria-current="page"[^>]*>Arbete vi gjort<\/a>/);
+  // Menyn på /arbete pekar tillbaka till startsidans avsnitt.
+  assert.match(nav(arbete), /href="\/#paket"/);
+  const worker = (await import('../src/worker.js')).default;
+  const env = { ASSETS: { fetch: async (req) => new URL(req.url).pathname === '/arbete' ? new Response(arbete, { headers: { 'content-type': 'text/html; charset=utf-8' } }) : new Response('nej', { status: 404 }) }, SITE_URL: 'https://nordvyuf.se' };
+  const res = await worker.fetch(new Request('https://nordvyuf.se/arbete'), env);
+  assert.equal(res.status, 200);
+  assert.match(res.headers.get('content-security-policy'), /script-src 'self'/);
+  assert.match(await res.text(), /<link rel="canonical" href="https:\/\/nordvyuf\.se\/arbete">/);
+  const sitemap = await (await worker.fetch(new Request('https://nordvyuf.se/sitemap.xml'), env)).text();
+  assert.match(sitemap, /<loc>https:\/\/nordvyuf\.se\/arbete<\/loc>/);
+});
+
+test('/arbete visar bara riktiga kunder, inga demosidor, och följer CSP:n', () => {
+  const kunder = [...arbete.matchAll(/<article class="kund[^"]*">[\s\S]*?<\/article>/g)].map((m) => m[0]);
+  assert.equal(kunder.length, 2);
+  assert.match(kunder[0], /href="https:\/\/reboard\.nordvyuf\.se\/"/);
+  assert.match(kunder[1], /href="https:\/\/matochmatt\.nordvyuf\.se\/"/);
+  assert.doesNotMatch(arbete, /\/demo\/|Gamla Mejeriet|Spiideo|Njoy/i);
+  assert.match(arbete, /href="\/#exempel">Våra demosidor/);
+  // Inga inbäddade skript (CSP), bara egna filer.
+  assert.doesNotMatch(arbete, /<script(?![^>]*\ssrc=)[^>]*>/);
+  for (const m of arbete.matchAll(/<script[^>]*src="([^"]+)"/g)) assert.match(m[1], /^\/assets\//);
+  // Skärmbilderna finns.
+  for (const m of arbete.matchAll(/src="(\/assets\/img\/arbete\/[^"]+)"/g)) assert.ok(existsSync(new URL(`../public${m[1]}`, import.meta.url)), m[1]);
+  // Kundernas omdömen är ordagranna, samma som i omdomen.json.
+  const { reviews } = JSON.parse(readFileSync(new URL('../public/kund/nordvy/omdomen.json', import.meta.url), 'utf8'));
+  assert.ok(kunder[0].includes(`<blockquote>${reviews[0].text}</blockquote>`));
+  assert.ok(kunder[1].includes(`<blockquote>${reviews[1].text}</blockquote>`));
+});
