@@ -95,6 +95,7 @@ const env = {
   // Adminsidan fungerar lokalt bara om MATOCHMATT_ADMIN är satt när servern startar.
   // Med MATOCHMATT_BOK=<sökväg till bok.json> läggs hela boken i minnet, annars visas exempelreceptet.
   MATOCHMATT: minnesKV(),
+  MATOCHMATT_DB: sqliteD1(),
   MATOCHMATT_ADMIN: process.env.MATOCHMATT_ADMIN || undefined,
 };
 if (process.env.MATOCHMATT_BOK) {
