@@ -19,7 +19,8 @@ Resten är lugnt: stora foton, stor typografi och en lista som säljer.
 2. **Berättelsen:** fastlåst scen i fyra steg. Fotona byts med en cirkelmask, rubriken avslöjas ord för ord och bakgrunden rostas. På mobil ligger fotot överst och texten under, och sträckan är kortare.
 3. **Hitta din böna:** tre frågor, ett tryck per fråga, sedan ett resultat med smakstaplar som fylls och en knapp som lägger bönan i korgen.
 4. **Mikrointeraktioner:** en böna flyger till korgen, räknaren studsar, korgen glider in (View Transitions där det finns), knappar trycks ner.
-5. Allt står still och syns direkt med `prefers-reduced-motion` eller `?utan-rorelse`. Canvasen ritar då en stilla bild.
+5. `?film` (för inspelning): rostningen väntar 0,7 s på grönt och demofliken på kanten döljs. Heron räknar sin egen tid per bild, så att den inte hoppar fram när en inspelning gör webbläsaren långsam.
+6. Allt står still och syns direkt med `prefers-reduced-motion` eller `?utan-rorelse`. Canvasen ritar då en stilla bild.
 
 Rörelsepaketet `/assets/kund/rorelse.*` används inte: demon behöver egen scrolldriven rörelse, men samma regler gäller (ingen inglidning på varje sektion, inga bildspel som byter själva, allt syns utan JavaScript).
 
@@ -44,10 +45,10 @@ Kontrast kontrollerad: mjölk på espresso 16:1, espresso på råkaffe 15:1, vit
 1. Hero: vad (kafferosteri och kafé), var (Malmö), live-rad om öppet och senaste rostning, knappen Handla kaffe.
 2. Från bär till kopp: varför kaffet smakar som det gör, och det som är vackrast att filma.
 3. Hitta din böna: leken, som leder rakt in i köpet.
-4. Kaffet: fyra bönor som en bred prislista med storlek, pris och korg.
+4. Kaffet: fyra bönor som en bred prislista med storlek, pris och korg. Varje kaffe har en påse ritad i CSS (kraftpapper, vikt topp, etikett i kaffets egen färg: blå Guji, röd Huila, kola Cerrado, svart Sumpen). Påsen lutar när man pekar på raden.
 5. Kaféet: öppettider (dagens rad markerad), meny med priser och adress. Den ritade kartan togs bort efter granskning: den såg ut som en mall.
-6. Rosteriet: vilka vi är och hur vi rostar.
-7. Kontakt och sidfot med fotokrediter och demomärkning.
+6. Rosteriet: ett foto över hela bredden (bönor ur rostaren) och texten i två spalter under, så att sidan inte bara växlar bild och text 50/50.
+7. Kontakt med "Kom förbi" (adress och tider), och sidfot med fotokrediter, köpvillkor och integritet (demotext) och demomärkning.
 
 ## Foton (Unsplash, fri licens, samma varma ton)
 Alla adresser har `&sat=-20&sepia=15&con=8`, så att fotona får samma lite dämpade, varma ton.

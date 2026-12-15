@@ -135,12 +135,12 @@
   const rnd = (a, b) => a + Math.random() * (b - a);
   function makeBeans() {
     const small = W < 760;
-    const n = { far: small ? 24 : 34, sharp: small ? 24 : 34, near: small ? 3 : 7 };
+    const n = { far: small ? 10 : 34, sharp: small ? 26 : 34, near: small ? 2 : 7 };
     beans = [];
     for (const kind of ['far', 'sharp', 'near']) {
       for (let i = 0; i < n[kind]; i++) {
         const z = kind === 'far' ? rnd(0.3, 0.45) : kind === 'sharp' ? rnd(0.6, 0.95) : rnd(1.3, 1.6);
-        const size = (kind === 'far' ? rnd(20, 34) : kind === 'sharp' ? rnd(44, 84) : rnd(150, 230)) * (small ? 0.72 : 1);
+        const size = (kind === 'far' ? rnd(20, 34) : kind === 'sharp' ? rnd(44, 84) : rnd(150, 230)) * (small ? (kind === 'sharp' ? 0.95 : 0.72) : 1);
         // Bönorna i mitten håller sig lite åt höger, så att rubriken till vänster får luft.
         let x = rnd(0, 1);
         if (kind !== 'far' && !small && x < 0.45 && Math.random() < 0.55) x = rnd(0.48, 1);
@@ -180,7 +180,7 @@
     hTemp.textContent = tt;
     hState.textContent = tt >= 210 ? 'Nyrostat' : tt >= 196 ? 'Första knäcket' : tt >= 150 ? 'Rostning' : 'Torkning';
     hState.parentElement.classList.toggle('crack', tt >= 196 && tt < 210);
-    if (tt >= 210 && !done) { done = true; again.style.visibility = STILL ? 'hidden' : 'visible'; }
+    if (tt >= 210 && !done) { done = true; again.style.visibility = STILL ? 'hidden' : 'visible'; if (!STILL) { const c = $('.hero-cta .btn-bar'); c.classList.remove('ready'); void c.offsetWidth; c.classList.add('ready'); } }
   }
   if (!STILL) readout(heroTemp(0));
   function draw(t, dt) {
@@ -266,6 +266,15 @@
   /* ---------- Från bär till kopp ---------- */
   const story = $('#resan');
   const sms = $$('.sm', story), sts = $$('.st', story), rail = $$('.story-rail li', story);
+  // Stegen i berättelsen är knappar: de scrollar till steget (eller till stycket när scenen inte är fastlåst).
+  $('.story-rail', story)?.addEventListener('click', (e) => {
+    const bt = e.target.closest('[data-go]');
+    if (!bt) return;
+    const k = Number(bt.dataset.go);
+    if (!root.classList.contains('js-story')) { $(`.st[data-step="${k}"]`, story).scrollIntoView({ behavior: STILL ? 'auto' : 'smooth' }); return; }
+    const top = story.getBoundingClientRect().top + scrollY;
+    scrollTo({ top: top + ((k + 0.8) / 4) * (story.offsetHeight - innerHeight), behavior: STILL ? 'auto' : 'smooth' });
+  });
   const cClip = $('#cClipR'), cDot = $('#cDot');
   const cLine = $('#cLine'), cTemp = $('#cTemp'), cTime = $('#cTime'), cCrack = $('#cCrack');
   const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
@@ -321,7 +330,7 @@
     });
     if (step !== lastStep) {
       sts.forEach((st, k) => st.classList.toggle('on', k === step));
-      rail.forEach((li, k) => li.classList.toggle('on', k <= step));
+      rail.forEach((li, k) => { li.classList.toggle('on', k <= step); const bt = li.firstElementChild; if (bt) bt.setAttribute('aria-current', k === step ? 'step' : 'false'); });
       lastStep = step;
     }
     // Orden i rubriken
@@ -389,7 +398,7 @@
         <p class="c-line"><span>Frakt</span><span>${ship ? kr(ship) : 'Fri frakt'}</span></p>
         <p class="c-line c-total"><span>Totalt</span><span>${kr(sub + ship)}</span></p>
         ${checkout
-          ? '<div class="c-demo" role="status"><strong>Demo – inga beställningar skickas.</strong>Sump är ett påhittat rosteri. På en riktig sida betalar du här med kort eller Swish, och rosteriet får beställningen direkt.</div>'
+          ? '<div class="c-step"><p class="c-step-h">Leverans</p><p>Med posten till ditt ombud, 1–3 vardagar.</p><p class="c-step-h">Betala med</p><div class="c-pay"><button type="button" disabled>Swish</button><button type="button" disabled>Kort</button></div></div><div class="c-demo" role="status"><strong>Demo – inga beställningar skickas.</strong>Sump är ett påhittat rosteri. På en riktig sida betalar du här med kort eller Swish, och rosteriet får beställningen direkt.</div>'
           : '<button type="button" class="btn btn-bar" data-checkout>Till kassan</button>'}
       </div>`;
   }

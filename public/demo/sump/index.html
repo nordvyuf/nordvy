@@ -54,7 +54,7 @@
     </div>
   </div>
   <div class="hero-roast">
-    <p class="hr-read" aria-hidden="true"><span class="hr-t"><b id="hTemp">210</b><span class="hr-u">°C</span></span><span class="hr-s" id="hState">Nyrostat</span></p>
+    <p class="hr-read" aria-hidden="true"><span class="hr-l">Bönorna i rostaren</span><span class="hr-t"><b id="hTemp">210</b><span class="hr-u">°C</span></span><span class="hr-s" id="hState">Nyrostat</span></p>
     <p class="sr">Bönorna överst rostas när sidan laddas, från gröna till bruna.</p>
     <button class="hr-again" type="button" id="roastAgain" style="visibility:hidden">Rosta en gång till</button>
   </div>
@@ -80,8 +80,8 @@
     </div>
 
     <div class="story-text">
-      <ol class="story-rail" aria-hidden="true">
-        <li>Bäret</li><li>Råkaffet</li><li>Rostningen</li><li>Koppen</li>
+      <ol class="story-rail" aria-label="Steg i berättelsen">
+        <li><button type="button" data-go="0">Bäret</button></li><li><button type="button" data-go="1">Råkaffet</button></li><li><button type="button" data-go="2">Rostningen</button></li><li><button type="button" data-go="3">Koppen</button></li>
       </ol>
       <article class="st" data-step="0">
         <h3 class="st-h">Kaffe är kärnan i ett bär.</h3>
@@ -148,12 +148,8 @@
     <div class="shop-head">
       <div>
         <h2 id="shop-h" class="h2">Kaffet</h2>
-        <p class="lead">Fyra kaffen åt gången, rostade i Malmö. Alla priser är för hela bönor. Fri frakt över 400 kronor.</p>
+        <p class="lead">Fyra kaffen åt gången, rostade i Malmö. Priserna gäller hela bönor. Frakten kostar 49 kronor och är fri över 400 kronor.</p>
       </div>
-      <figure class="shop-fig">
-        <img src="https://images.unsplash.com/photo-1447753072467-2f56032d1d48?auto=format&fit=crop&w=900&h=600&q=70&sat=-20&sepia=15&con=8" srcset="https://images.unsplash.com/photo-1447753072467-2f56032d1d48?auto=format&fit=crop&w=600&h=400&q=70&sat=-20&sepia=15&con=8 600w, https://images.unsplash.com/photo-1447753072467-2f56032d1d48?auto=format&fit=crop&w=900&h=600&q=70&sat=-20&sepia=15&con=8 900w" sizes="(max-width: 860px) 100vw, 40vw" width="900" height="600" alt="Kaffebönor i rader, från gröna och orostade till mörkrostade." loading="lazy" decoding="async">
-        <figcaption>Från grönt till mörkt: samma böna före och efter rostaren.</figcaption>
-      </figure>
     </div>
     <ul class="beans-list" id="beansList">
       <!-- Raderna fylls i av sump.js från BEANS. Utan JS syns listan nedan. -->
@@ -272,7 +268,7 @@
         <summary>Köpvillkor och integritet</summary>
         <p>Det här är en demo, så inga köp genomförs och inga uppgifter sparas hos oss. Varukorgen sparas bara i din egen webbläsare. En riktig sida har här köpvillkor med priser, leverans, ångerrätt i 14 dagar och hur kunden kontaktar företaget, och en integritetstext om vilka uppgifter som sparas och varför.</p>
       </details>
-      <p class="foot-credit">Foton från Unsplash: George Dagerotip, wisnu dwi wibowo, Tim Mossholder, Nadia Valko, nousnou iwasaki, Nathan Dumlao, Yanapi Senaud. Bönorna överst är ritade i kod.</p>
+      <p class="foot-credit">Foton från Unsplash: George Dagerotip, wisnu dwi wibowo, Tim Mossholder, Nadia Valko, Nathan Dumlao, Yanapi Senaud. Bönorna överst är ritade i kod.</p>
     </div>
   </div>
 </footer>

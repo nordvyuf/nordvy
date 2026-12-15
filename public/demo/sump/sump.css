@@ -30,7 +30,7 @@ button{cursor:pointer}
 .skip:focus{top:12px}
 .h2{font-size:clamp(44px,7vw,104px)}
 .lead{font-size:clamp(18px,1.6vw,21px);line-height:1.5;max-width:34ch}
-.small{font-size:15px;line-height:1.5}
+.small{font-size:16px;line-height:1.5}
 
 /* ---------- Knappar ---------- */
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 26px;border-radius:6px;font-weight:600;font-size:16px;text-decoration:none;border:1.5px solid transparent;position:relative;overflow:hidden;isolation:isolate;transition:transform .25s var(--ease),background-color .25s,border-color .25s,color .25s}
@@ -73,7 +73,7 @@ button{cursor:pointer}
   .top-in{gap:10px}
   .nav{position:fixed;left:0;right:0;top:var(--head);margin:0;background:var(--esp);padding:8px var(--pad) 24px;box-shadow:0 20px 40px rgba(0,0,0,.35);transform:translateY(-8px);opacity:0;visibility:hidden;transition:opacity .25s var(--ease),transform .35s var(--ease),visibility 0s .35s}
   .demo-chip{display:inline-block}
-  .nav.open{box-shadow:0 20px 40px rgba(0,0,0,.35),0 0 0 100vmax rgba(21,13,10,.6);opacity:1;visibility:visible;transform:none;transition:opacity .25s var(--ease),transform .35s var(--ease),visibility 0s}
+  .nav.open{opacity:1;visibility:visible;transform:none;transition:opacity .25s var(--ease),transform .35s var(--ease),visibility 0s}
   .nav ul{flex-direction:column;gap:0}
   .nav a,.top.lite .nav a{display:block;padding:14px 0;font:800 30px/1.1 var(--disp);letter-spacing:-.02em;color:var(--milk);opacity:1;border-bottom:1px solid var(--line-d);background:none}
 }
@@ -94,9 +94,10 @@ button{cursor:pointer}
 .hero-cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
 .hero-roast{position:absolute;z-index:3;right:var(--pad);bottom:clamp(48px,9vh,96px);display:grid;justify-items:end;gap:12px;text-align:right}
 .hr-read{display:grid;gap:4px;font-family:var(--mono);font-variant-numeric:tabular-nums}
-.hr-t{font-size:clamp(40px,4.4vw,64px);line-height:1;letter-spacing:-.03em}
+.hr-t{font-size:clamp(48px,6.6vw,104px);line-height:1;letter-spacing:-.03em}
 .hr-t b{font-weight:500}
 .hr-u{margin-left:.08em}
+.hr-l{font:600 13px/1.2 var(--sans);color:var(--milk2);letter-spacing:.01em}
 .hr-s{font-size:14px;color:var(--milk2);letter-spacing:.02em;transition:color .2s}
 .hr-read.crack .hr-s{color:#fff;animation:crack .35s steps(2) 3}
 @keyframes crack{50%{transform:translateX(2px)}}
@@ -104,7 +105,7 @@ button{cursor:pointer}
 .hr-again:hover{border-color:var(--milk)}
 @media (max-width:760px){
   .hero{align-items:flex-end}
-  .hero-in{padding-bottom:40px}
+  .hero-in{padding-bottom:40px;padding-top:calc(var(--head) + 150px)}
   .hero-h{font-size:clamp(50px,15.2vw,72px)}
   .hero-p{margin-top:20px}
   .hero-cta{margin-top:24px}
@@ -176,7 +177,7 @@ button{cursor:pointer}
 .js-story .story-rail li.on::after{opacity:1}
 @media (max-width:860px){
   .js-story .story{height:440vh}
-  .js-story .story-stage{grid-template-columns:1fr;grid-template-rows:42% 1fr;padding:calc(var(--head) + 10px) 16px 16px;gap:16px}
+  .js-story .story-stage{grid-template-columns:1fr;grid-template-rows:42% 1fr;padding:calc(var(--head) + 10px) var(--pad) 16px;gap:16px}
   .js-story .story-media{order:1}
   .js-story .story-text{order:2}
   .js-story .st{top:44px;transform:none}
@@ -240,7 +241,7 @@ button{cursor:pointer}
 
 /* ---------- Kaffet ---------- */
 .shop{background:var(--raw);padding-bottom:clamp(88px,11vw,160px)}
-.shop-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr);gap:clamp(28px,5vw,80px);align-items:center;padding-top:clamp(56px,7vw,96px);border-top:1.5px solid var(--line)}
+.shop-head{display:block;padding-top:clamp(56px,7vw,96px);border-top:1.5px solid var(--line)}
 .shop-head .lead{margin-top:20px;color:var(--ink2);max-width:40ch}
 .shop-fig{margin:0}
 .shop-fig img{border-radius:8px;aspect-ratio:3/2;object-fit:cover;width:100%}
@@ -435,3 +436,19 @@ button{cursor:pointer}
 .foot-demo a{display:inline-block;padding:10px 0;margin:-10px 0}
 .nav-ko{display:none}
 @media (max-width:760px){.nav-ko{display:grid;gap:4px;margin-top:18px}.nav-ko a{display:flex;align-items:center;min-height:44px;color:var(--milk);font-size:17px;font-weight:600}}
+
+/* Låga skärmar och 200 % zoom: heron växer i stället för att texten krockar. */
+@media (min-width:761px) and (max-height:620px){.hero-roast{position:static;margin:0 var(--pad) 32px;justify-items:start;text-align:left}.hero{flex-direction:column;align-items:stretch;justify-content:flex-end}}
+/* När rostningen är klar lyser Handla kaffe upp en gång. */
+.btn-bar.ready{animation:ready 1.4s var(--ease)}
+@keyframes ready{0%{box-shadow:0 0 0 0 rgba(179,48,42,.7)}35%{transform:scale(1.05)}100%{box-shadow:0 0 0 22px rgba(179,48,42,0)}}
+.story-rail button{border:0;background:none;color:inherit;font:inherit;padding:10px 0 8px;min-height:44px;cursor:pointer}
+.story-rail li{padding-bottom:0!important}
+.c-step{display:grid;gap:4px;margin-top:10px;font-size:15px}
+.c-step-h{font-weight:700;margin-top:8px}
+.c-pay{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+.c-pay button{min-height:48px;border-radius:6px;border:1.5px solid var(--line);background:#fff;font-weight:700;font-size:16px;opacity:.55;cursor:not-allowed}
+@media (max-width:760px){.nav{bottom:0;overflow:auto}}
+.shop-head>div{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px 48px}
+.shop-head>div .lead{margin-top:0;max-width:44ch}
+.shop{padding-bottom:clamp(64px,8vw,120px)}
