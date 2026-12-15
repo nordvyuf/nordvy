@@ -20,7 +20,8 @@ test('inget skickas: formulären anropar inga adresser', () => {
   assert.doesNotMatch(js, /\bfetch\(|XMLHttpRequest|sendBeacon|navigator\.share/);
   assert.doesNotMatch(html, /<form[^>]*action=/);
   assert.match(html, /hej@tvastryk\.example/);
-  assert.match(html, /070-000 00 00/);
+  assert.match(html, /070-000(?: |&nbsp;)00(?: |&nbsp;)00/);
+  assert.match(html, /id="integritet"/, "integritetstext finns");
 });
 
 test('inga påhittade omdömen, betyg eller statistik', () => {

@@ -13,13 +13,13 @@
   const lerp = (a, b, t) => a + (b - a) * t;
   const easeIO = (t) => 0.5 - Math.cos(Math.PI * t) / 2;
   const easeOut = (t) => 1 - Math.pow(1 - t, 3);
-  const kr = (n) => `${Math.round(n).toLocaleString('sv-SE')} kr`;
+  const kr = (n) => `${Math.round(n).toLocaleString('sv-SE')}\u00a0kr`;
   const STEP_MAX = 1 / 20; // lärdom 16: räkna egen tid per bild, högst 1/20 s, så att inspelning inte hoppar
 
   /* ---------- Meny på mobil ---------- */
   const menuBtn = $('#menuBtn');
   const nav = $('#nav');
-  const setMenu = (open) => { nav.classList.toggle('is-open', open); menuBtn.setAttribute('aria-expanded', String(open)); };
+  const setMenu = (open) => { nav.classList.toggle('is-open', open); menuBtn.setAttribute('aria-expanded', String(open)); menuBtn.textContent = open ? 'Stäng' : 'Meny'; };
   menuBtn.addEventListener('click', () => setMenu(menuBtn.getAttribute('aria-expanded') !== 'true'));
   nav.addEventListener('click', (e) => { if (e.target.closest('a')) setMenu(false); });
   d.addEventListener('keydown', (e) => { if (e.key === 'Escape' && nav.classList.contains('is-open')) { setMenu(false); menuBtn.focus(); } });
@@ -438,22 +438,28 @@
     if (e.target.name === 'vad') setErr('qWhatErr', '');
     if (e.target.name === 'storlek') setErr('qSizeErr', '');
     if (e.target.name === 'nar') setErr('qWhenErr', '');
+    const c = e.target.closest('.chips'); if (c) c.classList.toggle('is-bad', false);
   });
   ['qName', 'qContact'].forEach((id) => $(`#${id}`).addEventListener('input', (e) => { if (e.target.classList.contains('is-bad')) validate(4); }));
-  next.addEventListener('click', () => {
+  // Nästa är en submit-knapp, så Enter i ett fält tar också nästa steg.
+  function goNext() {
     const bad = validate(step);
+    $$('.chips', qf).forEach((c) => c.classList.toggle('is-bad', !!bad && c.contains(bad)));
     if (bad) { bad.focus(); return; }
     if (step < 4) { vt(() => show(step + 1)); focusPane(); return; }
     finish();
-  });
+  }
   back.addEventListener('click', () => { vt(() => show(step - 1)); focusPane(); });
-  qf.addEventListener('submit', (e) => { e.preventDefault(); next.click(); });
+  qf.addEventListener('submit', (e) => { e.preventDefault(); goNext(); });
 
   const pics = $('#qPics');
   const thumbs = $('#qThumbs');
+  const picsN = $('#qPicsN');
+  const setPicsN = (n) => { picsN.textContent = n ? `${n} ${n === 1 ? 'bild vald' : 'bilder valda'}` : 'Inga bilder valda'; };
   pics.addEventListener('change', () => {
     thumbs.querySelectorAll('img').forEach((im) => URL.revokeObjectURL(im.src));
     thumbs.textContent = '';
+    setPicsN(Math.min(pics.files.length, 8));
     [...pics.files].slice(0, 8).forEach((f, i) => {
       if (!f.type.startsWith('image/')) return;
       const im = d.createElement('img');
@@ -497,6 +503,7 @@
     qf.reset();
     thumbs.querySelectorAll('img').forEach((im) => URL.revokeObjectURL(im.src));
     thumbs.textContent = '';
+    setPicsN(0);
     done.hidden = true;
     navBox.hidden = false;
     show(1);
