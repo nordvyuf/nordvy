@@ -463,8 +463,9 @@ button{cursor:pointer}
 .hr-t{line-height:1;height:1em;display:block}
 .hr-l,.hr-s{display:block;height:1.2em;white-space:nowrap}
 /* Berättelsens text står på samma höjd i alla steg. */
-@media (min-width:861px){.js-story .st{top:clamp(120px,22vh,220px);transform:none}}
+@media (min-width:861px){.js-story .st{top:clamp(72px,12vh,140px);transform:none}}
 .story-rail button{padding-inline:4px}
 .res:focus-visible{outline-offset:10px}
 .res{padding:4px}
 @media (max-width:860px){.cafe-in{padding-inline:var(--pad)}}
+@media (min-width:861px) and (max-height:860px){.js-story .st[data-step="2"] p{display:none}.js-story .curve{max-width:min(520px,60vh)}}
