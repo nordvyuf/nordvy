@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Tvåstryk – målare i Malmö (demo)</title>
+<meta name="description" content="Demosida av Nordvy UF: Tvåstryk är en påhittad målerifirma i Malmö. Invändig målning, tapetsering och fasad, med kulörprovare och ROT-räknare.">
+<meta name="theme-color" content="#2440C8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23FAFAF7'/%3E%3Crect x='5' y='9' width='22' height='6' rx='1' fill='%232440C8'/%3E%3Crect x='5' y='18' width='22' height='6' rx='1' fill='%232440C8' opacity='.55'/%3E%3C/svg%3E">
+<script>(function(){var d=document.documentElement,q=location.search,s=matchMedia("(prefers-reduced-motion: reduce)").matches||/[?&]utan-rorelse/.test(q);d.classList.add("js",s?"still":"motion");if(/[?&]film/.test(q))d.classList.add("film")})()</script>
+<link rel="preload" href="/assets/fonts/kund/young-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/kund/work-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="bilder/roller.webp" as="image" type="image/webp">
+<link rel="stylesheet" href="tvastryk.css">
+<script src="tvastryk.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Hoppa till innehållet</a>
+
+<header class="top" id="top">
+  <div class="wrap top-in">
+    <a class="mark" href="#main" aria-label="Tvåstryk, till början"><span class="mark-w">Tvåstryk</span><span class="mark-s" aria-hidden="true"><i></i><i></i></span></a>
+    <nav class="nav" id="nav" aria-label="Huvudmeny">
+      <ul>
+        <li><a href="#tjanster">Tjänster och priser</a></li>
+        <li><a href="#prova">Prova kulör</a></li>
+        <li><a href="#rot">ROT-avdrag</a></li>
+        <li><a href="#om">Om oss</a></li>
+        <li><a href="#kontakt">Kontakt</a></li>
+        <li class="nav-tel"><a href="tel:+46700000000">Ring 070-000&nbsp;00&nbsp;00 <small><span class="nw">vardagar 7–16</span></small></a></li>
+      </ul>
+    </nav>
+    <a class="top-tel" href="tel:+46700000000">070-000&nbsp;00&nbsp;00</a>
+    <a class="btn btn-ink top-cta" href="#offert">Begär offert</a>
+    <a class="btn btn-ink top-ring" href="tel:+46700000000" aria-label="Ring 070-000 00 00">Ring</a>
+    <button class="menu-btn" type="button" id="menuBtn" aria-expanded="false" aria-controls="nav">Meny</button>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- HERO: rubriken finns här från start. JS lägger målningen (två strykningar) som lager ovanpå och rollern är ett foto. -->
+<section class="hero" id="hero" aria-labelledby="h1">
+  <div class="hero-in wrap">
+    <h1 id="h1" class="hero-h">Målare<br> i Malmö.</h1>
+    <p class="hero-p">Inomhus, tapet och fasad åt villaägare och bostadsrättsföreningar i Malmö, Lund och Vellinge. Alltid två strykningar, fast pris efter besök och ROT-avdraget direkt på fakturan.</p>
+    <div class="hero-cta">
+      <a class="btn btn-hero" href="#offert">Begär offert</a>
+      <a class="btn btn-line" href="#rot">Räkna på ROT-avdraget</a>
+    </div>
+    <p class="hero-chip"><span class="chip-sw" aria-hidden="true"></span><span><strong>Väggen här: Hamnblå</strong><br>Två strykningar, helt täckande.</span></p>
+  </div>
+  <img class="roller" id="roller" src="bilder/roller.webp" width="560" height="755" alt="" aria-hidden="true" decoding="async">
+  <button class="again" type="button" id="paintAgain">Måla en gång till</button>
+</section>
+
+<!-- TJÄNSTER: en bred prislista. Priserna är påhittade för demon. -->
+<section class="sec services" id="tjanster" aria-labelledby="tj-h">
+  <div class="wrap">
+    <div class="sv-head">
+      <h2 id="tj-h" class="h2">Vad det kostar, ungefär</h2>
+      <p class="sv-note">Från-priser inklusive moms och före ROT-avdrag. Efter ett besök får du alltid ett fast pris, så det blir inga tillägg när jobbet är klart.</p>
+    </div>
+    <ul class="price" data-list>
+      <li><h3>Måla om ett rum</h3><p>Väggarna i ett rum på upp till 12&nbsp;m² golv. Vi spacklar mindre hål och stryker två gånger.</p><p class="pr"><span>från</span> 7&nbsp;900&nbsp;kr <small>per rum</small></p></li>
+      <li><h3>Tak</h3><p>Tak i samma rum, med spackel i hörnen så att sprickorna inte kommer tillbaka.</p><p class="pr"><span>från</span> 3&nbsp;400&nbsp;kr <small>per rum</small></p></li>
+      <li><h3>Tapetsering</h3><p>Vi tar ner den gamla tapeten, förbereder väggen och sätter upp den nya. Tapeten väljer du.</p><p class="pr"><span>från</span> 9&nbsp;500&nbsp;kr <small>per rum</small></p></li>
+      <li><h3>Fönster och dörrar</h3><p>Skrapning, kittning och två strykningar, inne eller ute.</p><p class="pr"><span>från</span> 2&nbsp;600&nbsp;kr <small>per fönster</small></p></li>
+      <li><h3>Fasad på trähus</h3><p>Tvätt, skrapning, grundning och två strykningar på en villa i ett och ett halvt plan. Ställningen ingår.</p><p class="pr"><span>från</span> 69&nbsp;000&nbsp;kr</p></li>
+      <li><h3>Trapphus i bostadsrättsförening</h3><p>Väggar, räcken och dörrar. Vi tar ett plan i taget så att trappan går att använda hela tiden.</p><p class="pr"><span>från</span> 16&nbsp;000&nbsp;kr <small>per plan</small></p></li>
+    </ul>
+    <div class="terms">
+      <div><h3>Fast pris</h3><p>Priset i offerten gäller. Upptäcker vi något som inte syntes vid besöket, frågar vi innan vi gör det.</p></div>
+      <div><h3>Två års garanti</h3><p>På arbetet. Flagnar eller spricker det av vår insats kommer vi tillbaka och gör om.</p></div>
+      <div><h3>Betala efter</h3><p>Faktura 15 dagar efter att du har godkänt jobbet. ROT-avdraget är redan draget.</p></div>
+      <div><h3>Boka om utan kostnad</h3><p>Fram till en vecka före start flyttar vi datumet utan avgift.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- PROVA KULÖR: före/efter-reglage och kulörprovare i samma rum. -->
+<section class="sec try" id="prova" aria-labelledby="pr-h">
+  <div class="wrap try-in">
+    <figure class="ba" id="ba">
+      <div class="ba-stage" id="baStage">
+        <picture>
+          <source media="(max-width: 700px)" srcset="bilder/rum-900.webp">
+          <img class="ba-img" src="bilder/rum-1600.webp" width="1600" height="1066" alt="Ett tomt rum med två vita väggar, ett högt fönster och ljust trägolv." loading="lazy" decoding="async">
+        </picture>
+        <div class="ba-paint" id="baPaint" aria-hidden="true"><span class="ba-wall" id="baWall"></span></div>
+        <span class="ba-tag ba-tag-a" aria-hidden="true">Före</span>
+        <span class="ba-tag ba-tag-b" aria-hidden="true">Efter</span>
+        <div class="ba-handle" id="baHandle" role="slider" tabindex="0" aria-label="Före och efter: dra gränsen mellan omålat och målat" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-valuetext="Hälften målat" aria-controls="baStage"><span class="ba-knob" aria-hidden="true"></span></div>
+      </div>
+      <figcaption class="ba-cap">Rummet är ett foto. Kulören läggs på väggarna i webbläsaren, så nyansen på skärmen är ungefärlig.</figcaption>
+    </figure>
+    <div class="try-head">
+      <h2 id="pr-h" class="h2">Prova kulören innan vi målar</h2>
+      <p>Dra i handtaget för att se före och efter. Välj en kulör, så byter väggarna färg.</p>
+    </div>
+    <div class="try-pick">
+      <fieldset class="sw">
+        <legend class="sr">Välj kulör</legend>
+        <div class="sw-grid" id="swGrid"></div>
+      </fieldset>
+      <p class="sw-now" id="swNow" aria-live="polite"><strong>Hamnblå.</strong> Klar, mättad blå. Vår egen favorit.</p>
+      <p class="sw-small">Kulörnamnen är våra egna. Vid besöket tar vi med riktiga provburkar och målar en provyta på din vägg.</p>
+    </div>
+  </div>
+</section>
+
+<!-- SÅ GÅR DET TILL: fyra steg i ordning. Linjen under fylls när man scrollar. -->
+<section class="sec steps" id="sa-gar-det-till" aria-labelledby="st-h">
+  <div class="wrap">
+    <h2 id="st-h" class="h2 st-h">Så går det till, från besök till sista strykningen</h2>
+    <div class="roll-line" aria-hidden="true"><span id="rollLine"></span></div>
+    <ol class="st-list">
+      <li>
+        <figure><img src="bilder/fasad-900.webp" width="900" height="995" alt="Gavel på ett gammalt trähus där den vita färgen flagnar från brädorna." loading="lazy" decoding="async"><figcaption class="st-ex">Exempelbild</figcaption></figure>
+        <h3><span class="st-n">1</span>Besök och fast pris</h3>
+        <p>Vi kommer hem till dig, mäter och känner på underlaget. Flagnar det, skrapar vi först. Inom två arbetsdagar får du ett fast pris med ROT-avdraget uträknat.</p>
+      </li>
+      <li>
+        <figure><img src="bilder/fog-800.webp" width="800" height="1000" alt="En målare tätar runt ett fönster. Bänken under är täckt med plast." loading="lazy" decoding="async"><figcaption class="st-ex">Exempelbild</figcaption></figure>
+        <h3><span class="st-n">2</span>Skydd och underarbete</h3>
+        <p>Golv och möbler täcks, sprickor fogas och väggen spacklas och slipas. Det är här resultatet avgörs.</p>
+      </li>
+      <li>
+        <figure><img src="bilder/stege-700.webp" srcset="bilder/stege-700.webp 700w, bilder/stege-1200.webp 1200w" sizes="(max-width: 700px) 90vw, 25vw" width="700" height="665" alt="En målare på en stege stryker blå färg på en fasad, sedd bakifrån." loading="lazy" decoding="async"><figcaption class="st-ex">Exempelbild</figcaption></figure>
+        <h3><span class="st-n">3</span>Två strykningar</h3>
+        <p>Alltid två, även när en ser ut att räcka. Kulören blir jämn och ytan tål att tvättas.</p>
+      </li>
+      <li>
+        <figure><img src="bilder/tejp-800.webp" width="800" height="1000" alt="Gul maskeringstejp runt en vit dörr och ett eluttag på en nymålad vägg." loading="lazy" decoding="async"><figcaption class="st-ex">Exempelbild</figcaption></figure>
+        <h3><span class="st-n">4</span>Tejpen av, du går igenom</h3>
+        <p>Vi drar tejpen, går igenom jobbet med dig och bättrar det du pekar på. Skräpet tar vi med oss.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<!-- ROT-RÄKNARE. Regler verifierade på skatteverket.se 2026-12-15, se tvastryk.js. -->
+<section class="sec rot" id="rot" aria-labelledby="rot-h">
+  <div class="wrap rot-in">
+    <div class="rot-q">
+      <h2 id="rot-h" class="h2">Vad blir det efter ROT-avdraget?</h2>
+      <p>ROT-avdraget är 30 procent av arbetskostnaden, högst 50&nbsp;000&nbsp;kr per person och år. Material och resor ger inget avdrag. Vi drar avdraget direkt på fakturan.</p>
+      <form class="rot-form" id="rotForm" novalidate>
+        <div class="field">
+          <label for="rArb">Arbetskostnad</label>
+          <div class="rng"><input type="range" id="rArbR" min="0" max="250000" step="500" value="40000" aria-label="Arbetskostnad, reglage"><span class="num"><input type="text" inputmode="numeric" id="rArb" value="40 000" aria-describedby="rArbHelp"><span aria-hidden="true">kr</span></span></div>
+          <p class="help" id="rArbHelp">Det som står som arbete på offerten.</p>
+        </div>
+        <div class="field">
+          <label for="rMat">Material och övrigt</label>
+          <div class="rng"><input type="range" id="rMatR" min="0" max="80000" step="500" value="6000" aria-label="Material och övrigt, reglage"><span class="num"><input type="text" inputmode="numeric" id="rMat" value="6 000" aria-describedby="rMatHelp"><span aria-hidden="true">kr</span></span></div>
+          <p class="help" id="rMatHelp">Färg, tapet, ställning och resor. Inget avdrag.</p>
+        </div>
+        <fieldset class="field seg">
+          <legend>Hur många i hushållet delar på avdraget?</legend>
+          <label><input type="radio" name="pers" value="1" checked><span>En person</span></label>
+          <label><input type="radio" name="pers" value="2"><span>Två personer</span></label>
+        </fieldset>
+      </form>
+    </div>
+    <div class="rot-a" aria-live="polite">
+      <p class="rot-big"><span class="rot-l">ROT-avdrag</span><span class="rot-v" id="oRot">12 000 kr</span></p>
+      <p class="rot-big rot-pay"><span class="rot-l">Du betalar</span><span class="rot-v" id="oPay">34 000 kr</span></p>
+      <div class="rot-bar" aria-hidden="true"><span class="b-pay" id="bPay"></span><span class="b-rot" id="bRot"></span></div>
+      <p class="rot-sum" id="oSum">Totalt 46 000 kr, varav arbete 40 000 kr.</p>
+      <p class="rot-warn">Exemplet är förenklat. Skatteverket avgör ditt avdrag.</p>
+      <p class="rot-fine">Avdraget kan bli mindre om du redan har använt rot eller rut i år (tillsammans högst 75&nbsp;000&nbsp;kr per person) eller om din skatt inte räcker. I en bostadsrätt gäller avdraget bara arbete inne i lägenheten.</p>
+    </div>
+  </div>
+</section>
+
+<!-- OM OSS: inga ansiktsbilder. -->
+<section class="sec about" id="om" aria-labelledby="om-h">
+  <div class="wrap about-in">
+    <h2 id="om-h" class="about-q">Vi stryker två gånger. Inte för att någon kollar, utan för att det syns om ett år.</h2>
+    <div class="about-txt">
+      <p>Tvåstryk är sex målare och en lärling med verkstad på Exempelgatan i Malmö. Vi tar hellre ett jobb i taget och gör det klart än tre samtidigt.</p>
+      <ul class="team">
+        <li><strong>Elin</strong><span>Målarmästare. Gör besöken och skriver offerterna.</span></li>
+        <li><strong>Samir</strong><span>Fasader och fönster. Ansvarar för ställningen.</span></li>
+        <li><strong>Johan</strong><span>Tapet och snickerier, gärna mönster som ska passas.</span></li>
+        <li><strong>Nora</strong><span>Lärling, andra året.</span></li>
+      </ul>
+      <p class="about-facts">F-skatt och ansvarsförsäkring. Vi tar betalt först när du har godkänt jobbet.</p>
+    </div>
+  </div>
+</section>
+
+<!-- OFFERTFÖRFRÅGAN i fyra steg. Demo: inget skickas. -->
+<section class="sec quote" id="offert" aria-labelledby="of-h">
+  <div class="wrap quote-in">
+    <div class="q-head">
+      <h2 id="of-h" class="h2">Begär offert</h2>
+      <p class="q-lead">Fyra korta steg. Vi ringer eller mejlar inom två arbetsdagar och bokar ett besök.</p>
+      <p class="q-alt">Hellre prata direkt? Ring <a href="tel:+46700000000">070-000&nbsp;00&nbsp;00</a>, <span class="nw">vardagar 7–16</span>.</p>
+    </div>
+    <form class="qf" id="qf" novalidate>
+      <div class="qf-prog" aria-hidden="true"><span id="qfBar"></span></div>
+      <p class="qf-step" id="qfStep">Steg 1 av 4</p>
+
+      <fieldset class="qf-pane" data-step="1">
+        <legend class="qf-h">Vad ska målas?</legend>
+        <div class="chips" id="qWhat">
+          <label><input type="checkbox" name="vad" value="Väggar inne"><span>Väggar inne</span></label>
+          <label><input type="checkbox" name="vad" value="Tak"><span>Tak</span></label>
+          <label><input type="checkbox" name="vad" value="Tapet"><span>Tapet</span></label>
+          <label><input type="checkbox" name="vad" value="Fönster och dörrar"><span>Fönster och dörrar</span></label>
+          <label><input type="checkbox" name="vad" value="Fasad"><span>Fasad</span></label>
+          <label><input type="checkbox" name="vad" value="Trapphus i BRF"><span>Trapphus i BRF</span></label>
+        </div>
+        <p class="err" id="qWhatErr"></p>
+      </fieldset>
+
+      <fieldset class="qf-pane" data-step="2" hidden>
+        <legend class="qf-h">Hur stort är jobbet, ungefär?</legend>
+        <div class="chips" id="qSize">
+          <label><input type="radio" name="storlek" value="Ett rum"><span>Ett rum</span></label>
+          <label><input type="radio" name="storlek" value="Två till tre rum"><span>Två till tre rum</span></label>
+          <label><input type="radio" name="storlek" value="Hela bostaden"><span>Hela bostaden</span></label>
+          <label><input type="radio" name="storlek" value="Fasad på villa eller radhus"><span>Fasad på villa eller radhus</span></label>
+          <label><input type="radio" name="storlek" value="Vet inte än"><span>Vet inte än</span></label>
+        </div>
+        <p class="err" id="qSizeErr"></p>
+        <div class="field f-narrow">
+          <label for="qArea">Golvyta eller fasadyta i m² (om du vet)</label>
+          <input type="text" inputmode="numeric" id="qArea" name="yta" autocomplete="off">
+        </div>
+      </fieldset>
+
+      <fieldset class="qf-pane" data-step="3" hidden>
+        <legend class="qf-h">När vill du att vi börjar?</legend>
+        <div class="chips" id="qWhen">
+          <label><input type="radio" name="nar" value="Så snart som möjligt"><span>Så snart som möjligt</span></label>
+          <label><input type="radio" name="nar" value="Inom tre månader"><span>Inom tre månader</span></label>
+          <label><input type="radio" name="nar" value="Till våren"><span>Till våren</span></label>
+          <label><input type="radio" name="nar" value="Jag är flexibel"><span>Jag är flexibel</span></label>
+        </div>
+        <p class="err" id="qWhenErr"></p>
+        <p class="qf-sub" id="qHomeL">Vad bor du i? <span>(valfritt)</span></p>
+        <div class="chips chips-sm" role="group" aria-labelledby="qHomeL">
+          <label><input type="radio" name="bostad" value="Villa eller radhus"><span>Villa eller radhus</span></label>
+          <label><input type="radio" name="bostad" value="Bostadsrätt"><span>Bostadsrätt</span></label>
+          <label><input type="radio" name="bostad" value="Styrelse i BRF"><span>Styrelse i BRF</span></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="qf-pane" data-step="4" hidden>
+        <legend class="qf-h">Bilder och hur vi når dig</legend>
+        <div class="field">
+          <p class="f-lab" id="qPicsL">Bilder på det som ska målas (valfritt)</p>
+          <div class="file">
+            <input class="file-in" type="file" id="qPics" accept="image/*" multiple aria-labelledby="qPicsL" aria-describedby="qPicsN qPicsHelp">
+            <label class="btn btn-line-ink file-btn" for="qPics">Lägg till bilder</label>
+            <span class="file-n" id="qPicsN">Inga bilder valda</span>
+          </div>
+          <p class="help" id="qPicsHelp">Bilderna stannar i din webbläsare i den här demon.</p>
+          <div class="thumbs" id="qThumbs"></div>
+        </div>
+        <div class="field">
+          <label for="qName">Namn</label>
+          <input type="text" id="qName" name="namn" autocomplete="name" required aria-describedby="qNameErr">
+          <p class="err" id="qNameErr"></p>
+        </div>
+        <div class="field">
+          <label for="qContact">Telefon eller e-post</label>
+          <input type="text" id="qContact" name="kontakt" autocomplete="email" required aria-describedby="qContactErr">
+          <p class="err" id="qContactErr"></p>
+        </div>
+        <div class="field">
+          <label for="qPlace">Ort (valfritt)</label>
+          <input type="text" id="qPlace" name="ort" autocomplete="address-level2">
+        </div>
+        <p class="q-priv">Vi använder uppgifterna bara för att svara på din förfrågan och raderar dem efter tolv månader om det inte blir något jobb. <a href="#integritet">Så hanterar vi dina uppgifter</a></p>
+      </fieldset>
+
+      <div class="qf-done" id="qfDone" hidden tabindex="-1">
+        <p class="qf-h">Tack! Så här hade förfrågan sett ut.</p>
+        <dl class="qf-sum" id="qfSum"></dl>
+        <p class="demo-note" id="qfDemo"></p>
+        <button class="btn btn-line-ink" type="button" id="qfReset">Börja om</button>
+      </div>
+
+      <div class="qf-nav" id="qfNav">
+        <button class="btn btn-line-ink" type="button" id="qfBack" hidden>Tillbaka</button>
+        <button class="btn btn-ink" type="submit" id="qfNext">Nästa</button>
+      </div>
+    </form>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot" id="kontakt">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-big">
+        <h2 class="h2">Ring, mejla eller kom förbi verkstaden.</h2>
+        <p class="foot-ko"><a href="tel:+46700000000">070-000&nbsp;00&nbsp;00</a><br><a href="mailto:hej@tvastryk.example">hej@tvastryk.example</a></p>
+      </div>
+      <div>
+        <p><strong>Tvåstryk Måleri</strong><br>Exempelgatan 12, 214 00 Malmö<br>Org.nr 000000-0000</p>
+        <p>Telefontid <span class="nw">vardagar 7–16</span>. Vi jobbar i Malmö, Lund, Vellinge, Burlöv och Staffanstorp.</p>
+      </div>
+      <div>
+        <p class="foot-demo"><strong>Det här är en demosida.</strong> Tvåstryk är ett påhittat företag, och inga förfrågningar eller meddelanden skickas. Sidan är byggd av <a href="https://nordvyuf.se/">Nordvy UF</a>.</p>
+        <p class="foot-credit">Bilderna är exempelbilder från Unsplash, inte Tvåstryks egna jobb: Yoann Siloine (rollern, färgad i Hamnblå), Lisa Anna (rummet), Roger Starnes Sr (fasaden), Matt Adams, Patrick och Annie Spratt.</p>
+      </div>
+    </div>
+    <section class="priv" id="integritet" aria-labelledby="priv-h">
+      <h2 id="priv-h" class="priv-h">Så hanterar vi dina uppgifter</h2>
+      <div class="priv-txt">
+        <p><strong>Vad vi sparar.</strong> När du begär offert sparar vi namn, telefon eller e-post, ort och det du skriver om jobbet. Bilder du skickar sparar vi tills offerten är klar.</p>
+        <p><strong>Varför.</strong> För att kunna svara, boka besök och skriva en offert. Vi säljer inte uppgifterna och skickar inga nyhetsbrev.</p>
+        <p><strong>Hur länge.</strong> Blir det inget jobb raderar vi allt efter tolv månader. Blir det ett jobb sparar vi fakturan så länge bokföringslagen kräver.</p>
+        <p><strong>Dina rättigheter.</strong> Du kan när som helst be oss visa, rätta eller radera dina uppgifter. Mejla hej@tvastryk.example. Du kan också klaga hos Integritetsskyddsmyndigheten.</p>
+        <p class="priv-demo">I den här demon sparas och skickas ingenting. Bilder du väljer visas bara i din egen webbläsare.</p>
+      </div>
+    </section>
+  </div>
+</footer>
+
+<a class="demo-tab" href="https://nordvyuf.se/"><b>Demo</b><span> av Nordvy UF. Tvåstryk är påhittat.</span></a>
+
+</body>
+</html>
