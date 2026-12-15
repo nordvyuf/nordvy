@@ -15,7 +15,7 @@ För Nordvy: sidan ska filmas på dator (1440×900) och mobil (390×844). Bild 0
 Resten är lugnt: stora foton, stor typografi och en lista som säljer.
 
 ## Vad som rör sig, och varför
-1. **Hero (bild 0):** rostade bönor i canvas som sprängs ut från rubriken när sidan laddas och sedan faller långsamt i tre djup. Musen ger djup. Vid scroll flyger bönorna ut åt sidorna. Bönorna är ritade i kod (ljus, skugga och skåra), inte en bild, så de är skarpa i alla storlekar och lätta.
+1. **Hero (bild 0):** heron rostar. Gröna bönor sprängs ut från mitten när sidan laddas, faller i tre djup och rostas på ungefär fyra sekunder: grönt, gult, kanel, brunt. En mätare räknar temperaturen från 95 till 210 °C (Torkning, Rostning, Första knäcket, Nyrostat), och vid första knäcket hoppar varje böna till. Sedan kan man trycka "Rosta en gång till". Rubriken och knapparna syns från första bilden (de lyfts bara, ingen tona-in). Musen ger djup, och vid scroll flyger bönorna ut åt sidorna. Bönorna är ritade i kod, inte en bild, och samma bönor visas i kaffelistan i varje kaffes rostgrad.
 2. **Berättelsen:** fastlåst scen i fyra steg. Fotona byts med en cirkelmask, rubriken avslöjas ord för ord och bakgrunden rostas. På mobil ligger fotot överst och texten under, och sträckan är kortare.
 3. **Hitta din böna:** tre frågor, ett tryck per fråga, sedan ett resultat med smakstaplar som fylls och en knapp som lägger bönan i korgen.
 4. **Mikrointeraktioner:** en böna flyger till korgen, räknaren studsar, korgen glider in (View Transitions där det finns), knappar trycks ner.
@@ -45,11 +45,12 @@ Kontrast kontrollerad: mjölk på espresso 16:1, espresso på råkaffe 15:1, vit
 2. Från bär till kopp: varför kaffet smakar som det gör, och det som är vackrast att filma.
 3. Hitta din böna: leken, som leder rakt in i köpet.
 4. Kaffet: fyra bönor som en bred prislista med storlek, pris och korg.
-5. Kaféet: öppettider (dagens rad markerad), meny med priser, adress och en ritad karta.
+5. Kaféet: öppettider (dagens rad markerad), meny med priser och adress. Den ritade kartan togs bort efter granskning: den såg ut som en mall.
 6. Rosteriet: vilka vi är och hur vi rostar.
 7. Kontakt och sidfot med fotokrediter och demomärkning.
 
 ## Foton (Unsplash, fri licens, samma varma ton)
+Alla adresser har `&sat=-20&sepia=15&con=8`, så att fotona får samma lite dämpade, varma ton.
 | Var | Foto | Fotograf |
 |---|---|---|
 | Bäret | Hand med kaffebär | George Dagerotip |
@@ -57,12 +58,12 @@ Kontrast kontrollerad: mjölk på espresso 16:1, espresso på råkaffe 15:1, vit
 | Rostningen | Bönor som rörs i kylkaret | Tim Mossholder |
 | Koppen | Handbryggning i V60 | Nadia Valko |
 | Kaffet | Rostgrader från grönt till mörkt | nousnou iwasaki |
-| Kaféet | Bar med espressomaskin | rawkkim |
-| Menyn | Espresso ur portafilter | Nathan Dumlao |
+| Hitta din böna | Espresso ur portafilter | Nathan Dumlao |
+| Kaféet | Latte som hälls, mönster i skummet | Nathan Dumlao |
 | Rosteriet | Bönor hälls i rostaren | Yanapi Senaud |
 
 ## AI-mönster vi har undvikit
-Ingen etikett i versaler över varje rubrik, inga ikonkort, inga numrerade steg (berättelsen har namn, inte 01–04), inga omdömen eller siffror som låter som statistik, ingen krämvit och terrakotta. Knapparna är raka med liten rundning, inte piller.
+Ingen etikett i versaler över varje rubrik, inga ikonkort, inga numrerade steg (berättelsen har namn, inte 01–04), inga omdömen eller siffror som låter som statistik, ingen krämvit och terrakotta. Knapparna är raka med liten rundning, inte piller. Ingen jättelogga i sidfoten och ingen ritad karta. Demomärket sitter i sidhuvudet på mobil och som flik på kanten på dator.
 
 ## Referenser
 Café Pascal (bönor ur rostmaskinen i första bilden), Drop Coffee (produkten stor och varmt ljus) och Hart Bageri (handen och arbetet). Vi lånar idéer, inga bilder eller texter.

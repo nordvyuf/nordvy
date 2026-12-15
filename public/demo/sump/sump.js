@@ -165,8 +165,12 @@
   }
   let mx = 0.5, my = 0.5, smx = 0.5, smy = 0.5;
   addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') { mx = e.clientX / innerWidth; my = e.clientY / innerHeight; } }, { passive: true });
-  const INTRO = 1.9, R0 = 0.45, RDUR = 3.8;
-  const heroTemp = (t) => (STILL ? 210 : 95 + 115 * (1 - Math.pow(1 - clamp((t - R0) / RDUR), 1.6)));
+  // ?film: rostningen väntar en stund på grönt, så att en inspelning hinner med från början, och demofliken döljs.
+  const FILM = /[?&]film(=|&|$)/.test(location.search);
+  if (FILM) root.classList.add('film');
+  // Nästan rak kurva: varje färg (grönt, gult, kanel, brunt) syns i ungefär en sekund.
+  const INTRO = 1.9, R0 = FILM ? 0.7 : 0.45, RDUR = 4.2;
+  const heroTemp = (t) => (STILL ? 210 : 95 + 115 * (1 - Math.pow(1 - clamp((t - R0) / RDUR), 1.15)));
   const hTemp = $('#hTemp'), hState = $('#hState'), again = $('#roastAgain');
   let shownTemp = -1, done = false;
   function readout(temp) {
@@ -196,21 +200,23 @@
       const bt = temp + b.jit;
       let stage = 0;
       while (stage < b.final && bt >= STAGE_AT[stage]) stage++;
+      // Mjuk övergång: nästa färg tonas in de sista 16 graderna före gränsen.
+      const blend = stage < b.final ? clamp((bt - (STAGE_AT[stage] - 16)) / 16) : 0;
       // Första knäcket: bönan hoppar och snurrar till.
       if (!STILL && bt >= 196 && b.popT < 0) b.popT = t;
-      const pk = b.popT < 0 || STILL ? 0 : clamp((t - b.popT) / 0.42);
+      const pk = b.popT < 0 || STILL ? 0 : clamp((t - b.popT) / 0.5);
       const hop = pk > 0 && pk < 1 ? Math.sin(pk * Math.PI) : 0;
       // Starten: bönorna sprängs ut från mitten av heron.
       const it = STILL ? 1 : ease(clamp((t - b.delay) / INTRO));
       const sx = Math.sin(t * 0.35 + b.sway) * 14 * b.z;
       let x = b.x + sx + (smx - 0.5) * -46 * b.z;
-      let y = b.y + (smy - 0.5) * -26 * b.z - hop * 34 * b.z;
+      let y = b.y + (smy - 0.5) * -26 * b.z - hop * 64 * b.z;
       x = lerp(W * 0.42, x, it) + b.dx * blast * W * 0.85 * b.z;
       y = lerp(H * 0.52, y, it) + b.dy * blast * H * 0.85 * b.z;
-      const spin = (1 - it) * 7 * (b.vr > 0 ? 1 : -1) + hop * 1.4 * (b.vf > 0 ? 1 : -1);
+      const spin = (1 - it) * 7 * (b.vr > 0 ? 1 : -1) + hop * 2.2 * (b.vf > 0 ? 1 : -1);
       const cf = Math.cos(b.flip);
       const sy = 0.32 + 0.68 * Math.abs(cf);
-      const s = b.size * (1 + blast * 0.6 * b.z) * (0.4 + 0.6 * it) * (1 + hop * 0.22);
+      const s = b.size * (1 + blast * 0.6 * b.z) * (0.4 + 0.6 * it) * (1 + hop * 0.38);
       let set = SPR[b.kind][stage];
       if (!set) set = SPR[b.kind].find(Boolean);
       if (!set) continue;
@@ -220,22 +226,24 @@
       ctx.globalAlpha = clamp(it * 2.5) * (b.kind === 'near' ? 0.92 : 1);
       ctx.setTransform(cs * DPR, sn * DPR, -sn * sy * DPR, cs * sy * DPR, x * DPR, y * DPR);
       ctx.drawImage(img, -s / 2, -s / 2, s, s);
+      const nx = blend > 0 && SPR[b.kind][stage + 1];
+      if (nx) { ctx.globalAlpha *= blend; ctx.drawImage(nx[cf > 0 ? 0 : 1], -s / 2, -s / 2, s, s); }
     }
     ctx.globalAlpha = 1;
   }
-  let raf = 0, last = 0, t0 = 0, heroOn = true;
+  let raf = 0, last = 0, clock = 0, heroOn = true;
   function loop(now) {
     raf = 0;
-    if (!t0) t0 = now;
     const dt = Math.min(0.05, (now - (last || now)) / 1000);
     last = now;
-    draw((now - t0) / 1000, dt);
+    clock += dt;
+    draw(clock, dt);
     if (heroOn && !d.hidden) raf = requestAnimationFrame(loop);
   }
   const startLoop = () => { if (!STILL && !raf && heroOn && !d.hidden) { last = 0; raf = requestAnimationFrame(loop); } };
   again.addEventListener('click', () => {
     if (STILL) return;
-    t0 = 0; done = false; again.hidden = true;
+    clock = 0; done = false; again.hidden = true; shownTemp = -1;
     beans.forEach((b) => { b.popT = -1; });
     startLoop();
   });

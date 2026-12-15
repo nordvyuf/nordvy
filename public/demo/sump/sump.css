@@ -415,3 +415,4 @@ button{cursor:pointer}
 /* Små tryckytor som blir större i mobilen */
 .ro-link{display:inline-block;padding:10px 0;font-weight:600}
 @media (max-width:760px){.demo-tab{display:none}}
+.film .demo-tab{display:none}
