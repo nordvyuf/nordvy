@@ -71,7 +71,7 @@ test('intervjun skapar kunden en gång per e-postadress', async () => {
 test('automatik: läsa och ändra huvudbrytaren och testläget', async () => {
   const { call } = client();
   const a = await call('/api/admin/automatik');
-  assert.deepEqual(a.data, { utskick: 'av', testlage: 'pa', resend: false, testadress: false });
+  assert.deepEqual(a.data, { utskick: 'av', testlage: 'pa', resend: false, testadress: false, saknas:['FAKTURA_ADRESS','FAKTURA_KONTO','FAKTURA_SWISH'] });
   const b = await call('/api/admin/automatik', 'PATCH', { utskick: 'pa' });
   assert.equal(b.data.utskick, 'pa');
   assert.equal(b.data.testlage, 'pa');

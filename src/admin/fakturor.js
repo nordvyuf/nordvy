@@ -94,3 +94,22 @@ export async function krediteraFaktura(db, id, who, now = new Date()) {
   );
   return adminJson({ kredit, var_betald: f.status === 'betald' });
 }
+
+export async function betaldForHand(db,id,input,who,now=new Date()){
+  const r=readFields(input,{datum:'date',belopp:{int:[1,1000000]}});
+  if(!r.ok||!r.values.datum||r.values.datum>todayStockholm(now))return fel('Ange verkligt betalningsdatum.');
+  const tid=now.toISOString();
+  const [res]=await db.batch([
+    db.prepare(`INSERT INTO betalningar(rad_nyckel,datum,belopp_ore,text,faktura_id,status,uppladdad,uppladdad_av)
+      SELECT 'manuell-'||id,?,belopp*100,'Manuellt bekräftad betalning',id,'kopplad',?,?
+      FROM fakturor WHERE id=? AND test=0 AND typ!='kredit' AND status='obetald' AND belopp=? AND datum<=?
+      AND (SELECT varde FROM installningar WHERE nyckel='auto_testlage')='av' ON CONFLICT DO NOTHING`)
+      .bind(r.values.datum,tid,who.namn,id,r.values.belopp,r.values.datum),
+    db.prepare(`UPDATE fakturor SET status='betald',betald_datum=?,betald_tid=? WHERE id=? AND status='obetald'
+      AND EXISTS(SELECT 1 FROM betalningar WHERE rad_nyckel='manuell-'||fakturor.id AND uppladdad=?)`).bind(r.values.datum,tid,id,tid),
+    db.prepare(`UPDATE kunder SET betalt='ja',uppdaterad=?,steg_sedan=CASE WHEN steg='avtal_godkänt' THEN ? ELSE steg_sedan END,
+      steg=CASE WHEN steg='avtal_godkänt' THEN 'betald' ELSE steg END
+      WHERE id=(SELECT kund_id FROM fakturor WHERE id=? AND typ='start' AND status='betald' AND betald_tid=?)`).bind(tid,tid,id,tid)
+  ]);
+  return res.meta.changes?adminJson({ok:true}):fel('Kontrollera läge, datum, belopp och om fakturan redan är betald.',409);
+}

@@ -28,7 +28,7 @@ export async function skapaAutomatiskaFakturor(db, now, { testlage }) {
   const kunder = (
     await db
       .prepare(
-        `SELECT k.id, k.paket, k.steg, k.live_sedan, ${AVTAL('belopp')} AS avtal_belopp, ${AVTAL('manadsavgift')} AS avtal_manad
+        `SELECT k.id, k.paket, k.steg, k.betalt, k.live_sedan, ${AVTAL('belopp')} AS avtal_belopp, ${AVTAL('manadsavgift')} AS avtal_manad
          FROM kunder k WHERE k.auto = 1 AND k.epost IS NOT NULL AND k.epost != '' AND k.steg IN ('avtal_godkänt', 'aktiv', 'live')
            AND NOT EXISTS (SELECT 1 FROM fakturor f WHERE f.kund_id=k.id AND f.test=?
              AND f.typ=CASE WHEN k.steg='avtal_godkänt' THEN 'start' ELSE 'manad' END
@@ -40,7 +40,7 @@ export async function skapaAutomatiskaFakturor(db, now, { testlage }) {
   const forstaIManaden = `${idag.slice(0, 8)}01`;
 
   for (const k of kunder) {
-    if (k.steg === 'avtal_godkänt' && k.avtal_belopp > 0) {
+    if (k.steg === 'avtal_godkänt' && k.betalt !== 'ja' && k.avtal_belopp > 0) {
       const rader = [{ text: `Hemsida, paketet ${k.paket} (engångspris enligt avtalet)`, belopp: k.avtal_belopp }];
       if (await skapaFaktura(db, { kundId: k.id, typ: 'start', period: 'start', rader, test }, now)) skapade += 1;
     }

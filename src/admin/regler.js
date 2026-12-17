@@ -61,7 +61,7 @@ export async function lasAutomatik(db) {
 }
 
 // Skickar ett mejl (eller provar igen) och loggar resultatet. Ger 'skickad', 'fel', 'gav_upp' eller 'klar' (redan hanterat).
-async function skickaEtt(env, kund, nyckel, mallId, testlage, now, fetchImpl) {
+export async function skickaEtt(env, kund, nyckel, mallId, testlage, now, fetchImpl) {
   const db = env.ADMIN_DB;
   const tid = now.toISOString();
   const rad = await db.prepare('SELECT id, status, forsok, skapad FROM mejl WHERE kund_id = ? AND nyckel = ? AND testlage = ?').bind(kund.id, nyckel, testlage ? 1 : 0).first();
@@ -75,6 +75,10 @@ async function skickaEtt(env, kund, nyckel, mallId, testlage, now, fetchImpl) {
       .run();
     if (!res.meta.changes) return 'klar';
     id = res.meta.last_row_id;
+  }
+  if (rad) {
+    const lock=await db.prepare("UPDATE mejl SET status='skickar',skapad=? WHERE id=? AND status=? AND skapad=?").bind(tid,id,rad.status,rad.skapad).run();
+    if(!lock.meta.changes)return 'klar';
   }
   const forsok = (rad?.forsok || 0) + 1;
   let utfall;

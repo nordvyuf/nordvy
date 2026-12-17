@@ -19,7 +19,9 @@ export function saljare(env) {
 }
 
 export function fakturaPdf(f, env) {
-  const s = saljare(env);
+  const betald = f.status === 'betald';
+  const s = f.test ? {adress:['Testläge'],konto:'Test',swish:'Test'} : betald
+    ? {adress:String(env.FAKTURA_ADRESS || '').split('|')} : saljare(env);
   const nr = fakturaNr(f);
   const kredit = f.typ === 'kredit';
   const o = [];
@@ -32,7 +34,8 @@ export function fakturaPdf(f, env) {
   hoger(780, kredit ? 'KREDITFAKTURA' : 'FAKTURA', 16, true);
   let y = 752;
   const fakta = [['Fakturanummer', nr], ['Fakturadatum', f.datum]];
-  if (!kredit) fakta.push(['Förfallodag', f.forfallo]);
+  if (betald) fakta.push(['Betald',f.betald_datum]);
+  else if (!kredit) fakta.push(['Förfallodag', f.forfallo]);
   for (const [etikett, varde] of fakta) {
     text(380, y, etikett, 9);
     hoger(y, varde, 9, true);
@@ -61,11 +64,13 @@ export function fakturaPdf(f, env) {
   y -= 10;
   linje(y);
   y -= 18;
-  text(56, y, kredit ? 'Summa' : 'Att betala', 11, true);
+  text(56, y, kredit ? 'Summa' : betald ? 'Betalt' : 'Att betala', 11, true);
   hoger(y, kr(f.belopp), 11, true);
 
   y -= 40;
-  if (kredit) {
+  if (betald) {
+    text(56,y,'BETALD   /   Kvar att betala 0 kr. Spara fakturan som underlag.',11,true);
+  } else if (kredit) {
     text(56, y, `Krediterar faktura ${f.krediterar_nr}. Du behöver inte betala något.`, 10);
   } else {
     text(56, y, 'Betalning', 10, true);

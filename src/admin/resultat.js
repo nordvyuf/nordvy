@@ -9,6 +9,20 @@ export async function kostnad(db, input, who, inkomst = false) {
   if (!r.ok) return fel(r.error);
   const { datum, kategori, beskrivning, ore } = r.values;
   if (!datum || datum > todayStockholm() || !kategori || !beskrivning || !ore) return fel('Fyll i alla fält och välj ett datum senast idag.');
+  if (inkomst && input.kund_id) {
+    const k=await db.prepare("SELECT id,namn,epost,auto FROM kunder WHERE id=? AND steg!='avslutad'").bind(Number(input.kund_id)).first();
+    if (!k?.epost || !['Swish','Banköverföring','Kort','Kontant'].includes(input.betalsatt)) return fel('Välj en kund med e-post och ett betalningssätt.');
+    let auto=0;
+    if(input.kvitto_auto===true){
+      const mode=await db.prepare("SELECT varde FROM installningar WHERE nyckel='auto_testlage'").first('varde');
+      const on=await db.prepare("SELECT varde FROM installningar WHERE nyckel='auto_utskick'").first('varde');
+      if(!k.auto || on!=='pa' || input.test!==(mode!=='av') || input.epost!==k.epost) return fel('Utskicken eller mottagaren har ändrats. Öppna på nytt.',409);
+      auto=mode==='av'?1:2;
+    }
+    const result=await db.prepare(`INSERT INTO intakter(datum,kategori,beskrivning,ore,skapad_av,skapad,kund_id,kund_namn,kund_epost,betalsatt,kvitto_text,kvitto_auto)
+      VALUES(?,?,?,?,?,?,?,?,?,?,?,?)`).bind(datum,kategori,beskrivning,ore,who.namn,new Date().toISOString(),k.id,k.namn,k.epost,input.betalsatt,beskrivning,auto).run();
+    return adminJson({ok:true,id:result.meta.last_row_id},201);
+  }
   await db.prepare(`INSERT INTO ${inkomst?'intakter':'kostnader'}(datum,kategori,beskrivning,ore,skapad_av,skapad) VALUES(?,?,?,?,?,?)`)
     .bind(datum,kategori,beskrivning,ore,who.namn,new Date().toISOString()).run();
   return adminJson({ok:true},201);
@@ -54,7 +68,7 @@ export async function resultat(db, datum, lista = false) {
   if (lista) {
     data.kategorier = kategorier;
     data.inkomster = inkomster;
-    data.intakter = (await db.prepare('SELECT id,datum,beskrivning,kategori,ore FROM intakter WHERE struken IS NULL ORDER BY datum DESC,id DESC').all()).results;
+    data.intakter = (await db.prepare('SELECT id,datum,beskrivning,kategori,ore,kund_id,kvitto_auto FROM intakter WHERE struken IS NULL ORDER BY datum DESC,id DESC').all()).results;
     data.fakturor = (await db.prepare('SELECT datum,kund_namn beskrivning,typ,status,belopp*100 ore FROM fakturor WHERE test=0 ORDER BY datum DESC,id DESC').all()).results;
     data.poster = (await db.prepare('SELECT id,datum,beskrivning,kategori,ore FROM kostnader WHERE struken IS NULL ORDER BY datum DESC,id DESC').all()).results;
   }

@@ -1,5 +1,6 @@
 // JSON-API:t för adminsidan, /api/admin/*. Anropen är redan inloggade och kontrollerade i index.js.
 
+import { dokument } from './dokument.js';
 import { pipeline, sparaMal } from './salj.js';
 import { resultat, kostnad, stryk } from './resultat.js';
 import { todayStockholm, adminJson, fel, readBody, teamNamn } from './util.js';
@@ -14,7 +15,7 @@ import { ingestMorning, ingestLeads } from './ingest.js';
 import { listOmdomen, decideOmdome } from './omdomen.js';
 import { getAutomatik, setAutomatik, listMejl, forsokIgen } from './automatik.js';
 import { skapaAvtal, listAvtal } from './avtal.js';
-import { nyFaktura, krediteraFaktura, listFakturor } from './fakturor.js';
+import { betaldForHand, nyFaktura, krediteraFaktura, listFakturor } from './fakturor.js';
 import { fakturaPdfSvar } from './faktura-pdf.js';
 import { bokforingExport } from './bokforing.js';
 import { MAX_UTDRAG, laddaUppKontoutdrag, listBetalningar, kopplaBetalning, ignoreraBetalning } from './avprickning.js';
@@ -81,6 +82,8 @@ export async function routeApi(request, env, url, who) {
     m = path.match(/^\/api\/admin\/kunder\/(\d{1,9})\/avtal$/);
     if (m && method === 'GET') return listAvtal(db, Number(m[1]));
     if (m && method === 'POST') return skapaAvtal(db, Number(m[1]), await body(), who);
+    m = path.match(/^\/api\/admin\/(intakter|fakturor)\/(\d{1,9})\/(utkast|skicka|underlag|eml)$/);
+    if (m && (m[3]==='skicka'?method==='POST':method==='GET')) return await dokument(env,m[1],Number(m[2]),m[3],method==='POST'?await body():{});
     if (path === '/api/admin/resultat' && method === 'GET') return adminJson(await resultat(db,todayStockholm(),true));
     if (path === '/api/admin/intakter' && method === 'POST') return kostnad(db,await body(),who,true);
     m = path.match(/^\/api\/admin\/intakter\/(\d{1,9})\/stryk$/);
@@ -88,6 +91,8 @@ export async function routeApi(request, env, url, who) {
     if (path === '/api/admin/kostnader' && method === 'POST') return kostnad(db,await body(),who);
     m = path.match(/^\/api\/admin\/kostnader\/(\d{1,9})\/stryk$/);
     if (m && method === 'POST') return stryk(db,Number(m[1]),who);
+    m = path.match(/^\/api\/admin\/fakturor\/(\d{1,9})\/betald$/);
+    if(m && method==='POST')return betaldForHand(db,Number(m[1]),await body(),who);
     if (path === '/api/admin/fakturor') {
       if (method === 'GET') return listFakturor(db, { status: url.searchParams.get('status') });
       if (method === 'POST') return nyFaktura(db, await body(), who);

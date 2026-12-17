@@ -110,7 +110,7 @@ test('påminnelse tre dagar efter förfallodagen, och kvitto när fakturan är b
   assert.deepEqual(m.mallar(), ['faktura', 'paminn-faktura', 'kvitto']);
   const paminn = m.anrop.find((a) => /Påminnelse: faktura NV-1001/.test(a.subject));
   assert.equal(paminn.attachments[0].filename, 'NV-1001.pdf');
-  assert.equal(m.anrop.find((a) => /Tack för betalningen/.test(a.subject)).attachments, undefined, 'kvittot har ingen bilaga');
+  assert.equal(m.anrop.find((a) => /Tack för betalningen/.test(a.subject)).attachments[0].filename, 'NV-1001.pdf');
 });
 
 test('testfakturor får inga mejl när testläget har stängts av', async () => {
@@ -144,4 +144,63 @@ test('Testkörning lämnar live orört och tillåter en riktig månadsfaktura ef
   await korRegler(m.env, NU, m.fetchImpl);
   assert.deepEqual(m.fakturor().map(f => f.test), [1,0]);
   assert.equal(m.db.raw.prepare('SELECT steg FROM kunder').get().steg, 'aktiv');
+});
+
+import { dokument } from '../src/admin/dokument.js';
+import { betaldForHand } from '../src/admin/fakturor.js';
+import { kostnad, resultat } from '../src/admin/resultat.js';
+import { todayStockholm } from '../src/admin/util.js';
+
+test('direktbetalning: testläge, en PDF, inga dubbla intäkter eller utskick vid lägesbyte',async()=>{
+  const m=miljo('pa');
+  const id=m.nyKund({steg:'bygg'});
+  const datum=todayStockholm();
+  const r=await kostnad(m.db,{datum,ore:49900,kategori:'Försäljning',beskrivning:'Hemsida',kund_id:id,betalsatt:'Swish',
+    test:true,kvitto_auto:true,epost:'anna@example.com'},{namn:'Test'},true);
+  assert.equal(r.status,201);
+  const post=(await r.json()).id;
+  const now=new Date(datum+'T10:00:00Z');
+  await korRegler(m.env,now,m.fetchImpl);
+  await korRegler(m.env,now,m.fetchImpl);
+  assert.equal(m.anrop.length,1);
+  assert.deepEqual(m.anrop[0].to,['test@example.com']);
+  assert.match(m.anrop[0].text,/Swish/);
+  assert.equal(m.anrop[0].attachments[0].filename,'K-'+post+'.pdf');
+  assert.equal((await resultat(m.db,datum)).historik.at(-1).intakt,49900);
+  assert.equal(m.fakturor().length,0);
+  m.db.raw.exec("UPDATE installningar SET varde='av' WHERE nyckel='auto_testlage'");
+  await korRegler(m.env,now,m.fetchImpl);
+  assert.equal(m.anrop.length,1);
+});
+
+test('betald för hand: en betalning, betald PDF och inget separat krav',async()=>{
+  const m=miljo('av');
+  const kundId=m.nyKund({steg:'bygg'});
+  const f=await skapaFaktura(m.db,{kundId,typ:'ovrigt',rader:[{text:'Hemsida',belopp:499}]},NU);
+  const pay=belopp=>betaldForHand(m.db,f.id,{datum:f.datum,belopp},{namn:'Test'},NU);
+  assert.equal((await pay(400)).status,409);
+  assert.equal((await pay(499)).status,200);
+  assert.equal((await pay(499)).status,409);
+  assert.equal(m.db.raw.prepare('SELECT count(*) n FROM betalningar').get().n,1);
+  await korRegler(m.env,NU,m.fetchImpl);
+  assert.deepEqual(m.mallar(),['kvitto']);
+  const pdf=Buffer.from(m.anrop[0].attachments[0].content,'base64').toString();
+  assert.ok(pdf.includes(Buffer.from('BETALD').toString('hex').toUpperCase()));
+});
+
+test('mejlknappen kräver samma mottagare, läge och dokument som granskades',async()=>{
+  const m=miljo('pa');
+  const kundId=m.nyKund({steg:'bygg'});
+  const f=await skapaFaktura(m.db,{kundId,typ:'ovrigt',test:true,rader:[{text:'Hemsida',belopp:499}]},NU);
+  const call=(action,input)=>dokument(m.env,'fakturor',f.id,action,input,m.fetchImpl);
+  const draft=await (await call('utkast')).json();
+  const eml=await (await call('eml')).text();
+  assert.match(eml,/X-Unsent: 1/);
+  assert.match(eml,/application\/pdf/);
+  assert.doesNotMatch(eml,/anna@example.com/);
+  assert.equal((await call('skicka',{...draft,till:'annan@example.com'})).status,409);
+  assert.equal((await call('skicka',draft)).status,200);
+  assert.equal((await call('skicka',draft)).status,409);
+  assert.equal(m.anrop.length,1);
+  assert.deepEqual(m.anrop[0].to,['test@example.com']);
 });

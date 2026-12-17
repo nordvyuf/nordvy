@@ -1,5 +1,6 @@
 // Ekonomi: fakturor, uppladdning av kontoutdraget, Att granska och bokföringsexporten.
 // All text sätts med textContent via h(), aldrig innerHTML.
+import { setup, preview, receiptFields } from './underlag.js';
 import { diagram, pengar } from './diagram.js';
 import { api, h, $, set, shell, fmtTime, toast, statusTag } from './admin.js';
 
@@ -39,7 +40,7 @@ function granskaRad(b, obetalda) {
     if (!select.value) return toast('Välj fakturan först.', true);
     try {
       await api(`betalningar/${b.id}/koppla`, { method: 'POST', body: { faktura_id: Number(select.value) } });
-      toast('Fakturan är betald. Kvittot mejlas vid nästa körning.');
+      toast('Fakturan är betald. Kvittot finns under Alla fakturor.');
       load();
     } catch (e) {
       toast(e.message, true);
@@ -97,6 +98,15 @@ function fakturaRad(f) {
       'div',
       { class: 'end', style: 'display:flex;flex-direction:column;gap:.4rem' },
       h('a', { class: 'btn small', href: `/api/admin/fakturor/${f.id}/pdf`, target: '_blank', rel: 'noopener' }, 'PDF'),
+      f.status!=='krediterad'?h('button',{class:'small',onclick:()=>preview('fakturor',f.id)},'Mejl & PDF'):null,
+      !kredit&&!f.test&&f.status==='obetald'?h('button',{class:'small',onclick:async()=>{
+        const datum=prompt('Bekräfta att hela beloppet '+kr(f.belopp)+' har kommit in. Ange betalningsdatum (ÅÅÅÅ-MM-DD). Ett kvitto kan skickas automatiskt.');
+        if(!datum)return;
+        try{
+          await api('fakturor/'+f.id+'/betald',{method:'POST',body:{datum,belopp:f.belopp}});
+          toast('Betalningen är registrerad.');load();preview('fakturor',f.id);
+        }catch(e){toast(e.message,true);}
+      }},'Markera betald'):null,
       !kredit && f.status !== 'krediterad' ? h('button', { type: 'button', class: 'small', onclick: kreditera }, 'Kreditera') : null,
     ),
   );
@@ -135,6 +145,7 @@ async function skapa(ev) {
     const { faktura } = await api('fakturor', { method: 'POST', body: { test: $('#form').dataset.test === 'pa', kund_id: Number(fd.get('kund_id')), text: fd.get('text'), belopp: Number(fd.get('belopp')) } });
     $('#dialog').close();
     toast(`Faktura ${faktura.nr} är skapad.`);
+    if(faktura.kund_epost)preview('fakturor',faktura.id);
     load();
   } catch (e) {
     toast(e.message, true);
@@ -149,6 +160,7 @@ async function start() {
   }
   for (const b of document.querySelectorAll('.money-tabs button')) b.onclick=()=>changeView(b.dataset.view);
   changeView(['#fakturor','#bank'].includes(location.hash)?'invoices':'overview');
+  setup($('#mail-setup'));
   const nu = new Date();
   $('#manad').value = `${nu.getFullYear()}-${String(nu.getMonth() + 1).padStart(2, '0')}`;
   $('#export').addEventListener('click', () => {
@@ -177,7 +189,9 @@ function changeView(next) {
   for (const el of document.querySelectorAll('[data-page]')) el.hidden = el.dataset.page !== view;
 }
 
-function entry(data,income) {
+async function entry(data,income) {
+  let receipt;
+  if(income)try{receipt=await receiptFields();}catch(e){toast('Kvitto kunde inte förberedas. '+e.message,true);return;}
   const title = income?'intäkt':'kostnad';
   const save = h('button',{type:'submit',class:'primary'},'Spara '+title);
   const close = () => dlg.close();
@@ -190,7 +204,7 @@ function entry(data,income) {
     h('label',{},'Vad gäller det?',h('input',{name:'beskrivning',maxlength:120,placeholder:income?'T.ex. logotyp till en kund':'T.ex. domännamn',required:true})),
     h('label',{},'Datum',h('input',{type:'date',name:'datum',value:data.datum,max:data.datum,required:true})),
     h('label',{},'Kategori',h('select',{name:'kategori'},(income?data.inkomster:data.kategorier).map(k=>h('option',{},k)))),
-    h('small',{class:'muted'},'Sparas på riktigt även i testläge. Inget mejl skickas.'),
+    receipt?.el,h('small',{class:'muted'},'Sparas på riktigt även i testläge.'),
     error,h('div',{class:'dialog-buttons'},h('button',{type:'button',onclick:close},'Avbryt'),save));
   const dlg = h('dialog',{'aria-labelledby':'entry-title'},form);
   dlg.onclose=()=>dlg.remove();
@@ -210,10 +224,11 @@ function entry(data,income) {
     if(income&&data.fakturor.some(p=>p.ore===ore&&p.status!=='krediterad')&&!confirm('En faktura med samma belopp finns redan. Är det här en separat försäljning?'))return;
     save.disabled=true;
     try {
-      await api(income?'intakter':'kostnader',{method:'POST',body:{...body,ore}});
+      const saved=await api(income?'intakter':'kostnader',{method:'POST',body:{...body,ore,...receipt?.values()}});
       month=body.datum.slice(0,7);
       close();
       await ekonomi();
+      if(saved.id)preview('intakter',saved.id);
       toast(income?'Intäkten är sparad.':'Kostnaden är sparad.');
     } catch(e){error.textContent=e.message;save.disabled=false;}
   };
@@ -241,6 +256,7 @@ async function ekonomi() {
       const item=p=>h('div',{class:'money-row'},
         h('div',{},h('b',{},p.beskrivning),h('small',{},p.datum+' · '+p.kategori)),
         h('strong',{class:p.ore<0?'minus':'plus'},(p.ore>0?'+':'')+pengar(p.ore)),
+        p.kind==='intakter'&&p.kund_id?h('button',{class:'small',onclick:()=>preview('intakter',p.id)},'Kvitto & mejl'):null,
         p.kind?h('button',{type:'button',class:'small quiet',onclick:async()=>{
           if(!confirm('Stryk '+p.beskrivning+' på '+pengar(Math.abs(p.ore))+'?'))return;
           try{await api(p.kind+'/'+p.id+'/stryk',{method:'POST',body:{}});await ekonomi();}catch(e){toast(e.message,true);}

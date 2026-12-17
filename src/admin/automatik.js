@@ -4,7 +4,7 @@ import { lasAutomatik } from './regler.js';
 
 export async function getAutomatik(db, env) {
   const a = await lasAutomatik(db);
-  return adminJson({ ...a, resend: Boolean(env.RESEND_API_KEY && env.MAIL_FROM), testadress: Boolean(env.MAIL_TEST_TO) });
+  return adminJson({ ...a, saknas:['FAKTURA_ADRESS','FAKTURA_KONTO','FAKTURA_SWISH'].filter(k=>!String(env[k]||'').trim()), resend: Boolean(env.RESEND_API_KEY && env.MAIL_FROM), testadress: Boolean(env.MAIL_TEST_TO) });
 }
 
 export async function setAutomatik(db, env, input) {

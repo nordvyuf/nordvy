@@ -102,17 +102,27 @@ Här är en kreditfaktura som tar bort faktura {krediterar}. Du behöver inte be
 
 Kreditfakturan ligger som PDF i mejlet.`,
   },
+  direkt: {
+    amne: 'Kvitto {faktura_nr} från Nordvy UF – {faktura_vad}',
+    text: `Hej!
+
+Tack för betalningen! Vi tog emot {faktura_belopp} via {betalsatt} den {betald_datum}. Betalningen gäller {faktura_vad}.
+
+Här kommer kvittot som PDF till er bokföring. Hela beloppet är betalt och ni behöver inte betala något mer.
+
+Hör gärna av er om ni behöver komplettera underlaget.`,
+  },
   kvitto: {
     amne: 'Tack för betalningen ({faktura_nr})',
     text: `Hej {fornamn}!
 
-Vi har fått din betalning på {faktura_belopp} för faktura {faktura_nr}. Tack!`,
+Vi har fått din betalning på {faktura_belopp} för faktura {faktura_nr}. Tack! Den betalda fakturan bifogas som PDF till er bokföring.`,
   },
   'kvitto-start': {
     amne: 'Tack för betalningen, nu bygger vi klart',
     text: `Hej {fornamn}!
 
-Vi har fått din betalning på {faktura_belopp} för faktura {faktura_nr}. Tack!
+Vi har fått din betalning på {faktura_belopp} för faktura {faktura_nr}. Tack! Den betalda fakturan bifogas som PDF till er bokföring.
 
 Nu bygger vi klart sidan till {foretag}. Vi hör av oss när den är redo att granska.`,
   },
