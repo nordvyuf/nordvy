@@ -276,6 +276,28 @@ npx wrangler secret put FAKTURA_SWISH    # Nordvys Swish-nummer
 
 Efter sammanslagningen: `npx wrangler d1 migrations apply nordvy-admin --remote` (migrationen `0006_fakturor.sql`). Statuskollen visar raden *Fakturor* i rött tills de tre hemligheterna finns, och om nummerserien någon gång får ett hål.
 
+## Premium: egen domän, moduler, månadsrapport och boende (kundflödet steg 4–7)
+
+**Egen domän (steg 4):** Bas- och Premiumkunder kan ha en egen domän, till exempel `gamlamejeriet.se`. Fältet `domain` i `SUBDOMAINS` i `src/worker.js`. Domänen måste ligga i Nordvys Cloudflare-konto och kopplas som Custom domain på workern, både med och utan `www`. Steg för steg: skillen `kundsida`, avsnittet "Kundens egen domän".
+
+**Moduler på kundsidorna (steg 5):** statistik, kontaktformulär, Stripe-knappar och shop, Swish och boende. Guiden finns i `.claude/skills/kundsida/moduler.md`, och demosidan `public/kund/demo-salonglind/` (påhittad salong) visar dem alla. För att formulär och statistik ska fungera fyller du i två fält på kunden under Kunder → *Ändra*:
+- **Kundsidans mapp:** samma namn som mappen i `public/kund/`.
+- **Formulärets e-post:** dit sidans formulär skickas.
+
+Formulären går via Resend. Medan Automatik står i testläge går de till testadressen i stället för till kunden.
+
+**Statistiken** räknas av vår egen server, utan kakor och utan IP-adresser, så besökarna behöver inte godkänna något. Den sparar bara antal per dag. Rader äldre än två år raderas. Vi valde bort Cloudflare Web Analytics, eftersom det hade krävt en ändring i CSP:n.
+
+**Månadsrapporten (steg 6):** den 1:a (senast den 3:e) får aktiva Bas- och Premiumkunder med en kundsida ett mejl om förra månaden. Det innehåller sidvisningar, de mest besökta sidorna och klicken på knapparna. Det skickas som de andra automatiska mejlen: bara när huvudbrytaren är på, och i testläget till testadressen. Kunder som gick live samma månad får ingen rapport förrän nästa månad.
+
+**Boende med Smoobu (steg 7):** kalendern på sidan visar lediga nätter och priser från kundens Smoobu. Bokningen och betalningen sker på Smoobus bokningssida. Kundens API-nyckel läggs som Secret:
+```
+npx wrangler secret put SMOOBU_API_KEY_GAMLAMEJERIET   # mappens namn i versaler, bindestreck blir _
+```
+Inte provat mot ett riktigt Smoobu-konto än. Kontrollera datum och priser med kundens nyckel innan sidan blir skarp.
+
+**Efter sammanslagningen:** `npx wrangler d1 migrations apply nordvy-admin --remote` (migrationen `0007_kundsidor.sql`).
+
 ## Hur siffrorna räknas
 
 - **Kontakter:** ett företag som fick ett kontaktförsök ("Ringde – inget svar") eller blev kontaktat. Det räknas en gång per person och vecka.
