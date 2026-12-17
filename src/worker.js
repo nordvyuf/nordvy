@@ -8,6 +8,7 @@
 //   POST /api/review            mejlar ett omdöme från en besökare till Nordvy (visas först när kunden godkänt).
 //                               Omdömen om Nordvy sparas också i adminsidans kö (src/omdomen.js).
 //   POST /api/kund/statistik och /api/kund/formular   kundsidornas Premium-moduler (src/kundsida-api.js)
+//   GET  /api/kund/boende       lediga nätter och priser från kundens Smoobu (src/boende.js)
 //   GET  /api/omdomen?site=nordvy   godkända omdömen om Nordvy, till startsidan (src/omdomen.js)
 //   /api/matochmatt/…           Mät & Mätt UF: konton, inloggning och online-kokboken (se src/matochmatt.js)
 //   /admin/ och /api/admin/…    Nordvys interna adminsida, bara på nordvyuf.se bakom Cloudflare Access (se src/admin/ och docs/admin.md)
@@ -24,6 +25,7 @@ import { korRegler } from './admin/regler.js';
 import { skapaKundFranIntervju } from './admin/kunder.js';
 import { handleAvtalSida } from './avtal-sida.js';
 import { raknaStatistik, skickaFormular } from './kundsida-api.js';
+import { hamtaBoende } from './boende.js';
 import {
   PACKAGES,
   cleanText,
@@ -322,6 +324,11 @@ async function handleApi(request, env, url) {
     const { status, data } = await publicReviews(env, url.origin, site);
     // Kort cache: ett godkänt omdöme syns inom fem minuter.
     return secure(new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': status === 200 ? 'public, max-age=300' : 'no-store' } }));
+  }
+  // Boendemodulen: lediga nätter och priser från kundens Smoobu (src/boende.js).
+  if (path === '/api/kund/boende' && request.method === 'GET') {
+    if (await limited(request, env, 'boende')) return json({ ok: false, error: 'rate_limited' }, 429);
+    return secure(await hamtaBoende(env, url));
   }
   if (request.method !== 'POST') return json({ ok: false, error: 'method_not_allowed' }, 405);
   if (!sameOrigin(request)) return json({ ok: false, error: 'forbidden' }, 403);

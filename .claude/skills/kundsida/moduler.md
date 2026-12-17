@@ -42,8 +42,21 @@ Stripe Payment Links på kundens konto. Vi bäddar aldrig in Stripe och rör ald
 och på mobil "Öppna Swish" med allt ifyllt. Kunden behöver Swish Företag. Testa länken på en riktig telefon. Ingen QR-kod
 än: Swish QR-tjänst skulle kräva en CSP-ändring.
 
-## Boende (Smoobu)
-Se `boende` nedan i SKILL.md → Boende, och `public/assets/kund/boende.js`.
+## Boende (Premium, Smoobu)
+Lediga nätter och priser från kundens Smoobu, i en kalender på sidan. Bokningen och betalningen görs på Smoobus
+bokningssida, så vi tar aldrig emot pengar eller kortuppgifter.
+1. Kunden har Smoobu med API-åtkomst (kan kräva deras Professional-abonnemang) och skapar en API-nyckel själv
+   (Inställningar → API-nycklar). Kunden ger nyckeln till Måns, som lägger den som Secret:
+   `npx wrangler secret put SMOOBU_API_KEY_<MAPP>` (versaler, bindestreck blir `_`, till exempel `SMOOBU_API_KEY_GAMLAMEJERIET`).
+2. Kunden ger oss lägenhetens id i Smoobu (ett nummer per rum eller stuga) och länken till sin bokningssida.
+3. På sidan: `<link rel="stylesheet" href="/assets/kund/boende.css">`,
+   `<div data-nv-boende data-lagenhet="<id>" data-namn="Dubbelrum" data-boka="<bokningssidan>" style="--nv-accent:<färg>"></div>`
+   och `<script type="module" src="/assets/kund/boende.js"></script>`. En ruta per rum.
+4. `data-demo` visar påhittade datum, för utkast innan nyckeln finns.
+5. **Prova med kundens riktiga nyckel innan sidan blir skarp:** att datum och priser stämmer med Smoobu. Fältnamnen i
+   Smoobus svar (`price`, `available`, `min_length_of_stay`) är inte provade mot ett riktigt konto än.
+Servern (`src/boende.js`) cachar svaret i 15 minuter, så en ny bokning kan synas som ledig en kort stund. Smoobus egen
+bokningssida stoppar dubbelbokningar.
 
 ## Egen domän
 Se SKILL.md → Kundens egen domän.

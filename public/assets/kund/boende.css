@@ -1,0 +1,19 @@
+/* Grundstil för boendekalendern (/assets/kund/boende.js). Ligger i :where(), så kundsidans egen CSS vinner alltid.
+   Färgerna följer --nv-accent (kundens färg) och sidans textfärg. */
+:where([data-nv-boende]) { --nv-accent: #2f5d50; }
+:where(.nv-boende-kalender) { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 1.5rem; margin: 1rem 0; }
+:where(.nv-boende-manad h3) { margin: 0 0 0.5rem; font-size: 1.1rem; text-transform: capitalize; }
+:where(.nv-boende-grid) { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
+:where(.nv-boende-vdag) { font-size: 0.72rem; text-align: center; opacity: 0.7; padding-bottom: 0.2rem; }
+:where(.nv-boende-grid button) { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 44px; padding: 0.1rem; border: 1px solid transparent; border-radius: 8px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+:where(.nv-boende-grid button.ledig) { background: color-mix(in srgb, var(--nv-accent) 10%, transparent); }
+:where(.nv-boende-grid button.ledig:hover) { border-color: var(--nv-accent); }
+:where(.nv-boende-grid button.upptagen) { opacity: 0.35; text-decoration: line-through; cursor: default; }
+:where(.nv-boende-grid button.mellan) { background: color-mix(in srgb, var(--nv-accent) 25%, transparent); }
+:where(.nv-boende-grid button.vald) { background: var(--nv-accent); color: #fff; }
+:where(.nv-boende-dag) { font-weight: 600; font-size: 0.95rem; line-height: 1.1; }
+:where(.nv-boende-pris) { font-size: 0.62rem; opacity: 0.85; }
+:where(.nv-boende-val) { min-height: 1.5em; font-weight: 500; }
+:where(.nv-boende-forklaring) { font-size: 0.9rem; opacity: 0.8; margin: 0; }
+:where(.nv-boende-boka) { display: inline-flex; align-items: center; min-height: 48px; padding: 0.6rem 1.4rem; border-radius: 999px; background: var(--nv-accent); color: #fff; text-decoration: none; font-weight: 600; }
+:where(.nv-boende-boka[hidden]) { display: none; }
