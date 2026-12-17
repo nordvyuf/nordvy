@@ -1,5 +1,6 @@
 // Avtalssidan nordvyuf.se/avtal/<token>: kunden läser sitt avtal och godkänner det med namn och kryssruta.
-// Renderas på servern utan JavaScript. Länken är hemlig, så sidan skickar Referrer-Policy: no-referrer och indexeras inte.
+// Renderas på servern utan JavaScript. Länken är hemlig, så sidan indexeras inte och skickar Referrer-Policy: same-origin
+// (länken går aldrig vidare till andra webbplatser). Inte no-referrer: då skickar webbläsaren Origin: null med formuläret.
 // Finns bara där databasen finns (den riktiga sidan). Se src/admin/avtal.js och docs/admin.md.
 import { hittaAvtal, godkannAvtal } from './admin/avtal.js';
 
@@ -65,7 +66,7 @@ const saknas = () => sida('Avtalet finns inte', '<h1>Avtalet finns inte</h1><p>K
 export async function handleAvtalSida(request, env, url, { secure, limited }) {
   const klar = (res) => {
     const out = secure(res, { csp: true });
-    out.headers.set('Referrer-Policy', 'no-referrer');
+    out.headers.set('Referrer-Policy', 'same-origin');
     out.headers.set('X-Robots-Tag', 'noindex, nofollow');
     out.headers.set('Cache-Control', 'no-store');
     return out;

@@ -104,7 +104,7 @@ test('avtalssidan: visar avtalet, godkänner och visar sedan kvittot', async () 
   assert.equal(g.status, 200);
   assert.match(g.html, /Testbageriet AB/);
   assert.match(g.html, /<form method="post"/);
-  assert.equal(g.headers.get('referrer-policy'), 'no-referrer');
+  assert.equal(g.headers.get('referrer-policy'), 'same-origin');
   assert.equal(g.headers.get('x-robots-tag'), 'noindex, nofollow');
   assert.equal(g.headers.get('cache-control'), 'no-store');
 
