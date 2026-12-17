@@ -14,6 +14,7 @@ Hemsidan för Nordvy UF, självintervjun och sex demosidor. Rena HTML-, CSS- och
 | `public/kund/…` | Kundernas sidor, en mapp per kund. Byggs enligt `.claude/skills/kundsida/`. |
 | `CLAUDE.md` | Fakta och regler för Claude när den arbetar i repot. |
 | `src/worker.js` | Servern: säkerhetsrubriker, kontaktformulär och API:et för självintervjun. |
+| `src/avtal-sida.js` | Avtalssidan `nordvyuf.se/avtal/<kod>` där kunden godkänner sitt avtal. Se [`docs/admin.md`](docs/admin.md). |
 | `src/interview.js` | Reglerna för intervjun och anropen till Claude, Groq, Gemini och Workers AI. |
 | `src/reviews.js` | Kontroll och mejl för omdömen från besökare på kundsidor (`POST /api/review`). |
 | `public/assets/omdomen.js` | Rutan med omdömen och formulär som kundsidor lägger in. Se skillen `kundsida`. |

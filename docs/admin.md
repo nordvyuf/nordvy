@@ -207,6 +207,27 @@ Brytare (Kunder → Automatiska mejl):
 6. **Testveckan:** slå på huvudbrytaren med testläget kvar. Skapa en provkund med en egen e-postadress och kryssrutan i, och flytta den genom stegen. Läs varje mejl i Gmail och ändra texterna i `src/admin/mallar.js` om något låter fel.
 7. Stäng av testläget först när teamet har godkänt alla mallar.
 
+## Avtalet (kundflödet steg 2)
+
+**Så skickar du:** Kunder → *Skicka avtal* på kunden. Kunden måste ha en e-post. Engångspriset tas från kundens belopp, eller från paketets standardpris om beloppet är tomt. Månadsavgiften tas från paketet (UF 0 kr, Bas 149 kr, Premium 299 kr). Vill du ge ett annat engångspris: ändra beloppet på kunden först.
+
+**Mejlen** (går ut som de andra automatiska mejlen, vid nästa körning 08–20):
+- Avtalet med länken, samma dag.
+- En påminnelse dag 3 om avtalet inte är godkänt.
+- En kopia av avtalet när kunden har godkänt. Premiumkunder får också kontoguiden.
+
+**Kunden** läser avtalet på `nordvyuf.se/avtal/<kod>`, skriver sitt namn, kryssar i och trycker *Godkänn avtalet*. Namnet, tiden och IP-adressen sparas, och steget blir *Avtal godkänt*. Länken är hemlig (128 bitar slump), indexeras inte och skickas inte vidare till andra webbplatser.
+
+**Nytt avtal:** ett nytt *Skicka avtal* ersätter det gamla, om det inte redan är godkänt. Den gamla länken visar då "Det här avtalet har ersatts", och kunden får ett nytt mejl.
+
+**Ändra avtalstexten:** `src/admin/avtal-text.js`. Höj `AVTAL_VERSION` när texten ändras. Varje skickat avtal sparar sin färdiga text i tabellen `avtal`, så redan skickade avtal ändras inte.
+
+**Före sammanslagningen (Måns):**
+- Bekräfta tre punkter i avtalstexten: domänen (punkt 5: Nordvy registrerar och betalar, flyttas gratis till kunden), punkt 7 (vad som händer när UF-året slutar 30 juni 2027) och betalningstiden 10 dagar.
+- Visa gärna avtalet för UF-rådgivaren.
+
+**Efter sammanslagningen:** `npx wrangler d1 migrations apply nordvy-admin --remote` (migrationen `0005_avtal.sql`).
+
 ## Hur siffrorna räknas
 
 - **Kontakter:** ett företag som fick ett kontaktförsök ("Ringde – inget svar") eller blev kontaktat. Det räknas en gång per person och vecka.
