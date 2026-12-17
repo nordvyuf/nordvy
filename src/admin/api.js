@@ -82,6 +82,9 @@ export async function routeApi(request, env, url, who) {
     if (m && method === 'GET') return listAvtal(db, Number(m[1]));
     if (m && method === 'POST') return skapaAvtal(db, Number(m[1]), await body(), who);
     if (path === '/api/admin/resultat' && method === 'GET') return adminJson(await resultat(db,todayStockholm(),true));
+    if (path === '/api/admin/intakter' && method === 'POST') return kostnad(db,await body(),who,true);
+    m = path.match(/^\/api\/admin\/intakter\/(\d{1,9})\/stryk$/);
+    if (m && method === 'POST') return stryk(db,Number(m[1]),who,true);
     if (path === '/api/admin/kostnader' && method === 'POST') return kostnad(db,await body(),who);
     m = path.match(/^\/api\/admin\/kostnader\/(\d{1,9})\/stryk$/);
     if (m && method === 'POST') return stryk(db,Number(m[1]),who);

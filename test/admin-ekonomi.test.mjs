@@ -120,3 +120,26 @@ test('Resultat tar med kreditering på rätt månad, utesluter test och skiljer 
   db.raw.exec("UPDATE kunder SET steg='avslutad'");
   assert.equal((await las()).prognos[0].intakt,0);
 });
+
+test('Försäljning utan faktura visas en gång i resultat och export och kan strykas', async () => {
+  const {call,db,raw}=client();
+  const datum=(await call('/api/admin/resultat')).data.datum;
+  const post={datum,beskrivning:'Logotyp',kategori:'Försäljning',ore:45055};
+  const add=body=>call('/api/admin/intakter','POST',body);
+  for(const ore of [0,-5,1.5]) assert.equal((await add({...post,ore})).status,400);
+  assert.equal((await add({...post,datum:'2099-01-01'})).status,400);
+  assert.equal((await add(post)).status,201);
+  const read=async()=> (await call('/api/admin/resultat')).data;
+  const data=await read();
+  assert.equal(data.historik.at(-1).intakt,45055);
+  assert.equal(data.historik.at(-1).vinst,45055);
+  assert.equal(data.poster.length,0);
+  assert.equal(db.raw.prepare('SELECT count(*) n FROM fakturor').get().n,0);
+  const csv=async()=> (await raw('/api/admin/ekonomi/export?manad='+datum.slice(0,7))).text();
+  assert.match(await csv(),/Logotyp;450,55/);
+  const stryk=()=>call('/api/admin/intakter/'+data.intakter[0].id+'/stryk','POST',{});
+  assert.equal((await stryk()).status,200);
+  assert.equal((await stryk()).status,409);
+  assert.equal((await read()).historik.at(-1).intakt,0);
+  assert.doesNotMatch(await csv(),/Logotyp/);
+});

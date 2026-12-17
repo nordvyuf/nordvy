@@ -26,6 +26,8 @@ export async function bokforingExport(db, manad) {
     rader.push([kredit ? 'Kreditfaktura' : 'Faktura', f.datum, fakturaNr(f), text(f.kund_namn), text(JSON.parse(f.rader).map((r) => r.text).join(', ')), krona(f.belopp * 100), kredit ? '' : f.status]);
   }
   for (const b of betalningar) rader.push(['Betalning', b.datum, fakturaNr(b), '', text(b.text), krona(b.belopp_ore), '']);
+  const intakter = await db.prepare("SELECT datum,kategori,beskrivning,ore FROM intakter WHERE struken IS NULL AND substr(datum,1,7)=? ORDER BY datum,id").bind(manad).all();
+  for (const p of intakter.results) rader.push(['Intäkt',p.datum,'','',text(p.kategori+' – '+p.beskrivning),krona(p.ore),'']);
   const poster = await db.prepare("SELECT datum,kategori,beskrivning,ore FROM kostnader WHERE struken IS NULL AND substr(datum,1,7)=? ORDER BY datum,id").bind(manad).all();
   for (const p of poster.results) rader.push(['Kostnad',p.datum,'','',text(p.kategori+' – '+p.beskrivning),krona(-p.ore),'']);
   const csv = `﻿${rader.map((r) => r.map(cell).join(';')).join('\r\n')}\r\n`;

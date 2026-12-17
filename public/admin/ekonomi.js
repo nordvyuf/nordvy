@@ -103,7 +103,7 @@ function fakturaRad(f) {
 }
 
 async function load() {
-  ekonomi(false);
+  ekonomi();
   try {
     const [{ fakturor }, { granska, obetalda }] = await Promise.all([api(`fakturor${$('#filter').value ? `?status=${$('#filter').value}` : ''}`), api('betalningar')]);
     $('#count').textContent = `${obetalda.length} obetalda, ${granska.length} betalningar att granska`;
@@ -147,6 +147,8 @@ async function start() {
   } catch {
     return;
   }
+  for (const b of document.querySelectorAll('.money-tabs button')) b.onclick=()=>changeView(b.dataset.view);
+  changeView(['#fakturor','#bank'].includes(location.hash)?'invoices':'overview');
   const nu = new Date();
   $('#manad').value = `${nu.getFullYear()}-${String(nu.getMonth() + 1).padStart(2, '0')}`;
   $('#export').addEventListener('click', () => {
@@ -167,52 +169,92 @@ async function start() {
 
 start();
 
-async function ekonomi(reset = true) {
-  const box = $('#resultat');
-  try {
-    const data = await api('resultat');
-    const lista = h('div',{class:'rows'});
-    const period = h('input',{type:'month',value:data.datum.slice(0,7),'aria-label':'Kostnadsmånad'});
-    const visa = () => {
-      const poster = data.poster.filter(p=>p.datum.startsWith(period.value));
-      set(lista,h('div',{class:'uf-title'},'Summa',pengar(poster.reduce((s,p)=>s+p.ore,0))),
-        poster.map(p=>h('div',{class:'item'},
-          h('div',{class:'main'},h('div',{class:'title'},p.beskrivning),h('div',{class:'meta'},p.datum+' · '+p.kategori)),
-          h('b',{},pengar(p.ore)),
-          h('button',{type:'button',class:'quiet small',onclick:async()=>{
-            if (!confirm('Stryk '+p.beskrivning+' på '+pengar(p.ore)+'?')) return;
-            try {
-              await api('kostnader/'+p.id+'/stryk',{method:'POST',body:{}});
-              await ekonomi();
-            } catch(e) { toast(e.message,true); }
-          }},'Stryk'))));
-    };
-    period.addEventListener('change',visa);
-    const save = h('button',{type:'submit',class:'primary'},'Spara kostnad');
-    const form = h('form',{},
-      h('label',{},'Datum',h('input',{type:'date',name:'datum',value:data.datum,max:data.datum,required:true})),
-      h('label',{},'Belopp i kr',h('input',{type:'number',name:'belopp',min:'0.01',max:'1000000',step:'0.01',required:true})),
-      h('label',{},'Kategori',h('select',{name:'kategori'},data.kategorier.map(k=>h('option',{},k)))),
-      h('label',{},'Beskrivning',h('input',{name:'beskrivning',maxlength:120,required:true})),save);
-    form.addEventListener('submit',async ev=>{
-      ev.preventDefault();
-      const {belopp,...body} = Object.fromEntries(new FormData(form));
-      save.disabled = true;
-      try {
-        await api('kostnader',{method:'POST',body:{...body,ore:Math.round(Number(belopp)*100)}});
-        period.value = body.datum.slice(0,7);
-        await ekonomi();
-        toast('Kostnaden är sparad.');
-      } catch(e) { toast(e.message,true); save.disabled=false; }
-    });
-    period.value = $('#kostnader input[type=month]')?.value || period.value;
-    visa();
-    if (!reset && box.querySelector('.fin-board')) {
-      box.querySelector('.fin-board').replaceWith(diagram(data));
-      return;
+let month = '';
+let view = 'overview';
+function changeView(next) {
+  view = next;
+  for (const b of document.querySelectorAll('.money-tabs button')) b.setAttribute('aria-pressed',String(b.dataset.view===view));
+  for (const el of document.querySelectorAll('[data-page]')) el.hidden = el.dataset.page !== view;
+}
+
+function entry(data,income) {
+  const title = income?'intäkt':'kostnad';
+  const save = h('button',{type:'submit',class:'primary'},'Spara '+title);
+  const close = () => dlg.close();
+  const error = h('div',{role:'alert',class:'urgent'});
+  const amount = h('input',{name:'belopp',inputmode:'decimal',placeholder:'0,00',required:true,autofocus:true});
+  const form = h('form',{class:'grid'},
+    h('h2',{id:'entry-title'},'Lägg till '+title),
+    h('p',{class:'muted'},income?'För försäljning utan faktura, till exempel via Swish. En riktig faktura räknas redan som intäkt.':'Ange vad ni köpt och vad det kostade.'),
+    h('label',{},'Belopp i kronor',amount),
+    h('label',{},'Vad gäller det?',h('input',{name:'beskrivning',maxlength:120,placeholder:income?'T.ex. logotyp till en kund':'T.ex. domännamn',required:true})),
+    h('label',{},'Datum',h('input',{type:'date',name:'datum',value:data.datum,max:data.datum,required:true})),
+    h('label',{},'Kategori',h('select',{name:'kategori'},(income?data.inkomster:data.kategorier).map(k=>h('option',{},k)))),
+    h('small',{class:'muted'},'Sparas på riktigt även i testläge. Inget mejl skickas.'),
+    error,h('div',{class:'dialog-buttons'},h('button',{type:'button',onclick:close},'Avbryt'),save));
+  const dlg = h('dialog',{'aria-labelledby':'entry-title'},form);
+  dlg.onclose=()=>dlg.remove();
+  amount.oninput=()=>amount.setCustomValidity('');
+  form.onsubmit=async ev=>{
+    ev.preventDefault();
+    if(save.disabled)return;
+    const {belopp,...body}=Object.fromEntries(new FormData(form));
+    const s=belopp.replace(/\s/g,'').replace(',','.');
+    const ore=Math.round(Number(s)*100);
+    if(!/^\d+(\.\d{1,2})?$/.test(s)||ore<1||ore>100000000){
+      amount.setCustomValidity('Ange 0,01 till 1 000 000 kr med högst två decimaler.');
+      return amount.reportValidity();
     }
-    set(box,diagram(data),h('p',{class:'uf-note'},'Resultat före skatt = fakturor minus kreditfakturor och registrerade kostnader, räknat på respektive datum. Obetalda fakturor ingår. Testfakturor är undantagna.'),
-      h('section',{class:'uf-group',id:'kostnader'},h('h2',{},'Kostnader'),h('p',{class:'uf-note'},'Kostnader sparas på riktigt även när mejlen är i testläge.'),form,period,lista));
-    if (location.hash==='#kostnader') $('#kostnader').scrollIntoView();
-  } catch(e) { set(box,h('p',{class:'note-bad'},e.message)); }
+    const rows=income?data.intakter:data.poster;
+    if(rows.some(p=>p.datum===body.datum&&p.ore===ore&&p.beskrivning===body.beskrivning.trim())&&!confirm('Samma post finns redan. Vill du ändå lägga till den igen?'))return;
+    if(income&&data.fakturor.some(p=>p.ore===ore&&p.status!=='krediterad')&&!confirm('En faktura med samma belopp finns redan. Är det här en separat försäljning?'))return;
+    save.disabled=true;
+    try {
+      await api(income?'intakter':'kostnader',{method:'POST',body:{...body,ore}});
+      month=body.datum.slice(0,7);
+      close();
+      await ekonomi();
+      toast(income?'Intäkten är sparad.':'Kostnaden är sparad.');
+    } catch(e){error.textContent=e.message;save.disabled=false;}
+  };
+  document.body.append(dlg);
+  dlg.showModal();
+}
+
+async function ekonomi() {
+  const box=$('#resultat');
+  try {
+    const data=await api('resultat');
+    month ||= data.datum.slice(0,7);
+    const period=h('input',{type:'month',value:month,max:data.datum.slice(0,7),'aria-label':'Visa månad'});
+    const content=h('div',{'aria-live':'polite'});
+    const render=()=>{
+      if(!period.value||!period.validity.valid){period.value=month;return;}
+      month=period.value;
+      $('#manad').value=month;
+      const rows=[...data.intakter.map(p=>({...p,kind:'intakter'})),...data.poster.map(p=>({...p,kind:'kostnader',ore:-p.ore})),
+        ...data.fakturor.map(p=>({...p,kategori:p.typ==='kredit'?'Kreditfaktura':'Faktura · '+STATUS[p.status]}))]
+        .filter(p=>p.datum.startsWith(month)).sort((a,b)=>b.datum.localeCompare(a.datum));
+      const total=arr=>arr.reduce((s,p)=>s+p.ore,0);
+      const sales=total(rows.filter(p=>p.kind!=='kostnader'));
+      const costs=-total(rows.filter(p=>p.kind==='kostnader'));
+      const item=p=>h('div',{class:'money-row'},
+        h('div',{},h('b',{},p.beskrivning),h('small',{},p.datum+' · '+p.kategori)),
+        h('strong',{class:p.ore<0?'minus':'plus'},(p.ore>0?'+':'')+pengar(p.ore)),
+        p.kind?h('button',{type:'button',class:'small quiet',onclick:async()=>{
+          if(!confirm('Stryk '+p.beskrivning+' på '+pengar(Math.abs(p.ore))+'?'))return;
+          try{await api(p.kind+'/'+p.id+'/stryk',{method:'POST',body:{}});await ekonomi();}catch(e){toast(e.message,true);}
+        }},'Stryk'):null);
+      set(content,h('div',{class:'money-totals'},
+        [['Intäkter',sales,'plus'],['Kostnader',costs,'minus'],['Resultat',sales-costs,sales>=costs?'plus':'minus']].map(([label,n,c])=>h('div',{},label,h('strong',{class:c},pengar(n))))),
+        h('p',{class:'uf-note'},'Intäkter inkluderar manuella poster och riktiga fakturor, även obetalda, minus krediter. Resultatet visar vad som återstår efter kostnader.'),
+        h('h2',{},'Månadens poster'),rows.length?rows.map(item):h('p',{class:'muted'},'Inga poster den här månaden. Börja med att lägga till en intäkt eller kostnad.'));
+    };
+    period.onchange=render;
+    set(box,h('div',{class:'money-actions'},
+      h('button',{class:'primary',onclick:()=>entry(data,true)},'+ Lägg till intäkt'),
+      h('button',{onclick:()=>entry(data,false)},'+ Lägg till kostnad'),period),content);
+    set($('#charts'),diagram(data));
+    render();
+  } catch(e){set(box,h('p',{class:'note-bad'},e.message));}
 }

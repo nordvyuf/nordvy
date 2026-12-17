@@ -26,7 +26,7 @@ export function diagram(data) {
     focus.setAttribute('x',60*i+2);
     [...labels.children].forEach((el,j)=>el.setAttribute('aria-pressed',String(i===j)));
     set(summary,h('div',{class:'fin-period'},i>5?'Prognos':'Utfall',' · ',r.m),
-      ...['Fakturerat netto','Kostnader','Resultat'].map((s,j)=>h('div',{},
+      ...['Intäkter','Kostnader','Resultat'].map((s,j)=>h('div',{},
         h('span',{class:'fin-key fin-k'+j},i>5 && !j?'Avtalsintäkter':s),
         h('strong',{},pengar([r.intakt,r.kostnad,r.vinst][j])))));
   };
@@ -61,5 +61,5 @@ export function diagram(data) {
       h('div',{class:'uf-row'},'Kostnad per månad',h('b',{},pengar(p.kostnad))),
       h('p',{class:'uf-note'},'Blå bakgrund visar prognos. Vi räknar med oförändrade godkända månadsavtal för lanserade kunder, utan nyförsäljning. ',
         data.underlag ? 'Kostnadssnittet bygger på de tre senaste avslutade månaderna. Månader med registrerade kostnader ingår ('+data.underlag+' av 3).' : 'Lägg in kostnader från de tre senaste avslutade månaderna för att se beräknat resultat.'),
-      h('a',{href:'/admin/ekonomi#kostnader'},'Hantera kostnader ↗')));
+      location.pathname.startsWith('/admin/ekonomi') ? null : h('a',{href:'/admin/ekonomi'},'Hantera intäkter och kostnader ↗')));
 }

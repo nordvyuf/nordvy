@@ -14,9 +14,18 @@
 <main class="wide">
   <div class="head">
     <div><h1>Ekonomi</h1><p class="sub" id="count"></p></div>
-    <button type="button" class="primary" id="ny">Ny faktura</button>
+
   </div>
-  <div id="resultat"></div>
+  <div class="money-tabs">
+    <button data-view="overview">Översikt</button>
+    <button data-view="invoices">Fakturor &amp; bank</button>
+    <button data-view="charts">Prognos</button>
+  </div>
+  <div id="resultat" data-page="overview"></div>
+  <div id="charts" data-page="charts" hidden></div>
+  <div data-page="invoices" hidden>
+  <button type="button" class="primary" id="ny">Ny faktura</button>
+  <details style="margin:1rem 0"><summary>Importera bankbetalningar</summary>
 
   <section class="panel pad" style="margin-bottom:.9rem">
     <h2 style="margin:0 0 .4rem">Ladda upp kontoutdraget</h2>
@@ -24,6 +33,7 @@
     <input id="fil" type="file" accept=".csv,text/csv,text/plain">
   </section>
 
+  </details>
   <section id="granska-sektion" hidden style="margin-bottom:.9rem">
     <h2>Att granska</h2>
     <ul class="rows" id="granska"></ul>
@@ -37,14 +47,15 @@
     <ul class="rows" id="list"></ul>
   </section>
 
-  <section class="panel pad">
-    <h2 style="margin:0 0 .4rem">Bokföring</h2>
-    <p class="muted" style="margin:0 0 .6rem;font-size:.92rem">Månadens fakturor, kostnader och betalningar som CSV, att lämna till den som bokför. Testfakturor kommer inte med.</p>
+  </div>
+  <details class="panel pad" style="margin-top:1.5rem"><summary>Ladda ner bokföring</summary>
+
+    <p class="muted" style="margin:0 0 .6rem;font-size:.92rem">Månadens fakturor, övriga intäkter, kostnader och betalningar som CSV, att lämna till den som bokför. Testfakturor kommer inte med.</p>
     <div style="display:flex;gap:.5rem;flex-wrap:wrap;align-items:center">
       <label for="manad" class="muted">Månad</label><input id="manad" type="month">
       <button type="button" id="export">Ladda ner</button>
     </div>
-  </section>
+  </details>
 </main>
 
 <dialog id="dialog" aria-labelledby="dtitle">
