@@ -12,6 +12,7 @@ import { ingestMorning, ingestLeads } from './ingest.js';
 import { listOmdomen, decideOmdome } from './omdomen.js';
 import { getAutomatik, setAutomatik, listMejl, forsokIgen } from './automatik.js';
 import { skapaAvtal, listAvtal } from './avtal.js';
+import { nyFaktura, krediteraFaktura, listFakturor } from './fakturor.js';
 
 export async function routeApi(request, env, url, who) {
   const path = normalPath(url.pathname).replace(/\/+$/, '');
@@ -73,6 +74,12 @@ export async function routeApi(request, env, url, who) {
     m = path.match(/^\/api\/admin\/kunder\/(\d{1,9})\/avtal$/);
     if (m && method === 'GET') return listAvtal(db, Number(m[1]));
     if (m && method === 'POST') return skapaAvtal(db, Number(m[1]), await body(), who);
+    if (path === '/api/admin/fakturor') {
+      if (method === 'GET') return listFakturor(db, { status: url.searchParams.get('status') });
+      if (method === 'POST') return nyFaktura(db, await body(), who);
+    }
+    m = path.match(/^\/api\/admin\/fakturor\/(\d{1,9})\/kreditera$/);
+    if (m && method === 'POST') return krediteraFaktura(db, Number(m[1]), who);
     m = path.match(/^\/api\/admin\/mejl\/(\d{1,9})\/igen$/);
     if (m && method === 'POST') return forsokIgen(db, Number(m[1]));
     if (path === '/api/admin/automatik') {

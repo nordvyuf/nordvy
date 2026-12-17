@@ -12,6 +12,7 @@ const FIELDS = {
   steg: STEG,
   kontakt_namn: 120,
   epost: 'email',
+  faktura_adress: 300,
   saknas: 1000,
   auto: { int: [0, 1] },
   adress_sida: 'url',
@@ -22,7 +23,7 @@ const FIELDS = {
   belopp: { int: [0, 1_000_000] },
   anteckning: 2000,
 };
-const COLS = 'id, namn, paket, steg, steg_sedan, live_sedan, kontakt_namn, epost, saknas, auto, adress_sida, ansvarig, nasta_steg, nasta_datum, betalt, belopp, anteckning, uppdaterad';
+const COLS = 'id, namn, paket, steg, steg_sedan, live_sedan, kontakt_namn, epost, faktura_adress, saknas, auto, adress_sida, ansvarig, nasta_steg, nasta_datum, betalt, belopp, anteckning, uppdaterad';
 const ORDNING = `CASE steg WHEN 'avslutad' THEN 3 WHEN 'aktiv' THEN 2 WHEN 'live' THEN 1 ELSE 0 END`;
 
 export async function listKunder(db) {
