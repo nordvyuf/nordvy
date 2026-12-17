@@ -39,6 +39,8 @@ export async function gallraKunder(db, now = new Date()) {
       .prepare(`UPDATE kunder SET kontakt_namn = NULL, epost = NULL, faktura_adress = NULL, saknas = NULL, auto = 0 WHERE id IN (${gamla}) AND (kontakt_namn IS NOT NULL OR epost IS NOT NULL OR faktura_adress IS NOT NULL OR saknas IS NOT NULL)`)
       .bind(grans),
   ]);
+  // Statistiken (inga personuppgifter) behövs bara för månadsrapporten. Rader äldre än två år tas bort.
+  await db.prepare('DELETE FROM statistik WHERE datum < ?').bind(new Date(now.getTime() - 730 * 86_400_000).toISOString().slice(0, 10)).run();
   const kunder = res[1]?.meta?.changes ?? 0;
   if (kunder) console.log(`gallring: kontaktuppgifter för ${kunder} avslutade kunder raderade`);
   return { ok: true, kunder };

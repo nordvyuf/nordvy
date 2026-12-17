@@ -5,6 +5,7 @@ import { todayStockholm } from './util.js';
 import { hamtaFaktura } from './fakturor.js';
 import { fakturaPdf, avtalPdf } from './faktura-pdf.js';
 import { svDatum } from './mallar.js';
+import { rapportVarden } from './rapport.js';
 
 const FONSTER = 2; // samma som för de andra reglerna: ett mejl gäller i två dagar
 const PAMINN_DAG = 3; // dagar efter förfallodagen
@@ -55,5 +56,7 @@ export async function mejlTillagg(env, kund, nyckel) {
     if (!a) throw new Error(`Avtalet till ${nyckel} finns inte`);
     return { varden: {}, bilagor: [{ filnamn: 'Avtal om hemsida.pdf', innehall: btoa(avtalPdf(a)) }] };
   }
+  m = /^rapport-(\d{4}-\d{2})$/.exec(nyckel);
+  if (m) return { varden: await rapportVarden(db, kund.id, m[1]), bilagor: [] };
   return { varden: {}, bilagor: [] };
 }

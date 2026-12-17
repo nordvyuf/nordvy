@@ -7,6 +7,7 @@ import { renderMall, mallVarden } from './mallar.js';
 import { skickaResend } from './mejl.js';
 import { skapaAutomatiskaFakturor } from './fakturor-auto.js';
 import { fakturaJobb, mejlTillagg } from './faktura-mejl.js';
+import { rapportJobb } from './rapport.js';
 
 // fran: 'steg' räknar från steg_sedan, 'live' från live_sedan, 'godkant' från när avtalet godkändes.
 export const REGLER = [
@@ -137,6 +138,8 @@ export async function korRegler(env, now = new Date(), fetchImpl = fetch) {
   for (const r of omforsok) if (perId.has(r.kund_id)) lagg(perId.get(r.kund_id), r.nyckel, r.mall);
   for (const k of kunder) for (const r of forfallnaRegler(k, now)) lagg(k, r.nyckel ? r.nyckel(k) : r.id, r.mall);
   for (const j of await fakturaJobb(db, now, testlage === 'pa')) if (perId.has(j.kund_id)) lagg(perId.get(j.kund_id), j.nyckel, j.mall);
+  // Månadsrapporten den 1:a (se rapport.js).
+  for (const j of await rapportJobb(db, now)) if (perId.has(j.kund_id)) lagg(perId.get(j.kund_id), j.nyckel, j.mall);
 
   let skickade = 0;
   let fel = 0;

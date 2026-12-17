@@ -1,6 +1,7 @@
 // Mejlmallarna för kundflödets automatiska mejl. Platshållare: {fornamn}, {foretag}, {datum}, {saknas}, {lank},
 // {avtal_lank}, {avtal_text} och {godkand} (avtalet, steg 2),
-// {faktura_nr}, {faktura_belopp}, {forfallo}, {faktura_vad} och {krediterar} (fakturorna, steg 3).
+// {faktura_nr}, {faktura_belopp}, {forfallo}, {faktura_vad} och {krediterar} (fakturorna, steg 3),
+// {rapport_manad}, {rapport_besok}, {rapport_sidor} och {rapport_klick} (månadsrapporten, steg 6).
 // Teamet läser och godkänner varje mall i testläget innan riktiga utskick slås på. Inga personuppgifter här.
 import { todayStockholm, addWeekdays } from './util.js';
 
@@ -122,6 +123,24 @@ Nu bygger vi klart sidan till {foretag}. Vi hör av oss när den är redo att gr
 Vi har inte sett någon betalning för faktura {faktura_nr} på {faktura_belopp}, som skulle betalas senast {forfallo}. Fakturan ligger som PDF i mejlet igen.
 
 Har du redan betalat kan du bortse från det här mejlet. Det kan ta några dagar innan vi ser betalningen.`,
+  },
+  manadsrapport: {
+    amne: 'Er hemsida i {rapport_manad}',
+    text: `Hej {fornamn}!
+
+Så här gick det för hemsidan till {foretag} i {rapport_manad}.
+
+Sidvisningar: {rapport_besok}
+
+Mest besökta sidor:
+{rapport_sidor}
+
+Klick på knapparna:
+{rapport_klick}
+
+Siffrorna räknas utan kakor, så besökarna behöver inte godkänna något. Besökare som har blockerat spårning eller kör en robot räknas inte, så de verkliga siffrorna är lite högre.
+
+Vill ni ändra något på sidan? Svara på det här mejlet.`,
   },
 };
 
