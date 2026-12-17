@@ -20,6 +20,7 @@ import { isAdminPath } from './admin/auth.js';
 import { runStatusCheck } from './admin/statuskoll.js';
 import { gallra } from './admin/gallring.js';
 import { korRegler } from './admin/regler.js';
+import { skapaKundFranIntervju } from './admin/kunder.js';
 import {
   PACKAGES,
   cleanText,
@@ -279,6 +280,21 @@ async function handleFinish(request, env) {
     sent += 1;
   }
   if (!sent) return json({ ok: false, error: error || 'send_failed' }, error === 'not_configured' ? 503 : 502);
+  // Kundflödet: intervjun skapar kunden på adminsidan i steget "intervju", så att tackmejlet skickas automatiskt.
+  // Får aldrig stoppa intervjun, så fel loggas bara. Förhandsvisningarna har ingen databas och hoppar över det här.
+  if (env.ADMIN_DB) {
+    const PAKET_NAMN = { uf: 'UF', bas: 'Bas', premium: 'Premium' };
+    try {
+      await skapaKundFranIntervju(env.ADMIN_DB, {
+        foretag: brief.foretagsnamn || contact.name,
+        kontaktNamn: contact.name,
+        epost: contact.email,
+        paket: PAKET_NAMN[choice] || PAKET_NAMN[pkg.id] || 'UF',
+      });
+    } catch (err) {
+      console.error('finish: kunden kunde inte skapas på adminsidan', String(err?.message || err).slice(0, 200));
+    }
+  }
   return json({ ok: true, sent, parts: parts.length, package: pkg, files: files.length });
 }
 

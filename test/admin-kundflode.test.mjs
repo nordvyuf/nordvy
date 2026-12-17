@@ -105,3 +105,36 @@ test('statuskollen: rött när utskicket är på men Resend saknas', async () =>
   assert.equal(rad.ok, 0);
   assert.match(rad.detalj, /RESEND_API_KEY/);
 });
+
+async function finish(extraEnv) {
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async () => new Response('{"ok":true}', { headers: { 'content-type': 'application/json' } });
+  try {
+    const { NEED } = await import('../public/assets/shared/brief.js');
+    const brief = { ...Object.fromEntries(NEED.map((k) => [k, `Svar om ${k}`])), foretagsnamn: 'Testbageriet AB', foretagstyp: 'Aktiebolag', bransch: 'Bageri', ort_omrade: 'Lund' };
+    const env = { ASSETS: { fetch: async () => new Response('x') }, CONTACT_ENDPOINT: 'https://script.google.com/macros/s/test/exec', ...extraEnv };
+    const res = await worker.fetch(
+      new Request('https://nordvyuf.se/api/interview/finish', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', origin: 'https://nordvyuf.se' },
+        body: JSON.stringify({ brief, issues: [], log: [], contact: { name: 'Anna Test', email: 'anna@example.com' }, choice: 'premium' }),
+      }),
+      env,
+    );
+    return { status: res.status, env };
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+}
+
+test('intervjun skapar kunden på adminsidan', async () => {
+  const { status, env } = await finish({ ADMIN_DB: sqliteD1() });
+  assert.equal(status, 200);
+  const k = await env.ADMIN_DB.prepare('SELECT namn, paket, steg, auto, epost, kontakt_namn FROM kunder').first();
+  assert.deepEqual({ ...k }, { namn: 'Testbageriet AB', paket: 'Premium', steg: 'intervju', auto: 1, epost: 'anna@example.com', kontakt_namn: 'Anna Test' });
+});
+
+test('intervjun fungerar utan databas (förhandsvisningarna)', async () => {
+  const { status } = await finish({});
+  assert.equal(status, 200);
+});
