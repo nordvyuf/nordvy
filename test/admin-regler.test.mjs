@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { sqliteD1 } from '../scripts/sqlite-d1.mjs';
 import { forfallnaRegler, iSandfonster, korRegler } from '../src/admin/regler.js';
+import { skapaAvtal, godkannAvtal } from '../src/admin/avtal.js';
 
 const NU = new Date('2027-01-12T09:00:00Z'); // tisdag kl. 10.00 i Sverige
 const dagarSedan = (n) => new Date(NU.getTime() - n * 86_400_000).toISOString();
@@ -101,4 +102,47 @@ test('mall som saknar värde: fel loggas, inget skickas', async () => {
   const rad = await m.db.prepare('SELECT status, fel_text FROM mejl').first();
   assert.equal(rad.status, 'fel');
   assert.match(rad.fel_text, /lank/);
+});
+
+test('forfallnaRegler: avtalsmejlen kräver ett avtal och har en nyckel per version', () => {
+  const k = kund({ steg: 'avtal_skickat', avtal_id: 7, avtal_token: 'a'.repeat(32) });
+  const r = forfallnaRegler(k, NU);
+  assert.deepEqual(r.map((x) => x.id), ['avtal']);
+  assert.equal(r[0].nyckel(k), 'avtal-7');
+  assert.deepEqual(forfallnaRegler(kund({ steg: 'avtal_skickat' }), NU), [], 'inget avtal, inget mejl');
+  assert.deepEqual(forfallnaRegler({ ...k, steg_sedan: dagarSedan(3) }, NU).map((x) => x.id), ['paminn-avtal']);
+});
+
+test('hela avtalsflödet: länk i mejlet, godkännande och kopia', async () => {
+  const m = miljo({ testlage: 'av' });
+  m.nyKund({ steg: 'intervju', paket: 'Premium', steg_sedan: dagarSedan(30) });
+  const id = await m.db.prepare('SELECT id FROM kunder').first('id');
+  const skapat = await skapaAvtal(m.db, id, {}, { namn: 'Testa' }, NU);
+  const url = (await skapat.json()).avtal.url;
+  await korRegler(m.env, NU, m.fetchImpl);
+  assert.equal(m.anrop.length, 1);
+  assert.ok(m.anrop[0].text.includes(url), 'länken står i mejlet');
+  assert.match(m.anrop[0].subject, /Avtalet för hemsidan till Testbageriet AB/);
+
+  const senare = new Date(NU.getTime() + 60 * 60_000);
+  await godkannAvtal(m.db, url.split('/').pop(), { namn: 'Anna Test', ip: '192.0.2.1' }, senare);
+  await korRegler(m.env, senare, m.fetchImpl);
+  const amnen = m.anrop.map((a) => a.subject);
+  assert.ok(amnen.some((s) => /Kopia på avtalet/.test(s)));
+  assert.ok(amnen.some((s) => /Så skapar du kontona/.test(s)), 'Premium får kontoguiden');
+  const kopia = m.anrop.find((a) => /Kopia på avtalet/.test(a.subject));
+  assert.match(kopia.text, /AVTAL OM HEMSIDA/);
+  assert.match(kopia.text, /Anna Test/);
+});
+
+test('nytt avtal: nytt mejl, inte samma som förut', async () => {
+  const m = miljo({ testlage: 'av' });
+  m.nyKund({ steg: 'intervju', steg_sedan: dagarSedan(30) });
+  const id = await m.db.prepare('SELECT id FROM kunder').first('id');
+  await skapaAvtal(m.db, id, {}, null, NU);
+  await korRegler(m.env, NU, m.fetchImpl);
+  await skapaAvtal(m.db, id, { belopp: 1999 }, null, NU);
+  await korRegler(m.env, new Date(NU.getTime() + 30 * 60_000), m.fetchImpl);
+  assert.equal(m.anrop.length, 2);
+  assert.notEqual(m.anrop[0].text, m.anrop[1].text);
 });

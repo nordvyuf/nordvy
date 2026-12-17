@@ -6,7 +6,7 @@ import { todayStockholm } from './util.js';
 import { renderMall, mallVarden } from './mallar.js';
 import { skickaResend } from './mejl.js';
 
-// fran: 'steg' räknar från steg_sedan, 'live' från live_sedan.
+// fran: 'steg' räknar från steg_sedan, 'live' från live_sedan, 'godkant' från när avtalet godkändes.
 export const REGLER = [
   { id: 'tack-intervju', steg: ['intervju'], dag: 0, mall: 'tack-intervju', fran: 'steg' },
   { id: 'paminn-material-1', steg: ['väntar_material'], dag: 3, mall: 'paminn-material', fran: 'steg' },
@@ -14,6 +14,10 @@ export const REGLER = [
   { id: 'guide-konton', steg: ['avtal_godkänt'], dag: 0, mall: 'guide-konton', fran: 'steg', paket: ['Premium'] },
   { id: 'live', steg: ['live'], dag: 0, mall: 'live', fran: 'live' },
   { id: 'omdome', steg: ['live', 'aktiv'], dag: 14, mall: 'omdome', fran: 'live' },
+  // Avtalet (steg 2). kraver: fältet måste finnas på kundraden. nyckel: ett mejl per avtalsversion.
+  { id: 'avtal', steg: ['avtal_skickat'], dag: 0, mall: 'avtal', fran: 'steg', kraver: 'avtal_token', nyckel: (k) => `avtal-${k.avtal_id}` },
+  { id: 'paminn-avtal', steg: ['avtal_skickat'], dag: 3, mall: 'paminn-avtal', fran: 'steg', kraver: 'avtal_token', nyckel: (k) => `paminn-avtal-${k.avtal_id}` },
+  { id: 'avtal-kopia', steg: ['avtal_godkänt', 'betald', 'bygg'], dag: 0, mall: 'avtal-kopia', fran: 'godkant', kraver: 'avtal_godkant_id', nyckel: (k) => `avtal-kopia-${k.avtal_godkant_id}` },
 ];
 
 const FONSTER_DAGAR = 2;
@@ -39,7 +43,8 @@ export function forfallnaRegler(kund, now) {
   return REGLER.filter((r) => {
     if (!r.steg.includes(kund.steg)) return false;
     if (r.paket && !r.paket.includes(kund.paket)) return false;
-    const fran = r.fran === 'live' ? kund.live_sedan : kund.steg_sedan;
+    if (r.kraver && !kund[r.kraver]) return false;
+    const fran = { steg: kund.steg_sedan, live: kund.live_sedan, godkant: kund.godkand_tid }[r.fran];
     if (!fran) return false;
     const d = dagarSedan(fran, now);
     return d >= r.dag && d <= r.dag + FONSTER_DAGAR;
@@ -94,6 +99,16 @@ async function skickaEtt(env, kund, nyckel, mallId, testlage, now, fetchImpl) {
   return status;
 }
 
+// Kunderna med det senaste skickade och det senaste godkända avtalet, för avtalsreglerna och mallarna.
+const KUND_SQL = `SELECT k.*,
+  (SELECT a.id FROM avtal a WHERE a.kund_id = k.id AND a.status = 'skickat' ORDER BY a.id DESC LIMIT 1) AS avtal_id,
+  (SELECT a.token FROM avtal a WHERE a.kund_id = k.id AND a.status = 'skickat' ORDER BY a.id DESC LIMIT 1) AS avtal_token,
+  (SELECT a.id FROM avtal a WHERE a.kund_id = k.id AND a.status = 'godkänt' ORDER BY a.id DESC LIMIT 1) AS avtal_godkant_id,
+  (SELECT a.text FROM avtal a WHERE a.kund_id = k.id AND a.status = 'godkänt' ORDER BY a.id DESC LIMIT 1) AS avtal_text_godkand,
+  (SELECT a.godkand_namn FROM avtal a WHERE a.kund_id = k.id AND a.status = 'godkänt' ORDER BY a.id DESC LIMIT 1) AS godkand_namn,
+  (SELECT a.godkand_tid FROM avtal a WHERE a.kund_id = k.id AND a.status = 'godkänt' ORDER BY a.id DESC LIMIT 1) AS godkand_tid
+FROM kunder k WHERE k.auto = 1 AND k.steg != 'avslutad' AND k.epost IS NOT NULL AND k.epost != '' ORDER BY k.id`;
+
 export async function korRegler(env, now = new Date(), fetchImpl = fetch) {
   const db = env.ADMIN_DB;
   if (!db) return { ok: false, reason: 'no_db' };
@@ -101,7 +116,7 @@ export async function korRegler(env, now = new Date(), fetchImpl = fetch) {
   if (utskick !== 'pa') return { ok: true, skickade: 0, fel: 0, av: true };
   if (!iSandfonster(now)) return { ok: true, skickade: 0, fel: 0, utanfor: true };
 
-  const kunder = (await db.prepare("SELECT * FROM kunder WHERE auto = 1 AND steg != 'avslutad' AND epost IS NOT NULL AND epost != '' ORDER BY id").all()).results;
+  const kunder = (await db.prepare(KUND_SQL).all()).results;
   const perId = new Map(kunder.map((k) => [k.id, k]));
   const jobb = [];
   const sett = new Set(); // ett försök per kund och mejl och körning
@@ -115,7 +130,7 @@ export async function korRegler(env, now = new Date(), fetchImpl = fetch) {
   const fastGrans = new Date(now.getTime() - FAST_MS).toISOString();
   const omforsok = (await db.prepare("SELECT kund_id, nyckel, mall FROM mejl WHERE status = 'fel' OR (status = 'skickar' AND skapad < ?) ORDER BY id").bind(fastGrans).all()).results;
   for (const r of omforsok) if (perId.has(r.kund_id)) lagg(perId.get(r.kund_id), r.nyckel, r.mall);
-  for (const k of kunder) for (const r of forfallnaRegler(k, now)) lagg(k, r.id, r.mall);
+  for (const k of kunder) for (const r of forfallnaRegler(k, now)) lagg(k, r.nyckel ? r.nyckel(k) : r.id, r.mall);
 
   let skickade = 0;
   let fel = 0;

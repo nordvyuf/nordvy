@@ -1,4 +1,5 @@
-// Mejlmallarna för kundflödets automatiska mejl. Platshållare: {fornamn}, {foretag}, {datum}, {saknas}, {lank}.
+// Mejlmallarna för kundflödets automatiska mejl. Platshållare: {fornamn}, {foretag}, {datum}, {saknas}, {lank},
+// {avtal_lank}, {avtal_text} och {godkand} (avtalet, steg 2).
 // Teamet läser och godkänner varje mall i testläget innan riktiga utskick slås på. Inga personuppgifter här.
 import { todayStockholm, addWeekdays } from './util.js';
 
@@ -50,6 +51,36 @@ Det har gått två veckor sedan {foretag} fick sin nya hemsida. Vi skulle bli v�
 
 Tack för att vi fick bygga den!`,
   },
+  avtal: {
+    amne: 'Avtalet för hemsidan till {foretag}',
+    text: `Hej {fornamn}!
+
+Här är avtalet för hemsidan till {foretag}. Läs igenom det och godkänn det med ditt namn på den här sidan:
+
+{avtal_lank}
+
+Det tar ungefär två minuter. Har du frågor om något i avtalet kan du svara på det här mejlet.`,
+  },
+  'paminn-avtal': {
+    amne: 'Påminnelse: avtalet för hemsidan',
+    text: `Hej {fornamn}!
+
+Vi har inte sett att avtalet för {foretag} är godkänt än. Du hittar det här:
+
+{avtal_lank}
+
+När det är godkänt skickar vi fakturan och gör klart sidan.`,
+  },
+  'avtal-kopia': {
+    amne: 'Kopia på avtalet för {foretag}',
+    text: `Hej {fornamn}!
+
+Tack! Avtalet är godkänt av {godkand}. Här är en kopia att spara.
+
+----------
+
+{avtal_text}`,
+  },
 };
 
 // "torsdag 14 januari" för ett datum YYYY-MM-DD.
@@ -66,6 +97,9 @@ export function mallVarden(kund) {
     datum: svDatum(addWeekdays(start, 2)),
     saknas: kund.saknas || 'de bilder och svar vi frågade efter i vårt förra mejl',
     lank: kund.adress_sida || '',
+    avtal_lank: kund.avtal_token ? `https://nordvyuf.se/avtal/${kund.avtal_token}` : '',
+    avtal_text: kund.avtal_text_godkand || '',
+    godkand: kund.godkand_namn && kund.godkand_tid ? `${kund.godkand_namn}, ${svDatum(todayStockholm(new Date(kund.godkand_tid)))}` : '',
   };
 }
 
@@ -74,7 +108,7 @@ export function renderMall(id, varden) {
   const mall = Object.hasOwn(MALLAR, id) ? MALLAR[id] : null;
   if (!mall) throw new Error(`Mallen ${id} finns inte`);
   const fyll = (s) =>
-    s.replace(/\{([a-z]+)\}/g, (_, k) => {
+    s.replace(/\{([a-z_]+)\}/g, (_, k) => {
       const v = varden[k];
       if (v === undefined || v === null || String(v).trim() === '') throw new Error(`Mallen ${id} saknar värde för {${k}}`);
       return String(v);
