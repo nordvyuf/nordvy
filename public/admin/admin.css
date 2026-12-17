@@ -1186,3 +1186,11 @@ tr.t-ogiltig td {
   .desk .outcomes button {font-size:.83rem}
   .desk .say {margin-top:1rem}
 }
+
+.call-guide { margin: .75rem 0 1rem }
+.web-result { display:inline-block; background:#203955; color:#b6e4ff; padding:.25rem .55rem; border-radius:.4rem; font-size:.8rem }
+.call-guide .say { margin:.85rem 0 }
+.call-guide .say-label { display:block; margin-top:.65rem }
+.call-guide summary { cursor:pointer; padding:.5rem 0; color:var(--is); font-size:.9rem; font-weight:600 }
+.call-guide details { border-top:1px solid var(--linje-2) }
+.call-guide p { margin:.3rem 0 .9rem; font-size:.93rem; line-height:1.55 }

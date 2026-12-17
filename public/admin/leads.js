@@ -1,5 +1,6 @@
 // Leads: sök och filter, tabell på datorn och rader med ring-knapp i mobilen, leadsidan med
 // "Vad vi säger", snabbknappar och "Ring tillbaka", ny lead och förslag från leadsagenten.
+import { callGuide, webStatus } from './samtal.js';
 import { api, h, $, set, fill, shell, icon, fmtDate, fmtTime, isLate, isDue, today, addDays, toast, statusTag, STATUS_TEXT, KALLA_TEXT, KANAL_TEXT, splitNote, webLink, telHref } from './admin.js';
 
 const state = { flik: 'leads', team: [], jag: '', kanal: 'ring', timer: null, orter: [] };
@@ -49,7 +50,7 @@ function tableView(leads) {
     h(
       'tr',
       { class: 'click', onclick: () => (location.hash = `#${l.id}`) },
-      h('td', {}, h('a', { href: `#${l.id}` }, l.foretag), l.sparr_datum ? h('div', { class: 'blocked-text', style: 'font-size:.85rem' }, 'Spärrad') : l.bransch ? h('div', { class: 'muted', style: 'font-size:.85rem' }, l.bransch) : null),
+      h('td', {}, h('a', { href: `#${l.id}` }, l.foretag), webStatus(l) ? h('div',{class:'web-result'},webStatus(l)) : null, l.sparr_datum ? h('div', { class: 'blocked-text', style: 'font-size:.85rem' }, 'Spärrad') : l.bransch ? h('div', { class: 'muted', style: 'font-size:.85rem' }, l.bransch) : null),
       h('td', {}, l.ort || ''),
       h('td', {}, l.poang != null ? h('span', { class: `score${l.poang >= 9 ? ' hi' : ''}` }, l.poang) : ''),
       h('td', {}, statusTag(l.status)),
@@ -69,6 +70,7 @@ function rowView(l) {
       'a',
       { class: 'main', href: `#${l.id}` },
       h('div', { class: 'title' }, l.foretag),
+      webStatus(l) ? h('span',{class:'web-result'},webStatus(l)) : null,
       h(
         'div',
         { class: 'meta' },
@@ -292,7 +294,7 @@ function renderDetail({ lead, handelser }) {
           : h('a', { class: 'mail', href: `mailto:${lead.epost}` }, lead.epost)
         : null,
     ),
-    say ? h('blockquote', { class: 'say' }, h('span', { class: 'say-label' }, 'Vad vi säger'), say) : null,
+    blocked ? null : callGuide(lead,state.jag) || (say ? h('blockquote', { class: 'say' }, h('span', { class: 'say-label' }, 'Vad vi säger'), say) : null),
   );
 
   const side = h(

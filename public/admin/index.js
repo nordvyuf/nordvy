@@ -1,5 +1,6 @@
 // Idag: tre siffror, Ring nästa, morgonkollen, förslag att godkänna, dina uppgifter, uppföljningar,
 // osända utkast och längst ner systemstatus och mejlkvot.
+import { callGuide, webStatus } from './samtal.js';
 import { diagram } from './diagram.js';
 import { api, h, $, set, fill, shell, icon, fmtDate, fmtTime, isLate, toast, statusTag, STATUS_TEXT, splitNote, telHref } from './admin.js';
 
@@ -80,9 +81,9 @@ function nextPanel(list) {
 
       l.bolagsform === 'EF' ? h('span', {}, 'Enskild firma') : null,
     ),
-    h('blockquote', { class: 'say' }, h('span', { class: 'say-label' }, 'Förslag på öppning'),
+    callGuide(l,latest.jag) || h('blockquote', { class: 'say' }, h('span', { class: 'say-label' }, 'Förslag på öppning'),
       say || 'Hej, jag ringer från Nordvy UF. Hur brukar era kunder hitta er och ta kontakt idag?'),
-    h('a',{class:'checksite',href:'https://www.google.com/search?q='+encodeURIComponent(l.foretag+' '+(l.ort||'')),target:'_blank',rel:'noopener noreferrer'},'Kolla företagets hemsida ↗'),
+    webStatus(l) ? null : h('a',{class:'checksite',href:'https://www.google.com/search?q='+encodeURIComponent(l.foretag+' '+(l.ort||'')),target:'_blank',rel:'noopener noreferrer'},'Kolla företagets hemsida ↗'),
     tel
       ? h('a', { class: 'btn call big', href: tel }, icon('ring'), `Ring ${l.telefon}`)
       : h('p', { class: 'note-warn' }, `Inget telefonnummer. ${l.nasta_steg || 'Besök eller skicka ett DM.'}`),
@@ -225,7 +226,7 @@ function calls(d) {
     h('aside',{class:'lineup'},
       h('div',{class:'line-title'},h('h2',{},'På tur'),h('a',{href:'/admin/leads'},'Alla leads ↗')),
       rows.map((l,j)=>h('button',{class:'pick',type:'button',onclick:()=>choose((i+j+1)%list.length)},
-        h('span',{},h('b',{},l.foretag),h('small',{},[l.ort,l.bransch].filter(Boolean).join(' · '))),'→')),
+        h('span',{},h('b',{},l.foretag),h('small',{},[l.ort,l.bransch,webStatus(l)].filter(Boolean).join(' · '))),'→')),
       h('div',{class:'score'},h('strong',{},d.ringt||0),' företag du ringt idag')));
 }
 

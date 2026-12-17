@@ -68,7 +68,7 @@ export async function idag(db, who, now = new Date()) {
   ).results;
 
   // Ring nästa: ej kontaktade utan datum som inte är spärrade, mina eller utan ägare, högst poäng först.
-  const ringBas = `FROM leads l WHERE l.status = 'ej_kontaktad' AND l.nasta_datum IS NULL AND ${SPARR_SQL} IS NULL`;
+  const ringBas = `FROM leads l WHERE l.status = 'ej_kontaktad' AND l.nasta_datum IS NULL AND ${SPARR_SQL} IS NULL AND coalesce(l.anteckning,'') NOT LIKE '%Webbkoll · Pausa%'`;
   const ringNasta = (
     await db
       .prepare(
