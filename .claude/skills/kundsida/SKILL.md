@@ -144,6 +144,18 @@ UF-paketet lovar adressen `ert-namn.nordvyuf.se`. Workern visar kundens mapp på
 
 Underadressen får en egen `robots.txt` och `sitemap.xml`. Okända underadresser skickas till nordvyuf.se. Tills underadressen fungerar ligger sidan på `nordvyuf.se/kund/<namn>/`, så säg det till kunden.
 
+### Kundens egen domän (Bas och Premium, till exempel `gamlamejeriet.se`)
+
+Samma teknik som underadressen, men med kundens egen domän. Ge först kunden underadressen ovan, så att sidan fungerar medan domänen kopplas.
+
+1. **Domänen:** den köps i den ordning avtalet säger (punkt 5). Den måste ligga som en zon i Nordvys Cloudflare-konto, alltså ha Cloudflares namnservrar. Det gör Måns: Cloudflare → Add a domain, och sedan namnservrarna hos registraren. Ligger domänen redan hos kunden med e-post: flytta inte posterna för e-post (MX) utan att kunden vet. Cloudflare läser in de gamla posterna, men kontrollera att MX finns kvar.
+2. **Lägg till `domain`** på kundens rad i `SUBDOMAINS`, till exempel `gamlamejeriet: { dir: 'gamlamejeriet', live: false, domain: 'gamlamejeriet.se' }`. Gör det på en gren med pull request.
+3. **Be Måns koppla domänen:** Workers & Pages → nordvy → Settings → Domains & Routes → Add → Custom domain, en gång för `gamlamejeriet.se` och en gång för `www.gamlamejeriet.se`.
+4. **Kontrollera** att `https://gamlamejeriet.se/` visar sidan och att `https://www.gamlamejeriet.se/` skickas dit.
+5. **Sätt `live: true`.** Då är den egna domänen huvudadressen i canonical och delningsbilden, och `gamlamejeriet.nordvyuf.se` och `nordvyuf.se/kund/gamlamejeriet/` skickas vidare dit med 301.
+
+Avtalssidan och Nordvys egna sidor finns inte på kundens domän. Testerna ligger i `test/egen-doman.test.mjs`.
+
 ## Provsidor
 
 En provsida testar skillen eller en idé, utan riktig kund.

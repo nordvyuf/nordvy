@@ -388,7 +388,7 @@ async function handleAsset(request, env, url) {
   // En kundsida med egen underadress som är live får sin underadress i canonical, og:url och delningsbilden.
   let html = await response.text();
   for (const [name, site] of Object.entries(SUBDOMAINS)) {
-    if (site.live) html = html.replaceAll(`__ORIGIN__/kund/${site.dir}/`, subdomainUrl(name));
+    if (site.live) html = html.replaceAll(`__ORIGIN__/kund/${site.dir}/`, mainUrl(name));
   }
   html = html.replaceAll('__ORIGIN__', siteOrigin(request, env));
   const headers = new Headers(response.headers);
@@ -410,12 +410,28 @@ export const SHORT_PATHS = {
 // live: false = underadressen fungerar, men canonical och de gamla adresserna är som förut.
 // live: true  = sätts först när underadressen fungerar. Då pekar canonical, og:url och delningsbilden på underadressen,
 //               och nordvyuf.se/kund/<dir>/ och den korta adressen skickas vidare dit med 301.
+// domain: kundens egen domän (Bas och Premium), till exempel 'gamlamejeriet.se'. Lägg till den som Custom domain på
+//         workern (både gamlamejeriet.se och www.gamlamejeriet.se). www skickas vidare till domänen utan www.
+//         Med live: true är den egna domänen huvudadressen, och även <namn>.nordvyuf.se skickas vidare dit med 301.
 export const SUBDOMAINS = {
   reboard: { dir: 'reboard', live: true },
   matochmatt: { dir: 'matochmatt', live: true },
 };
 export const ROOT_DOMAIN = 'nordvyuf.se';
 const subdomainUrl = (name) => `https://${name}.${ROOT_DOMAIN}/`;
+// Kundsidans huvudadress: den egna domänen om den finns, annars underadressen.
+const mainUrl = (name) => (SUBDOMAINS[name]?.domain ? `https://${SUBDOMAINS[name].domain}/` : subdomainUrl(name));
+
+// Kundens egen domän: { name, www } för gamlamejeriet.se och www.gamlamejeriet.se, annars null.
+function customDomainOf(hostname) {
+  const host = hostname.toLowerCase();
+  for (const [name, site] of Object.entries(SUBDOMAINS)) {
+    if (!site.domain) continue;
+    if (host === site.domain) return { name, www: false };
+    if (host === `www.${site.domain}`) return { name, www: true };
+  }
+  return null;
+}
 
 // "reboard" för reboard.nordvyuf.se, null för nordvyuf.se, www.nordvyuf.se och alla andra värdar (som förhandsvisningar).
 function subdomainOf(hostname) {
@@ -431,7 +447,7 @@ function livePageRedirect(url) {
   for (const [name, site] of Object.entries(SUBDOMAINS)) {
     if (!site.live) continue;
     const page = `/kund/${site.dir}`;
-    if ([page, `${page}/`, `${page}/index.html`].includes(url.pathname)) return Response.redirect(subdomainUrl(name) + url.search, 301);
+    if ([page, `${page}/`, `${page}/index.html`].includes(url.pathname)) return Response.redirect(mainUrl(name) + url.search, 301);
   }
   return null;
 }
@@ -452,7 +468,15 @@ const handler = {
 
     // Avtalssidan: kunden läser och godkänner sitt avtal (src/avtal-sida.js). Bara på nordvyuf.se, inte på kundernas
     // underadresser. 404 där databasen saknas.
-    if (url.pathname.startsWith('/avtal/') && subdomainOf(url.hostname) === null) {
+    // Kundens underadress eller egna domän, till exempel reboard.nordvyuf.se eller gamlamejeriet.se.
+    const custom = customDomainOf(url.hostname);
+    if (custom?.www) {
+      url.hostname = SUBDOMAINS[custom.name].domain;
+      return Response.redirect(url.toString(), 301);
+    }
+    const sub = custom ? custom.name : subdomainOf(url.hostname);
+
+    if (url.pathname.startsWith('/avtal/') && sub === null) {
       try {
         return await handleAvtalSida(request, env, url, { secure, limited });
       } catch (error) {
@@ -461,12 +485,12 @@ const handler = {
       }
     }
 
-    // Kundens egen underadress, till exempel reboard.nordvyuf.se.
-    const sub = subdomainOf(url.hostname);
     if (sub !== null) {
       const site = SUBDOMAINS[sub];
       // Okänd underadress: till Nordvys startsida i stället för en tom sida.
       if (!site) return Response.redirect(`https://${ROOT_DOMAIN}/`, 302);
+      // Har kunden en egen domän som är live, skickas underadressen dit.
+      if (!custom && site.domain && site.live) return Response.redirect(`https://${site.domain}${url.pathname}${url.search}`, 301);
       const origin = `https://${url.hostname}`;
       if (url.pathname === '/robots.txt') return secure(subdomainRobots(origin));
       if (url.pathname === '/sitemap.xml') return secure(subdomainSitemap(origin));
