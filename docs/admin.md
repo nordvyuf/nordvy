@@ -228,6 +228,54 @@ Brytare (Kunder → Automatiska mejl):
 
 **Efter sammanslagningen:** `npx wrangler d1 migrations apply nordvy-admin --remote` (migrationen `0005_avtal.sql`).
 
+## Fakturor och avprickning (kundflödet steg 3)
+
+**Fakturorna skapas av sig själva**, när huvudbrytaren är på och bara för kunder med automatiska mejl på:
+- **Startfakturan** när kunden har godkänt avtalet, med engångspriset ur avtalet.
+- **Live → Aktiv** dagen efter lanseringen, för Bas och Premium. UF-kunder stannar i Live.
+- **Månadsfakturan** den 1:a (senast den 3:e, om något körde fel) för aktiva Bas- och Premiumkunder, från månaden efter lanseringen. Månadsavgiften tas från avtalet. Resten av lanseringsmånaden är gratis.
+
+Fakturan betalas inom 10 dagar. Nummerserien är NV-1001, NV-1002 och så vidare, och numret är betalningsreferensen. Inget raderas: ett fel rättas med en kreditfaktura.
+
+**Mejlen** (som de andra automatiska mejlen, 08–20):
+- Fakturan, med fakturan som PDF.
+- En påminnelse 3 dagar efter förfallodagen, med PDF:en igen.
+- Ett kvitto när fakturan är betald. Efter startfakturan står det också att vi bygger klart sidan.
+- En kreditfaktura som PDF, om en faktura krediteras.
+- Kopian av avtalet (steg 2) har nu avtalet som PDF.
+
+Är fakturan obetald 10 dagar efter förfallodagen syns den i rött på Idag under *Fakturor att följa upp*. Ring kunden.
+
+**Testläget:** automatiska fakturor blir testfakturor utan nummer (T-12). De mejlas till testadressen och kommer inte med i bokföringen. **Innan du stänger av testläget:** flytta provkunderna till Avslutad, annars får de riktiga fakturor nästa gång.
+
+**Sidan Ekonomi:**
+- *Ny faktura* för hand, till exempel 195 kr för en extra ändring. Den blir alltid en riktig faktura med nummer och mejlas om kunden har automatiska mejl på. Annars laddar du ner PDF:en och skickar den själv.
+- *Kreditera* om något blev fel. En kreditfaktura med nästa nummer skapas och mejlas. Var fakturan redan betald: betala tillbaka pengarna för hand.
+- *PDF* visar fakturan.
+- Kundens fakturaadress fyller du i under Kunder → *Ändra*. Den står på fakturan.
+
+**Avprickning, en gång i veckan:**
+1. Exportera kontoutdraget som CSV från banken.
+2. Ladda upp det på Ekonomi.
+3. Rader med fakturans nummer (NV-1001) och rätt belopp markeras som betalda, och kvittot går ut vid nästa körning. Allt annat hamnar under *Att granska*: välj fakturan och tryck *Koppla*, eller *Ignorera* om insättningen inte är en betalning.
+
+Samma rad läses aldrig in två gånger, så det går bra att ladda upp en period som överlappar förra veckans.
+
+**Inte provat än:** Swedbanks exakta CSV-format, och om Swish-meddelandet syns i kontoutdraget. Kolumnerna hittas på namn (Bokföringsdag eller Datum, Belopp, Referens, Beskrivning, Meddelande). Prova med en riktig export innan första kunden. Hittas inte kolumnerna: skicka kolumnrubrikerna (inte raderna) till den som bygger.
+
+**Bokföring:** *Ladda ner* på Ekonomi ger månadens fakturor och betalningar som CSV, att lämna till den som bokför. Fakturor och betalningar sparas i sju år (bokföringslagen) och gallras inte.
+
+### Så slår du på det (Måns)
+
+Lägg in Nordvys uppgifter som hemligheter. De står på varje faktura men aldrig i repot:
+```
+npx wrangler secret put FAKTURA_ADRESS   # Nordvys postadress, rader skilda med |, till exempel Gatan 1|123 45 Ort
+npx wrangler secret put FAKTURA_KONTO    # UF-kontots clearingnummer och kontonummer
+npx wrangler secret put FAKTURA_SWISH    # Nordvys Swish-nummer
+```
+
+Efter sammanslagningen: `npx wrangler d1 migrations apply nordvy-admin --remote` (migrationen `0006_fakturor.sql`). Statuskollen visar raden *Fakturor* i rött tills de tre hemligheterna finns, och om nummerserien någon gång får ett hål.
+
 ## Hur siffrorna räknas
 
 - **Kontakter:** ett företag som fick ett kontaktförsök ("Ringde – inget svar") eller blev kontaktat. Det räknas en gång per person och vecka.
@@ -237,7 +285,7 @@ Brytare (Kunder → Automatiska mejl):
 
 ## Gallring
 
-Varje halvtimme raderas leads med status *nej tack* eller *inte aktuell* som inte har ändrats på 12 månader. Deras anteckningar raderas också. Spärren ligger kvar, så att vi inte hör av oss igen, och statusbytena ligger kvar utan koppling till företaget, så att statistiken stämmer. Morgonagentens sammanfattningar raderas efter 12 månader. Statuskollens rader raderas efter 7 dagar. Kundernas kontaktuppgifter och mejlloggen gallras inte än (det kommer med fakturorna i steg 3).
+Varje halvtimme raderas leads med status *nej tack* eller *inte aktuell* som inte har ändrats på 12 månader. Deras anteckningar raderas också. Spärren ligger kvar, så att vi inte hör av oss igen, och statusbytena ligger kvar utan koppling till företaget, så att statistiken stämmer. Morgonagentens sammanfattningar raderas efter 12 månader. Statuskollens rader raderas efter 7 dagar. Avslutade kunders kontaktuppgifter (kontaktperson, e-post, fakturaadress, det vi väntar på) och deras mejllogg raderas 12 månader efter sista ändringen, och de automatiska mejlen stängs av. Fakturorna har egna kopior av namn och adress och sparas i sju år (bokföringslagen).
 
 ## Förslag till integritetstexten (inte publicerat, Måns bestämmer)
 
