@@ -11,11 +11,12 @@
 <script type="module" src="/admin/ekonomi.js"></script>
 </head>
 <body>
-<main>
+<main class="wide">
   <div class="head">
     <div><h1>Ekonomi</h1><p class="sub" id="count"></p></div>
     <button type="button" class="primary" id="ny">Ny faktura</button>
   </div>
+  <div id="resultat"></div>
 
   <section class="panel pad" style="margin-bottom:.9rem">
     <h2 style="margin:0 0 .4rem">Ladda upp kontoutdraget</h2>
@@ -38,7 +39,7 @@
 
   <section class="panel pad">
     <h2 style="margin:0 0 .4rem">Bokföring</h2>
-    <p class="muted" style="margin:0 0 .6rem;font-size:.92rem">Månadens fakturor och betalningar som CSV, att lämna till den som bokför. Testfakturor kommer inte med.</p>
+    <p class="muted" style="margin:0 0 .6rem;font-size:.92rem">Månadens fakturor, kostnader och betalningar som CSV, att lämna till den som bokför. Testfakturor kommer inte med.</p>
     <div style="display:flex;gap:.5rem;flex-wrap:wrap;align-items:center">
       <label for="manad" class="muted">Månad</label><input id="manad" type="month">
       <button type="button" id="export">Ladda ner</button>
@@ -49,7 +50,7 @@
 <dialog id="dialog" aria-labelledby="dtitle">
   <form id="form" class="grid">
     <h2 id="dtitle">Ny faktura</h2>
-    <p class="muted" style="margin:0;font-size:.92rem">Blir en riktig faktura med nästa nummer. Den mejlas om kunden har automatiska mejl på. Annars laddar du ner PDF:en och skickar den själv.</p>
+    <p class="muted" style="margin:0;font-size:.92rem"><span id="f-lage"></span></p>
     <div><label for="f-kund">Kund</label><select id="f-kund" name="kund_id" required></select></div>
     <div><label for="f-text">Vad fakturan gäller</label><input id="f-text" name="text" maxlength="200" required placeholder="Till exempel: Extra ändring, ny bild på startsidan"></div>
     <div><label for="f-belopp">Belopp (kr)</label><input id="f-belopp" name="belopp" type="number" min="1" max="1000000" step="1" required></div>

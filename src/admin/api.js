@@ -1,6 +1,7 @@
 // JSON-API:t för adminsidan, /api/admin/*. Anropen är redan inloggade och kontrollerade i index.js.
 
-import { adminJson, fel, readBody, teamNamn } from './util.js';
+import { resultat, kostnad, stryk } from './resultat.js';
+import { todayStockholm, adminJson, fel, readBody, teamNamn } from './util.js';
 import { normalPath } from './auth.js';
 import { listLeads, createLead, showLead, updateLead, leadAction } from './leads.js';
 import { importPreview, importCommit, MAX_CSV } from './import.js';
@@ -77,6 +78,10 @@ export async function routeApi(request, env, url, who) {
     m = path.match(/^\/api\/admin\/kunder\/(\d{1,9})\/avtal$/);
     if (m && method === 'GET') return listAvtal(db, Number(m[1]));
     if (m && method === 'POST') return skapaAvtal(db, Number(m[1]), await body(), who);
+    if (path === '/api/admin/resultat' && method === 'GET') return adminJson(await resultat(db,todayStockholm(),true));
+    if (path === '/api/admin/kostnader' && method === 'POST') return kostnad(db,await body(),who);
+    m = path.match(/^\/api\/admin\/kostnader\/(\d{1,9})\/stryk$/);
+    if (m && method === 'POST') return stryk(db,Number(m[1]),who);
     if (path === '/api/admin/fakturor') {
       if (method === 'GET') return listFakturor(db, { status: url.searchParams.get('status') });
       if (method === 'POST') return nyFaktura(db, await body(), who);

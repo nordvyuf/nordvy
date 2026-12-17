@@ -145,7 +145,7 @@ async function visaAutomatik() {
           type: 'button',
           class: 'small',
           onclick: async () => {
-            if (falt === 'testlage' && varde === 'av' && !confirm('Mejlen går då till riktiga kunder. Fortsätta?')) return;
+            if (falt === 'testlage' && varde === 'av' && !confirm('Kontrollera att alla provkunder är avslutade. Riktiga fakturor kan skapas och aktuella mejl gå till kunderna även om ni redan fått testmejl. Fortsätta?')) return;
             try {
               await api('automatik', { method: 'PATCH', body: { [falt]: varde } });
               toast('Sparat');

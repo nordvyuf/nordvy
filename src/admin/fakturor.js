@@ -72,6 +72,7 @@ export async function nyFaktura(db, input, who, now = new Date()) {
   const { kund_id: kundId, text, belopp } = r.values;
   if (!kundId || !text || !belopp) return fel('Fyll i kund, vad fakturan gäller och belopp.');
   const test = (await db.prepare("SELECT varde FROM installningar WHERE nyckel='auto_testlage'").first('varde')) !== 'av';
+  if (input.test !== undefined && input.test !== test) return fel('Testläget har ändrats. Öppna formuläret igen.',409);
   const f = await skapaFaktura(db, { kundId, test, typ: 'ovrigt', rader: [{ text, belopp }], who: who?.namn ?? null }, now);
   if (!f) return fel('Kunden finns inte.', 404);
   return adminJson({ faktura: f }, 201);
@@ -82,6 +83,8 @@ export async function krediteraFaktura(db, id, who, now = new Date()) {
   const f = await hamtaFaktura(db, id);
   if (!f) return fel('Fakturan finns inte.', 404);
   if (f.typ === 'kredit') return fel('En kreditfaktura kan inte krediteras.', 409);
+  const testlage = (await db.prepare("SELECT varde FROM installningar WHERE nyckel='auto_testlage'").first('varde')) !== 'av';
+  if (testlage !== Boolean(f.test)) return fel('Fakturan tillhör ett annat testläge. Ingen kreditering gjordes.',409);
   const upd = await db.prepare("UPDATE fakturor SET status = 'krediterad' WHERE id = ? AND status != 'krediterad'").bind(id).run();
   if (!upd.meta.changes) return fel('Fakturan är redan krediterad.', 409);
   const kredit = await skapaFaktura(

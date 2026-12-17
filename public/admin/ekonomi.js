@@ -1,5 +1,6 @@
 // Ekonomi: fakturor, uppladdning av kontoutdraget, Att granska och bokföringsexporten.
 // All text sätts med textContent via h(), aldrig innerHTML.
+import { diagram, pengar } from './diagram.js';
 import { api, h, $, set, shell, fmtTime, toast, statusTag } from './admin.js';
 
 const kr = (n) => `${new Intl.NumberFormat('sv-SE').format(n)} kr`;
@@ -63,7 +64,7 @@ function granskaRad(b, obetalda) {
 function fakturaRad(f) {
   const kredit = f.typ === 'kredit';
   const kreditera = async () => {
-    const text = `Kreditera ${f.nr} (${f.kund_namn}, ${kr(f.belopp)})?\n\nEn kreditfaktura med nästa nummer skapas och mejlas till kunden. Fakturan går inte att använda igen.${f.status === 'betald' ? '\n\nFakturan är betald: pengarna betalas tillbaka för hand.' : ''}`;
+    const text = `Kreditera ${f.nr} (${f.kund_namn}, ${kr(f.belopp)})?\n\nEn kreditfaktura skapas i samma läge som originalet. Fakturan går inte att använda igen.${f.status === 'betald' ? '\n\nFakturan är betald: pengarna betalas tillbaka för hand.' : ''}`;
     if (!confirm(text)) return;
     try {
       await api(`fakturor/${f.id}/kreditera`, { method: 'POST', body: {} });
@@ -102,6 +103,7 @@ function fakturaRad(f) {
 }
 
 async function load() {
+  ekonomi(false);
   try {
     const [{ fakturor }, { granska, obetalda }] = await Promise.all([api(`fakturor${$('#filter').value ? `?status=${$('#filter').value}` : ''}`), api('betalningar')]);
     $('#count').textContent = `${obetalda.length} obetalda, ${granska.length} betalningar att granska`;
@@ -115,7 +117,9 @@ async function load() {
 
 async function oppnaNy() {
   try {
-    const { kunder } = await api('kunder');
+    const [{ kunder },lage] = await Promise.all([api('kunder'),api('automatik')]);
+    $('#form').dataset.test = lage.testlage;
+    $('#f-lage').textContent = lage.testlage === 'pa' ? 'Testläge. Fakturan får inget riktigt nummer och ingår inte i resultatet.' : 'En riktig faktura med nästa nummer skapas. Kontrollera kund och belopp.';
     set($('#f-kund'), [h('option', { value: '' }, 'Välj kund'), ...kunder.filter((k) => k.steg !== 'avslutad').map((k) => h('option', { value: String(k.id) }, k.namn))]);
     $('#form').reset();
     $('#dialog').showModal();
@@ -128,7 +132,7 @@ async function skapa(ev) {
   ev.preventDefault();
   const fd = new FormData($('#form'));
   try {
-    const { faktura } = await api('fakturor', { method: 'POST', body: { kund_id: Number(fd.get('kund_id')), text: fd.get('text'), belopp: Number(fd.get('belopp')) } });
+    const { faktura } = await api('fakturor', { method: 'POST', body: { test: $('#form').dataset.test === 'pa', kund_id: Number(fd.get('kund_id')), text: fd.get('text'), belopp: Number(fd.get('belopp')) } });
     $('#dialog').close();
     toast(`Faktura ${faktura.nr} är skapad.`);
     load();
@@ -162,3 +166,53 @@ async function start() {
 }
 
 start();
+
+async function ekonomi(reset = true) {
+  const box = $('#resultat');
+  try {
+    const data = await api('resultat');
+    const lista = h('div',{class:'rows'});
+    const period = h('input',{type:'month',value:data.datum.slice(0,7),'aria-label':'Kostnadsmånad'});
+    const visa = () => {
+      const poster = data.poster.filter(p=>p.datum.startsWith(period.value));
+      set(lista,h('div',{class:'uf-title'},'Summa',pengar(poster.reduce((s,p)=>s+p.ore,0))),
+        poster.map(p=>h('div',{class:'item'},
+          h('div',{class:'main'},h('div',{class:'title'},p.beskrivning),h('div',{class:'meta'},p.datum+' · '+p.kategori)),
+          h('b',{},pengar(p.ore)),
+          h('button',{type:'button',class:'quiet small',onclick:async()=>{
+            if (!confirm('Stryk '+p.beskrivning+' på '+pengar(p.ore)+'?')) return;
+            try {
+              await api('kostnader/'+p.id+'/stryk',{method:'POST',body:{}});
+              await ekonomi();
+            } catch(e) { toast(e.message,true); }
+          }},'Stryk'))));
+    };
+    period.addEventListener('change',visa);
+    const save = h('button',{type:'submit',class:'primary'},'Spara kostnad');
+    const form = h('form',{},
+      h('label',{},'Datum',h('input',{type:'date',name:'datum',value:data.datum,max:data.datum,required:true})),
+      h('label',{},'Belopp i kr',h('input',{type:'number',name:'belopp',min:'0.01',max:'1000000',step:'0.01',required:true})),
+      h('label',{},'Kategori',h('select',{name:'kategori'},data.kategorier.map(k=>h('option',{},k)))),
+      h('label',{},'Beskrivning',h('input',{name:'beskrivning',maxlength:120,required:true})),save);
+    form.addEventListener('submit',async ev=>{
+      ev.preventDefault();
+      const {belopp,...body} = Object.fromEntries(new FormData(form));
+      save.disabled = true;
+      try {
+        await api('kostnader',{method:'POST',body:{...body,ore:Math.round(Number(belopp)*100)}});
+        period.value = body.datum.slice(0,7);
+        await ekonomi();
+        toast('Kostnaden är sparad.');
+      } catch(e) { toast(e.message,true); save.disabled=false; }
+    });
+    period.value = $('#kostnader input[type=month]')?.value || period.value;
+    visa();
+    if (!reset && box.querySelector('.fin-board')) {
+      box.querySelector('.fin-board').replaceWith(diagram(data));
+      return;
+    }
+    set(box,diagram(data),h('p',{class:'uf-note'},'Resultat före skatt = fakturor minus kreditfakturor och registrerade kostnader, räknat på respektive datum. Obetalda fakturor ingår. Testfakturor är undantagna.'),
+      h('section',{class:'uf-group',id:'kostnader'},h('h2',{},'Kostnader'),h('p',{class:'uf-note'},'Kostnader sparas på riktigt även när mejlen är i testläge.'),form,period,lista));
+    if (location.hash==='#kostnader') $('#kostnader').scrollIntoView();
+  } catch(e) { set(box,h('p',{class:'note-bad'},e.message)); }
+}

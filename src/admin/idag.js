@@ -1,5 +1,6 @@
 // Idag: allt den inloggade behöver se på morgonen, i ett anrop. Plus godkännande av morgonagentens förslag.
 import { adminJson, fel, readFields, todayStockholm, addDays, SPARR_SQL } from './util.js';
+import { resultat } from './resultat.js';
 import { fakturaNr } from './fakturor.js';
 import { setLeadStatus } from './leads.js';
 import { mejlFel } from './automatik.js';
@@ -82,6 +83,7 @@ export async function idag(db, who, now = new Date()) {
 
   return adminJson({
     datum,
+    resultat: await resultat(db,datum),
     oversikt: await oversikt(db, datum),
     antal: { att_ringa: attRinga, folj_upp: foljUpp.length, uppgifter: minaUppgifter.length },
     ring_nasta: ringNasta,

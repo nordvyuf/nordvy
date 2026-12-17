@@ -78,3 +78,45 @@ test('gallring: avslutade kunders kontaktuppgifter efter 12 månader, fakturan b
   assert.deepEqual({ ...k }, { namn: 'Testbageriet AB', kontakt_namn: null, epost: null, auto: 0 });
   assert.equal(await db.prepare('SELECT kund_epost FROM fakturor').first('kund_epost'), 'anna@example.com');
 });
+
+test('Kostnad i öre syns i resultat och CSV, strykning sparar spår', async () => {
+  const {call,raw,db} = client();
+  const post = {datum:'2025-12-10',kategori:'Programvara',beskrivning:'Verktyg',ore:12950};
+  for (const extra of [{ore:-1},{ore:1.5},{datum:'2025-02-31'},{kategori:'Fel'},{datum:'2999-01-01'}])
+    assert.equal((await call('/api/admin/kostnader','POST',{...post,...extra})).status,400);
+  assert.equal((await call('/api/admin/kostnader','POST',post)).status,201);
+  const { data } = await call('/api/admin/resultat');
+  assert.equal(data.poster[0].ore,12950);
+  const csv = async () => (await raw('/api/admin/ekonomi/export?manad=2025-12')).text();
+  assert.match(await csv(),/Kostnad;2025-12-10;.*Verktyg;-129,50/);
+  const path = '/api/admin/kostnader/'+data.poster[0].id+'/stryk';
+  assert.equal((await call(path,'POST',{})).status,200);
+  assert.equal((await call(path,'POST',{})).status,409);
+  assert.doesNotMatch(await csv(),/Verktyg/);
+  assert.equal(db.raw.prepare('SELECT struken_av FROM kostnader').get().struken_av,'Testa');
+});
+
+test('Resultat tar med kreditering på rätt månad, utesluter test och skiljer saknat underlag från noll', async () => {
+  const { resultat } = await import('../src/admin/resultat.js');
+  const db = sqliteD1();
+  db.raw.exec("INSERT INTO kunder (namn,paket,steg,live_sedan,uppdaterad) VALUES ('Demo','Bas','aktiv','2026-07-01','x')");
+  db.raw.exec("INSERT INTO avtal(kund_id,token,version,text,paket,belopp,manadsavgift,status,skapad) VALUES(1,'demo','1','x','Bas',2000,199,'godkänt','x')");
+  const ny = (datum,belopp,typ='ovrigt',test=false) => skapaFaktura(db,{kundId:1,typ,test,rader:[{text:'X',belopp}]},new Date(datum));
+  await ny('2026-11-30',125);
+  db.raw.exec("UPDATE fakturor SET status='krediterad'");
+  await ny('2026-12-01',-125,'kredit');
+  await ny('2026-12-02',999,'ovrigt',true);
+  const las = () => resultat(db,'2026-12-17');
+  const r = await las();
+  assert.equal(r.historik[4].intakt,12500);
+  assert.equal(r.historik[5].vinst,-12500);
+  assert.equal(r.prognos[0].vinst,null);
+  assert.deepEqual(r.prognos.map(p=>p.m),['2027-01','2027-02','2027-03']);
+  for (const [datum,ore] of [['2026-09-10',100],['2026-10-10',100],['2026-11-10',101],['2026-12-10',200]])
+    db.raw.prepare("INSERT INTO kostnader(datum,kategori,beskrivning,ore,skapad_av,skapad) VALUES (?,'Material','Demo',?,'A','x')").run(datum,ore);
+  const s = await las();
+  assert.equal(s.historik[5].vinst,-12700);
+  assert.equal(s.prognos.reduce((sum,p)=>sum+p.vinst,0),19900*3-301);
+  db.raw.exec("UPDATE kunder SET steg='avslutad'");
+  assert.equal((await las()).prognos[0].intakt,0);
+});

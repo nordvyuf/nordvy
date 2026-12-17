@@ -188,7 +188,7 @@ Så fungerar det:
 
 Brytare (Kunder → Automatiska mejl):
 - **Huvudbrytaren** är av från början. "Stäng av alla" stoppar allt direkt.
-- **Testläget** är på från början. Alla mejl går då till `MAIL_TEST_TO`, med ämnet `[TEST till kundens adress] …`. Ett mejl som har skickats i testläget skickas inte om när testläget stängs av.
+- **Testläget** är på från början. Alla mejl går då till `MAIL_TEST_TO`, med ämnet `[TEST till kundens adress] …`. Test och skarpt läge har separata mejlloggar och omförsök. Ett testutskick hindrar inte ett skarpt utskick om regeln fortfarande gäller. Testmejl saknar aktiv avtalslänk.
 - **Per kund:** kryssrutan "Automatiska mejl till den här kunden". Kunder som fanns innan kundflödet har den urkryssad. Fyll i kontaktperson och e-post och kryssa i när ni vill.
 
 ### Så slår du på det (Måns, en gång)
@@ -249,7 +249,7 @@ Fakturan betalas inom 10 dagar. Nummerserien är NV-1001, NV-1002 och så vidare
 **Testläget:** både manuella och automatiska fakturor blir testfakturor utan nummer (T-12). De mejlas till testadressen och kommer inte med i bokföringen. **Innan du stänger av testläget:** flytta provkunderna till Avslutad, annars får de riktiga fakturor nästa gång.
 
 **Sidan Ekonomi:**
-- *Ny faktura* för hand, till exempel 195 kr för en extra ändring. Den blir alltid en riktig faktura med nummer och mejlas om kunden har automatiska mejl på. Annars laddar du ner PDF:en och skickar den själv.
+- *Ny faktura* för hand, till exempel 195 kr för en extra ändring. Formuläret visar om den blir en testfaktura eller en riktig faktura. En faktura kan bara krediteras i det läge den skapades i.
 - *Kreditera* om något blev fel. En kreditfaktura med nästa nummer skapas och mejlas. Var fakturan redan betald: betala tillbaka pengarna för hand.
 - *PDF* visar fakturan.
 - Kundens fakturaadress fyller du i under Kunder → *Ändra*. Den står på fakturan.
@@ -318,3 +318,15 @@ Ett nytt stycke i `public/integritet.html`, under "Vilka uppgifter vi får":
 Att tänka på:
 - Morgonagenten skickar korta, förkortade utdrag ur inkomna mejl till Anthropic (Claude), med telefonnummer och e-postadresser borttagna. Integritetstexten säger i dag bara att Anthropic används för självintervjun. Vill du kan raden om Anthropic också nämna "och för att sammanfatta mejl till oss".
 - Spärrlistan sparas tills vidare. Om det ska stå en tid, till exempel 3 år, måste gallringen ändras.
+
+### Företagsöversikt och resultat
+
+Kör migrationerna till och med 0009 före den nya versionen. Pausa automatiska utskick under bytet. 0008 bevarar mejlloggen och skiljer test från skarpt läge. 0009 lägger till kostnader. Kontrollera provkunder innan utskick aktiveras igen. Testläget styr mejl och fakturor. Kundredigering, avtal som skapas manuellt, kostnader och bankimport arbetar fortfarande med riktiga uppgifter.
+
+Välj månad på diagrammet för belopp i kronor. Intäkten utgår från fakturadatum och inkluderar obetalt. Kreditfakturor minskar intäkten när de utfärdas. Resultatet är ett enkelt verksamhetsmått före skatt. Det förutsätter att alla kostnader har registrerats. Kontoutdraget registrerar inte kostnader automatiskt.
+
+Under Ekonomi väljer ni datum, kategori och belopp inklusive ören. Stryk felskrivningar och lägg in den korrigerade posten. Den strukna posten sparas med datum och namn men räknas inte i resultat eller export. Ladda ner månadens CSV igen efter rättelser.
+
+Prognosen antar oförändrade månadsavgifter från senast godkända avtal för lanserade Bas- och Premiumkunder. Den antar inga nya affärer. Kostnader uppskattas från de tre senaste avslutade månaderna med urval inom den perioden av månader där kostnader registrerats. Om alla tre saknar kostnader visas ingen resultatprognos. Kontrollera att avtalen löper under hela prognosperioden.
+
+Månadsfakturor kan skapas hela innevarande månad vid en försenad körning. En helt passerad månad efterdebiteras inte automatiskt. Kontrollera sådana avbrott manuellt.

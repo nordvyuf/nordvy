@@ -29,8 +29,12 @@ export async function skapaAutomatiskaFakturor(db, now, { testlage }) {
     await db
       .prepare(
         `SELECT k.id, k.paket, k.steg, k.live_sedan, ${AVTAL('belopp')} AS avtal_belopp, ${AVTAL('manadsavgift')} AS avtal_manad
-         FROM kunder k WHERE k.auto = 1 AND k.epost IS NOT NULL AND k.epost != '' AND k.steg IN ('avtal_godkänt', 'aktiv', 'live')`,
+         FROM kunder k WHERE k.auto = 1 AND k.epost IS NOT NULL AND k.epost != '' AND k.steg IN ('avtal_godkänt', 'aktiv', 'live')
+           AND NOT EXISTS (SELECT 1 FROM fakturor f WHERE f.kund_id=k.id AND f.test=?
+             AND f.typ=CASE WHEN k.steg='avtal_godkänt' THEN 'start' ELSE 'manad' END
+             AND f.period=CASE WHEN k.steg='avtal_godkänt' THEN 'start' ELSE ? END)`,
       )
+      .bind(test ? 1 : 0, idag.slice(0,7))
       .all()
   ).results;
   const forstaIManaden = `${idag.slice(0, 8)}01`;

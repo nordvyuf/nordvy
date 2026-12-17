@@ -1,5 +1,6 @@
 // Idag: tre siffror, Ring nästa, morgonkollen, förslag att godkänna, dina uppgifter, uppföljningar,
 // osända utkast och längst ner systemstatus och mejlkvot.
+import { diagram } from './diagram.js';
 import { api, h, $, set, fill, shell, icon, fmtDate, fmtTime, isLate, toast, statusTag, STATUS_TEXT, splitNote, telHref } from './admin.js';
 
 let team = [];
@@ -173,7 +174,9 @@ function dashboard(d) {
     h('a', { class: 'uf-title', href: '/admin/' + href }, title, h('span', {}, '↗')),
     rows.map(([label, count, filter]) => h(filter ? 'a' : 'div',
       { class: 'uf-row', href: filter ? '/admin/leads?status=' + filter : null },
-      label, h('b', {}, count || 0))));
+      filter ? h('span',{class:'uf-stage'},label,h('progress',{
+        'aria-label':label, value:count || 0, max:Math.max(1,sum(o.leads))
+      })) : label, h('b', {}, count || 0))));
   return h('div', { class: 'uf-board' },
     h('div', { class: 'uf-cards' },
       card('ekonomi', 'Inbetalt i ' + new Intl.DateTimeFormat('sv-SE', { month:'long', timeZone:'UTC' }).format(new Date(d.datum)),
@@ -181,6 +184,7 @@ function dashboard(d) {
       card('ekonomi', 'Obetalt totalt', kr(o.utestaende), o.sena ? kr(o.forfallet) + ' förfallet' : 'Inget förfallet', o.sena ? 'uf-late' : ''),
       card('kunder', 'Kunder med livesida', live, (sum(k)-live) + ' före lansering'),
       card('leads', 'Öppna leads', sum(o.leads), d.antal.folj_upp + ' att följa upp')),
+    d.resultat ? diagram(d.resultat) : null,
     h('details', { class: 'uf-details', open: !matchMedia('(max-width:820px)').matches },
       h('summary', {}, 'Försäljning, kundprojekt och bevakning'),
       h('div', { class: 'uf-groups' },
@@ -196,7 +200,7 @@ function dashboard(d) {
         ['Förfallna fakturor', o.sena], ['Betalningar att granska', d.att_granska],
         ['Mejlfel', d.mejl_fel.length], ['Osända utkast', d.osanda_utkast.length],
         ['Automatiska mejl', d.automatik.utskick !== 'pa' ? 'Av' : d.automatik.testlage === 'pa' ? 'Testläge' : 'På']]))),
-    h('p', { class:'uf-note' }, 'Testfakturor och krediterade fakturor är undantagna. Beloppen visar varken saldo eller vinst.'));
+    h('p', { class:'uf-note' }, 'Inbetalt avser betalda, ej krediterade fakturor. Testfakturor ingår aldrig.'));
 }
 
 function render(d) {
