@@ -9,6 +9,8 @@
 // Det testar samma kod och samma filer som besökarna får, men inte DNS eller Cloudflares kant.
 // Kundsidor på andra domäner hämtas över nätet med 10 sekunders timeout.
 
+import { lasAutomatik } from './regler.js';
+
 const TIMEOUT_MS = 10_000;
 const MAX_SIDOR = 40; // håller oss långt under gränsen för antal anrop per körning
 const BEHALL_DAGAR = 7;
@@ -78,6 +80,21 @@ export async function checkSite(kund, selfFetch) {
   };
 }
 
+// Kundflödets mejl: rött om utskicket är på men Resend inte är inställt, eller om mejl har gett upp.
+// Ingen rad alls när huvudbrytaren är av.
+export async function checkAutomatik(env) {
+  const db = env.ADMIN_DB;
+  const { utskick, testlage } = await lasAutomatik(db);
+  if (utskick !== 'pa') return null;
+  const saknas = [];
+  if (!env.RESEND_API_KEY) saknas.push('RESEND_API_KEY');
+  if (!env.MAIL_FROM) saknas.push('MAIL_FROM');
+  if (testlage === 'pa' && !env.MAIL_TEST_TO) saknas.push('MAIL_TEST_TO');
+  const gavUpp = Number((await db.prepare("SELECT COUNT(*) AS n FROM mejl WHERE status = 'gav_upp'").first('n')) || 0);
+  const detalj = [saknas.length ? `Saknas: ${saknas.join(', ')}` : '', gavUpp ? `${gavUpp} mejl gick inte fram` : ''].filter(Boolean).join('. ');
+  return { mal: 'Automatiska mejl', ok: detalj ? 0 : 1, http: null, ms: 0, detalj: detalj || null };
+}
+
 export async function runStatusCheck(env, selfFetch, now = new Date()) {
   const db = env.ADMIN_DB;
   if (!db) return { ok: false, reason: 'no_db' };
@@ -85,7 +102,7 @@ export async function runStatusCheck(env, selfFetch, now = new Date()) {
     .prepare("SELECT id, namn, adress_sida FROM kunder WHERE adress_sida IS NOT NULL AND adress_sida != '' AND status != 'pausad' AND steg != 'avslutad' ORDER BY id LIMIT ?")
     .bind(MAX_SIDOR)
     .all();
-  const rows = await Promise.all([checkHealth(selfFetch), ...kunder.map((k) => checkSite(k, selfFetch))]);
+  const rows = (await Promise.all([checkHealth(selfFetch), checkAutomatik(env), ...kunder.map((k) => checkSite(k, selfFetch))])).filter(Boolean);
   const tid = now.toISOString();
   const gräns = new Date(now.getTime() - BEHALL_DAGAR * 86_400_000).toISOString();
   await db.batch([

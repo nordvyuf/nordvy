@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import worker from '../src/worker.js';
 import { sqliteD1 } from '../scripts/sqlite-d1.mjs';
 import { skapaKundFranIntervju } from '../src/admin/kunder.js';
+import { runStatusCheck } from '../src/admin/statuskoll.js';
 
 const HOST = 'http://localhost:8787';
 
@@ -65,4 +66,42 @@ test('intervjun skapar kunden en gång per e-postadress', async () => {
   assert.equal(k.steg_sedan, now.toISOString());
   const c = await skapaKundFranIntervju(db, { foretag: 'X', kontaktNamn: 'X', epost: 'fel', paket: 'UF' }, now);
   assert.equal(c.ok, false);
+});
+
+test('automatik: läsa och ändra huvudbrytaren och testläget', async () => {
+  const { call } = client();
+  const a = await call('/api/admin/automatik');
+  assert.deepEqual(a.data, { utskick: 'av', testlage: 'pa', resend: false, testadress: false });
+  const b = await call('/api/admin/automatik', 'PATCH', { utskick: 'pa' });
+  assert.equal(b.data.utskick, 'pa');
+  assert.equal(b.data.testlage, 'pa');
+  assert.equal((await call('/api/admin/automatik', 'PATCH', { utskick: 'ja' })).status, 400);
+});
+
+test('mejlloggen per kund, gav_upp på Idag och försök igen', async () => {
+  const { call, db } = client();
+  const id = (await call('/api/admin/kunder', 'POST', { namn: 'Testbageriet AB', epost: 'anna@example.com' })).data.kund.id;
+  db.raw.exec(`INSERT INTO mejl (kund_id, nyckel, mall, status, forsok, fel_text, skapad) VALUES (${id}, 'tack-intervju', 'tack-intervju', 'gav_upp', 3, 'Resend 500: nere', '2027-01-12T09:00:00Z')`);
+  const logg = await call(`/api/admin/kunder/${id}/mejl`);
+  assert.equal(logg.data.mejl.length, 1);
+  assert.equal(logg.data.mejl[0].status, 'gav_upp');
+  const idag = await call('/api/admin/idag');
+  assert.equal(idag.data.mejl_fel.length, 1);
+  assert.equal(idag.data.mejl_fel[0].namn, 'Testbageriet AB');
+  assert.deepEqual(idag.data.automatik, { utskick: 'av', testlage: 'pa' });
+  const igen = await call(`/api/admin/mejl/${logg.data.mejl[0].id}/igen`, 'POST', {});
+  assert.equal(igen.status, 200);
+  const rad = await db.prepare('SELECT status, forsok FROM mejl').first();
+  assert.deepEqual({ ...rad }, { status: 'fel', forsok: 0 });
+  assert.equal((await call('/api/admin/mejl/999/igen', 'POST', {})).status, 404);
+});
+
+test('statuskollen: rött när utskicket är på men Resend saknas', async () => {
+  const db = sqliteD1();
+  db.raw.exec("UPDATE installningar SET varde = 'pa' WHERE nyckel = 'auto_utskick'");
+  const env = { ADMIN_DB: db };
+  await runStatusCheck(env, async () => new Response(JSON.stringify({ ai: true, claude: true, mail: true })));
+  const rad = await db.prepare("SELECT ok, detalj FROM status_koll WHERE mal = 'Automatiska mejl'").first();
+  assert.equal(rad.ok, 0);
+  assert.match(rad.detalj, /RESEND_API_KEY/);
 });

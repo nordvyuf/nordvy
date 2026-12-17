@@ -10,6 +10,7 @@ import { idag, decideLeadForslag, approveUppgift } from './idag.js';
 import { veckan, getInstallningar, setInstallningar } from './veckan.js';
 import { ingestMorning, ingestLeads } from './ingest.js';
 import { listOmdomen, decideOmdome } from './omdomen.js';
+import { getAutomatik, setAutomatik, listMejl, forsokIgen } from './automatik.js';
 
 export async function routeApi(request, env, url, who) {
   const path = normalPath(url.pathname).replace(/\/+$/, '');
@@ -66,6 +67,14 @@ export async function routeApi(request, env, url, who) {
     }
     m = path.match(/^\/api\/admin\/kunder\/(\d{1,9})$/);
     if (m && method === 'PATCH') return updateKund(db, Number(m[1]), await body());
+    m = path.match(/^\/api\/admin\/kunder\/(\d{1,9})\/mejl$/);
+    if (m && method === 'GET') return listMejl(db, Number(m[1]));
+    m = path.match(/^\/api\/admin\/mejl\/(\d{1,9})\/igen$/);
+    if (m && method === 'POST') return forsokIgen(db, Number(m[1]));
+    if (path === '/api/admin/automatik') {
+      if (method === 'GET') return getAutomatik(db, env);
+      if (method === 'PATCH') return setAutomatik(db, env, await body());
+    }
 
     if (path === '/api/admin/uppgifter') {
       if (method === 'GET') return listUppgifter(db, url.searchParams, who);

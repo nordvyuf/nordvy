@@ -1,6 +1,8 @@
 // Idag: allt den inloggade behöver se på morgonen, i ett anrop. Plus godkännande av morgonagentens förslag.
 import { adminJson, fel, readFields, todayStockholm, SPARR_SQL } from './util.js';
 import { setLeadStatus } from './leads.js';
+import { mejlFel } from './automatik.js';
+import { lasAutomatik } from './regler.js';
 
 export const MEJLGRANS = 30;
 // Statuskollen körs var 30:e minut. Har den inte kört på 90 minuter säger sidan det.
@@ -88,6 +90,8 @@ export async function idag(db, who, now = new Date()) {
     att_godkanna: { uppgifter: forslagUppgifter, leads: forslagLeads },
     mina_uppgifter: minaUppgifter,
     folj_upp: foljUpp,
+    mejl_fel: await mejlFel(db),
+    automatik: await lasAutomatik(db),
     system: await systemStatus(db, now.getTime()),
   });
 }
