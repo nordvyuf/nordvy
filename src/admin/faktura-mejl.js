@@ -1,0 +1,59 @@
+// Fakturamejlen i regelmotorn. fakturaJobb ger vilka mejl som ska ut (nyckeln faktura-<id>, kvitto-<id>,
+// paminn-faktura-<id>), och mejlTillagg ger mallvärden och PDF-bilagor till ett mejl, både första gången och vid omförsök.
+// Kopian av avtalet (avtal-kopia-<id>) får avtalet som PDF.
+import { todayStockholm } from './util.js';
+import { hamtaFaktura } from './fakturor.js';
+import { fakturaPdf, avtalPdf } from './faktura-pdf.js';
+import { svDatum } from './mallar.js';
+
+const FONSTER = 2; // samma som för de andra reglerna: ett mejl gäller i två dagar
+const PAMINN_DAG = 3; // dagar efter förfallodagen
+const kr = (n) => `${new Intl.NumberFormat('sv-SE').format(n)} kr`;
+
+// Hela dagar i Sverige från ett datum (ÅÅÅÅ-MM-DD) eller en tidpunkt (ISO) till nu.
+function dagarSedan(fran, now) {
+  const d = /^\d{4}-\d{2}-\d{2}$/.test(fran) ? fran : todayStockholm(new Date(fran));
+  return Math.round((Date.parse(`${todayStockholm(now)}T12:00:00Z`) - Date.parse(`${d}T12:00:00Z`)) / 86_400_000);
+}
+const inom = (d, dag) => d >= dag && d <= dag + FONSTER;
+
+export async function fakturaJobb(db, now, testlage) {
+  const { results } = await db
+    .prepare("SELECT id, kund_id, typ, test, status, skapad, betald_tid, forfallo FROM fakturor WHERE status = 'obetald' OR skapad >= ? OR betald_tid >= ? ORDER BY id")
+    .bind(new Date(now.getTime() - 7 * 86_400_000).toISOString(), new Date(now.getTime() - 7 * 86_400_000).toISOString())
+    .all();
+  const jobb = [];
+  for (const f of results) {
+    if (f.test && !testlage) continue; // en testfaktura ska aldrig nå en riktig kund
+    const lagg = (nyckel, mall) => jobb.push({ kund_id: f.kund_id, nyckel, mall });
+    if (inom(dagarSedan(f.skapad, now), 0)) lagg(`faktura-${f.id}`, f.typ === 'kredit' ? 'kreditfaktura' : 'faktura');
+    if (f.status === 'betald' && f.betald_tid && inom(dagarSedan(f.betald_tid, now), 0)) lagg(`kvitto-${f.id}`, f.typ === 'start' ? 'kvitto-start' : 'kvitto');
+    if (f.status === 'obetald' && f.typ !== 'kredit' && inom(dagarSedan(f.forfallo, now), PAMINN_DAG)) lagg(`paminn-faktura-${f.id}`, 'paminn-faktura');
+  }
+  return jobb;
+}
+
+export async function mejlTillagg(env, kund, nyckel) {
+  const db = env.ADMIN_DB;
+  let m = /^(faktura|kvitto|paminn-faktura)-(\d+)$/.exec(nyckel);
+  if (m) {
+    const f = await hamtaFaktura(db, Number(m[2]));
+    if (!f || f.kund_id !== kund.id) throw new Error(`Fakturan till ${nyckel} finns inte`);
+    const varden = {
+      faktura_nr: f.nr,
+      faktura_belopp: kr(Math.abs(f.belopp)),
+      forfallo: svDatum(f.forfallo),
+      faktura_vad: f.rader.map((r) => r.text.charAt(0).toLowerCase() + r.text.slice(1)).join(', '),
+      krediterar: f.krediterar_nr || '',
+    };
+    const bilagor = m[1] === 'kvitto' ? [] : [{ filnamn: `${f.nr}.pdf`, innehall: btoa(fakturaPdf(f, env)) }];
+    return { varden, bilagor };
+  }
+  m = /^avtal-kopia-(\d+)$/.exec(nyckel);
+  if (m) {
+    const a = await db.prepare('SELECT a.text, a.godkand_namn, a.godkand_tid, k.namn AS foretag FROM avtal a JOIN kunder k ON k.id = a.kund_id WHERE a.id = ? AND a.kund_id = ?').bind(Number(m[1]), kund.id).first();
+    if (!a) throw new Error(`Avtalet till ${nyckel} finns inte`);
+    return { varden: {}, bilagor: [{ filnamn: 'Avtal om hemsida.pdf', innehall: btoa(avtalPdf(a)) }] };
+  }
+  return { varden: {}, bilagor: [] };
+}

@@ -4,10 +4,12 @@
 
 const TIMEOUT_MS = 10_000;
 
-export async function skickaResend(env, { till, amne, text, nyckel }, fetchImpl = fetch) {
+export async function skickaResend(env, { till, amne, text, nyckel, bilagor = [] }, fetchImpl = fetch) {
   if (!env.RESEND_API_KEY || !env.MAIL_FROM) return { ok: false, error: 'not_configured' };
   const body = { from: env.MAIL_FROM, to: [till], subject: amne, text };
   if (env.MAIL_REPLY_TO) body.reply_to = env.MAIL_REPLY_TO;
+  // Bilagor (fakturor och avtal som PDF) skickas base64-kodade: https://resend.com/docs/api-reference/emails/send-email
+  if (bilagor.length) body.attachments = bilagor.map((b) => ({ filename: b.filnamn, content: b.innehall }));
   try {
     const res = await fetchImpl('https://api.resend.com/emails', {
       method: 'POST',

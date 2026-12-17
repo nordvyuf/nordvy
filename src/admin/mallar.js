@@ -1,5 +1,6 @@
 // Mejlmallarna för kundflödets automatiska mejl. Platshållare: {fornamn}, {foretag}, {datum}, {saknas}, {lank},
-// {avtal_lank}, {avtal_text} och {godkand} (avtalet, steg 2).
+// {avtal_lank}, {avtal_text} och {godkand} (avtalet, steg 2),
+// {faktura_nr}, {faktura_belopp}, {forfallo}, {faktura_vad} och {krediterar} (fakturorna, steg 3).
 // Teamet läser och godkänner varje mall i testläget innan riktiga utskick slås på. Inga personuppgifter här.
 import { todayStockholm, addWeekdays } from './util.js';
 
@@ -80,6 +81,47 @@ Tack! Avtalet är godkänt av {godkand}. Här är en kopia att spara.
 ----------
 
 {avtal_text}`,
+  },
+  faktura: {
+    amne: 'Faktura {faktura_nr} från Nordvy UF',
+    text: `Hej {fornamn}!
+
+Här kommer fakturan för {faktura_vad}. Den ligger som PDF i mejlet.
+
+Att betala: {faktura_belopp}
+Sista dag: {forfallo}
+
+Betala till vårt bankkonto eller med Swish, och skriv {faktura_nr} som meddelande. Uppgifterna står på fakturan.`,
+  },
+  kreditfaktura: {
+    amne: 'Kreditfaktura {faktura_nr} från Nordvy UF',
+    text: `Hej {fornamn}!
+
+Här är en kreditfaktura som tar bort faktura {krediterar}. Du behöver inte betala den. Har du redan betalat hör vi av oss om återbetalningen.
+
+Kreditfakturan ligger som PDF i mejlet.`,
+  },
+  kvitto: {
+    amne: 'Tack för betalningen ({faktura_nr})',
+    text: `Hej {fornamn}!
+
+Vi har fått din betalning på {faktura_belopp} för faktura {faktura_nr}. Tack!`,
+  },
+  'kvitto-start': {
+    amne: 'Tack för betalningen, nu bygger vi klart',
+    text: `Hej {fornamn}!
+
+Vi har fått din betalning på {faktura_belopp} för faktura {faktura_nr}. Tack!
+
+Nu bygger vi klart sidan till {foretag}. Vi hör av oss när den är redo att granska.`,
+  },
+  'paminn-faktura': {
+    amne: 'Påminnelse: faktura {faktura_nr}',
+    text: `Hej {fornamn}!
+
+Vi har inte sett någon betalning för faktura {faktura_nr} på {faktura_belopp}, som skulle betalas senast {forfallo}. Fakturan ligger som PDF i mejlet igen.
+
+Har du redan betalat kan du bortse från det här mejlet. Det kan ta några dagar innan vi ser betalningen.`,
   },
 };
 

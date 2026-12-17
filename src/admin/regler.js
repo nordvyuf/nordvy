@@ -5,6 +5,8 @@
 import { todayStockholm } from './util.js';
 import { renderMall, mallVarden } from './mallar.js';
 import { skickaResend } from './mejl.js';
+import { skapaAutomatiskaFakturor } from './fakturor-auto.js';
+import { fakturaJobb, mejlTillagg } from './faktura-mejl.js';
 
 // fran: 'steg' räknar från steg_sedan, 'live' från live_sedan, 'godkant' från när avtalet godkändes.
 export const REGLER = [
@@ -78,11 +80,12 @@ async function skickaEtt(env, kund, nyckel, mallId, testlage, now, fetchImpl) {
   let till = null;
   let amne = null;
   try {
-    const m = renderMall(mallId, mallVarden(kund));
+    const tillagg = await mejlTillagg(env, kund, nyckel);
+    const m = renderMall(mallId, { ...mallVarden(kund), ...tillagg.varden });
     till = testlage ? env.MAIL_TEST_TO : kund.epost;
     if (!till) throw new Error('MAIL_TEST_TO saknas, och testläget är på');
     amne = testlage ? `[TEST till ${kund.epost}] ${m.amne}` : m.amne;
-    utfall = await skickaResend(env, { till, amne, text: m.text, nyckel: `nordvy-${kund.id}-${nyckel}` }, fetchImpl);
+    utfall = await skickaResend(env, { till, amne, text: m.text, nyckel: `nordvy-${kund.id}-${nyckel}`, bilagor: tillagg.bilagor }, fetchImpl);
   } catch (error) {
     utfall = { ok: false, error: String(error?.message || error).slice(0, 200) };
   }
@@ -115,6 +118,8 @@ export async function korRegler(env, now = new Date(), fetchImpl = fetch) {
   const { utskick, testlage } = await lasAutomatik(db);
   if (utskick !== 'pa') return { ok: true, skickade: 0, fel: 0, av: true };
   if (!iSandfonster(now)) return { ok: true, skickade: 0, fel: 0, utanfor: true };
+  // Fakturor som ska skapas nu (startfaktura, månadsfaktura) och Live → Aktiv. Se fakturor-auto.js.
+  await skapaAutomatiskaFakturor(db, now, { testlage });
 
   const kunder = (await db.prepare(KUND_SQL).all()).results;
   const perId = new Map(kunder.map((k) => [k.id, k]));
@@ -131,6 +136,7 @@ export async function korRegler(env, now = new Date(), fetchImpl = fetch) {
   const omforsok = (await db.prepare("SELECT kund_id, nyckel, mall FROM mejl WHERE status = 'fel' OR (status = 'skickar' AND skapad < ?) ORDER BY id").bind(fastGrans).all()).results;
   for (const r of omforsok) if (perId.has(r.kund_id)) lagg(perId.get(r.kund_id), r.nyckel, r.mall);
   for (const k of kunder) for (const r of forfallnaRegler(k, now)) lagg(k, r.nyckel ? r.nyckel(k) : r.id, r.mall);
+  for (const j of await fakturaJobb(db, now, testlage === 'pa')) if (perId.has(j.kund_id)) lagg(perId.get(j.kund_id), j.nyckel, j.mall);
 
   let skickade = 0;
   let fel = 0;

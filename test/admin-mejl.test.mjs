@@ -41,3 +41,17 @@ test('fel från Resend och nätfel blir ok: false', async () => {
   assert.equal(r2.ok, false);
   assert.match(r2.error, /nätet är nere/);
 });
+
+test('skickaResend: bilagor skickas som attachments', async () => {
+  let skickat;
+  const fetchImpl = async (url, init) => {
+    skickat = JSON.parse(init.body);
+    return new Response(JSON.stringify({ id: 'r1' }));
+  };
+  const env = { RESEND_API_KEY: 're_test', MAIL_FROM: 'Nordvy UF <hej@example.com>' };
+  const r = await skickaResend(env, { till: 'anna@example.com', amne: 'Faktura', text: 'Hej', nyckel: 'k1', bilagor: [{ filnamn: 'NV-1001.pdf', innehall: 'JVBERi0=' }] }, fetchImpl);
+  assert.equal(r.ok, true);
+  assert.deepEqual(skickat.attachments, [{ filename: 'NV-1001.pdf', content: 'JVBERi0=' }]);
+  await skickaResend(env, { till: 'anna@example.com', amne: 'Hej', text: 'Hej', nyckel: 'k2' }, fetchImpl);
+  assert.equal(skickat.attachments, undefined, 'inga bilagor, ingen attachments-nyckel');
+});

@@ -33,7 +33,7 @@ test('renderMall vägrar när ett värde saknas', () => {
 });
 
 test('alla mallar använder bara kända platshållare', () => {
-  const kanda = new Set(['fornamn', 'foretag', 'datum', 'saknas', 'lank', 'avtal_lank', 'avtal_text', 'godkand']);
+  const kanda = new Set(['fornamn', 'foretag', 'datum', 'saknas', 'lank', 'avtal_lank', 'avtal_text', 'godkand', 'faktura_nr', 'faktura_belopp', 'forfallo', 'faktura_vad', 'krediterar']);
   for (const [id, m] of Object.entries(MALLAR)) {
     for (const [, k] of `${m.amne} ${m.text}`.matchAll(/\{([a-z_]+)\}/g)) assert.ok(kanda.has(k), `${id}: okänd platshållare {${k}}`);
   }
