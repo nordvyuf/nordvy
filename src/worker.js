@@ -19,6 +19,7 @@ import { handleAdmin } from './admin/index.js';
 import { isAdminPath } from './admin/auth.js';
 import { runStatusCheck } from './admin/statuskoll.js';
 import { gallra } from './admin/gallring.js';
+import { korRegler } from './admin/regler.js';
 import {
   PACKAGES,
   cleanText,
@@ -474,13 +475,15 @@ const handler = {
     }
   },
 
-  // Var 30:e minut (Cron Trigger i wrangler.jsonc): statuskollen, gallringen efter 12 månader och Google-omdömen.
+  // Var 30:e minut (Cron Trigger i wrangler.jsonc): statuskollen, gallringen efter 12 månader, kundflödets mejl och Google-omdömen.
   // Statuskollen anropar vår egen fetch direkt i koden, se src/admin/statuskoll.js.
   async scheduled(controller, env, ctx) {
     ctx.waitUntil(
       Promise.all([
         runStatusCheck(env, (request) => handler.fetch(request, env)).catch((error) => console.error('statuskoll: fel', error?.stack || error)),
         gallra(env.ADMIN_DB).catch((error) => console.error('gallring: fel', error?.stack || error)),
+        // Kundflödet: automatiska mejl enligt reglerna i src/admin/regler.js. Gör inget när huvudbrytaren är av.
+        korRegler(env).catch((error) => console.error('kundflöde: fel', error?.stack || error)),
         // Google-omdömen: gör ingenting förrän GOOGLE_PLACES_KEY och GOOGLE_PLACE_ID finns. Högst en gång per dygn.
         hamtaGoogle(env).catch((error) => console.error('google-omdömen: fel', error?.stack || error)),
       ]),
