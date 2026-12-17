@@ -442,6 +442,7 @@ a.item:hover {
 .st-utkast_skickat::before,
 .st-väntar_material::before,
 .st-avtal_skickat::before,
+.st-avtal-skickat::before,
 .st-skickar::before,
 .st-fel::before,
 .st-delvis::before,
@@ -452,6 +453,7 @@ a.item:hover {
 .st-live::before,
 .st-aktiv::before,
 .st-avtal_godkänt::before,
+.st-avtal-godkänt::before,
 .st-betald::before,
 .st-skickad::before,
 .st-ja::before,
@@ -465,7 +467,8 @@ a.item:hover {
 .st-bad::before {
   background: var(--fel);
 }
-.st-inte_aktuell::before {
+.st-inte_aktuell::before,
+.st-avtal-ersatt::before {
   background: #4d5d75;
 }
 .late {

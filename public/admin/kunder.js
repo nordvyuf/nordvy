@@ -13,6 +13,57 @@ let editing = null;
 
 const kr = (n) => `${new Intl.NumberFormat('sv-SE').format(n)} kr`;
 
+// Standardpriser per paket (samma som public/assets/shared/brief.js). Visas när avtalet skickas.
+const PRIS = { UF: [499, 0], Bas: [2999, 149], Premium: [5999, 299] };
+const AVTAL_STATUS = { skickat: 'Skickat, väntar på kunden', godkänt: 'Godkänt', ersatt: 'Ersatt av ett nyare' };
+
+async function skickaAvtal(k) {
+  if (!k.epost) return toast('Fyll i kundens e-post först (Ändra).', true);
+  const [stdBelopp, manad] = PRIS[k.paket] || PRIS.Bas;
+  const belopp = k.belopp ?? stdBelopp;
+  const text = `Skicka avtal till ${k.namn} (${k.epost})?\n\nPaket: ${k.paket}\nEngångspris: ${kr(belopp)}\nMånadsavgift: ${manad ? kr(manad) : 'ingen'}\n\nVill du ändra engångspriset: avbryt, ändra beloppet på kunden och skicka igen. Ett tidigare avtal som inte är godkänt ersätts.`;
+  if (!confirm(text)) return;
+  try {
+    await api(`kunder/${k.id}/avtal`, { method: 'POST', body: {} });
+    toast('Avtalet är skapat. Mejlet går ut vid nästa körning (inom 30 minuter, 08–20).');
+    load();
+  } catch (e) {
+    toast(e.message, true);
+  }
+}
+
+async function visaAvtal(id, ul) {
+  try {
+    const { avtal } = await api(`kunder/${id}/avtal`);
+    set(
+      ul,
+      avtal.length
+        ? avtal.map((a) =>
+            h(
+              'li',
+              { class: 'item' },
+              h(
+                'div',
+                { class: 'main' },
+                h('div', { class: 'title' }, `${a.paket}, ${kr(a.belopp)}${a.manadsavgift ? ` + ${kr(a.manadsavgift)}/mån` : ''}`),
+                h(
+                  'div',
+                  { class: 'meta' },
+                  statusTag(`avtal-${a.status}`, AVTAL_STATUS[a.status]),
+                  h('span', {}, `Skickat ${fmtTime(a.skapad)}`),
+                  a.godkand_namn ? h('span', {}, `av ${a.godkand_namn}, ${fmtTime(a.godkand_tid)}`) : null,
+                  h('a', { href: a.url, target: '_blank', rel: 'noopener noreferrer' }, 'Öppna'),
+                ),
+              ),
+            ),
+          )
+        : h('li', { class: 'empty' }, 'Inget avtal än.'),
+    );
+  } catch (e) {
+    set(ul, h('li', { class: 'note-bad' }, e.message));
+  }
+}
+
 function row(k) {
   return h(
     'li',
@@ -37,12 +88,23 @@ function row(k) {
       k.anteckning ? h('details', { style: 'margin-top:.15rem' }, h('summary', { class: 'muted', style: 'min-height:36px;font-weight:500' }, 'Anteckning'), h('p', { class: 'pre muted' }, k.anteckning)) : null,
       h(
         'details',
+        { style: 'margin-top:.15rem', ontoggle: (ev) => ev.currentTarget.open && visaAvtal(k.id, ev.currentTarget.querySelector('ul')) },
+        h('summary', { class: 'muted', style: 'min-height:36px;font-weight:500' }, 'Avtal'),
+        h('ul', { class: 'rows' }),
+      ),
+      h(
+        'details',
         { style: 'margin-top:.15rem', ontoggle: (ev) => ev.currentTarget.open && visaMejl(k.id, ev.currentTarget.querySelector('ul')) },
         h('summary', { class: 'muted', style: 'min-height:36px;font-weight:500' }, 'Mejl'),
         h('ul', { class: 'rows' }),
       ),
     ),
-    h('div', { class: 'end' }, h('button', { type: 'button', class: 'small', onclick: () => open(k) }, 'Ändra')),
+    h(
+      'div',
+      { class: 'end', style: 'display:flex;flex-direction:column;gap:.4rem' },
+      h('button', { type: 'button', class: 'small', onclick: () => open(k) }, 'Ändra'),
+      ['intervju', 'utkast_skickat', 'väntar_material', 'avtal_skickat'].includes(k.steg) ? h('button', { type: 'button', class: 'small', onclick: () => skickaAvtal(k) }, k.steg === 'avtal_skickat' ? 'Nytt avtal' : 'Skicka avtal') : null,
+    ),
   );
 }
 
