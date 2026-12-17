@@ -21,6 +21,7 @@ import { runStatusCheck } from './admin/statuskoll.js';
 import { gallra } from './admin/gallring.js';
 import { korRegler } from './admin/regler.js';
 import { skapaKundFranIntervju } from './admin/kunder.js';
+import { handleAvtalSida } from './avtal-sida.js';
 import {
   PACKAGES,
   cleanText,
@@ -346,7 +347,7 @@ async function handleApi(request, env, url) {
 }
 
 function robots(origin) {
-  return new Response(`User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /demo/\nDisallow: /admin/\n\nSitemap: ${origin}/sitemap.xml\n`, {
+  return new Response(`User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /demo/\nDisallow: /admin/\nDisallow: /avtal/\n\nSitemap: ${origin}/sitemap.xml\n`, {
     headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=3600' },
   });
 }
@@ -445,6 +446,17 @@ const handler = {
         return await handleAdmin(request, env, url, { secure });
       } catch (error) {
         console.error('admin error', error?.stack || error);
+        return json({ ok: false, error: 'server_error' }, 500);
+      }
+    }
+
+    // Avtalssidan: kunden läser och godkänner sitt avtal (src/avtal-sida.js). Bara på nordvyuf.se, inte på kundernas
+    // underadresser. 404 där databasen saknas.
+    if (url.pathname.startsWith('/avtal/') && subdomainOf(url.hostname) === null) {
+      try {
+        return await handleAvtalSida(request, env, url, { secure, limited });
+      } catch (error) {
+        console.error('avtal error', error?.stack || error);
         return json({ ok: false, error: 'server_error' }, 500);
       }
     }

@@ -87,3 +87,56 @@ test('ett ersatt avtal går inte att godkänna', async () => {
   assert.equal(r.status, 409);
   assert.equal(r.avtal.status, 'ersatt');
 });
+
+async function sida(env, path, { method = 'GET', form, origin } = {}) {
+  const headers = { 'cf-connecting-ip': '192.0.2.7' };
+  if (form) headers['content-type'] = 'application/x-www-form-urlencoded';
+  if (origin) headers.origin = origin;
+  const res = await worker.fetch(new Request(`https://nordvyuf.se${path}`, { method, headers, body: form ? new URLSearchParams(form).toString() : undefined }), env);
+  return { status: res.status, html: await res.text(), headers: res.headers };
+}
+
+test('avtalssidan: visar avtalet, godkänner och visar sedan kvittot', async () => {
+  const { call, db, env } = client();
+  const id = await nyKund(call);
+  const path = new URL((await call(`/api/admin/kunder/${id}/avtal`, 'POST', {})).data.avtal.url).pathname;
+  const g = await sida(env, path);
+  assert.equal(g.status, 200);
+  assert.match(g.html, /Testbageriet AB/);
+  assert.match(g.html, /<form method="post"/);
+  assert.equal(g.headers.get('referrer-policy'), 'no-referrer');
+  assert.equal(g.headers.get('x-robots-tag'), 'noindex, nofollow');
+  assert.equal(g.headers.get('cache-control'), 'no-store');
+
+  const utan = await sida(env, path, { method: 'POST', form: { namn: 'Anna Test' }, origin: 'https://nordvyuf.se' });
+  assert.equal(utan.status, 400);
+  assert.match(utan.html, /Kryssa i/);
+
+  const ok = await sida(env, path, { method: 'POST', form: { namn: 'Anna Test', godkanner: 'ja' }, origin: 'https://nordvyuf.se' });
+  assert.equal(ok.status, 200);
+  assert.match(ok.html, /Avtalet är godkänt/);
+  assert.equal((await db.prepare('SELECT godkand_ip FROM avtal').first('godkand_ip')), '192.0.2.7');
+
+  const igen = await sida(env, path);
+  assert.match(igen.html, /godkändes av Anna Test/);
+  assert.doesNotMatch(igen.html, /<form/);
+});
+
+test('avtalssidan: okänd kod, fel ursprung och ingen databas', async () => {
+  const { call, env } = client();
+  assert.equal((await sida(env, '/avtal/0123456789abcdef0123456789abcdef')).status, 404);
+  assert.equal((await sida(env, '/avtal/<script>')).status, 404);
+  const id = await nyKund(call);
+  const path = new URL((await call(`/api/admin/kunder/${id}/avtal`, 'POST', {})).data.avtal.url).pathname;
+  assert.equal((await sida(env, path, { method: 'POST', form: { namn: 'Anna Test', godkanner: 'ja' }, origin: 'https://ond.example.com' })).status, 403);
+  assert.equal((await sida({ ASSETS: env.ASSETS }, path)).status, 404);
+});
+
+test('avtalssidan: kundens namn escapas', async () => {
+  const { call, env } = client();
+  const id = await nyKund(call, { namn: 'Bröd & <b>Bullar</b> AB' });
+  const path = new URL((await call(`/api/admin/kunder/${id}/avtal`, 'POST', {})).data.avtal.url).pathname;
+  const g = await sida(env, path);
+  assert.match(g.html, /Bröd &amp; &lt;b&gt;Bullar&lt;\/b&gt; AB/);
+  assert.doesNotMatch(g.html, /<b>Bullar/);
+});
