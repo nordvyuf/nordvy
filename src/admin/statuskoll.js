@@ -82,7 +82,7 @@ export async function runStatusCheck(env, selfFetch, now = new Date()) {
   const db = env.ADMIN_DB;
   if (!db) return { ok: false, reason: 'no_db' };
   const { results: kunder } = await db
-    .prepare("SELECT id, namn, adress_sida FROM kunder WHERE adress_sida IS NOT NULL AND adress_sida != '' AND status != 'pausad' ORDER BY id LIMIT ?")
+    .prepare("SELECT id, namn, adress_sida FROM kunder WHERE adress_sida IS NOT NULL AND adress_sida != '' AND status != 'pausad' AND steg != 'avslutad' ORDER BY id LIMIT ?")
     .bind(MAX_SIDOR)
     .all();
   const rows = await Promise.all([checkHealth(selfFetch), ...kunder.map((k) => checkSite(k, selfFetch))]);

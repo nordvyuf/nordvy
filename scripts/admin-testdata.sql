@@ -27,10 +27,10 @@ INSERT INTO lead_events (lead_id, typ, fran, till, kanal, vem, tid) SELECT id, '
 INSERT INTO lead_events (lead_id, typ, fran, till, kanal, vem, tid) SELECT id, 'status', 'kontaktad', 'nej_tack', 'ring', agare, strftime('%Y-%m-%dT%H:%M:%SZ','now','-2 day') FROM leads WHERE status = 'nej_tack';
 INSERT INTO lead_events (lead_id, typ, kanal, text, vem, tid) SELECT id, 'kontakt', 'ring', 'Inget svar', agare, strftime('%Y-%m-%dT%H:%M:%SZ','now','-3 hour') FROM leads WHERE foretag LIKE 'Testfirman%';
 
-INSERT INTO kunder (namn, paket, status, adress_sida, ansvarig, nasta_steg, nasta_datum, betalt, belopp, anteckning, uppdaterad) VALUES
-('Sommarglass UF', 'UF', 'live', 'https://example.com/', 'Måns', 'Fråga om nya produktbilder', date('now','+5 day'), 'ja', 499, NULL, strftime('%Y-%m-%dT%H:%M:%SZ','now','-4 day')),
-('Testbyggarna AB', 'Bas', 'utkast', NULL, 'Philip', 'Skicka utkastet', date('now','-1 day'), 'nej', NULL, 'Vill ha bokning i version 2.', strftime('%Y-%m-%dT%H:%M:%SZ','now','-1 day')),
-('Exempelsalongen', 'Premium', 'väntar_på_kund', 'https://example.org/', 'Wille', 'Väntar på logga och bilder', date('now','+2 day'), 'delvis', 2999, NULL, strftime('%Y-%m-%dT%H:%M:%SZ','now','-3 day'));
+INSERT INTO kunder (namn, paket, status, adress_sida, ansvarig, nasta_steg, nasta_datum, betalt, belopp, anteckning, uppdaterad, steg, steg_sedan) VALUES
+('Sommarglass UF', 'UF', 'live', 'https://example.com/', 'Måns', 'Fråga om nya produktbilder', date('now','+5 day'), 'ja', 499, NULL, strftime('%Y-%m-%dT%H:%M:%SZ','now','-4 day'), 'live', strftime('%Y-%m-%dT%H:%M:%SZ','now','-4 day')),
+('Testbyggarna AB', 'Bas', 'utkast', NULL, 'Philip', 'Skicka utkastet', date('now','-1 day'), 'nej', NULL, 'Vill ha bokning i version 2.', strftime('%Y-%m-%dT%H:%M:%SZ','now','-1 day'), 'utkast_skickat', strftime('%Y-%m-%dT%H:%M:%SZ','now','-1 day')),
+('Exempelsalongen', 'Premium', 'väntar_på_kund', 'https://example.org/', 'Wille', 'Väntar på logga och bilder', date('now','+2 day'), 'delvis', 2999, NULL, strftime('%Y-%m-%dT%H:%M:%SZ','now','-3 day'), 'väntar_material', strftime('%Y-%m-%dT%H:%M:%SZ','now','-3 day'));
 
 INSERT INTO uppgifter (titel, ansvarig, klart_senast, status, kalla, bradskande, kund_id, lead_id, skapad, klar_tid) VALUES
 ('Skicka utkastet till Testbyggarna', 'Måns', date('now'), 'öppen', 'manuell', 0, 2, NULL, strftime('%Y-%m-%dT%H:%M:%SZ','now','-2 day'), NULL),

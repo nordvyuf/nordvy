@@ -22,23 +22,24 @@ test('kunder: ny, lista och ändra', async () => {
   const { call } = client();
   const ny = await call('/api/admin/kunder', 'POST', { namn: 'Testfirman UF', paket: 'UF', ansvarig: 'Testa', adress_sida: 'https://testfirman.nordvyuf.se/', belopp: 499 });
   assert.equal(ny.status, 201);
-  assert.equal(ny.data.kund.status, 'utkast');
+  assert.equal(ny.data.kund.steg, 'intervju');
   assert.equal(ny.data.kund.betalt, 'nej');
+  assert.equal(ny.data.kund.auto, 0);
   const id = ny.data.kund.id;
-  const upd = await call(`/api/admin/kunder/${id}`, 'PATCH', { status: 'live', betalt: 'ja', nasta_steg: 'Följ upp om en månad', nasta_datum: '2027-01-10' });
+  const upd = await call(`/api/admin/kunder/${id}`, 'PATCH', { steg: 'live', betalt: 'ja', nasta_steg: 'Följ upp om en månad', nasta_datum: '2027-01-10' });
   assert.equal(upd.status, 200);
-  assert.equal(upd.data.kund.status, 'live');
+  assert.equal(upd.data.kund.steg, 'live');
   assert.equal(upd.data.kund.paket, 'UF');
   await call('/api/admin/kunder', 'POST', { namn: 'Andra AB', paket: 'Bas' });
   const list = await call('/api/admin/kunder');
-  assert.deepEqual(list.data.kunder.map((k) => k.namn), ['Andra AB', 'Testfirman UF']); // utkast före live
+  assert.deepEqual(list.data.kunder.map((k) => k.namn), ['Andra AB', 'Testfirman UF']); // pågående före live
 });
 
 test('kunder: indata valideras', async () => {
   const { call } = client();
   assert.equal((await call('/api/admin/kunder', 'POST', {})).status, 400);
   assert.equal((await call('/api/admin/kunder', 'POST', { namn: 'X', paket: 'Guld' })).status, 400);
-  assert.equal((await call('/api/admin/kunder', 'POST', { namn: 'X', status: 'klar' })).status, 400);
+  assert.equal((await call('/api/admin/kunder', 'POST', { namn: 'X', steg: 'klar' })).status, 400);
   assert.equal((await call('/api/admin/kunder', 'POST', { namn: 'X', betalt: '' })).status, 400);
   assert.equal((await call('/api/admin/kunder', 'POST', { namn: 'X', belopp: -5 })).status, 400);
   assert.equal((await call('/api/admin/kunder', 'POST', { namn: 'X', belopp: 'mycket' })).status, 400);

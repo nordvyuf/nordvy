@@ -58,9 +58,11 @@ const LABEL = {
   webb_social: 'Webbadressen', kalla: 'Källan', tipsad_av: 'Tipsad av', poang: 'Poängen', agare: 'Ägaren', status: 'Statusen',
   nasta_steg: 'Nästa steg', nasta_datum: 'Nästa datum', anteckning: 'Anteckningen', namn: 'Namnet', paket: 'Paketet',
   adress_sida: 'Adressen till sidan', ansvarig: 'Ansvarig', betalt: 'Betalt', belopp: 'Beloppet', titel: 'Titeln', klart_senast: 'Datumet', veckomal: 'Veckomålet',
+  steg: 'Steget', kontakt_namn: 'Kontaktpersonen', saknas: 'Det som saknas', auto: 'Automatiska mejl',
 };
 
-// Kontrollerar fälten i input enligt rules: { fält: maxlängd | [tillåtna värden] | { int: [min, max] } | 'date' | 'url' }.
+// Kontrollerar fälten i input enligt rules: { fält: maxlängd | [tillåtna värden] | { int: [min, max] } | 'date' | 'url' | 'email' }.
+// 'email' sparas med små bokstäver.
 // Bara fält som skickas med kontrolleras. Tillåtna värden får aldrig vara tomma.
 // Ger { ok: true, values } eller { ok: false, error }.
 export function readFields(input, rules) {
@@ -87,6 +89,11 @@ export function readFields(input, rules) {
       if (v === undefined) return { ok: false, error: `${name} är för lång.` };
       if (v && !/^https:\/\/[a-z0-9.-]+\.[a-z]{2,}(\/[^\s]*)?$/i.test(v)) return { ok: false, error: `${name} ska börja med https://.` };
       values[key] = v;
+    } else if (rule === 'email') {
+      const v = text(raw, 200);
+      if (v === undefined) return { ok: false, error: `${name} är för lång.` };
+      if (v && !normEmail(v)) return { ok: false, error: `${name} ser inte ut som en e-postadress.` };
+      values[key] = v ? v.toLowerCase() : null;
     } else {
       const v = text(raw, rule);
       if (v === undefined) return { ok: false, error: `${name} är för lång (högst ${rule} tecken).` };
