@@ -1,5 +1,6 @@
 // Idag: allt den inloggade behöver se på morgonen, i ett anrop. Plus godkännande av morgonagentens förslag.
-import { adminJson, fel, readFields, todayStockholm, SPARR_SQL } from './util.js';
+import { adminJson, fel, readFields, todayStockholm, addDays, SPARR_SQL } from './util.js';
+import { fakturaNr } from './fakturor.js';
 import { setLeadStatus } from './leads.js';
 import { mejlFel } from './automatik.js';
 import { lasAutomatik } from './regler.js';
@@ -91,6 +92,14 @@ export async function idag(db, who, now = new Date()) {
     mina_uppgifter: minaUppgifter,
     folj_upp: foljUpp,
     mejl_fel: await mejlFel(db),
+    // Obetalda fakturor tio dagar efter förfallodagen: någon ringer kunden.
+    fakturor_sena: (
+      await db
+        .prepare("SELECT id, nummer, belopp, forfallo, kund_namn FROM fakturor WHERE status = 'obetald' AND test = 0 AND typ != 'kredit' AND forfallo <= ? ORDER BY forfallo")
+        .bind(addDays(datum, -10))
+        .all()
+    ).results.map((f) => ({ ...f, nr: fakturaNr(f) })),
+    att_granska: Number((await db.prepare("SELECT COUNT(*) AS n FROM betalningar WHERE status = 'granska'").first('n')) || 0),
     automatik: await lasAutomatik(db),
     system: await systemStatus(db, now.getTime()),
   });

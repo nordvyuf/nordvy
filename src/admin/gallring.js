@@ -4,6 +4,7 @@
 // - Deras anteckningar och texter i händelseloggen raderas. Statusbytena ligger kvar utan koppling
 //   till leaden (lead_id blir NULL), så att veckostatistiken inte ändras.
 // - Morgonagentens rader (morgon) äldre än 12 månader raderas.
+// - Avslutade kunder: kontaktuppgifterna och mejlloggen raderas 12 månader efter sista ändringen. Fakturorna har egna kopior och sparas i sju år (bokföringslagen).
 
 const MANADER = 12;
 
@@ -26,4 +27,19 @@ export async function gallra(db, now = new Date()) {
   ]);
   if (antal) console.log(`gallring: ${antal} gamla leads raderade`);
   return { ok: true, leads: antal, morgon: res[3]?.meta?.changes ?? 0 };
+}
+
+export async function gallraKunder(db, now = new Date()) {
+  if (!db) return { ok: false };
+  const grans = gransFor(now);
+  const gamla = "SELECT id FROM kunder WHERE steg = 'avslutad' AND uppdaterad < ?";
+  const res = await db.batch([
+    db.prepare(`DELETE FROM mejl WHERE kund_id IN (${gamla})`).bind(grans),
+    db
+      .prepare(`UPDATE kunder SET kontakt_namn = NULL, epost = NULL, faktura_adress = NULL, saknas = NULL, auto = 0 WHERE id IN (${gamla}) AND (kontakt_namn IS NOT NULL OR epost IS NOT NULL OR faktura_adress IS NOT NULL OR saknas IS NOT NULL)`)
+      .bind(grans),
+  ]);
+  const kunder = res[1]?.meta?.changes ?? 0;
+  if (kunder) console.log(`gallring: kontaktuppgifter för ${kunder} avslutade kunder raderade`);
+  return { ok: true, kunder };
 }

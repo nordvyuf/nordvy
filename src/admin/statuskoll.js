@@ -95,6 +95,20 @@ export async function checkAutomatik(env) {
   return { mal: 'Automatiska mejl', ok: detalj ? 0 : 1, http: null, ms: 0, detalj: detalj || null };
 }
 
+// Fakturor: Nordvys uppgifter finns, och nummerserien NV-1001 … har inga hål. Ingen rad förrän det finns fakturor
+// eller huvudbrytaren är på.
+export async function checkFakturor(env) {
+  const db = env.ADMIN_DB;
+  const s = await db.prepare('SELECT MIN(nummer) AS min, MAX(nummer) AS max, COUNT(nummer) AS n FROM fakturor').first();
+  const { utskick } = await lasAutomatik(db);
+  if (!s?.n && utskick !== 'pa') return null;
+  const fel = [];
+  const saknas = ['FAKTURA_ADRESS', 'FAKTURA_KONTO', 'FAKTURA_SWISH'].filter((k) => !String(env[k] || '').trim());
+  if (saknas.length) fel.push(`Saknas: ${saknas.join(', ')}`);
+  if (s?.n && (s.min !== 1001 || s.max - s.min + 1 !== s.n)) fel.push(`Hål i nummerserien (${s.n} fakturor, NV-${s.min} till NV-${s.max})`);
+  return { mal: 'Fakturor', ok: fel.length ? 0 : 1, http: null, ms: 0, detalj: fel.join('. ') || null };
+}
+
 export async function runStatusCheck(env, selfFetch, now = new Date()) {
   const db = env.ADMIN_DB;
   if (!db) return { ok: false, reason: 'no_db' };
@@ -102,7 +116,7 @@ export async function runStatusCheck(env, selfFetch, now = new Date()) {
     .prepare("SELECT id, namn, adress_sida FROM kunder WHERE adress_sida IS NOT NULL AND adress_sida != '' AND status != 'pausad' AND steg != 'avslutad' ORDER BY id LIMIT ?")
     .bind(MAX_SIDOR)
     .all();
-  const rows = (await Promise.all([checkHealth(selfFetch), checkAutomatik(env), ...kunder.map((k) => checkSite(k, selfFetch))])).filter(Boolean);
+  const rows = (await Promise.all([checkHealth(selfFetch), checkAutomatik(env), checkFakturor(env), ...kunder.map((k) => checkSite(k, selfFetch))])).filter(Boolean);
   const tid = now.toISOString();
   const gräns = new Date(now.getTime() - BEHALL_DAGAR * 86_400_000).toISOString();
   await db.batch([

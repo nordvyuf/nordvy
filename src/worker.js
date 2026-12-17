@@ -18,7 +18,7 @@ import { handleMatochmatt } from './matochmatt.js';
 import { handleAdmin } from './admin/index.js';
 import { isAdminPath } from './admin/auth.js';
 import { runStatusCheck } from './admin/statuskoll.js';
-import { gallra } from './admin/gallring.js';
+import { gallra, gallraKunder } from './admin/gallring.js';
 import { korRegler } from './admin/regler.js';
 import { skapaKundFranIntervju } from './admin/kunder.js';
 import { handleAvtalSida } from './avtal-sida.js';
@@ -510,6 +510,7 @@ const handler = {
       Promise.all([
         runStatusCheck(env, (request) => handler.fetch(request, env)).catch((error) => console.error('statuskoll: fel', error?.stack || error)),
         gallra(env.ADMIN_DB).catch((error) => console.error('gallring: fel', error?.stack || error)),
+        gallraKunder(env.ADMIN_DB).catch((error) => console.error('gallring kunder: fel', error?.stack || error)),
         // Kundflödet: automatiska mejl enligt reglerna i src/admin/regler.js. Gör inget när huvudbrytaren är av.
         korRegler(env).catch((error) => console.error('kundflöde: fel', error?.stack || error)),
         // Google-omdömen: gör ingenting förrän GOOGLE_PLACES_KEY och GOOGLE_PLACE_ID finns. Högst en gång per dygn.
