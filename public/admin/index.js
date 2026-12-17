@@ -5,6 +5,12 @@ import { api, h, $, set, fill, shell, icon, fmtDate, fmtTime, isLate, toast, sta
 
 let team = [];
 let nextIndex = 0;
+let latest;
+let view = location.hash === '#folj-upp' ? 'todo' : 'calls';
+function choose(i) {
+  nextIndex=i;
+  render(latest);
+}
 
 const longDate = (d) => new Intl.DateTimeFormat('sv-SE', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(`${d}T12:00:00Z`));
 const age = (hours) => (hours < 24 ? `${hours} timmar` : `${Math.floor(hours / 24)} ${Math.floor(hours / 24) === 1 ? 'dag' : 'dagar'}`);
@@ -46,29 +52,37 @@ async function post(path, body, message) {
 
 // ---------- Ring nästa ----------
 
-function nextPanel(list, attRinga) {
+function nextPanel(list) {
   if (!list.length) {
-    return attRinga ? null : h('p', { class: 'muted', style: 'margin-top:1rem' }, 'Alla leads utan datum är kontaktade. Lägg in fler under Leads.');
+    return h('div',{class:'next'},h('h2',{},'Din ringlista är klar'),h('a',{href:'/admin/leads'},'Visa alla leads ↗'));
   }
   const l = list[nextIndex % list.length];
   const tel = telHref(l.telefon);
   const { say } = splitNote(l.anteckning);
   const outcome = (label, handling, cls = '') =>
-    h('button', { type: 'button', class: cls, onclick: () => post(`leads/${l.id}/events`, { handling, kanal: 'ring' }, handling === 'ringde' ? 'Sparat. Försök igen om två vardagar.' : 'Sparat') }, label);
+    h('button', { type: 'button', class: cls, onclick: async ev => {
+      if (handling==='nej_tack' && !confirm('Spärra fortsatt kontakt med '+l.foretag+'?')) return;
+      const buttons=ev.currentTarget.parentElement.querySelectorAll('button');
+      buttons.forEach(b=>b.disabled=true);
+      const ok=await post(`leads/${l.id}/events`, { handling, kanal: 'ring' }, handling === 'ringde' ? 'Sparat. Följ upp om två vardagar.' : 'Sparat');
+      if(!ok) buttons.forEach(b=>b.disabled=false);
+    } }, label);
   return h(
     'section',
     { class: 'next', 'aria-label': 'Ring nästa' },
-    h('div', { class: 'label' }, 'Ring nästa'),
+    h('div', { class: 'label' }, l.agare ? 'Min ringlista · '+list.length+' kvar' : 'Gemensam ringlista · '+list.length+' kvar'),
     h('h2', {}, h('a', { href: `/admin/leads#${l.id}` }, l.foretag)),
     h(
       'div',
       { class: 'meta' },
       l.ort ? h('span', {}, l.ort) : null,
       l.bransch ? h('span', {}, l.bransch) : null,
-      l.poang != null ? h('span', {}, `Poäng ${l.poang}`) : null,
+
       l.bolagsform === 'EF' ? h('span', {}, 'Enskild firma') : null,
     ),
-    say ? h('blockquote', { class: 'say' }, h('span', { class: 'say-label' }, 'Vad vi säger'), say) : null,
+    h('blockquote', { class: 'say' }, h('span', { class: 'say-label' }, 'Förslag på öppning'),
+      say || 'Hej, jag ringer från Nordvy UF. Hur brukar era kunder hitta er och ta kontakt idag?'),
+    h('a',{class:'checksite',href:'https://www.google.com/search?q='+encodeURIComponent(l.foretag+' '+(l.ort||'')),target:'_blank',rel:'noopener noreferrer'},'Kolla företagets hemsida ↗'),
     tel
       ? h('a', { class: 'btn call big', href: tel }, icon('ring'), `Ring ${l.telefon}`)
       : h('p', { class: 'note-warn' }, `Inget telefonnummer. ${l.nasta_steg || 'Besök eller skicka ett DM.'}`),
@@ -77,10 +91,9 @@ function nextPanel(list, attRinga) {
       ? h(
           'div',
           { class: 'skip' },
-          h('span', {}, `${(nextIndex % list.length) + 1} av ${list.length} förslag`),
+          h('a',{href:'/admin/leads#'+l.id},'Anteckningar ↗'),
           h('button', { type: 'button', class: 'quiet small', onclick: () => {
-            nextIndex += 1;
-            load();
+            choose(nextIndex+1);
           } }, 'Visa nästa'),
         )
       : null,
@@ -203,35 +216,43 @@ function dashboard(d) {
     h('p', { class:'uf-note' }, 'Inbetalt avser betalda, ej krediterade fakturor. Testfakturor ingår aldrig.'));
 }
 
+function calls(d) {
+  const list=d.ringlista || d.ring_nasta;
+  const i=nextIndex%Math.max(1,list.length);
+  const rows=list.slice(i+1).concat(list.slice(0,i)).slice(0,5);
+  return h('div',{class:'desk'},
+    nextPanel(list),
+    h('aside',{class:'lineup'},
+      h('div',{class:'line-title'},h('h2',{},'På tur'),h('a',{href:'/admin/leads'},'Alla leads ↗')),
+      rows.map((l,j)=>h('button',{class:'pick',type:'button',onclick:()=>choose((i+j+1)%list.length)},
+        h('span',{},h('b',{},l.foretag),h('small',{},[l.ort,l.bransch].filter(Boolean).join(' · '))),'→')),
+      h('div',{class:'score'},h('strong',{},d.ringt||0),' företag du ringt idag')));
+}
+
 function render(d) {
+  latest=d;
   const att = d.att_godkanna;
   const antalForslag = att.uppgifter.length + att.leads.length;
   const sys = d.system;
   const kvot = d.mejlkvot;
   const sysText = sys.ok === true ? 'Systemstatus: allt fungerar' : `Systemstatus: ${sys.text}`;
 
-  set(
-    $('#main'),
-    h('div', { class: 'head' }, h('h1', {}, 'Översikt'), h('span', { class: 'sub' }, longDate(d.datum)), h('a', {class:'btn',href:'/admin/salj'},'Säljpipeline ↗')),
-    d.oversikt ? dashboard(d) : null,
-    h('h2', { class: 'uf-today' }, 'Idag'),
-    h(
-      'nav',
-      { class: 'counts', 'aria-label': 'Siffror för i dag' },
-      h('a', { href: '/admin/leads?status=ej_kontaktad' }, h('strong', {}, d.antal.att_ringa), h('span', {}, 'att ringa')),
-      h('a', { href: '#folj-upp' }, h('strong', {}, d.antal.folj_upp), h('span', {}, 'följ upp i dag')),
-      h('a', { href: '/admin/uppgifter' }, h('strong', {}, d.antal.uppgifter), h('span', {}, 'mina uppgifter')),
-    ),
-    nextPanel(d.ring_nasta, d.antal.att_ringa),
-
-    h(
-      'section',
-      { class: 'morning' },
-      d.morgon
-        ? [secHead('Morgonkollen'), h('div', { class: 'panel pad' }, h('p', { class: 'muted', style: 'font-size:.88rem;margin-bottom:.35rem' }, fmtTime(d.morgon.skapad)), h('p', { class: 'pre' }, d.morgon.sammanfattning || 'Ingen sammanfattning.'))]
-        : h('p', { class: 'note-warn' }, 'Morgonagenten har inte kört i dag'),
-    ),
-
+  const pending = antalForslag+d.mina_uppgifter.length+d.folj_upp.length+d.mejl_fel.length+d.fakturor_sena.length+d.att_granska+d.osanda_utkast.length;
+  const tab=(v,title)=>h('button',{type:'button','aria-pressed':String(view===v),onclick:()=>{view=v;render(d);}},title);
+  const main=$('#main');
+  set(main,
+    h('div',{class:'welcome'},h('div',{},h('span',{},longDate(d.datum)),h('h1',{},'Hej '+d.jag+'!')),
+      h('a',{class:'btn',href:'/admin/salj'},'Säljpipeline ↗')),
+    h('nav',{class:'modes','aria-label':'Välj vy'},
+      tab('calls','Ringlista'),tab('todo','Att göra'+(pending?' · '+pending:'')),tab('company','Företaget')),
+    sys.ok===false ? h('p',{class:'note-bad'},sysText) : null,
+    d.mejl_fel.length && view!=='todo' ? h('button',{onclick:()=>{view='todo';render(d);}},'Mejl som inte gick fram · '+d.mejl_fel.length) : null);
+  if(view==='calls') { main.append(calls(d)); return; }
+  const panel=h('div');
+  main.append(panel);
+  if(view==='company') panel.append(dashboard(d));
+  if(view==='todo') set(panel,
+    d.morgon ? h('details',{class:'uf-details'},h('summary',{},'Morgonkollen'),h('p',{class:'pre'},d.morgon.sammanfattning)) : null,
     antalForslag ? h('section', {}, secHead('Att godkänna', antalForslag), h('ul', { class: 'rows' }, approvals(att))) : null,
 
     h(
@@ -332,6 +353,8 @@ function render(d) {
         )
       : null,
 
+  );
+  if(view==='company'||sys.ok===false) main.append(
     h(
       'footer',
       { class: 'footer-status' },

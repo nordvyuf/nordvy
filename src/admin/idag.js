@@ -1,5 +1,5 @@
 // Idag: allt den inloggade behöver se på morgonen, i ett anrop. Plus godkännande av morgonagentens förslag.
-import { adminJson, fel, readFields, todayStockholm, addDays, SPARR_SQL } from './util.js';
+import { adminJson, fel, readFields, todayStockholm, stockholmMidnight, addDays, SPARR_SQL } from './util.js';
 import { resultat } from './resultat.js';
 import { fakturaNr } from './fakturor.js';
 import { setLeadStatus } from './leads.js';
@@ -59,8 +59,8 @@ export async function idag(db, who, now = new Date()) {
   const foljUpp = (
     await db
       .prepare(
-        `SELECT id, foretag, ort, status, agare, nasta_datum, nasta_steg, telefon FROM leads
-         WHERE nasta_datum IS NOT NULL AND nasta_datum <= ? AND status NOT IN ('förslag', 'nej_tack', 'inte_aktuell', 'kund')
+        `SELECT id, foretag, ort, status, agare, nasta_datum, nasta_steg, telefon FROM leads l
+         WHERE ${SPARR_SQL} IS NULL AND nasta_datum IS NOT NULL AND nasta_datum <= ? AND status NOT IN ('förslag', 'nej_tack', 'inte_aktuell', 'kund')
          ORDER BY CASE WHEN agare = ? THEN 0 WHEN agare IS NULL OR agare = '' THEN 2 ELSE 1 END, agare, nasta_datum, foretag COLLATE NOCASE`,
       )
       .bind(datum, who.namn)
@@ -74,11 +74,13 @@ export async function idag(db, who, now = new Date()) {
       .prepare(
         `SELECT l.id, l.foretag, l.ort, l.bransch, l.telefon, l.bolagsform, l.poang, l.nasta_steg, l.anteckning, l.agare ${ringBas}
          AND (l.agare IS NULL OR l.agare = '' OR l.agare = ?)
-         ORDER BY CASE WHEN l.agare = ? THEN 0 ELSE 1 END, l.poang IS NULL, l.poang DESC, l.id LIMIT 3`,
+         ORDER BY CASE WHEN length(trim(l.telefon)) >= 6 THEN 0 ELSE 1 END, CASE WHEN l.agare = ? THEN 0 ELSE 1 END, l.poang IS NULL, l.poang DESC, l.id LIMIT 150`,
       )
       .bind(who.namn, who.namn)
       .all()
   ).results;
+  const medTelefon = ringNasta.filter(l => (l.telefon || '').replace(/\D/g,'').length >= 6);
+  const egna = medTelefon.filter(l => l.agare === who.namn);
   const attRinga = (await db.prepare(`SELECT COUNT(*) AS n ${ringBas}`).first('n')) || 0;
 
   return adminJson({
@@ -86,7 +88,10 @@ export async function idag(db, who, now = new Date()) {
     resultat: await resultat(db,datum),
     oversikt: await oversikt(db, datum),
     antal: { att_ringa: attRinga, folj_upp: foljUpp.length, uppgifter: minaUppgifter.length },
-    ring_nasta: ringNasta,
+    ring_nasta: ringNasta.slice(0,3),
+    ringlista: egna.length ? egna : medTelefon,
+    ringt: await db.prepare("SELECT COUNT(DISTINCT lead_id) AS n FROM lead_events WHERE kanal='ring' AND vem=? AND tid>=? AND typ IN ('kontakt','status')")
+      .bind(who.namn,stockholmMidnight(datum)).first('n'),
     jag: who.namn,
     morgon: morgonRad ? { sammanfattning: morgonRad.sammanfattning, skapad: morgonRad.skapad } : null,
     mejlkvot: morgonRad && Number.isFinite(Number(raw.mejlkvot_kvar)) ? { kvar: Number(raw.mejlkvot_kvar), grans: MEJLGRANS } : null,

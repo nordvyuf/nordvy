@@ -110,3 +110,20 @@ test('Ring nästa på Idag: högst poäng, inte spärrade, inte daterade, inte a
   assert.equal(r.data.antal.att_ringa, 4); // Sju, Nio, Philips, Mins
   assert.deepEqual(Object.keys(r.data.antal), ['att_ringa', 'folj_upp', 'uppgifter']);
 });
+
+test('Ringlistan visar egna nummer först, sedan gemensamma. Spärrade uppföljningar döljs', async () => {
+  const {db,call}=client();
+  const id=lead(db,{foretag:'Eget',agare:'Måns',telefon:'040000001'});
+  lead(db,{foretag:'Delat',telefon:'040000002'});
+  lead(db,{foretag:'Saknas',agare:'Måns'});
+  lead(db,{foretag:'Annans',agare:'Wille',telefon:'040000003'});
+  lead(db,{foretag:'Spärr',nasta_datum:today,tel_norm:'040000004'});
+  db.raw.exec("INSERT INTO sparr(foretag,tel_norm,datum) VALUES('Spärr','040000004','2026-01-01')");
+  const read=async()=> (await call('/api/admin/idag',{som:'Måns'})).data;
+  assert.deepEqual((await read()).ringlista.map(l=>l.foretag),['Eget']);
+  await call('/api/admin/leads/'+id+'/events',{method:'POST',som:'Måns',data:{handling:'ringde',kanal:'ring'}});
+  const d=await read();
+  assert.equal(d.ringt,1);
+  assert.deepEqual(d.ringlista.map(l=>l.foretag),['Delat']);
+  assert.deepEqual(d.folj_upp,[]);
+});

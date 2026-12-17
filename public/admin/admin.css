@@ -1151,3 +1151,38 @@ tr.t-ogiltig td {
 }
 .uf-stage { flex:1 }
 .uf-stage progress { display:block; height:5px; width:100%; margin-top:.3rem; accent-color:var(--is) }
+
+/* Startsidan – ett samtal i taget */
+.welcome,.line-title,.pick {display:flex;align-items:center;justify-content:space-between;gap:.8rem}
+.welcome {margin:.3rem 0 1.4rem}
+.welcome span,.pick small,.score {font-size:.87rem;color:var(--dampad)}
+.welcome h1 {margin:.25rem 0 0;font-size:clamp(1.6rem,3vw,2.1rem)}
+.modes {display:flex;gap:.35rem;border-bottom:1px solid var(--linje-2);margin-bottom:1.4rem}
+.modes button {color:var(--dampad);background:none;border:0;border-bottom:3px solid transparent;border-radius:0;padding:.8rem 1.1rem}
+.modes button[aria-pressed=true] {color:var(--is);border-color:var(--is)}
+.desk {display:grid;grid-template-columns:1.5fr 1fr;gap:1.2rem;align-items:start}
+.desk .next,.lineup {margin:0;padding:1.6rem;border-radius:18px;min-width:0}
+.desk .next {background:linear-gradient(145deg,#13333e,var(--yta) 52%);border-color:#295059}
+.desk .next h2 {font-size:clamp(1.6rem,3vw,2.15rem);margin:.65rem 0}
+.desk .say {font-size:1.02rem;line-height:1.5;margin:1.6rem 0 .85rem;font-style:normal}
+.desk .say-label {font-size:.82rem;color:var(--dampad);letter-spacing:0;text-transform:none}
+.checksite {display:inline-block;font-size:.85rem;margin-bottom:1.2rem}
+.desk .call {width:100%;margin:0;padding:1rem}
+.desk .outcomes {margin:.75rem 0}
+.lineup {background:var(--yta);border:1px solid var(--linje)}
+.line-title {margin-bottom:.65rem;font-size:.88rem}
+.pick {text-align:left;width:100%;white-space:normal;overflow-wrap:anywhere;border:none;border-top:1px solid var(--linje);padding:.8rem 0;background:none;color:var(--is);border-radius:0}
+.pick:hover {background:var(--yta-2)}
+.pick b,.pick small {display:block}
+.pick b {color:var(--text);font-weight:600}
+.pick small {margin-top:.2rem;font-weight:400}
+.score {border-top:1px solid var(--linje);padding-top:1rem}
+.score strong {color:var(--is);font-size:1.25rem}
+@media(max-width:760px){
+  .desk {grid-template-columns:minmax(0,1fr)}
+  .desk .next,.lineup {padding:1rem}
+  .modes button {flex:1;padding:.6rem .1rem;font-size:.85rem}
+  .welcome .btn {padding:.6rem;font-size:.85rem}
+  .desk .outcomes button {font-size:.83rem}
+  .desk .say {margin-top:1rem}
+}
