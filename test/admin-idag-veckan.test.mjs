@@ -161,3 +161,21 @@ test('installningar: veckomålet kan ändras och valideras', async () => {
   assert.equal((await call('/api/admin/installningar', 'PATCH', { veckomal: 'många' })).status, 400);
   assert.equal((await call('/api/admin/installningar', 'PATCH', {})).status, 400);
 });
+
+test('Översikten skiljer på betalt, förfallet, test och krediterat', async () => {
+  const { call, db } = client();
+  lead(db, 'Exempel');
+  db.raw.exec("INSERT INTO kunder (namn,steg,uppdaterad) VALUES ('A','aktiv','x'),('B','avslutad','x')");
+  const insert = db.raw.prepare("INSERT INTO fakturor (kund_id,typ,rader,belopp,datum,forfallo,status,betald_datum,test,kund_namn,skapad) VALUES (1,'start','[]',?,?,?, ?,?,?,'A','x')");
+  const igar = addDays(today,-1);
+  insert.run(100,igar,igar,'betald',today,0);
+  insert.run(200,igar,igar,'obetald',null,0);
+  insert.run(300,igar,today,'obetald',null,0);
+  insert.run(400,igar,igar,'betald',today,1);
+  insert.run(500,igar,igar,'krediterad',today,0);
+  insert.run(600,igar,igar,'betald',addDays(today.slice(0,7)+'-01',-1),0);
+  const { data } = await call('/api/admin/idag');
+  assert.deepEqual(data.oversikt, {
+    inbetalt:100, utestaende:500, forfallet:200, sena:1, kunder:{aktiv:1}, leads:{ej_kontaktad:1},
+  });
+});

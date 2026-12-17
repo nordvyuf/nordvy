@@ -201,7 +201,7 @@ function askWho(names, current) {
 }
 
 const MENU = [
-  ['/admin/', 'Idag', 'idag'],
+  ['/admin/', 'Översikt', 'idag'],
   ['/admin/leads', 'Leads', 'ring'],
   ['/admin/kunder', 'Kunder', 'kunder'],
   ['/admin/ekonomi', 'Ekonomi', 'ekonomi'],

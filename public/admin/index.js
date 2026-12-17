@@ -160,6 +160,45 @@ async function done(u) {
 
 const secHead = (title, count) => h('div', { class: 'sec-head' }, h('h2', {}, title), count ? h('span', { class: 'count' }, String(count)) : null);
 
+function dashboard(d) {
+  const o = d.oversikt;
+  const kr = n => new Intl.NumberFormat('sv-SE').format(n) + ' kr';
+  const k = o.kunder;
+  const live = (k.live || 0) + (k.aktiv || 0);
+  const sum = obj => Object.values(obj).reduce((a,b) => a+b, 0);
+  const card = (href, label, value, note, cls = '') =>
+    h('a', { class: 'uf-card ' + cls, href: '/admin/' + href },
+      h('span', {}, label), h('strong', {}, value), h('small', {}, note));
+  const group = (title, href, rows) => h('div', { class: 'uf-group' },
+    h('a', { class: 'uf-title', href: '/admin/' + href }, title, h('span', {}, '↗')),
+    rows.map(([label, count, filter]) => h(filter ? 'a' : 'div',
+      { class: 'uf-row', href: filter ? '/admin/leads?status=' + filter : null },
+      label, h('b', {}, count || 0))));
+  return h('div', { class: 'uf-board' },
+    h('div', { class: 'uf-cards' },
+      card('ekonomi', 'Inbetalt i ' + new Intl.DateTimeFormat('sv-SE', { month:'long', timeZone:'UTC' }).format(new Date(d.datum)),
+        kr(o.inbetalt), 'Betalda fakturor', 'uf-paid'),
+      card('ekonomi', 'Obetalt totalt', kr(o.utestaende), o.sena ? kr(o.forfallet) + ' förfallet' : 'Inget förfallet', o.sena ? 'uf-late' : ''),
+      card('kunder', 'Kunder med livesida', live, (sum(k)-live) + ' före lansering'),
+      card('leads', 'Öppna leads', sum(o.leads), d.antal.folj_upp + ' att följa upp')),
+    h('details', { class: 'uf-details', open: !matchMedia('(max-width:820px)').matches },
+      h('summary', {}, 'Försäljning, kundprojekt och bevakning'),
+      h('div', { class: 'uf-groups' },
+      group('Försäljning', 'leads', Object.keys(STATUS_TEXT).filter(s =>
+        ['ej_kontaktad','kontaktad','svarat','intervju','utkast'].includes(s)).map(s => [STATUS_TEXT[s], o.leads[s], s])),
+      group('Kundprojekt', 'kunder', [
+        ['Intervju eller utkast', (k.intervju || 0) + (k.utkast_skickat || 0)],
+        ['Väntar på material', k.väntar_material],
+        ['Avtal skickat', k.avtal_skickat],
+        ['Avtal godkänt', k.avtal_godkänt],
+        ['Betald eller under bygge', (k.betald || 0) + (k.bygg || 0)]]),
+      group('Att bevaka', 'ekonomi', [
+        ['Förfallna fakturor', o.sena], ['Betalningar att granska', d.att_granska],
+        ['Mejlfel', d.mejl_fel.length], ['Osända utkast', d.osanda_utkast.length],
+        ['Automatiska mejl', d.automatik.utskick !== 'pa' ? 'Av' : d.automatik.testlage === 'pa' ? 'Testläge' : 'På']]))),
+    h('p', { class:'uf-note' }, 'Testfakturor och krediterade fakturor är undantagna. Beloppen visar varken saldo eller vinst.'));
+}
+
 function render(d) {
   const att = d.att_godkanna;
   const antalForslag = att.uppgifter.length + att.leads.length;
@@ -169,13 +208,15 @@ function render(d) {
 
   set(
     $('#main'),
-    h('div', { class: 'head' }, h('h1', {}, 'Idag'), h('span', { class: 'sub' }, longDate(d.datum))),
+    h('div', { class: 'head' }, h('h1', {}, 'Översikt'), h('span', { class: 'sub' }, longDate(d.datum))),
+    d.oversikt ? dashboard(d) : null,
+    h('h2', { class: 'uf-today' }, 'Idag'),
     h(
       'nav',
       { class: 'counts', 'aria-label': 'Siffror för i dag' },
       h('a', { href: '/admin/leads?status=ej_kontaktad' }, h('strong', {}, d.antal.att_ringa), h('span', {}, 'att ringa')),
       h('a', { href: '#folj-upp' }, h('strong', {}, d.antal.folj_upp), h('span', {}, 'följ upp i dag')),
-      h('a', { href: '/admin/uppgifter' }, h('strong', {}, d.antal.uppgifter), h('span', {}, 'uppgifter i dag')),
+      h('a', { href: '/admin/uppgifter' }, h('strong', {}, d.antal.uppgifter), h('span', {}, 'mina uppgifter')),
     ),
     nextPanel(d.ring_nasta, d.antal.att_ringa),
 

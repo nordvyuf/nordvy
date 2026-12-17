@@ -82,6 +82,7 @@ export async function idag(db, who, now = new Date()) {
 
   return adminJson({
     datum,
+    oversikt: await oversikt(db, datum),
     antal: { att_ringa: attRinga, folj_upp: foljUpp.length, uppgifter: minaUppgifter.length },
     ring_nasta: ringNasta,
     jag: who.namn,
@@ -137,4 +138,22 @@ export async function approveUppgift(db, id, input) {
   const cols = Object.keys(v);
   await db.prepare(`UPDATE uppgifter SET ${cols.map((c) => `${c} = ?`).join(', ')} WHERE id = ?`).bind(...cols.map((c) => v[c]), id).run();
   return adminJson({ ok: true });
+}
+// Dagens läge för hela teamet. Förfallna belopp ingår i utestående.
+async function oversikt(db, datum) {
+  const [pengar, kunder, leads] = await db.batch([
+    db.prepare(`SELECT
+      coalesce(sum(belopp) FILTER (WHERE status='betald' AND betald_datum BETWEEN ? AND ?),0) AS inbetalt,
+      coalesce(sum(belopp) FILTER (WHERE status='obetald'),0) AS utestaende,
+      coalesce(sum(belopp) FILTER (WHERE status='obetald' AND forfallo < ?),0) AS forfallet,
+      count(*) FILTER (WHERE status='obetald' AND forfallo < ?) AS sena
+      FROM fakturor WHERE test=0 AND typ!='kredit'`).bind(datum.slice(0,7)+'-01', datum, datum, datum),
+    db.prepare("SELECT steg, count(*) AS antal FROM kunder WHERE steg!='avslutad' GROUP BY steg"),
+    db.prepare("SELECT status, count(*) AS antal FROM leads WHERE status IN ('ej_kontaktad','kontaktad','svarat','intervju','utkast') GROUP BY status"),
+  ]);
+  return {
+    ...pengar.results[0],
+    kunder: Object.fromEntries(kunder.results.map(r => [r.steg, r.antal])),
+    leads: Object.fromEntries(leads.results.map(r => [r.status, r.antal])),
+  };
 }
