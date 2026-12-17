@@ -16,7 +16,7 @@
     <div><h1>Kunder</h1><p class="sub" id="count"></p></div>
     <button type="button" class="primary" id="new">Ny kund</button>
   </div>
-  <p class="muted" style="margin-bottom:.9rem;font-size:.92rem">Kontaktuppgifter och underlag står i kundanteckningen i Obsidian.</p>
+  <section class="panel pad" id="automatik" style="margin-bottom:.9rem"></section>
   <ul class="rows" id="list"></ul>
 </main>
 
@@ -26,9 +26,15 @@
     <div><label for="k-namn">Namn *</label><input id="k-namn" name="namn" required maxlength="120" autocomplete="off"></div>
     <div class="grid-2">
       <div><label for="k-paket">Paket</label><select id="k-paket" name="paket"></select></div>
-      <div><label for="k-status">Status</label><select id="k-status" name="status"></select></div>
+      <div><label for="k-steg">Steg</label><select id="k-steg" name="steg"></select></div>
     </div>
     <div><label for="k-adress">Adress till sidan</label><input id="k-adress" name="adress_sida" type="url" maxlength="300" placeholder="https://"></div>
+    <div class="grid-2">
+      <div><label for="k-kontakt">Kontaktperson</label><input id="k-kontakt" name="kontakt_namn" maxlength="120" autocomplete="off"></div>
+      <div><label for="k-epost">E-post</label><input id="k-epost" name="epost" type="email" maxlength="200" autocomplete="off"></div>
+    </div>
+    <div><label for="k-saknas">Det vi väntar på (står i påminnelsen)</label><textarea id="k-saknas" name="saknas" maxlength="1000" placeholder="Till exempel: logga, 5–10 foton och priserna"></textarea></div>
+    <label class="check"><input id="k-auto" type="checkbox"> Automatiska mejl till den här kunden</label>
     <div><label for="k-ansvarig">Ansvarig</label><select id="k-ansvarig" name="ansvarig"></select></div>
     <div><label for="k-steg">Nästa steg</label><input id="k-steg" name="nasta_steg" maxlength="300"></div>
     <div><label for="k-datum">Nästa datum</label><input id="k-datum" name="nasta_datum" type="date"></div>

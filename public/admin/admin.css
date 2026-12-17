@@ -439,12 +439,21 @@ a.item:hover {
 .st-utkast::before,
 .st-förslag::before,
 .st-väntar_på_kund::before,
+.st-utkast_skickat::before,
+.st-väntar_material::before,
+.st-avtal_skickat::before,
+.st-skickar::before,
+.st-fel::before,
 .st-delvis::before,
 .st-warn::before {
   background: var(--sen);
 }
 .st-kund::before,
 .st-live::before,
+.st-aktiv::before,
+.st-avtal_godkänt::before,
+.st-betald::before,
+.st-skickad::before,
 .st-ja::before,
 .st-ok::before {
   background: var(--ok);
@@ -452,6 +461,7 @@ a.item:hover {
 .st-nej_tack::before,
 .st-pausad::before,
 .st-nej::before,
+.st-gav_upp::before,
 .st-bad::before {
   background: var(--fel);
 }

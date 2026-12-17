@@ -236,6 +236,26 @@ function render(d) {
         : h('p', { class: 'empty' }, 'Ingen att följa upp i dag.'),
     ),
 
+    d.mejl_fel?.length
+      ? h(
+          'section',
+          {},
+          secHead('Mejl som inte gick fram', d.mejl_fel.length),
+          h(
+            'ul',
+            { class: 'rows' },
+            d.mejl_fel.map((m) =>
+              h(
+                'li',
+                { class: 'item' },
+                h('a', { class: 'main', href: '/admin/kunder' }, h('div', { class: 'title' }, m.namn), h('div', { class: 'meta' }, h('span', {}, m.mall), h('span', { class: 'urgent' }, m.fel_text || 'Okänt fel'))),
+                h('div', { class: 'end' }, h('button', { type: 'button', class: 'small', onclick: () => post(`mejl/${m.id}/igen`, {}, 'Provas igen vid nästa körning') }, 'Försök igen')),
+              ),
+            ),
+          ),
+        )
+      : null,
+
     d.osanda_utkast.length
       ? h(
           'section',
@@ -263,6 +283,12 @@ function render(d) {
       h(
         'div',
         {},
+        h(
+          'span',
+          { class: `st ${d.automatik?.utskick === 'pa' ? (d.automatik.testlage === 'pa' ? 'st-warn' : 'st-ok') : ''}` },
+          d.automatik?.utskick === 'pa' ? (d.automatik.testlage === 'pa' ? 'Auto-mejl: testläge' : 'Auto-mejl: på') : 'Auto-mejl: av',
+        ),
+        ' ',
         kvot
           ? h('span', { class: `st ${kvot.kvar < 5 ? 'st-warn' : 'st-ok'}` }, kvot.kvar <= kvot.grans ? `${kvot.kvar} av ${kvot.grans} mejl kvar i dag` : `Google säger ${kvot.kvar} mejl kvar i dag. Vår egen gräns är ${kvot.grans}.`)
           : h('span', { class: 'st' }, 'Mejlkvoten syns när morgonagenten har kört'),
