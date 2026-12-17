@@ -165,6 +165,48 @@ Visas ett omdöme från Google Places API kräver Google källhänvisning: korte
 
 **Kostnad** (Googles prissida, https://developers.google.com/maps/billing-and-pricing/pricing, läst 2026-12-15): SKU:n *Places API Place Details Enterprise + Atmosphere* kostar 25 USD per 1 000 anrop och har **1 000 gratis anrop per månad**. Vi gör högst ett anrop per dygn, cirka 31 i månaden. **Inte verifierat:** prissidan säger inte vilken SKU fältet `reviews` räknas till. Är det den SKU:n (den dyraste för Place Details) ligger 31 anrop ändå långt under gratisgränsen. Kontrollera i Google Cloud Console (*Billing*) efter första månaden att det står 0 kr, och sätt gärna en budgetvarning.
 
+## Automatiska mejl (kundflödet)
+
+Varje kund har ett **steg**: Intervju klar → Utkast skickat → Väntar på material → Avtal skickat → Avtal godkänt → Betald → Bygg → Live → Aktiv → Avslutad. Självintervjun skapar kunden själv i steget *Intervju klar*. Resten flyttar ni på Kunder → Ändra.
+
+Cron-jobbet (var 30:e minut) skickar standardmejl enligt reglerna i `src/admin/regler.js`. Texterna finns i `src/admin/mallar.js`.
+
+| Regel | Mejl |
+|---|---|
+| Intervju klar, samma dag | Tack, utkastet kommer senast om två vardagar |
+| Väntar på material, dag 3 och dag 7 | Påminnelse. Fältet "Det vi väntar på" på kunden står i mejlet |
+| Avtal godkänt, samma dag (bara Premium) | Så skapar du Stripe- och bokningskonton |
+| Live, samma dag | Sidan är live, med länken |
+| Live, dag 14 | Be om ett omdöme |
+
+Så fungerar det:
+- **Bara 08–20** svensk tid. En regel gäller i två dagar efter sin dag, så en kund som slås på i efterhand får inga gamla mejl.
+- **Samma mejl skickas aldrig två gånger** (tabellen `mejl`, en rad per kund och regel).
+- **Fel** provas igen vid nästa körning, högst tre gånger. Sedan syns mejlet under "Mejl som inte gick fram" på Idag, med knappen *Försök igen*. Statuskollen blir röd.
+- **Svar** från kunden kommer till Nordvyuf@gmail.com (`MAIL_REPLY_TO`).
+- **Personliga mejl** (utkastet med frågor, svar på kundens frågor) skriver vi fortfarande själva i Gmail.
+
+Brytare (Kunder → Automatiska mejl):
+- **Huvudbrytaren** är av från början. "Stäng av alla" stoppar allt direkt.
+- **Testläget** är på från början. Alla mejl går då till `MAIL_TEST_TO`, med ämnet `[TEST till kundens adress] …`. Ett mejl som har skickats i testläget skickas inte om när testläget stängs av.
+- **Per kund:** kryssrutan "Automatiska mejl till den här kunden". Kunder som fanns innan kundflödet har den urkryssad. Fyll i kontaktperson och e-post och kryssa i när ni vill.
+
+### Så slår du på det (Måns, en gång)
+
+1. Skapa ett konto på https://resend.com med Nordvyuf@gmail.com.
+2. **Domains → Add domain** → `nordvyuf.se`, region EU. Lägg in DNS-posterna Resend visar i Cloudflare → DNS, med proxy **av**: DKIM (`TXT` på `resend._domainkey`), SPF (`MX` och `TXT` på `send`) och gärna DMARC (`TXT` på `_dmarc`, till exempel `v=DMARC1; p=none;`). Vänta tills Resend visar *Verified*.
+3. **API Keys → Create API key**, med behörighet *Sending access* och bara domänen `nordvyuf.se`.
+4. Lägg in hemligheterna (de ska aldrig in i repot):
+   ```
+   npx wrangler secret put RESEND_API_KEY
+   npx wrangler secret put MAIL_REPLY_TO   # Nordvyuf@gmail.com
+   npx wrangler secret put MAIL_TEST_TO    # Nordvyuf@gmail.com
+   ```
+   Avsändaren `MAIL_FROM` står i `wrangler.jsonc`.
+5. Efter sammanslagningen: `npx wrangler d1 migrations apply nordvy-admin --remote`.
+6. **Testveckan:** slå på huvudbrytaren med testläget kvar. Skapa en provkund med en egen e-postadress och kryssrutan i, och flytta den genom stegen. Läs varje mejl i Gmail och ändra texterna i `src/admin/mallar.js` om något låter fel.
+7. Stäng av testläget först när teamet har godkänt alla mallar.
+
 ## Hur siffrorna räknas
 
 - **Kontakter:** ett företag som fick ett kontaktförsök ("Ringde – inget svar") eller blev kontaktat. Det räknas en gång per person och vecka.
@@ -174,7 +216,7 @@ Visas ett omdöme från Google Places API kräver Google källhänvisning: korte
 
 ## Gallring
 
-Varje halvtimme raderas leads med status *nej tack* eller *inte aktuell* som inte har ändrats på 12 månader. Deras anteckningar raderas också. Spärren ligger kvar, så att vi inte hör av oss igen, och statusbytena ligger kvar utan koppling till företaget, så att statistiken stämmer. Morgonagentens sammanfattningar raderas efter 12 månader. Statuskollens rader raderas efter 7 dagar.
+Varje halvtimme raderas leads med status *nej tack* eller *inte aktuell* som inte har ändrats på 12 månader. Deras anteckningar raderas också. Spärren ligger kvar, så att vi inte hör av oss igen, och statusbytena ligger kvar utan koppling till företaget, så att statistiken stämmer. Morgonagentens sammanfattningar raderas efter 12 månader. Statuskollens rader raderas efter 7 dagar. Kundernas kontaktuppgifter och mejlloggen gallras inte än (det kommer med fakturorna i steg 3).
 
 ## Förslag till integritetstexten (inte publicerat, Måns bestämmer)
 

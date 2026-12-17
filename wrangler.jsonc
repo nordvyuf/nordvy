@@ -45,7 +45,10 @@
     "CONTACT_ENDPOINT": "https://script.google.com/macros/s/AKfycbyaHYnnZe3xiOlYQmhCcOokTQEq14nSBq7rZo2KAWSxX_n0oknz774UO0e-Zm9jnpz1/exec",
     // Den riktiga adressen, som används i delningsbilder, canonical, robots.txt och sitemap.
     // Tom = adressen besökaren använder (så är det på förhandsvisningarna).
-    "SITE_URL": "https://nordvyuf.se"
+    "SITE_URL": "https://nordvyuf.se",
+    // Avsändaren för kundflödets automatiska mejl (Resend, src/admin/mejl.js). Domänen ska vara verifierad i Resend.
+    // Bara här på toppnivå: förhandsvisningarna har ingen databas och skickar inga kundmejl.
+    "MAIL_FROM": "Nordvy UF <hej@nordvyuf.se>"
   },
 
   // Förhandsvisningar (en per förfrågan på GitHub) byggs med "wrangler preview",
