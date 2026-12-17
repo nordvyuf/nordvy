@@ -56,7 +56,7 @@ export function text(value, max) {
 const LABEL = {
   foretag: 'Företaget', bolagsform: 'Bolagsformen', bransch: 'Branschen', ort: 'Orten', telefon: 'Telefonnumret', epost: 'E-postadressen',
   webb_social: 'Webbadressen', kalla: 'Källan', tipsad_av: 'Tipsad av', poang: 'Poängen', agare: 'Ägaren', status: 'Statusen',
-  nasta_steg: 'Nästa steg', faktura_adress: 'Fakturaadressen', nasta_datum: 'Nästa datum', anteckning: 'Anteckningen', namn: 'Namnet', paket: 'Paketet',
+  nasta_steg: 'Nästa steg', faktura_adress: 'Fakturaadressen', sida: 'Kundsidans mapp', formular_epost: 'Formulärets e-post', nasta_datum: 'Nästa datum', anteckning: 'Anteckningen', namn: 'Namnet', paket: 'Paketet',
   adress_sida: 'Adressen till sidan', ansvarig: 'Ansvarig', betalt: 'Betalt', belopp: 'Beloppet', titel: 'Titeln', klart_senast: 'Datumet', veckomal: 'Veckomålet',
   steg: 'Steget', kontakt_namn: 'Kontaktpersonen', saknas: 'Det som saknas', auto: 'Automatiska mejl',
 };

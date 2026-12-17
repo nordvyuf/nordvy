@@ -7,6 +7,7 @@
 //   POST /api/contact           mejlar kontaktformuläret till Nordvy
 //   POST /api/review            mejlar ett omdöme från en besökare till Nordvy (visas först när kunden godkänt).
 //                               Omdömen om Nordvy sparas också i adminsidans kö (src/omdomen.js).
+//   POST /api/kund/statistik och /api/kund/formular   kundsidornas Premium-moduler (src/kundsida-api.js)
 //   GET  /api/omdomen?site=nordvy   godkända omdömen om Nordvy, till startsidan (src/omdomen.js)
 //   /api/matochmatt/…           Mät & Mätt UF: konton, inloggning och online-kokboken (se src/matochmatt.js)
 //   /admin/ och /api/admin/…    Nordvys interna adminsida, bara på nordvyuf.se bakom Cloudflare Access (se src/admin/ och docs/admin.md)
@@ -22,6 +23,7 @@ import { gallra, gallraKunder } from './admin/gallring.js';
 import { korRegler } from './admin/regler.js';
 import { skapaKundFranIntervju } from './admin/kunder.js';
 import { handleAvtalSida } from './avtal-sida.js';
+import { raknaStatistik, skickaFormular } from './kundsida-api.js';
 import {
   PACKAGES,
   cleanText,
@@ -328,6 +330,15 @@ async function handleApi(request, env, url) {
     if (await limited(request, env, 'mail')) return json({ ok: false, error: 'rate_limited' }, 429);
     if (path === '/api/review') return handleReview(request, env, url);
     return path === '/api/contact' ? handleContact(request, env) : handleFinish(request, env);
+  }
+  // Kundsidornas moduler (src/kundsida-api.js). Fungerar på nordvyuf.se, underadresserna och kundernas egna domäner.
+  if (path === '/api/kund/statistik') {
+    if (await limited(request, env, 'statistik')) return json({ ok: true });
+    return secure(await raknaStatistik(request, env, await readJson(request, 2000)));
+  }
+  if (path === '/api/kund/formular') {
+    if (await limited(request, env, 'mail')) return json({ ok: false, error: 'rate_limited' }, 429);
+    return secure(await skickaFormular(env, await readJson(request, 12_000)));
   }
   if (path === '/api/interview/transcribe') {
     if (await limited(request, env, 'interview')) return json({ ok: false, error: 'rate_limited' }, 429);

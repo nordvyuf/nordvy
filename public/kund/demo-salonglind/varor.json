@@ -1,0 +1,7 @@
+{
+  "varor": [
+    { "namn": "Fuktschampo, 250 ml", "pris": 249, "text": "Milt schampo för torrt och färgat hår. (påhittat)", "lank": "https://buy.stripe.com/test_exempel1" },
+    { "namn": "Lätt balsam, 250 ml", "pris": 269, "text": "Reder ut utan att tynga ner. (påhittat)", "lank": "https://buy.stripe.com/test_exempel2" },
+    { "namn": "Stylingkräm, 100 ml", "pris": 229, "text": "Mjuk hållning och naturlig lyster. (påhittat)", "lank": "https://buy.stripe.com/test_exempel3" }
+  ]
+}

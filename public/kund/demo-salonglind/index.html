@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="sv" data-nv-sida="demo-salonglind" data-nv-utkast>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Salong Lind – frisör i Lund (demosida)</title>
+<meta name="description" content="Demosida för Nordvys Premium-paket: tidsbokning, presentkort, Swish, shop och kontaktformulär. Salong Lind är påhittad.">
+<link rel="stylesheet" href="/assets/fonts/kund/typsnitt.css">
+<link rel="stylesheet" href="/assets/kund/rorelse.css">
+<link rel="stylesheet" href="/kund/demo-salonglind/stil.css">
+<script src="/assets/kund/rorelse.js" defer></script>
+<script type="module" src="/kund/demo-salonglind/app.js"></script>
+<script type="module" src="/assets/kund/formular.js"></script>
+<script type="module" src="/assets/kund/swish.js"></script>
+<script type="module" src="/assets/kund/betala.js"></script>
+<script type="module" src="/assets/kund/statistik.js"></script>
+</head>
+<body>
+<p class="utkast">Demosida från Nordvy UF för Premium-paketet. Salong Lind finns inte: namn, priser, adress och produkter är påhittade, och inget bokas, betalas eller skickas.</p>
+
+<header class="topp">
+  <a class="logga" href="#start">Salong Lind</a>
+  <nav aria-label="Sidans delar">
+    <a href="#tjanster">Tjänster</a>
+    <a href="#presentkort">Presentkort</a>
+    <a href="#butik">Butik</a>
+    <a href="#hitta">Hitta hit</a>
+  </nav>
+  <a class="knapp liten" href="#tjanster" data-nv-klick="boka">Boka tid</a>
+</header>
+
+<main id="start">
+  <section class="hero">
+    <div class="hero-text" data-r="intro">
+      <p class="overrubrik">Frisör på Klostergatan i Lund</p>
+      <h1>Hår som känns som ditt, <em>fast lite bättre.</em></h1>
+      <p class="ingress">Klippning, färg och slingor i en lugn salong mitt i stan. Boka direkt här, när det passar dig.</p>
+      <div class="knappar">
+        <a class="knapp" href="#tjanster" data-nv-klick="boka">Boka tid</a>
+        <a class="knapp ljus" href="#presentkort">Ge bort ett presentkort</a>
+      </div>
+      <p class="oppet">Öppet tis–fre 10–18, lör 10–15</p>
+    </div>
+    <figure class="hero-bild foto" data-r="intro-bild">
+      <img src="https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=1400&q=70" alt="Ljus frisörsalong med speglar och stolar" width="1400" height="933" fetchpriority="high">
+      <span class="platshallare">Foto kommer: salongen inifrån, i dagsljus</span>
+    </figure>
+  </section>
+
+  <section id="tjanster" class="del">
+    <h2>Tjänster och priser</h2>
+    <p class="del-ingress">Välj tjänst, så öppnas kalendern med lediga tider. Du får en bekräftelse direkt i mejlen.</p>
+    <ul class="tjanster" data-r="lista">
+      <li><div><h3>Klippning</h3><p>Tvätt, klippning och styling. 45 min.</p></div><p class="pris">520 kr</p><a class="knapp liten" href="#" data-boka="Klippning" data-nv-klick="boka">Boka</a></li>
+      <li><div><h3>Klippning, kort hår</h3><p>Maskin och sax. 30 min.</p></div><p class="pris">380 kr</p><a class="knapp liten" href="#" data-boka="Klippning, kort hår" data-nv-klick="boka">Boka</a></li>
+      <li><div><h3>Färg och klippning</h3><p>Helfärg med klippning. 2 tim.</p></div><p class="pris">1 450 kr</p><a class="knapp liten" href="#" data-boka="Färg och klippning" data-nv-klick="boka">Boka</a></li>
+      <li><div><h3>Slingor</h3><p>Folieslingor och toning. 2,5 tim.</p></div><p class="pris">1 690 kr</p><a class="knapp liten" href="#" data-boka="Slingor" data-nv-klick="boka">Boka</a></li>
+    </ul>
+    <p class="liten-text">Priserna är påhittade.</p>
+  </section>
+
+  <section id="presentkort" class="del presentkort">
+    <figure class="foto" data-r="bild">
+      <img src="https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=1000&q=70" alt="Frisör som klipper en kunds hår" width="1000" height="1250" loading="lazy">
+      <span class="platshallare">Foto kommer: händer som klipper</span>
+    </figure>
+    <div>
+      <h2>Presentkort</h2>
+      <p>Ett presentkort på 500 kr räcker till en klippning. Det gäller i ett år och skickas till din e-post direkt när du har betalat.</p>
+      <div data-nv-tack hidden class="tack">Tack för ditt köp! Presentkortet och kvittot kommer till din e-post inom några minuter.</div>
+      <a class="knapp" href="https://buy.stripe.com/test_exempel" data-nv-betala data-demo data-nv-klick="presentkort">Köp med kort</a>
+      <h3 class="eller">Eller betala med Swish</h3>
+      <div data-nv-swish data-nummer="123 000 00 00" data-belopp="500" data-meddelande="Presentkort" data-bekrafta="När vi har sett betalningen mejlar vi presentkortet till dig. Skriv din e-post i Swish-meddelandet."></div>
+      <p class="liten-text">Swish-numret är påhittat.</p>
+    </div>
+  </section>
+
+  <section id="butik" class="del">
+    <h2>Hårvård att ta med hem</h2>
+    <p class="del-ingress">Samma produkter som vi använder i salongen. Hämta i salongen eller få dem hemskickade.</p>
+    <div data-nv-shop data-demo data-src="/kund/demo-salonglind/varor.json"><p>Varorna laddas …</p></div>
+  </section>
+
+  <section id="hitta" class="del hitta">
+    <div>
+      <h2>Hitta hit</h2>
+      <p>Klostergatan 12, 222 22 Lund (påhittad adress)<br>Fem minuters promenad från Lund C.</p>
+      <p><a href="https://www.openstreetmap.org/?mlat=55.7047&amp;mlon=13.1910#map=17/55.7047/13.1910">Öppna i kartan</a></p>
+      <h3>Skriv till oss</h3>
+      <form data-nv-formular data-demo novalidate class="formular">
+        <label for="f-namn">Namn</label><input id="f-namn" name="namn" required autocomplete="name">
+        <label for="f-epost">E-post</label><input id="f-epost" name="epost" type="email" required autocomplete="email">
+        <label for="f-tel">Telefon (valfritt)</label><input id="f-tel" name="telefon" autocomplete="tel">
+        <label for="f-medd">Meddelande</label><textarea id="f-medd" name="meddelande" rows="4" required></textarea>
+        <button type="submit" class="knapp">Skicka</button>
+        <p data-nv-status role="status" aria-live="polite" class="status-rad"></p>
+      </form>
+    </div>
+    <iframe title="Karta till Salong Lind" loading="lazy" width="100%" height="420" style="border:0" src="https://www.openstreetmap.org/export/embed.html?bbox=13.1870%2C55.7027%2C13.1950%2C55.7067&amp;layer=mapnik&amp;marker=55.7047%2C13.1910"></iframe>
+  </section>
+</main>
+
+<footer class="fot">
+  <p>Salong Lind · Klostergatan 12, Lund · 070-000 00 00 (allt påhittat)</p>
+  <p>Demosida byggd av <a href="https://nordvyuf.se/">Nordvy UF</a>.</p>
+</footer>
+
+<dialog id="boka-demo" class="nv-dialog" aria-labelledby="boka-rubrik">
+  <h2 id="boka-rubrik">Här öppnas kalendern</h2>
+  <p>På en riktig sida öppnas salongens bokningskalender för <strong data-tjanst></strong>, med lediga tider. Besökaren väljer en tid och får en bekräftelse i mejlen.</p>
+  <p>Kalendern ligger på salongens eget Cal.com-konto. Det här är en demosida, så inget bokas.</p>
+  <button type="button" class="knapp">Stäng</button>
+</dialog>
+</body>
+</html>

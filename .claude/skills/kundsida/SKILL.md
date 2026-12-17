@@ -97,6 +97,10 @@ Bokningen går via Cal.com, på kundens **eget** gratiskonto. Kunden skapar kont
 - I kundens `app.js`: `import { bindBookingLinks } from '/assets/cal.js';` och `bindBookingLinks(document, { theme: 'light', brand: '#rrggbb' })` med kundens färg, så att kalendern får kundens utseende och inte Nordvys.
 - **I ett utkast utan Cal.com-konto:** koppla inte länkarna. Låt dem öppna en liten ruta som säger "Här öppnas kundens bokningskalender när den är kopplad." Använd aldrig Nordvys egen kalender som platshållare.
 
+### Premium-moduler
+
+Statistik, kontaktformulär, kortbetalning med Stripe, liten shop, Swish och boende med Smoobu står i `moduler.md`. Demosidan `public/kund/demo-salonglind/` använder dem alla.
+
 ### Betalning med Swish (Premium)
 
 Kunden behöver **Swish Företag** via sin bank. Ett privat Swish-nummer får inte användas för ett företag. Pengarna går direkt till kunden, aldrig via oss.

@@ -195,7 +195,7 @@ function open(k = null) {
   const people = [['', 'Ingen'], ...team.map((n) => [n, n])];
   if (k?.ansvarig && !team.includes(k.ansvarig)) people.push([k.ansvarig, k.ansvarig]);
   fill($('#k-ansvarig'), people, k ? k.ansvarig || '' : '');
-  for (const name of ['namn', 'adress_sida', 'kontakt_namn', 'epost', 'faktura_adress', 'saknas', 'nasta_steg', 'nasta_datum', 'belopp', 'anteckning']) f.elements[name].value = k?.[name] ?? '';
+  for (const name of ['namn', 'adress_sida', 'kontakt_namn', 'epost', 'faktura_adress', 'sida', 'formular_epost', 'saknas', 'nasta_steg', 'nasta_datum', 'belopp', 'anteckning']) f.elements[name].value = k?.[name] ?? '';
   $('#k-auto').checked = Boolean(k?.auto);
   $('#error').hidden = true;
   $('#dialog').showModal();

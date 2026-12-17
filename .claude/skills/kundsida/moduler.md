@@ -1,0 +1,49 @@
+# Premium-moduler
+
+Byggklossar för Bas- och Premiumsidor. Alla fungerar med sidans CSP utan ändringar. Ett exempel med alla moduler finns i
+`public/kund/demo-salonglind/` (påhittad salong, Nordvys Premium-demo).
+
+**Grundregel:** kunden skapar och äger sina konton (Cal.com, Stripe, Swish Företag, Smoobu). Vi loggar aldrig in åt
+kunden. Vi får bara länkar och nummer. Nycklar (Smoobu) lägger Måns som Secrets i Cloudflare.
+
+## Koppla sidan till kunden
+1. Sätt kundsidans mapp på `<html>`: `<html lang="sv" data-nv-sida="<mapp>">`. Lägg till `data-nv-utkast` så länge sidan är ett utkast, så räknas inget.
+2. På adminsidan, Kunder → *Ändra*: fyll i **Kundsidans mapp** (samma `<mapp>`) och **Formulärets e-post** (kundens företagsadress). Utan dem tas formulär och statistik inte emot.
+
+## Statistik (Bas och Premium)
+`<script type="module" src="/assets/kund/statistik.js"></script>`. Räknar sidvisningar och klick per dag, utan kakor och
+utan IP-adresser. Knappar som ska räknas får `data-nv-klick="boka"` (eller `kop`, `ring`, `swish`, `presentkort`).
+Siffrorna går till månadsrapporten. Inget räknas på förhandsvisningar, lokalt eller i utkast.
+
+## Kontaktformulär (Bas och Premium)
+`<form data-nv-formular novalidate>` med fälten `namn`, `epost`, `telefon` (valfritt) och `meddelande`, en `[data-nv-status]`
+och `<script type="module" src="/assets/kund/formular.js"></script>`. Hela exemplet står överst i `formular.js`.
+Meddelandet mejlas via Resend till kundens formulärsadress, med besökaren som svarsadress. Skydd: dolt fält, minsta tid,
+spärr för korta meddelanden med länkar och gräns per IP. `data-demo` skickar inget. I adminsidans testläge går mejlen till
+vår testadress i stället för till kunden.
+
+## Bokning (Premium)
+Cal.com på kundens konto, se SKILL.md → Bokning. Lägg `data-nv-klick="boka"` på boka-länkarna.
+
+## Kortbetalning och shop (Premium)
+Stripe Payment Links på kundens konto. Vi bäddar aldrig in Stripe och rör aldrig kortuppgifter.
+- **Knapp:** `<a href="https://buy.stripe.com/…" data-nv-betala data-nv-klick="kop">Köp</a>`. Bara adresser på
+  `buy.stripe.com` och `checkout.stripe.com` fungerar.
+- **Tack:** `<div data-nv-tack hidden>…</div>` visas när adressen har `?betalt=1`. Be kunden ställa in Payment Linken så
+  att besökaren skickas tillbaka till `https://<sidan>/?betalt=1` ("After payment → Don't show confirmation page → Redirect").
+  Skriv aldrig att något är bokat, bara att betalningen är gjord.
+- **Shop:** `<div data-nv-shop data-src="/kund/<mapp>/varor.json"></div>`, med en Stripe-länk per vara i `varor.json`.
+- `<script type="module" src="/assets/kund/betala.js"></script>`. `data-demo` öppnar en förklaring i stället för Stripe.
+- Prova med Stripes testläge (länkar som börjar med `https://buy.stripe.com/test_`) innan sidan blir skarp.
+
+## Swish (Premium)
+`<div data-nv-swish data-nummer="…" data-belopp="…" data-meddelande="…"></div>` och
+`<script type="module" src="/assets/kund/swish.js"></script>`. Visar nummer, belopp och meddelande med kopieringsknappar,
+och på mobil "Öppna Swish" med allt ifyllt. Kunden behöver Swish Företag. Testa länken på en riktig telefon. Ingen QR-kod
+än: Swish QR-tjänst skulle kräva en CSP-ändring.
+
+## Boende (Smoobu)
+Se `boende` nedan i SKILL.md → Boende, och `public/assets/kund/boende.js`.
+
+## Egen domän
+Se SKILL.md → Kundens egen domän.
