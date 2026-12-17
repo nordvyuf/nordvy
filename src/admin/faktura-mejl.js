@@ -25,7 +25,7 @@ export async function fakturaJobb(db, now, testlage) {
     .all();
   const jobb = [];
   for (const f of results) {
-    if (f.test && !testlage) continue; // en testfaktura ska aldrig nå en riktig kund
+    if (Boolean(f.test) !== testlage) continue; // en testfaktura ska aldrig nå en riktig kund
     const lagg = (nyckel, mall) => jobb.push({ kund_id: f.kund_id, nyckel, mall });
     if (inom(dagarSedan(f.skapad, now), 0)) lagg(`faktura-${f.id}`, f.typ === 'kredit' ? 'kreditfaktura' : 'faktura');
     if (f.status === 'betald' && f.betald_tid && inom(dagarSedan(f.betald_tid, now), 0)) lagg(`kvitto-${f.id}`, f.typ === 'start' ? 'kvitto-start' : 'kvitto');

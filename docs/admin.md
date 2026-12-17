@@ -233,7 +233,7 @@ Brytare (Kunder → Automatiska mejl):
 **Fakturorna skapas av sig själva**, när huvudbrytaren är på och bara för kunder med automatiska mejl på:
 - **Startfakturan** när kunden har godkänt avtalet, med engångspriset ur avtalet.
 - **Live → Aktiv** dagen efter lanseringen, för Bas och Premium. UF-kunder stannar i Live.
-- **Månadsfakturan** den 1:a (senast den 3:e, om något körde fel) för aktiva Bas- och Premiumkunder, från månaden efter lanseringen. Månadsavgiften tas från avtalet. Resten av lanseringsmånaden är gratis.
+- **Månadsfakturan** vid första lyckade körningen i månaden för aktiva Bas- och Premiumkunder, från månaden efter lanseringen. Månadsavgiften tas från avtalet. Resten av lanseringsmånaden är gratis.
 
 Fakturan betalas inom 10 dagar. Nummerserien är NV-1001, NV-1002 och så vidare, och numret är betalningsreferensen. Inget raderas: ett fel rättas med en kreditfaktura.
 
@@ -246,7 +246,7 @@ Fakturan betalas inom 10 dagar. Nummerserien är NV-1001, NV-1002 och så vidare
 
 Är fakturan obetald 10 dagar efter förfallodagen syns den i rött på Idag under *Fakturor att följa upp*. Ring kunden.
 
-**Testläget:** automatiska fakturor blir testfakturor utan nummer (T-12). De mejlas till testadressen och kommer inte med i bokföringen. **Innan du stänger av testläget:** flytta provkunderna till Avslutad, annars får de riktiga fakturor nästa gång.
+**Testläget:** både manuella och automatiska fakturor blir testfakturor utan nummer (T-12). De mejlas till testadressen och kommer inte med i bokföringen. **Innan du stänger av testläget:** flytta provkunderna till Avslutad, annars får de riktiga fakturor nästa gång.
 
 **Sidan Ekonomi:**
 - *Ny faktura* för hand, till exempel 195 kr för en extra ändring. Den blir alltid en riktig faktura med nummer och mejlas om kunden har automatiska mejl på. Annars laddar du ner PDF:en och skickar den själv.

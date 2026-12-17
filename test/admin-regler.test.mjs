@@ -146,3 +146,13 @@ test('nytt avtal: nytt mejl, inte samma som förut', async () => {
   assert.equal(m.anrop.length, 2);
   assert.notEqual(m.anrop[0].text, m.anrop[1].text);
 });
+
+test('Testmejl blockerar inte riktiga utskick och fel från testläget följer inte med', async () => {
+  const m = miljo();
+  m.nyKund();
+  await korRegler(m.env, NU, m.fetchImpl);
+  m.db.raw.exec("UPDATE installningar SET varde='av' WHERE nyckel='auto_testlage'; INSERT INTO mejl(kund_id,nyckel,mall,status,testlage,skapad) SELECT kund_id,'testfel',mall,'fel',1,skapad FROM mejl");
+  await korRegler(m.env, NU, m.fetchImpl);
+  await korRegler(m.env, NU, m.fetchImpl);
+  assert.deepEqual(m.anrop.map(a => a.to[0]), ['test@example.com','anna@example.com']);
+});

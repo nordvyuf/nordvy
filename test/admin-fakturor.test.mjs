@@ -49,7 +49,8 @@ test('en startfaktura per kund, en månadsfaktura per kund och månad', async ()
 });
 
 test('API: ny faktura för hand, kontroll av fälten och fakturaadressen', async () => {
-  const { call } = client();
+  const { call, db } = client();
+  db.raw.exec("UPDATE installningar SET varde='av' WHERE nyckel='auto_testlage'");
   const id = await nyKund(call);
   assert.equal((await call(`/api/admin/kunder/${id}`, 'PATCH', { faktura_adress: 'Bagargatan 2\n123 45 Teststad' })).status, 200);
   const r = await call('/api/admin/fakturor', 'POST', { kund_id: id, text: 'Extra ändring', belopp: 195 });
@@ -63,7 +64,8 @@ test('API: ny faktura för hand, kontroll av fälten och fakturaadressen', async
 });
 
 test('kreditera: ny faktura med minusbelopp, originalet blir krediterat, och det går bara en gång', async () => {
-  const { call } = client();
+  const { call, db } = client();
+  db.raw.exec("UPDATE installningar SET varde='av' WHERE nyckel='auto_testlage'");
   const id = await nyKund(call);
   const f = (await call('/api/admin/fakturor', 'POST', { kund_id: id, text: 'Extra ändring', belopp: 195 })).data.faktura;
   const k = await call(`/api/admin/fakturor/${f.id}/kreditera`, 'POST', {});
@@ -88,4 +90,13 @@ test('markeraBetald: startfakturan flyttar kunden till Betald', async () => {
   assert.deepEqual({ ...k }, { steg: 'betald', betalt: 'ja' });
   const ny = await db.prepare('SELECT status, betald_datum, betald_tid FROM fakturor WHERE id = ?').bind(f.id).first();
   assert.deepEqual({ ...ny }, { status: 'betald', betald_datum: '2027-01-15', betald_tid: NU.toISOString() });
+});
+
+test('Manuell testfaktura får inget löpnummer och kan inte bli bankbetalning', async () => {
+  const { call, db } = client();
+  const id = await nyKund(call);
+  const f = (await call('/api/admin/fakturor','POST',{kund_id:id,text:'Prov',belopp:125})).data.faktura;
+  assert.equal(f.test, 1);
+  assert.equal(f.nummer, null);
+  assert.equal(await markeraBetald(db,f.id,'2027-01-12'), false);
 });

@@ -38,7 +38,7 @@ export async function skapaFaktura(db, { kundId, typ, period = null, rader, test
 export async function markeraBetald(db, fakturaId, datum, now = new Date()) {
   const tid = now.toISOString();
   const res = await db
-    .prepare("UPDATE fakturor SET status = 'betald', betald_datum = ?, betald_tid = ? WHERE id = ? AND status = 'obetald' AND typ != 'kredit'")
+    .prepare("UPDATE fakturor SET status = 'betald', betald_datum = ?, betald_tid = ? WHERE id = ? AND test = 0 AND status = 'obetald' AND typ != 'kredit'")
     .bind(datum, tid, fakturaId)
     .run();
   if (!res.meta.changes) return false;
@@ -71,7 +71,8 @@ export async function nyFaktura(db, input, who, now = new Date()) {
   if (!r.ok) return fel(r.error);
   const { kund_id: kundId, text, belopp } = r.values;
   if (!kundId || !text || !belopp) return fel('Fyll i kund, vad fakturan gäller och belopp.');
-  const f = await skapaFaktura(db, { kundId, typ: 'ovrigt', rader: [{ text, belopp }], who: who?.namn ?? null }, now);
+  const test = (await db.prepare("SELECT varde FROM installningar WHERE nyckel='auto_testlage'").first('varde')) !== 'av';
+  const f = await skapaFaktura(db, { kundId, test, typ: 'ovrigt', rader: [{ text, belopp }], who: who?.namn ?? null }, now);
   if (!f) return fel('Kunden finns inte.', 404);
   return adminJson({ faktura: f }, 201);
 }

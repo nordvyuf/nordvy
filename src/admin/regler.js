@@ -1,6 +1,6 @@
 // Regelmotorn för kundflödets automatiska mejl. Körs av cron var 30:e minut (src/worker.js, scheduled).
 // En regel: "kunden har steg X sedan dag Y → skicka mall Z". Regeln gäller i FONSTER_DAGAR efter sin dag,
-// så att en kund som slås på i efterhand inte får gamla mejl. Tabellen mejl har UNIQUE (kund_id, nyckel),
+// så att en kund som slås på i efterhand inte får gamla mejl. Tabellen mejl har UNIQUE (kund_id, nyckel, testlage),
 // så samma mejl skickas aldrig två gånger. Steg 2 och 3 (avtal, fakturor) lägger till regler här.
 import { todayStockholm } from './util.js';
 import { renderMall, mallVarden } from './mallar.js';
@@ -64,13 +64,13 @@ export async function lasAutomatik(db) {
 async function skickaEtt(env, kund, nyckel, mallId, testlage, now, fetchImpl) {
   const db = env.ADMIN_DB;
   const tid = now.toISOString();
-  const rad = await db.prepare('SELECT id, status, forsok, skapad FROM mejl WHERE kund_id = ? AND nyckel = ?').bind(kund.id, nyckel).first();
+  const rad = await db.prepare('SELECT id, status, forsok, skapad FROM mejl WHERE kund_id = ? AND nyckel = ? AND testlage = ?').bind(kund.id, nyckel, testlage ? 1 : 0).first();
   if (rad && (rad.status === 'skickad' || rad.status === 'gav_upp')) return 'klar';
   if (rad && rad.status === 'skickar' && now.getTime() - Date.parse(rad.skapad) < FAST_MS) return 'klar';
   let id = rad?.id;
   if (!rad) {
     const res = await db
-      .prepare("INSERT INTO mejl (kund_id, nyckel, mall, status, testlage, skapad) VALUES (?, ?, ?, 'skickar', ?, ?) ON CONFLICT (kund_id, nyckel) DO NOTHING")
+      .prepare("INSERT INTO mejl (kund_id, nyckel, mall, status, testlage, skapad) VALUES (?, ?, ?, 'skickar', ?, ?) ON CONFLICT (kund_id, nyckel, testlage) DO NOTHING")
       .bind(kund.id, nyckel, mallId, testlage ? 1 : 0, tid)
       .run();
     if (!res.meta.changes) return 'klar';
@@ -82,11 +82,11 @@ async function skickaEtt(env, kund, nyckel, mallId, testlage, now, fetchImpl) {
   let amne = null;
   try {
     const tillagg = await mejlTillagg(env, kund, nyckel);
-    const m = renderMall(mallId, { ...mallVarden(kund), ...tillagg.varden });
+    const m = renderMall(mallId, { ...mallVarden(kund), ...tillagg.varden, ...(testlage ? { avtal_lank: '[Testläge – ingen aktiv avtalslänk]' } : {}) });
     till = testlage ? env.MAIL_TEST_TO : kund.epost;
     if (!till) throw new Error('MAIL_TEST_TO saknas, och testläget är på');
     amne = testlage ? `[TEST till ${kund.epost}] ${m.amne}` : m.amne;
-    utfall = await skickaResend(env, { till, amne, text: m.text, nyckel: `nordvy-${kund.id}-${nyckel}`, bilagor: tillagg.bilagor }, fetchImpl);
+    utfall = await skickaResend(env, { till, amne, text: m.text, nyckel: `nordvy-${testlage ? 'test-' : ''}${kund.id}-${nyckel}`, bilagor: tillagg.bilagor }, fetchImpl);
   } catch (error) {
     utfall = { ok: false, error: String(error?.message || error).slice(0, 200) };
   }
@@ -134,7 +134,7 @@ export async function korRegler(env, now = new Date(), fetchImpl = fetch) {
   };
   // Först omförsök (fel, eller fastnat i "skickar"), sedan nya mejl.
   const fastGrans = new Date(now.getTime() - FAST_MS).toISOString();
-  const omforsok = (await db.prepare("SELECT kund_id, nyckel, mall FROM mejl WHERE status = 'fel' OR (status = 'skickar' AND skapad < ?) ORDER BY id").bind(fastGrans).all()).results;
+  const omforsok = (await db.prepare("SELECT kund_id, nyckel, mall FROM mejl WHERE testlage = ? AND (status = 'fel' OR (status = 'skickar' AND skapad < ?)) ORDER BY id").bind(testlage === 'pa' ? 1 : 0, fastGrans).all()).results;
   for (const r of omforsok) if (perId.has(r.kund_id)) lagg(perId.get(r.kund_id), r.nyckel, r.mall);
   for (const k of kunder) for (const r of forfallnaRegler(k, now)) lagg(k, r.nyckel ? r.nyckel(k) : r.id, r.mall);
   for (const j of await fakturaJobb(db, now, testlage === 'pa')) if (perId.has(j.kund_id)) lagg(perId.get(j.kund_id), j.nyckel, j.mall);
@@ -143,7 +143,8 @@ export async function korRegler(env, now = new Date(), fetchImpl = fetch) {
 
   let skickade = 0;
   let fel = 0;
-  for (const j of jobb.slice(0, MAX_PER_KORNING)) {
+  for (const j of jobb) {
+    if (skickade + fel >= MAX_PER_KORNING) break;
     const s = await skickaEtt(env, j.kund, j.nyckel, j.mall, testlage === 'pa', now, fetchImpl);
     if (s === 'skickad') skickade += 1;
     else if (s === 'fel' || s === 'gav_upp') fel += 1;

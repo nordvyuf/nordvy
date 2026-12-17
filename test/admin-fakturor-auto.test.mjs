@@ -85,7 +85,7 @@ test('live blir aktiv dagen efter, och månadsfakturan kommer den 1:a, en gång'
   assert.match(f[0].rader, /Månadsavgift februari 2027, paketet Premium/);
 });
 
-test('ingen månadsfaktura för den som gick live samma månad, för UF eller den 4:e', async () => {
+test('ingen månadsfaktura för den som gick live samma månad, för UF, men den 4:e går bra', async () => {
   const m = miljo('av');
   m.nyKund({ paket: 'Premium', steg: 'aktiv', live_sedan: '2027-02-01T07:00:00Z' });
   m.nyKund({ namn: 'Testglass UF', paket: 'UF', steg: 'aktiv', live_sedan: '2027-01-01T09:00:00Z' });
@@ -93,7 +93,9 @@ test('ingen månadsfaktura för den som gick live samma månad, för UF eller de
   const sen = miljo('av');
   sen.nyKund({ paket: 'Bas', steg: 'aktiv', live_sedan: '2027-01-01T09:00:00Z' });
   await korRegler(sen.env, new Date('2027-02-04T09:00:00Z'), sen.fetchImpl);
-  assert.equal(m.fakturor().length + sen.fakturor().length, 0);
+  await korRegler(sen.env, new Date('2027-02-25T09:00:00Z'), sen.fetchImpl);
+  assert.equal(m.fakturor().length, 0);
+  assert.deepEqual(sen.fakturor().map(f => f.period), ['2027-02']);
 });
 
 test('påminnelse tre dagar efter förfallodagen, och kvitto när fakturan är betald', async () => {
@@ -130,4 +132,16 @@ test('saknas Nordvys kontouppgifter blir fakturamejlet ett fel, inte ett mejl ut
   const rad = m.db.raw.prepare("SELECT status, fel_text FROM mejl WHERE nyckel LIKE 'faktura-%'").get();
   assert.equal(rad.status, 'fel');
   assert.match(rad.fel_text, /FAKTURA_KONTO/);
+});
+
+test('Testkörning lämnar live orört och tillåter en riktig månadsfaktura efter byte', async () => {
+  const m = miljo('pa');
+  m.nyKund({ steg:'live', live_sedan:'2026-12-01T10:00:00Z' });
+  await korRegler(m.env, NU, m.fetchImpl);
+  assert.equal(m.db.raw.prepare('SELECT steg FROM kunder').get().steg, 'live');
+  assert.deepEqual(m.fakturor().map(f => f.test), [1]);
+  m.db.raw.exec("UPDATE installningar SET varde='av' WHERE nyckel='auto_testlage'");
+  await korRegler(m.env, NU, m.fetchImpl);
+  assert.deepEqual(m.fakturor().map(f => f.test), [1,0]);
+  assert.equal(m.db.raw.prepare('SELECT steg FROM kunder').get().steg, 'aktiv');
 });
