@@ -136,7 +136,9 @@ h3 {
   inset: auto 0 0 0;
   z-index: 10;
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  /* En kolumn per menyknapp, hur många de än är (sju sedan Ekonomi kom till). */
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
   background: var(--yta);
   border-top: 1px solid var(--linje-2);
   padding-bottom: env(safe-area-inset-bottom);
@@ -148,7 +150,9 @@ h3 {
   justify-content: center;
   gap: 2px;
   min-height: 60px;
-  font-size: 0.72rem;
+  min-width: 0;
+  font-size: 0.66rem;
+  letter-spacing: -0.01em;
   font-weight: 600;
   color: var(--svag);
   text-decoration: none;
@@ -442,6 +446,7 @@ a.item:hover {
 .st-utkast_skickat::before,
 .st-väntar_material::before,
 .st-avtal_skickat::before,
+.st-obetald::before,
 .st-avtal-skickat::before,
 .st-skickar::before,
 .st-fel::before,
@@ -468,7 +473,9 @@ a.item:hover {
   background: var(--fel);
 }
 .st-inte_aktuell::before,
-.st-avtal-ersatt::before {
+.st-avtal-ersatt::before,
+.st-krediterad::before,
+.st-kredit::before {
   background: #4d5d75;
 }
 .late {

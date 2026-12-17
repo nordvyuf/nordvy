@@ -256,6 +256,22 @@ function render(d) {
         )
       : null,
 
+    d.fakturor_sena?.length || d.att_granska
+      ? h(
+          'section',
+          {},
+          secHead('Fakturor att följa upp', (d.fakturor_sena?.length || 0) + (d.att_granska ? 1 : 0)),
+          h(
+            'ul',
+            { class: 'rows' },
+            (d.fakturor_sena || []).map((f) =>
+              h('li', { class: 'item' }, h('a', { class: 'main', href: '/admin/ekonomi' }, h('div', { class: 'title' }, `${f.nr}, ${f.kund_namn}`), h('div', { class: 'meta' }, h('span', {}, `${new Intl.NumberFormat('sv-SE').format(f.belopp)} kr`), h('span', { class: 'urgent' }, `Förföll ${f.forfallo}. Ring kunden.`)))),
+            ),
+            d.att_granska ? h('li', { class: 'item' }, h('a', { class: 'main', href: '/admin/ekonomi' }, h('div', { class: 'title' }, d.att_granska === 1 ? '1 betalning att granska' : `${d.att_granska} betalningar att granska`), h('div', { class: 'meta' }, h('span', {}, 'Från kontoutdraget')))) : null,
+          ),
+        )
+      : null,
+
     d.osanda_utkast.length
       ? h(
           'section',

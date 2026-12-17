@@ -96,6 +96,10 @@ const env = {
   // Med MATOCHMATT_BOK=<sökväg till bok.json> läggs hela boken i minnet, annars visas exempelreceptet.
   MATOCHMATT: minnesKV(),
   MATOCHMATT_ADMIN: process.env.MATOCHMATT_ADMIN || undefined,
+  // Fakturorna lokalt: påhittade uppgifter i miljön, till exempel FAKTURA_KONTO="1234-5, 000 000 000-0".
+  FAKTURA_ADRESS: process.env.FAKTURA_ADRESS || undefined,
+  FAKTURA_KONTO: process.env.FAKTURA_KONTO || undefined,
+  FAKTURA_SWISH: process.env.FAKTURA_SWISH || undefined,
 };
 if (process.env.MATOCHMATT_BOK) {
   await env.MATOCHMATT.put('bok', await readFile(process.env.MATOCHMATT_BOK, 'utf8'));
