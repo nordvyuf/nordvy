@@ -1,5 +1,6 @@
 // JSON-API:t för adminsidan, /api/admin/*. Anropen är redan inloggade och kontrollerade i index.js.
 
+import { pipeline, sparaMal } from './salj.js';
 import { resultat, kostnad, stryk } from './resultat.js';
 import { todayStockholm, adminJson, fel, readBody, teamNamn } from './util.js';
 import { normalPath } from './auth.js';
@@ -51,6 +52,8 @@ export async function routeApi(request, env, url, who) {
       return adminJson({ team: await teamNamn(db), jag: who.namn, valt: who.som === true });
     }
 
+    if (path === '/api/admin/salj' && method === 'GET') return pipeline(db,url.searchParams.get('manad'));
+    if (path === '/api/admin/salj/mal' && method === 'POST') return sparaMal(db,await body());
     if (path === '/api/admin/leads') {
       if (method === 'GET') return adminJson(await listLeads(db, url.searchParams));
       if (method === 'POST') return createLead(db, await body(), who);

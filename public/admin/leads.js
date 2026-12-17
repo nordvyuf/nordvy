@@ -193,6 +193,8 @@ function editForm(lead) {
     f('webb_social', 'Webb eller sociala medier', { maxlength: 300 }),
     h('div', { class: 'grid-2' }, sel('bolagsform', 'Bolagsform', BOLAGSFORM.map((b) => [b, b === 'okänd' ? 'Okänd' : b])), sel('kalla', 'Källa', Object.entries(KALLA_TEXT))),
     h('div', { class: 'grid-2' }, sel('agare', 'Ägare', owners), sel('status', 'Status', Object.entries(STATUS_TEXT))),
+    h('div', { class: 'grid-2' }, f('affarsvarde', 'Affärsvärde i kr', {type:'number',min:0,max:10000000}), f('chans', 'Sannolikhet i %', {type:'number',min:0,max:100})),
+    f('avslutsdatum', 'Förväntat avslut', {type:'date'}),
     h('div', { class: 'grid-2' }, f('nasta_datum', 'Nästa datum', { type: 'date' }), f('poang', 'Poäng', { type: 'number', inputmode: 'numeric' })),
     f('nasta_steg', 'Nästa steg', { maxlength: 300 }),
     f('tipsad_av', 'Tipsad av', { maxlength: 80 }),

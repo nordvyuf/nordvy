@@ -19,7 +19,7 @@ import {
   KANAL,
 } from './util.js';
 
-const LEAD_COLS = 'l.id, l.foretag, l.bolagsform, l.bransch, l.ort, l.telefon, l.epost, l.webb_social, l.kalla, l.tipsad_av, l.poang, l.agare, l.status, l.nasta_steg, l.nasta_datum, l.anteckning, l.skapad, l.uppdaterad';
+const LEAD_COLS = 'l.id, l.affarsvarde, l.chans, l.avslutsdatum, l.foretag, l.bolagsform, l.bransch, l.ort, l.telefon, l.epost, l.webb_social, l.kalla, l.tipsad_av, l.poang, l.agare, l.status, l.nasta_steg, l.nasta_datum, l.anteckning, l.skapad, l.uppdaterad';
 const AVSLUTADE = ['nej_tack', 'inte_aktuell'];
 const SV = new Intl.Collator('sv', { sensitivity: 'base' });
 // Statusar som räknas som "kontakta" och därför stoppas av spärren.
@@ -46,7 +46,9 @@ const FIELDS = {
 
 // Kontrollerar indata. Ger { ok, values } eller { ok: false, error }.
 export function readLead(input, { partial = false } = {}) {
-  const r = readFields(input, FIELDS);
+  const r = readFields(input, partial ? {
+    ...FIELDS, affarsvarde:{int:[0,10000000]}, chans:{int:[0,100]}, avslutsdatum:'date',
+  } : FIELDS);
   if (!r.ok) return r;
   const values = r.values;
   if (!partial && !values.foretag) return { ok: false, error: 'Skriv företagets namn.' };
@@ -176,6 +178,7 @@ export async function createLead(db, input, who) {
 export async function updateLead(db, id, input, who) {
   const lead = await getLead(db, id);
   if (!lead) return fel('Leaden finns inte.', 404);
+  if (input.version && input.version !== lead.uppdaterad) return fel('Kortet har ändrats. Ladda om sidan innan du sparar.',409);
   const parsed = readLead(input, { partial: true });
   if (!parsed.ok) return fel(parsed.error);
   const v = parsed.values;

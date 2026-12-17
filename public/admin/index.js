@@ -183,12 +183,12 @@ function dashboard(d) {
         kr(o.inbetalt), 'Betalda fakturor', 'uf-paid'),
       card('ekonomi', 'Obetalt totalt', kr(o.utestaende), o.sena ? kr(o.forfallet) + ' förfallet' : 'Inget förfallet', o.sena ? 'uf-late' : ''),
       card('kunder', 'Kunder med livesida', live, (sum(k)-live) + ' före lansering'),
-      card('leads', 'Öppna leads', sum(o.leads), d.antal.folj_upp + ' att följa upp')),
+      card('salj', 'Öppna leads', sum(o.leads), d.antal.folj_upp + ' att följa upp')),
     d.resultat ? diagram(d.resultat) : null,
     h('details', { class: 'uf-details', open: !matchMedia('(max-width:820px)').matches },
       h('summary', {}, 'Försäljning, kundprojekt och bevakning'),
       h('div', { class: 'uf-groups' },
-      group('Försäljning', 'leads', Object.keys(STATUS_TEXT).filter(s =>
+      group('Säljpipeline', 'salj', Object.keys(STATUS_TEXT).filter(s =>
         ['ej_kontaktad','kontaktad','svarat','intervju','utkast'].includes(s)).map(s => [STATUS_TEXT[s], o.leads[s], s])),
       group('Kundprojekt', 'kunder', [
         ['Intervju eller utkast', (k.intervju || 0) + (k.utkast_skickat || 0)],
@@ -212,7 +212,7 @@ function render(d) {
 
   set(
     $('#main'),
-    h('div', { class: 'head' }, h('h1', {}, 'Översikt'), h('span', { class: 'sub' }, longDate(d.datum))),
+    h('div', { class: 'head' }, h('h1', {}, 'Översikt'), h('span', { class: 'sub' }, longDate(d.datum)), h('a', {class:'btn',href:'/admin/salj'},'Säljpipeline ↗')),
     d.oversikt ? dashboard(d) : null,
     h('h2', { class: 'uf-today' }, 'Idag'),
     h(

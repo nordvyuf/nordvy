@@ -330,3 +330,13 @@ Under Ekonomi väljer ni datum, kategori och belopp inklusive ören. Stryk felsk
 Prognosen antar oförändrade månadsavgifter från senast godkända avtal för lanserade Bas- och Premiumkunder. Den antar inga nya affärer. Kostnader uppskattas från de tre senaste avslutade månaderna med urval inom den perioden av månader där kostnader registrerats. Om alla tre saknar kostnader visas ingen resultatprognos. Kontrollera att avtalen löper under hela prognosperioden.
 
 Månadsfakturor kan skapas hela innevarande månad vid en försenad körning. En helt passerad månad efterdebiteras inte automatiskt. Kontrollera sådana avbrott manuellt.
+
+### Säljpipeline
+
+Kör migrationerna till och med 0010 före publicering. Öppna Säljpipeline från Översikt eller Leads. Ni kan filtrera på ansvarig, söka på företagsnamn och välja en prognosstapel för att visa de affärer som ingår. Sökningen och stapelfiltret gäller bara tavlan. Dra kortet till ett steg eller öppna kortet och välj steg. Ändringen sparas först med Spara. Nej tack lägger till en kontaktspärr.
+
+Ange affärsvärde i hela kronor, en egen bedömning av vinstchansen från 0 till 100 procent och förväntat avslutsdatum. Använd samma värdegrund i teamet, exempelvis engångspris för hemsidan. Prognosen summerar värde gånger sannolikhet för affärer från idag till slutet av andra månaden efter innevarande månad. Saknas belopp, chans eller datum räknas affären bara på tavlan. Spärrade leads och förslag visas inte där. Ordervärden påverkar inte ekonomins fakturor eller avtalsprognos.
+
+Månadsväljaren styr mål och utfall. Tavlan och prognosen visar alltid dagens läge. Klicka på en säljare för att ange månadsmål i kronor och antal vunna affärer. Ett tomt fält tar bort det målet. Alla som använder teamets gemensamma inloggning kan ändra målen.
+
+För varje lead räknas sista statusändringen under svensk kalendermånad. Kund är vinst, Nej tack och Inte aktuell är förlust. Avvisade förslag räknas inte. Konvertering är vunna delat med avgjorda affärer. Öppnas en lead igen samma månad räknas det tidigare avslutet bort. Ägare och värde sparas vid avslut. Äldre händelser utan dessa uppgifter bidrar till teamets antal och konvertering men saknar individuellt utfall och ordervärde. Att välja Kund skapar ingen faktura eller separat kundpost.

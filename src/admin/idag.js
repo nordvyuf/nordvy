@@ -151,7 +151,7 @@ async function oversikt(db, datum) {
       count(*) FILTER (WHERE status='obetald' AND forfallo < ?) AS sena
       FROM fakturor WHERE test=0 AND typ!='kredit'`).bind(datum.slice(0,7)+'-01', datum, datum, datum),
     db.prepare("SELECT steg, count(*) AS antal FROM kunder WHERE steg!='avslutad' GROUP BY steg"),
-    db.prepare("SELECT status, count(*) AS antal FROM leads WHERE status IN ('ej_kontaktad','kontaktad','svarat','intervju','utkast') GROUP BY status"),
+    db.prepare(`SELECT status, count(*) AS antal FROM leads l WHERE status IN ('ej_kontaktad','kontaktad','svarat','intervju','utkast') AND ${SPARR_SQL} IS NULL GROUP BY status`),
   ]);
   return {
     ...pengar.results[0],

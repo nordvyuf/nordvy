@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Säljpipeline – Nordvy UF</title>
+<link rel="stylesheet" href="/admin/admin.css">
+<link rel="stylesheet" href="/admin/salj.css">
+<script type="module" src="/admin/salj.js"></script>
+</head>
+<body>
+<main class="wide">
+  <div class="head"><h1>Säljpipeline</h1><a href="/admin/leads" class="btn">Alla leads ↗</a></div>
+  <div class="sales-tools">
+    <label>Ansvarig<select id="owner"></select></label>
+    <label>Mål och utfall<input type="month" id="month" min="2000-01" max="2099-12"></label>
+    <button id="goal" class="primary">Sätt månadsmål</button>
+  </div>
+  <div id="report" aria-live="polite">Hämtar …</div>
+  <div class="head"><h2>Öppna affärer idag</h2><input id="find" type="search" aria-label="Sök företag" placeholder="Sök företag på tavlan"></div>
+  <button id="clear" hidden></button>
+  <div id="board"></div>
+</main>
+<dialog id="edit" aria-labelledby="heading"></dialog>
+</body>
+</html>
