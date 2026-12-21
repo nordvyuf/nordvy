@@ -231,9 +231,9 @@ Brytare (Kunder → Automatiska mejl):
 ## Fakturor och avprickning (kundflödet steg 3)
 
 **Fakturorna skapas av sig själva**, när huvudbrytaren är på och bara för kunder med automatiska mejl på:
-- **Startfakturan** när kunden har godkänt avtalet, med engångspriset ur avtalet.
+- **Startfakturan** 7 dagar efter lanseringen (testveckan), med engångspriset ur avtalet. Kunden betalar inget före lansering. Är kunden redan markerad som betald skapas ingen startfaktura. Vill kunden inte behålla sidan efter testveckan tar vi ner den och kunden betalar ingenting (beslut 21/12): sätt steget Avslutad innan dag 7, så skapas varken startfaktura eller månadsfaktura.
 - **Live → Aktiv** dagen efter lanseringen, för Bas och Premium. UF-kunder stannar i Live.
-- **Månadsfakturan** vid första lyckade körningen i månaden för aktiva Bas- och Premiumkunder, från månaden efter lanseringen. Månadsavgiften tas från avtalet. Resten av lanseringsmånaden är gratis.
+- **Månadsfakturan** vid första lyckade körningen i månaden för aktiva Bas- och Premiumkunder, från månaden efter att testveckan tog slut (beslut 21/12). Månadsavgiften tas från avtalet. Testveckan och resten av den månaden är gratis.
 
 Fakturan betalas inom 10 dagar. Nummerserien är NV-1001, NV-1002 och så vidare, och numret är betalningsreferensen. Inget raderas: ett fel rättas med en kreditfaktura.
 

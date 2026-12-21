@@ -2,7 +2,7 @@
 // Ändras texten: höj AVTAL_VERSION. Varje skickat avtal sparar sin färdiga text i tabellen avtal.
 import { PACKAGES } from '../../public/assets/shared/brief.js';
 
-export const AVTAL_VERSION = '2026-12-v1';
+export const AVTAL_VERSION = '2026-12-v2';
 
 const PAKET_ID = { UF: 'uf', Bas: 'bas', Premium: 'premium' };
 
@@ -53,7 +53,7 @@ const langtDatum = (d) => new Intl.DateTimeFormat('sv-SE', { day: 'numeric', mon
 export function avtalText({ foretag, paket, belopp, manadsavgift, datum }) {
   const uf = paket === 'UF';
   const manad = manadsavgift > 0
-    ? `- Månadsavgift: ${kr(manadsavgift)} i månaden, från att sidan är lanserad. Ingen bindningstid.`
+    ? `- Månadsavgift: ${kr(manadsavgift)} i månaden, från att testperioden på 7 dagar är slut. Ingen bindningstid.`
     : '- Ingen månadsavgift.';
   const doman = uf
     ? '- Adressen: sidan ligger på en adress under nordvyuf.se.'
@@ -72,18 +72,19 @@ Nordvy UF bygger en hemsida åt ${foretag} enligt paketet ${paket}. Det som ing�
 2. Vad kunden gör
 - Material: kunden skickar logga, bilder och texter. Saknas något använder vi platshållare tills det kommer.
 - Bilder: kunden lovar att de har rätt att använda bilderna och texterna de skickar.
-- Granskning: kunden svarar på utkastet inom 7 dagar.
+- Granskning: kunden ser utkastet och svarar på våra följdfrågor inom 7 dagar. Kunden ser sidan innan vi ställer frågorna.
 
 3. Tid
 - Utkast: ett första utkast inom 2 vardagar efter intervjun.
 - Färdig sida: inom 7 dagar från att vi har fått allt material.
-- Ändringar: 2 ändringsrundor ingår innan lansering. Fler ändringar kostar 195 kr styck.
+- Ändringar: kunden kan ändra så mycket som önskas innan sidan går live.
+- Testperiod: efter lansering testar kunden sidan i 7 dagar innan betalning. Vill kunden inte behålla sidan säger kunden till innan testperioden är slut. Då tar Nordvy ner sidan och kunden betalar ingenting.
 
 4. Pris och betalning
 - Engångspris: ${kr(belopp)}.
 ${manad}
 - Nordvy UF är inte momsregistrerat.
-- Faktura: betalas inom 10 dagar till Nordvy UF:s bankkonto eller med Swish, med fakturans nummer som meddelande.
+- Betalning: engångspriset betalas först efter testperioden på 7 dagar, till Nordvy UF:s bankkonto eller med Swish, med fakturans nummer som meddelande. Fakturan betalas inom 10 dagar.
 
 5. Vem som äger vad
 - Innehållet: sidans texter, bilder och logga tillhör kunden.
