@@ -1,6 +1,6 @@
 # Nordvy UF
 
-Hemsidan för Nordvy UF, självintervjun och sex demosidor. Rena HTML-, CSS- och JavaScript-filer utan byggsteg. Sajten körs på Cloudflare Workers.
+Hemsidan för Nordvy UF, självintervjun och sju demosidor. Rena HTML-, CSS- och JavaScript-filer utan byggsteg. Sajten körs på Cloudflare Workers.
 
 ## Struktur
 
@@ -10,7 +10,7 @@ Hemsidan för Nordvy UF, självintervjun och sex demosidor. Rena HTML-, CSS- och
 | `public/intervju.html` | Självintervjun (`/intervju`). |
 | `public/assets/` | Stil, skript, typsnitt och bilder för de två sidorna ovan. |
 | `public/assets/shared/brief.js` | Checklistan för intervjun, paketpriserna och logiken som projektbladet bygger på. Används av både webbläsaren och servern. |
-| `public/demo/…` | Sex demosidor med påhittade företag. De har `noindex`. |
+| `public/demo/…` | Sju demosidor med påhittade företag. De har `noindex`. |
 | `public/kund/…` | Kundernas sidor, en mapp per kund. Byggs enligt `.claude/skills/kundsida/`. |
 | `CLAUDE.md` | Fakta och regler för Claude när den arbetar i repot. |
 | `src/worker.js` | Servern: säkerhetsrubriker, kontaktformulär och API:et för självintervjun. |

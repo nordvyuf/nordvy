@@ -246,7 +246,8 @@ function render(d) {
       h('a',{class:'btn',href:'/admin/salj'},'Säljpipeline ↗')),
     h('nav',{class:'modes','aria-label':'Välj vy'},
       tab('calls','Ringlista'),tab('todo','Att göra'+(pending?' · '+pending:'')),tab('company','Företaget')),
-    sys.ok===false ? h('p',{class:'note-bad'},sysText) : null,
+    sys.ok===false ? h('details',{class:'note-bad sys-fel'},h('summary',{},sysText),
+      h('ul',{},(sys.fel||[]).map(f=>h('li',{},h('b',{},f.mal),f.http?' (HTTP '+f.http+')':'',f.detalj?': '+f.detalj:'')))) : null,
     d.mejl_fel.length && view!=='todo' ? h('button',{onclick:()=>{view='todo';render(d);}},'Mejl som inte gick fram · '+d.mejl_fel.length) : null);
   if(view==='calls') { main.append(calls(d)); return; }
   const panel=h('div');

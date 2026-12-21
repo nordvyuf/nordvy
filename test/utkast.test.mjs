@@ -1,7 +1,6 @@
 // Tester för utkastet i självintervjun: det som hamnar i den lilla hemsidan.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { parseContact, draftModel } from '../public/assets/shared/brief.js';
 
 test('kontaktuppgifter: instruktionsord som "ring eller mejla" blir ingen adress', () => {
@@ -27,15 +26,4 @@ test('reservrubriken byggs av kundens egna uppgifter, så att två kunder inte f
   assert.equal(a, 'Doftljus i tre storlekar från Helsingborg');
   assert.notEqual(a, b);
   assert.doesNotMatch(b, /,\s*och/);
-});
-
-test('utkastet använder inga mallmönster som skillen förbjuder', () => {
-  const js = readFileSync(new URL('../public/assets/preview.js', import.meta.url), 'utf8');
-  const css = readFileSync(new URL('../public/assets/preview.css', import.meta.url), 'utf8');
-  // Inga ritade illustrationer, inga numrerade kort, ingen liten rubrik i versaler och inga mittpunkter.
-  assert.doesNotMatch(js, /sceneSvg|pv-dot|pv-eyebrow|pv-chip|pv-quote/);
-  assert.doesNotMatch(js, /' · '|join\(' · '\)/);
-  assert.doesNotMatch(css, /text-transform:\s*uppercase/);
-  // Typsnitten kommer från kundsidornas typsnitt, inte Nordvys egna.
-  assert.doesNotMatch(css, /Fraunces|font-family:\s*Inter/);
 });

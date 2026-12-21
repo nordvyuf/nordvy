@@ -22,6 +22,7 @@ import { isAdminPath } from './admin/auth.js';
 import { runStatusCheck } from './admin/statuskoll.js';
 import { gallra, gallraKunder } from './admin/gallring.js';
 import { korRegler } from './admin/regler.js';
+import { fyllPoang } from './admin/poang.js';
 import { skapaKundFranIntervju } from './admin/kunder.js';
 import { handleAvtalSida } from './avtal-sida.js';
 import { raknaStatistik, skickaFormular } from './kundsida-api.js';
@@ -555,6 +556,8 @@ const handler = {
         gallraKunder(env.ADMIN_DB).catch((error) => console.error('gallring kunder: fel', error?.stack || error)),
         // Kundflödet: automatiska mejl enligt reglerna i src/admin/regler.js. Gör inget när huvudbrytaren är av.
         korRegler(env).catch((error) => console.error('kundflöde: fel', error?.stack || error)),
+        // Leads utan poäng får en automatisk poäng (src/admin/poang.js). Manuella poäng ändras aldrig.
+        fyllPoang(env.ADMIN_DB).catch((error) => console.error('poäng: fel', error?.stack || error)),
         // Google-omdömen: gör ingenting förrän GOOGLE_PLACES_KEY och GOOGLE_PLACE_ID finns. Högst en gång per dygn.
         hamtaGoogle(env).catch((error) => console.error('google-omdömen: fel', error?.stack || error)),
       ]),

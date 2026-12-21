@@ -52,7 +52,7 @@ function tableView(leads) {
       { class: 'click', onclick: () => (location.hash = `#${l.id}`) },
       h('td', {}, h('a', { href: `#${l.id}` }, l.foretag), webStatus(l) ? h('div',{class:'web-result'},webStatus(l)) : null, l.sparr_datum ? h('div', { class: 'blocked-text', style: 'font-size:.85rem' }, 'Spärrad') : l.bransch ? h('div', { class: 'muted', style: 'font-size:.85rem' }, l.bransch) : null),
       h('td', {}, l.ort || ''),
-      h('td', {}, l.poang != null ? h('span', { class: `score${l.poang >= 9 ? ' hi' : ''}` }, l.poang) : ''),
+      h('td', {}, l.poang != null ? h('span', { class: `score${l.poang >= 8 ? ' hi' : ''}`, title: l.poang >= 8 ? 'Ring den här veckan' : 'Poäng 0–10: Skåne, telefon, bokning, ingen egen sida' }, l.poang) : ''),
       h('td', {}, statusTag(l.status)),
       h('td', { class: l.agare ? '' : 'muted' }, l.agare || 'Ingen'),
       h('td', {}, nextCell(l)),
