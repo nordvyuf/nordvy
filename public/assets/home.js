@@ -284,6 +284,7 @@ function setup() {
   root.classList.toggle('still', reduced);
   root.classList.toggle('moving', !reduced);
   replay.hidden = reduced;
+  $('.wave-toggle').hidden = reduced;
   if (reduced) {
     finishBuild();
     facts.forEach(({node, text}) => node.data = text);
@@ -434,7 +435,6 @@ function reveal(node) {
 // Ett arbetsprov i taget. Länkarna fungerar även när skript saknas.
 const gallery = $('.demos');
 const samples = $$('.demo-item', gallery);
-const categories = ['Kafé', 'Måleri', 'Salong', 'Snickeri', 'Bageri', 'UF-butik'];
 const switcher = element('div', '');
 switcher.className = 'switcher';
 switcher.setAttribute('role', 'group');
@@ -447,7 +447,7 @@ function selectDemo(index) {
   reveal(samples[index]);
 }
 samples.forEach((card, i) => {
-  const button = element('button', categories[i]);
+  const button = element('button', card.dataset.category || $('h3', card).textContent);
   button.type = 'button';
   card.id = 'demo-' + i;
   button.setAttribute('aria-controls', card.id);
@@ -485,6 +485,7 @@ function updateCompare() {
   const all = features.every(item => item.open);
   compare.textContent = all ? 'Stäng jämförelsen' : 'Jämför allt som ingår';
   compare.setAttribute('aria-expanded', String(all));
+  $('.plans').classList.toggle('comparing', all);
 }
 compare.addEventListener('click', () => {
   const open = !features.every(item => item.open);
@@ -498,6 +499,37 @@ updateCompare();
 // Behåll hela jämförelsen synlig och markera bara det val besökaren gjorde.
 const choices = $('.choices');
 const plans = $$('.plan');
+// I mobilvyn visar vi ett paket åt gången, med samma priser som i korten.
+const packagePicker = element('div', '');
+packagePicker.className = 'package-picker';
+packagePicker.setAttribute('role', 'group');
+packagePicker.setAttribute('aria-label', 'Visa paket och engångspris');
+function showPlan(card) {
+  plans.forEach((plan, i) => {
+    plan.classList.toggle('current', plan === card);
+    packagePicker.children[i].setAttribute('aria-pressed', String(plan === card));
+  });
+}
+plans.forEach(plan => {
+  const button = element('button', $('h3', plan).textContent);
+  button.type = 'button';
+  const price = $('.price > b', plan).cloneNode(true);
+  $$('small,s', price).forEach(node => node.remove());
+  button.append(element('span', price.textContent.trim() + ' kr'));
+  button.addEventListener('click', () => {
+    if (features.every(item => item.open)) {
+      features.forEach(item => item.open = false);
+      updateCompare();
+    }
+    showPlan(plan);
+    $('#f-package').value = $('[data-pkg]', plan).dataset.pkg;
+    updateEstimate();
+    reveal(plan);
+  });
+  packagePicker.append(button);
+});
+compare.before(packagePicker);
+showPlan(premium);
 choices.hidden = false;
 const result = element('p', '');
 result.className = 'recommendation';
@@ -506,6 +538,7 @@ choices.after(result);
 $$('button', choices).forEach((button, index) => {
   button.addEventListener('click', () => {
     const chosen = plans[index];
+    showPlan(chosen);
     $$('button', choices).forEach(b => b.setAttribute('aria-pressed', String(b === button)));
     plans.forEach(p => p.classList.toggle('picked', p === chosen));
     const name = $('h3', chosen).textContent;
@@ -623,3 +656,41 @@ document.addEventListener('click', e => {
     animate(button, { scale: [0.97, 1.012, 1] }, { duration: .28, ease: 'easeOut' });
   }
 });
+
+// En separat paus för bakgrunden så att studion fortfarande går att använda.
+const waves = $('.waves');
+const waveToggle = $('.wave-toggle');
+waveToggle.addEventListener('click', () => {
+  const paused = waves.classList.toggle('paused');
+  waveToggle.title = paused ? 'Starta vågorna' : 'Pausa vågorna';
+  waveToggle.setAttribute('aria-label', waveToggle.title);
+  $('path', waveToggle).setAttribute('d', paused ? 'M6 3l14 9-14 9z' : 'M6 4h4v16H6zm8 0h4v16h-4z');
+});
+new IntersectionObserver(([entry]) => {
+  waves.classList.toggle('offscreen', !entry.isIntersecting);
+}).observe(hero);
+
+// Behåll alla frågor i HTML även utan JavaScript.
+const questions = $$('.faq details');
+const moreQuestions = element('button', 'Visa fler frågor');
+moreQuestions.type = 'button';
+moreQuestions.className = 'compare';
+moreQuestions.setAttribute('aria-expanded', 'false');
+const rest = questions.filter(item => !item.hasAttribute('data-common'));
+rest.forEach(item => {
+  item.hidden = true;
+  $('.faq').append(item);
+});
+moreQuestions.addEventListener('click', () => {
+  const expand = moreQuestions.getAttribute('aria-expanded') === 'false';
+  rest.forEach(item => item.hidden = !expand);
+  moreQuestions.textContent = expand ? 'Visa färre frågor' : 'Visa fler frågor';
+  moreQuestions.setAttribute('aria-expanded', String(expand));
+  if (expand) {
+    const first = $('summary', rest[0]);
+    first.focus({ preventScroll: true });
+    first.scrollIntoView({ block: 'center', behavior: 'instant' });
+  }
+  else moreQuestions.scrollIntoView({ block: 'center', behavior: 'instant' });
+});
+$('.faq').append(moreQuestions);
