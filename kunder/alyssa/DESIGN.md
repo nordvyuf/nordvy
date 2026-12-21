@@ -24,3 +24,14 @@ Hero (rubrik, boka, ring, betyg, ett set i valvform) → Senaste seten → Prise
 
 ## Saknas
 Inget kritiskt. Bokning är inte kopplad (utkast).
+
+
+## Läge efter granskning (21 dec 2026)
+
+Blind granskning, runda 1/2/3: 6,5 / 7 / 7 av 10. Målet 8 nåddes inte på tre rundor.
+
+Ändrat: Dubblerade påståenden borttagna, svarsrutan har vänsterlinje i stället för fylld ruta, alla set i samma format.
+
+Kvar: Prislistan är lång på mobil; foto av Alyssa och Vu saknas; karusellen saknar pilar.
+
+Gemensamt: inga avslöjande animationer på text, mobilsidhuvud på en rad med Ring/Boka kvar, kartan tar inte scroll.

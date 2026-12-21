@@ -24,3 +24,14 @@ Salongens Instagram (beskurna så att texten försvinner), Güls porträtt och l
 
 ## Saknas
 Öppettiderna skiljer mellan Google och Bokadirekt (mark.todo).
+
+
+## Läge efter granskning (21 dec 2026)
+
+Blind granskning, runda 1/2/3: 6,5 / 7 / 6,5 av 10. Målet 8 nåddes inte på tre rundor.
+
+Ändrat: Spegelvända bilder vända rätt, stort 4,8 i omdömen, butiksfoto under kartan, citatet attribuerat.
+
+Kvar: Bilderna är lågupplösta Instagramkopior; resten av teamet saknas; gemensamt rutnät mellan sektionerna.
+
+Gemensamt: inga avslöjande animationer på text, mobilsidhuvud på en rad med Ring/Boka kvar, kartan tar inte scroll.

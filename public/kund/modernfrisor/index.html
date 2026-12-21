@@ -163,9 +163,19 @@ footer .wrap{align-items:baseline}
   .hero .top{grid-template-columns:1fr}
   .inside{aspect-ratio:4/3;order:-1}
   .groups{grid-template-columns:1fr}
-  .head{position:static}
   .facade img{object-position:0 50%}
 }
+@media (max-width:820px){.head nav{display:none}.head .wrap{flex-wrap:nowrap}}
+section[id]{scroll-margin-top:80px}
+.list i small{font-size:.8em;color:var(--soft);font-weight:400;margin-right:2px}
+.groups{grid-template-columns:repeat(2,minmax(0,1fr))}
+.groups>div:nth-child(2){grid-row:span 1}
+.kick{font-weight:600;font-size:15px;letter-spacing:.02em;color:#D5E2F5;margin-bottom:18px}
+.reviews .lead{font-size:clamp(1.7rem,3.6vw,2.7rem)}
+.stars span{color:#8A6400}
+.hero .top::after{content:none}
+.barber{height:6px;background:repeating-linear-gradient(135deg,#C8232B 0 10px,#fff 10px 20px,#1B5BB5 20px 30px,#fff 30px 40px)}
+@media (max-width:760px){.inside{aspect-ratio:16/9}.facade img{object-position:20% 50%}}
 </style>
 </head>
 <body>
@@ -187,8 +197,8 @@ footer .wrap{align-items:baseline}
   <section class="hero" aria-labelledby="h1">
     <div class="wrap top">
       <div>
-        <h1 id="h1">Klippt på Lundavägen sedan 1994.</h1>
-        <p class="sub">Herr, dam och barn. Kom in direkt, eller ring och boka en tid.</p>
+        <h1 id="h1">Familjefrisören på Lundavägen.</h1>
+        <p class="sub">Herr, dam och barn sedan 1994. Drop in, eller ring och boka en tid.</p>
         <p class="nu" data-nu>Öppet måndag till lördag</p>
         <div class="acts">
           <a class="btn btn-blue r-knapp" href="tel:+4640186670">Ring 040-18 66 70</a>
@@ -206,33 +216,36 @@ footer .wrap{align-items:baseline}
     <div class="wrap">
       <div class="row">
         <h2 id="h-pris">Priser</h2>
-        <p class="lede">Från skylten i fönstret. Alla priser gäller från.</p>
+        <p class="lede">Samma priser som på skylten i fönstret.</p>
       </div>
       <div class="groups">
         <div><h3>Herr</h3><ul class="list">
-          <li><b>Herrklippning</b><i>200 kr</i></li>
-          <li><b>Herr stil</b><i>250 kr</i></li>
-          <li><b>Fade</b><i>200 kr</i></li>
-          <li><b>Snaggning</b><i>120 kr</i></li>
-          <li><b>Skägg</b><i>100 kr</i></li>
-          <li><b>Rakning med kniv</b><i>150 kr</i></li>
+          <li><b>Herrklippning</b><i><small>fr.</small> 200 kr</i></li>
+          <li><b>Herr stil</b><i><small>fr.</small> 250 kr</i></li>
+          <li><b>Fade</b><i><small>fr.</small> 200 kr</i></li>
+          <li><b>Snaggning</b><i><small>fr.</small> 120 kr</i></li>
+          <li><b>Skägg</b><i><small>fr.</small> 100 kr</i></li>
+          <li><b>Rakning med kniv</b><i><small>fr.</small> 150 kr</i></li>
         </ul></div>
         <div><h3>Dam</h3><ul class="list">
-          <li><b>Damklippning</b><i>200 kr</i></li>
-          <li><b>Färgning</b><i>400 kr</i></li>
+          <li><b>Dam</b><i><small>fr.</small> 200 kr</i></li>
+          <li><b>Färgning</b><i><small>fr.</small> 400 kr</i></li>
         </ul></div>
         <div><h3>Barn och pensionärer</h3><ul class="list">
-          <li><b>Barn</b><i>160 kr</i></li>
-          <li><b>Pensionär, herr</b><i>150 kr</i></li>
-          <li><b>Pensionär, dam</b><i>200 kr</i></li>
+          <li><b>Barn över 7 år</b><i><small>fr.</small> 160 kr</i></li>
+          <li><b>Barn under 7 år</b><i><small>fr.</small> 160 kr</i></li>
+          <li><b>Pensionärklippning</b><i><small>fr.</small> 150 kr</i></li>
+          <li><b>Dampensionär</b><i><small>fr.</small> 200 kr</i></li>
         </ul></div>
       </div>
       <p class="note"><mark class="todo">Salongen bekräftar att priserna på skylten fortfarande gäller.</mark></p>
     </div>
   </section>
 
+  <div class="barber" aria-hidden="true"></div>
   <section class="reviews" id="omdomen" aria-labelledby="h-om">
     <div class="wrap">
+      <p class="kick">5,0 av 5 · 180 omdömen på Google</p>
       <h2 id="h-om" class="sr">Vad kunderna säger</h2>
       <blockquote class="lead">”Absolut bästa frisören i hela Malmö! Vår familjefrisör.”</blockquote>
       <p class="who">Rabia, Google</p>

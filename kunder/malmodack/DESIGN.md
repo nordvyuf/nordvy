@@ -24,3 +24,14 @@ Hero (verkstaden) → Priser → Tjänster → Butiken och verkstaden (mosaik) �
 
 ## Saknas
 Däckhotell 400 eller 300 kr (två skyltar säger olika), söndagsöppet (skylt säger alla dagar, Google säger stängt).
+
+
+## Läge efter granskning (21 dec 2026)
+
+Blind granskning, runda 1/2/3: 6,5 / 7 / 7 av 10. Målet 8 nåddes inte på tre rundor.
+
+Ändrat: Länk till alla omdömen, mindre citat, mindre rubriker för Tjänster och Hitta hit, todo om punkteringsservice.
+
+Kvar: Tjänster saknar priser; skyltens påstående "Sveriges billigaste" används inte (bör bekräftas först).
+
+Gemensamt: inga avslöjande animationer på text, mobilsidhuvud på en rad med Ring/Boka kvar, kartan tar inte scroll.

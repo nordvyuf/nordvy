@@ -24,3 +24,14 @@ Nästan inga egna foton finns (Google-profilen är inte övertagen). En fälg fr
 
 ## Saknas
 Priser, däckhotell, öppettider i jul (förra året stängt 20–28 dec), foton.
+
+
+## Läge efter granskning (21 dec 2026)
+
+Blind granskning, runda 1/2/3: 6 / 6,5 / 6 av 10. Målet 8 nåddes inte på tre rundor.
+
+Ändrat: Tjänstelistan konkretare, betyget bara en gång, färre citat, platshållaren under kartan, mobilsidhuvud en rad.
+
+Kvar: Inga foton alls; priser och däckhotell saknas; ordmärke saknas.
+
+Gemensamt: inga avslöjande animationer på text, mobilsidhuvud på en rad med Ring/Boka kvar, kartan tar inte scroll.

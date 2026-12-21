@@ -24,3 +24,14 @@ Hero (rubrik, ring, boka, 5,0) → fasadfoto → Klippning (lista + fade-foto) �
 
 ## Saknas (mark.todo)
 Priser per behandling, om de gör skägg och färg.
+
+
+## Läge efter granskning (21 dec 2026)
+
+Blind granskning, runda 1/2/3: 6,5 / 6 / 6,5 av 10. Målet 8 nåddes inte på tre rundor.
+
+Ändrat: Hjälten visar salongen inifrån bredvid rubriken. Priserna följer fönsterskylten exakt (fr.-priser, två barnrader), i grupper. Ett stort citat i blått band med barberarrand ovanför. Fasaden flyttad till Hitta hit. Skyltbilden borttagen.
+
+Kvar: Egen identitet (skyltens blå/röda) kan drivas längre; bättre foton av folk i arbete.
+
+Gemensamt: inga avslöjande animationer på text, mobilsidhuvud på en rad med Ring/Boka kvar, kartan tar inte scroll.
