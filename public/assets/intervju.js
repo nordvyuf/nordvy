@@ -38,7 +38,18 @@ import { openBooking, CAL_ACCOUNT } from './cal.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const preference = matchMedia('(prefers-reduced-motion: reduce)');
+const forced = new URLSearchParams(location.search).has('utan-rorelse');
+let reduced = forced || preference.matches;
+document.documentElement.classList.toggle('still', reduced);
+preference.addEventListener('change', () => {
+  reduced = forced || preference.matches;
+  document.documentElement.classList.toggle('still', reduced);
+});
+// Använd tangentbordets storleksanpassning där webbläsaren erbjuder API:t.
+if ('virtualKeyboard' in navigator) {
+  $('meta[name="viewport"]').content += ', interactive-widget=resizes-content';
+}
 const touch = matchMedia('(pointer: coarse)').matches;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const STORE = 'nordvy-intervju-v2';
@@ -131,7 +142,7 @@ async function startOver() {
     /* inget att rensa */
   }
   await uploads.clearFiles();
-  location.href = '/intervju';
+  location.href = forced ? '/intervju?utan-rorelse' : '/intervju';
 }
 
 /* ------------------------------------------------------------ chatten */
@@ -541,20 +552,48 @@ function policyLink() {
   return a;
 }
 
+// Exemplen visas i ett separat projektblad. De ingår aldrig i kundens underlag.
+function showExamples() {
+  const examples = [
+    { foretagsnamn: 'Solkorn', bransch: 'Bageri och kafé', ort_omrade: 'Malmö', tjanster_produkter: 'Surdegsbröd, bullar, lunch', mal_med_sidan: 'Boka bord', stil: 'Varm och personlig, gult och brunt' },
+    { foretagsnamn: 'Salong Ask', bransch: 'Frisörsalong', ort_omrade: 'Malmö', tjanster_produkter: 'Klippning, färg, slingor', mal_med_sidan: 'Boka tid', stil: 'Exklusiv, mörkgrön' },
+    { foretagsnamn: 'Fogen Snickeri', bransch: 'Snickeri', ort_omrade: 'Skåne', tjanster_produkter: 'Kök, badrum, altaner', mal_med_sidan: 'Begära offert', stil: 'Ren och modern, blå' }
+  ];
+  document.body.classList.add('welcome');
+  sheet.root.hidden = true;
+  const container = $('#examples');
+  container.hidden = false;
+  const example = createSheet($('#sample'), { label: 'Exempel på en plan' });
+  const buttons = $$('.iv-examples button');
+  function select(index) {
+    buttons.forEach((button, i) => button.setAttribute('aria-pressed', String(index === i)));
+    example.update(examples[index], { animate: false });
+    if (!reduced) example.root.animate?.([{ opacity: .6, transform: 'translateY(7px)' }, { opacity: 1, transform: 'none' }], { duration: 280, easing: 'ease-out' });
+  }
+  buttons.forEach((button, i) => button.addEventListener('click', () => select(i)));
+  $('#back-chat').addEventListener('click', () => {
+    setView('chat');
+    $('#tab-chat').focus();
+  });
+  select(0);
+}
+
 function showStart() {
+  showExamples();
   hideComposer();
   const card = node('div', 'card start');
   const eyebrow = node('p', 'eyebrow');
   eyebrow.append(useIcon('i-star'), 'Självintervjun');
   eyebrow.firstChild.classList.add('star');
+  const title = node('h1', '', 'Berätta om ');
+  title.append(node('em', '', 'ditt företag.'));
+  const lead = node('p', 'intro', 'Svara på en fråga i taget. Vi bygger ett gratis utkast för hand och skickar länken inom 2 vardagar.');
   const ul = node('ul');
   for (const t of [
-    'En fråga i taget, i din egen takt. Vet du inte något säger du bara det, så får du en enklare fråga.',
-    'Medan du svarar ser du hur vi planerar din sida. Efter intervjun bygger vi ett riktigt utkast åt dig, och du får en länk inom 2 vardagar.',
-    'Du kan prata in dina svar med mikrofonknappen och ladda upp logga och bilder direkt i chatten.',
-    'Skrev du fel kan du alltid ändra förra svaret. Hela intervjun tar cirka tio minuter.',
-  ])
-    ul.append(node('li', '', t));
+    'Skriv eller prata in dina svar på cirka tio minuter.',
+    'Se planen växa fram och ändra svar när du vill.',
+    'Lägg till logga och bilder om du har dem.',
+  ]) ul.append(node('li', '', t));
   const consent = node('label', 'consent');
   const box = node('input');
   box.type = 'checkbox';
@@ -569,7 +608,8 @@ function showStart() {
   error.setAttribute('role', 'alert');
   const go = node('button', 'btn btn-p btn-lg', 'Starta intervjun');
   go.type = 'button';
-  card.append(eyebrow, node('h1', '', 'Berätta om din nya hemsida'), ul, consent, error, go, node('p', 'fine', 'Gratis och utan köpkrav.'));
+  go.append(useIcon('i-arrow'));
+  card.append(eyebrow, title, lead, ul, consent, error, go, node('p', 'fine', 'Gratis och utan köpkrav.'));
   log.append(card);
   go.addEventListener('click', async () => {
     if (!box.checked) {
@@ -581,6 +621,10 @@ function showStart() {
     }
     consent.classList.remove('need');
     card.remove();
+    document.body.classList.remove('welcome');
+    $('#examples').remove();
+    sheet.root.hidden = false;
+    stage.scrollTop = 0;
     state.stage = 'chat';
     await guideSays(GREETING);
     await sleep(reduced ? 0 : 300);
@@ -938,9 +982,22 @@ function setView(view) {
     stage.hidden = view === 'list';
     list.hidden = view !== 'list';
   }
-  if (view === 'chat') scrollDown();
+  if (view === 'chat' && state.stage !== 'start') scrollDown();
+  if (view === 'chat' && state.stage === 'start') log.scrollTop = 0;
 }
-$$('.iv-tabs button').forEach((b) => b.addEventListener('click', () => setView(b.dataset.view)));
+$$('.iv-tabs button').forEach((b) => {
+  b.addEventListener('click', () => setView(b.dataset.view));
+  b.addEventListener('keydown', e => {
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
+    e.preventDefault();
+    const tabs = $$('.iv-tabs button').filter(button => button.offsetWidth);
+    const i = tabs.indexOf(b);
+    const next = e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 :
+      (i + (e.key === 'ArrowLeft' ? -1 : 1) + tabs.length) % tabs.length;
+    tabs[next].focus();
+    setView(tabs[next].dataset.view);
+  });
+});
 $$('.iv-device button').forEach((b) =>
   b.addEventListener('click', () => {
     $$('.iv-device button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
@@ -959,6 +1016,8 @@ async function start() {
   updatePreview(false);
   $('#tab-preview .dot').classList.remove('on');
   if (!restored) return showStart();
+  document.body.classList.remove('welcome');
+  $('#examples').remove();
 
   for (const m of state.log) bubble(m.who === 'me' ? 'me' : 'guide', m.text);
   // Det ska synas att en tidigare intervju fortsätter, och hur man börjar om.

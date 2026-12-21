@@ -1,21 +1,11 @@
 // Startsidan: meny, animationer, demon i toppen, demominiatyrerna och kontaktformuläret.
 
-import { createSheet } from './projektblad.js';
-import { FIELD } from './shared/brief.js';
-import { bindBookingLinks } from './cal.js';
-
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-
-// Tre påhittade intervjuer som spelas upp i toppen. Projektbladet ritas av samma kod
-// som i den riktiga självintervjun, så det som visas är det kunden faktiskt ser.
-const DEMOS = [
-  { foretagsnamn: 'Salong Ask', foretagstyp: 'Butik, café eller salong', bransch: 'Frisörsalong', ort_omrade: 'Malmö', tjanster_produkter: 'Klippning, färg och slingor, bryn och fransar', priser: 'Klippning 520 kr, färg från 950 kr, bryn och fransar 350 kr', mal_med_sidan: 'Boka tid', stil: 'Exklusiv' },
-  { foretagsnamn: 'Bageri Solkorn', foretagstyp: 'Butik, café eller salong', bransch: 'Surdegsbageri och kafé', ort_omrade: 'Malmö', tjanster_produkter: 'Surdegsbröd, bullar, lunch', priser: 'Surdegslimpa 65 kr, kardemummabulle 35 kr, lunch 115 kr', mal_med_sidan: 'Hitta information, se meny', stil: 'Varm och personlig' },
-  { foretagsnamn: 'Fogen Snickeri', bransch: 'Snickerifirma', ort_omrade: 'Skåne', tjanster_produkter: 'Kök, badrum, altaner', mal_med_sidan: 'Ringa eller mejla, begära offert', stil: 'Ren och modern' },
-];
+const root = document.documentElement;
+const preference = matchMedia('(prefers-reduced-motion: reduce)');
+const forced = new URLSearchParams(location.search).has('utan-rorelse');
+let reduced = forced || preference.matches;
 
 /* ------------------------------------------------------------ sidhuvud */
 
@@ -26,13 +16,21 @@ const closeNav = () => {
   nav.classList.remove('open');
   burger.setAttribute('aria-expanded', 'false');
 };
-burger.addEventListener('click', () => burger.setAttribute('aria-expanded', String(nav.classList.toggle('open'))));
+burger.addEventListener('click', () => {
+  const open = nav.classList.toggle('open');
+  burger.setAttribute('aria-expanded', String(open));
+  if (open) $('a', nav).focus();
+});
 nav.addEventListener('click', (e) => e.target.closest('a') && closeNav());
 addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && nav.classList.contains('open')) {
     closeNav();
     burger.focus();
   }
+});
+
+nav.addEventListener('keydown', e => {
+  if (e.key === 'Tab' && !e.shiftKey && e.target === nav.querySelector('li:last-child a')) closeNav();
 });
 
 const navLinks = $$('.nav a');
@@ -48,140 +46,300 @@ $$('main section[id]').forEach((s) => spy.observe(s));
 
 /* --------------------------------------------------------- animationer */
 
-if (!reduced) {
-  const io = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('in');
-          io.unobserve(entry.target);
-        }
-      }
-    },
-    { threshold: 0.12, rootMargin: '0px 0px -6% 0px' },
-  );
-  $$('.rv').forEach((el) => io.observe(el));
+function element(tag, value) {
+  const node = document.createElement(tag);
+  node.textContent = value;
+  return node;
 }
 
-const heroImg = $('.hero-media img');
-const hero = $('.hero');
+// En enda scen, byggd av riktiga länkar, text och fotografi.
+// När besökaren tar över får inga väntande animationer skriva över deras val.
+const atelier = $('.atelier');
+const bakery = $('.bakery');
+const replay = $('#replay');
+const animations = new Set();
+const ease = 'cubic-bezier(.22,1,.36,1)';
+let visible = false;
+let paused = false;
+let started = false;
+
+function motion(node, frames, duration, delay = 0, easing = ease) {
+  if (reduced || !node.animate) return;
+  const animation = node.animate(frames, { duration, delay, easing, fill: 'backwards' });
+  animations.add(animation);
+  animation.onfinish = () => animations.delete(animation);
+}
+
+function playbackLabel() {
+  const title = !atelier.classList.contains('building') ? 'Spela igen' : paused ? 'Fortsätt' : 'Pausa';
+  replay.title = title;
+  replay.setAttribute('aria-label', title);
+  $('span', replay).textContent = title;
+  replay.classList.toggle('paused', paused);
+}
+
+function finishBuild() {
+  started = true;
+  atelier.classList.add('ready');
+  animations.forEach(animation => animation.cancel());
+  animations.clear();
+  atelier.classList.remove('building');
+  paused = false;
+  playbackLabel();
+}
+
+function syncPlayback() {
+  for (const animation of animations) {
+    if (paused || !visible || document.hidden) animation.pause();
+    else if (animation.playState === 'paused') animation.play();
+  }
+  playbackLabel();
+}
+
+function construct() {
+  finishBuild();
+  if (reduced || !bakery.animate) return;
+  atelier.classList.add('building');
+  const rise = { opacity: [0, 1], transform: ['translateY(15px)', 'translateY(0)'] };
+  // Svaren lämnar plats åt en skiss. Samma namn och handlingar blir synliga i sidan.
+  const buildAt = 3990;
+  const panel = $('.brief-scene');
+  // Låt orden lämna svaren och landa på rätt plats i det faktiska sidhuvudet.
+  const destinations = [$('.brand'), $('.shopbar a')];
+  $$('.reply span').forEach((source, i) => {
+    const target = destinations[i];
+    const from = source.getBoundingClientRect();
+    const to = target.getBoundingClientRect();
+    const delta = 'translate(' + (from.left + from.width/2 - to.left - to.width/2) +
+      'px,' + (from.top + from.height/2 - to.top - to.height/2) + 'px) scale(.8)';
+    motion(target, [
+      { opacity: 0, transform: delta },
+      { opacity: 1, transform: delta, offset: .1 },
+      { opacity: 1, transform: 'translate(0,0) scale(1)' }
+    ], 520, buildAt - 280 + i*85, 'cubic-bezier(.55,0,.2,1)');
+  });
+  motion(panel, [
+    { opacity: 1, transform: 'translateY(0)' },
+    { opacity: 1, transform: 'translateY(0)', offset: .91 },
+    { opacity: 0, transform: 'translateY(-16px)' }
+  ], buildAt, 0, 'linear');
+  $$('.exchange > *').forEach((bubble, i) => {
+    motion(bubble, rise, 320, [0, 620, 1430, 2180][i]);
+  });
+  const build = (node, frames, duration, delay = 0, easing) =>
+    motion(node, frames, duration, buildAt + delay, easing);
+  build($('.shoptype'), rise, 340);
+
+  build($('.photo'), { transform: ['translateX(100%)', 'translateX(0)'] }, 480, 390);
+  build($('.photo img'), { transform: ['translateX(-100%)', 'translateX(0)'] }, 480, 390);
+  build($('.slogan span'), rise, 370, 980);
+  build($('.slogan em'), rise, 380, 1170);
+  build($('.order'), { opacity: [0, 1, 1], transform: ['scale(.66)', 'scale(1.05)', 'scale(1)'] }, 370, 2160);
+  build($('.guide'), [
+    { opacity: 0, transform: 'scaleX(.04)' },
+    { opacity: 1, transform: 'scaleX(1)', offset: .24 },
+    { opacity: 1, transform: 'scaleX(1)', offset: .83 },
+    { opacity: 0, transform: 'scaleX(1)' }
+  ], 1100, 890, 'linear');
+  const cursor = $('.pen');
+  // Följ det riktiga textblocket, även när besökaren har bytt format.
+  const box = bakery.getBoundingClientRect();
+  const title = $('.slogan').getBoundingClientRect();
+  const button = $('.order');
+  const w = box.width, h = box.height;
+  const left = (title.left - box.left) / w - .01;
+  const top = (title.top - box.top) / h - .015;
+  const bottom = (title.bottom - box.top) / h + .015;
+  const right = left + (w < 581 ? .75 : atelier.classList.contains('split') ? .42 : .48);
+  const x = left + (button.offsetWidth - 14) / w;
+  const y = bottom + .07;
+  Object.assign($('.guide').style, {
+    left: left*100 + '%', top: top*100 + '%',
+    width: (right-left)*100 + '%', height: (bottom-top)*100 + '%'
+  });
+  const points = [[.82,.33,0,0],[.73,.46,1,.12],[left,top,1,.30],[right,top,1,.45],
+    [right,bottom,1,.57],[x,y,1,.72],[x,y,1,.80],[x+.09,y+.04,0,1]];
+  const path = cursor.animate(points.map(([x,y,opacity,offset]) => ({
+    transform: 'translate3d(' + x*w + 'px,' + y*h + 'px,0)', opacity, offset,
+    easing: 'cubic-bezier(.55,0,.25,1)'
+  })), { duration: 3020, delay: buildAt });
+  animations.add(path);
+  path.onfinish = finishBuild;
+  syncPlayback();
+}
+
+replay.addEventListener('click', () => {
+  if (!atelier.classList.contains('building')) construct();
+  else {
+    paused = !paused;
+    syncPlayback();
+  }
+});
+new IntersectionObserver(([entry]) => {
+  visible = entry.isIntersecting && entry.intersectionRatio >= .22;
+  if (visible && !started) construct();
+  else syncPlayback();
+}, { threshold: .22 }).observe(atelier);
+document.addEventListener('visibilitychange', syncPlayback);
+bakery.addEventListener('focusin', finishBuild);
+$('.board').addEventListener('click', () => {
+  if (atelier.classList.contains('building')) finishBuild();
+});
+let sceneWidth = innerWidth;
+window.addEventListener('resize', () => {
+  if (innerWidth !== sceneWidth && atelier.classList.contains('building')) finishBuild();
+  sceneWidth = innerWidth;
+});
+for (const swatch of $$('.swatches button')) {
+  swatch.addEventListener('click', () => {
+    finishBuild();
+    bakery.dataset.color = swatch.dataset.color;
+    $$('.swatches button').forEach(el => el.setAttribute('aria-pressed', String(el === swatch)));
+    motion($('.order'), { transform: ['scale(.94)', 'scale(1.04)', 'scale(1)'] }, 300);
+    motion($('.brand svg'), { transform: ['rotate(-20deg)','rotate(0)'] }, 330);
+  });
+}
+for (const control of [$('#letter'), $('#split'), $('#phone')]) {
+  control.addEventListener('click', () => {
+    finishBuild();
+    const enabled = atelier.classList.toggle(control.id);
+    control.setAttribute('aria-pressed', String(enabled));
+    if (control.id === 'phone') motion(bakery, { transform: ['scale(.96)','scale(1)'] }, 340);
+    else motion($('.typeset'), { opacity: [.2,1], transform: ['translateX(-12px)','translateX(0)'] }, 320);
+    if (control.id !== 'letter') motion($('.photo img'), { opacity: [.45,1], transform: ['scale(1.06)','scale(1)'] }, 350);
+  });
+}
+
+
 const tl = $('#tl');
-const tlItems = $$('.tl li');
-const mbar = $('#mbar');
+const steps = $$('.tl li');
+const premium = $('.plan.hl');
+const bar = $('#mbar');
 const contact = $('#kontakt');
-let ticking = false;
+const hero = $('.hero');
+const clamp = x => Math.max(0, Math.min(1, x));
+const nativeScroll = CSS.supports('animation-timeline: scroll()');
+let pending = false;
 
 function frame() {
-  ticking = false;
-  const y = scrollY;
-  head.classList.toggle('solid', y > 24);
-
-  if (!reduced && y < hero.offsetHeight) {
-    heroImg.style.setProperty('--hy', `${Math.round(y * 0.18)}px`);
-    heroImg.style.setProperty('--hs', (1.04 + y / 9000).toFixed(4));
-  }
-
-  const r = tl.getBoundingClientRect();
-  const p = Math.min(1, Math.max(0, (innerHeight * 0.62 - r.top) / r.height));
-  tl.style.setProperty('--p', reduced ? 1 : p.toFixed(3));
-  const line = r.top + r.height * (reduced ? 1 : p);
-  for (const li of tlItems) li.classList.toggle('lit', li.getBoundingClientRect().top + 20 <= line);
-
-  const c = contact.getBoundingClientRect();
-  mbar.classList.toggle('show', y > hero.offsetHeight * 0.7 && c.top > innerHeight * 0.6);
+  pending = false;
+  const mid = innerHeight / 2;
+  const line = tl.getBoundingClientRect();
+  const card = premium.getBoundingClientRect();
+  const active = steps.reduce((last, item, i) => item.getBoundingClientRect().top + 20 <= mid ? i : last, -1);
+  const show = scrollY > hero.offsetHeight * .7 && contact.getBoundingClientRect().top > mid;
+  head.classList.toggle('solid', scrollY > 8);
+  bar.classList.toggle('show', show);
+  bar.inert = !show;
+  if (reduced) return;
+  if (!nativeScroll) head.style.setProperty('--read', scrollY / (root.scrollHeight - innerHeight));
+  tl.style.setProperty('--p', clamp((mid - line.top - 12) / (line.height - 24)));
+  steps.forEach((item, i) => item.classList.toggle('lit', i === active));
+  premium.classList.toggle('centered', Math.abs(card.top + card.height / 2 - mid) < mid * .5);
 }
-addEventListener(
-  'scroll',
-  () => {
-    if (!ticking) {
-      ticking = true;
-      requestAnimationFrame(frame);
-    }
-  },
-  { passive: true },
-);
-addEventListener('resize', frame);
-frame();
+function schedule() {
+  if (!pending) requestAnimationFrame(frame);
+  pending = true;
+}
+addEventListener('scroll', schedule, { passive: true });
+addEventListener('resize', schedule);
+const facts = $$('.facts b').map(b => ({ node: b.firstChild, text: b.firstChild.data }));
+function count(start) {
+  if (reduced) return;
+  const p = clamp((performance.now() - start) / 400);
+  for (const {node, text} of facts) {
+    node.data = p === 1 ? text : Math.round(Number(text.replace(/\s/g, '')) * (1 - (1-p)**3)).toLocaleString('sv-SE');
+  }
+  if (p < 1) requestAnimationFrame(() => count(start));
+}
 
-// Ljuset på korten följer pekaren.
-document.addEventListener(
-  'pointermove',
-  (e) => {
-    const card = e.target.closest?.('.glow');
-    if (!card) return;
-    const r = card.getBoundingClientRect();
-    card.style.setProperty('--mx', `${e.clientX - r.left}px`);
-    card.style.setProperty('--my', `${e.clientY - r.top}px`);
-  },
-  { passive: true },
-);
+const once = new IntersectionObserver(entries => {
+  for (const {target, isIntersecting} of entries) {
+    if (!isIntersecting) continue;
+    once.unobserve(target);
+    if (reduced) continue;
+    if (target.matches('.facts')) count(performance.now());
+    else target.classList.add('arrive');
+  }
+});
+function prepareWords() {
+  const copy = $('#varfor .lead');
+  const words = copy.textContent.split(' ');
+  copy.replaceChildren();
+  words.forEach((word, i) => {
+    const span = element('span', word);
+    span.style.setProperty('--from', (10 + i * 48 / words.length) + '%');
+    copy.append(span, ' ');
+  });
+}
+const wordsObserver = new IntersectionObserver(entries => {
+  if (!entries.some(entry => entry.isIntersecting)) return;
+  wordsObserver.disconnect();
+  prepareWords();
+}, { rootMargin: '600px' });
+wordsObserver.observe($('#varfor'));
 
-/* ------------------------------------------------------ demon i toppen */
-
-async function heroDemo() {
-  const stage = $('#demo-stage');
-  const chat = $('#demo-chat');
-  const site = $('#demo-site');
-  const label = $('#demo-label');
-  if (!stage) return;
-  const sheet = createSheet(site);
-
+function setup() {
+  reduced = forced || preference.matches;
+  root.classList.toggle('still', reduced);
+  root.classList.toggle('moving', !reduced);
+  replay.hidden = reduced;
   if (reduced) {
-    sheet.update(DEMOS[0], { animate: false });
-    stage.classList.add('show-site');
-    label.textContent = `Planen för ${DEMOS[0].foretagsnamn}`;
-    return;
+    finishBuild();
+    facts.forEach(({node, text}) => node.data = text);
+    steps.forEach(item => item.classList.remove('lit'));
+    premium.classList.remove('centered');
   }
+  schedule();
+}
+setup();
+preference.addEventListener('change', setup);
+$$('.facts, .plan, .demo-item, .signature').forEach(el => once.observe(el));
 
-  let onScreen = false;
-  new IntersectionObserver(([entry]) => (onScreen = entry.isIntersecting), { threshold: 0.2 }).observe(stage);
-  const whenVisible = async () => {
-    while (!onScreen || document.hidden) await sleep(400);
-  };
-  const say = async (text) => {
-    const b = document.createElement('div');
-    b.className = 'bubble';
-    b.textContent = text;
-    chat.append(b);
-    await sleep(900);
-  };
-  const type = async (text) => {
-    const b = document.createElement('div');
-    b.className = 'bubble me caret';
-    chat.append(b);
-    for (const ch of text) {
-      b.textContent += ch;
-      await sleep(38 + Math.random() * 40);
-    }
-    b.classList.remove('caret');
-    await sleep(650);
-  };
-
-  for (let i = 0; ; i++) {
-    const d = DEMOS[i % DEMOS.length];
-    await whenVisible();
-    stage.classList.remove('show-site');
-    await sleep(500);
-    chat.replaceChildren();
-    label.textContent = 'Du svarar. Planen tar form.';
-    await say(FIELD.foretagsnamn.question);
-    await type(d.foretagsnamn);
-    await say(FIELD.bransch.question);
-    await type(`${d.bransch} i ${d.ort_omrade}`);
-    // Först det kunden har sagt om företaget, sedan känslan: färgerna och typsnittet byts in.
-    const { stil, ...early } = d;
-    sheet.update(early, { animate: false });
-    stage.classList.add('show-site');
-    label.textContent = 'Planen tar form';
-    await sleep(1800);
-    sheet.update(d, { animate: true });
-    label.textContent = `Planen för ${d.foretagsnamn}`;
-    await sleep(5200);
+if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+  for (const el of $$('.glow, .hero-cta .btn, .demo-item')) {
+    el.addEventListener('pointermove', e => {
+      if (reduced) return;
+      const r = el.getBoundingClientRect();
+      const x = e.clientX - r.left, y = e.clientY - r.top;
+      if (el.matches('.glow, .demo-item')) {
+        el.style.setProperty('--mx', x + 'px');
+        el.style.setProperty('--my', y + 'px');
+      } else {
+        el.style.transform = 'translate(' + ((x-r.width/2)*.04) + 'px,' + ((y-r.height/2)*.09) + 'px)';
+      }
+    });
+    el.addEventListener('pointerleave', () => el.style.removeProperty('transform'));
   }
 }
-heroDemo();
+
 
 /* ------------------------------------------------------ demominiatyrer */
+
+// Vänta med hela dokumentet i varje miniatyr tills galleriet närmar sig.
+const loadShots = new IntersectionObserver(entries => {
+  for (const { target, isIntersecting } of entries) {
+    if (!isIntersecting) continue;
+    loadShots.unobserve(target);
+    const template = $('template', target);
+    const iframe = template.content.querySelector('iframe');
+    if (forced) iframe.src = iframe.getAttribute('src') + '?utan-rorelse';
+    const title = $('h3', target.closest('.demo-item')).textContent;
+    const pending = element('span', 'Öppnar ' + title + '…');
+    pending.className = 'loading-site';
+    pending.setAttribute('aria-hidden', 'true');
+    target.append(pending);
+    // Vänta in en målad bildruta så att inget tomt fönster blinkar till.
+    iframe.addEventListener('load', () => {
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        pending.remove();
+        target.classList.add('loaded');
+      }));
+    }, { once: true });
+    template.replaceWith(iframe);
+  }
+}, { rootMargin: '700px 0px' });
+$$('.shot-frame').forEach(frame => loadShots.observe(frame));
 
 // Demosidorna visas i förminskade fönster. De ritas i 1280 px bredd och skalas ner.
 const fit = new ResizeObserver((entries) => {
@@ -194,6 +352,7 @@ $$('.shot-frame').forEach((el) => fit.observe(el));
 $$('[data-pkg]').forEach((a) =>
   a.addEventListener('click', () => {
     $('#f-package').value = a.dataset.pkg;
+    updateEstimate();
   }),
 );
 
@@ -253,4 +412,214 @@ form.addEventListener('submit', async (event) => {
   }
 });
 
-bindBookingLinks();
+// Motion Mini använder Web Animations. Övriga funktioner fungerar även om modulen saknas.
+let animate;
+function loadMotion() {
+  if (!reduced && !animate) import('./motion-mini.js').then(module => {
+    animate = module.animate;
+  }).catch(() => {});
+}
+addEventListener('pointerdown', loadMotion, { once: true, passive: true });
+addEventListener('keydown', loadMotion, { once: true });
+addEventListener('pointerover', loadMotion, { once: true, passive: true });
+preference.addEventListener('change', loadMotion);
+function reveal(node) {
+  if (!reduced && animate) {
+    animate(node, { opacity: [0.65, 1], transform: ['translateY(7px)', 'translateY(0px)'] },
+      { duration: .32, ease: [.22, 1, .36, 1] });
+  }
+}
+
+
+// Ett arbetsprov i taget. Länkarna fungerar även när skript saknas.
+const gallery = $('.demos');
+const samples = $$('.demo-item', gallery);
+const categories = ['Kafé', 'Måleri', 'Salong', 'Snickeri', 'Bageri', 'UF-butik'];
+const switcher = element('div', '');
+switcher.className = 'switcher';
+switcher.setAttribute('role', 'group');
+switcher.setAttribute('aria-label', 'Välj bransch att prova');
+function selectDemo(index) {
+  samples.forEach((card, i) => {
+    card.hidden = i !== index;
+    switcher.children[i].setAttribute('aria-pressed', String(i === index));
+  });
+  reveal(samples[index]);
+}
+samples.forEach((card, i) => {
+  const button = element('button', categories[i]);
+  button.type = 'button';
+  card.id = 'demo-' + i;
+  button.setAttribute('aria-controls', card.id);
+  button.addEventListener('click', () => selectDemo(i));
+  button.addEventListener('keydown', event => {
+    if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+    event.preventDefault();
+    const next = (i + (event.key === 'ArrowRight' ? 1 : -1) + samples.length) % samples.length;
+    switcher.children[next].focus();
+    selectDemo(next);
+  });
+  switcher.append(button);
+});
+gallery.before(switcher);
+gallery.classList.add('gallery');
+selectDemo(0);
+
+// Listorna är utfällda från början i HTML. Det går att öppna alla för jämförelse.
+const compare = element('button', 'Jämför allt som ingår');
+compare.type = 'button';
+compare.className = 'compare';
+const features = $$('.plan .feat').map(list => {
+  const more = document.createElement('details');
+  more.className = 'included';
+  const summary = element('summary', 'Se vad som ingår');
+  list.before(more);
+  more.append(summary, list);
+  more.addEventListener('toggle', () => {
+    summary.textContent = more.open ? 'Dölj innehållet' : 'Se vad som ingår';
+    updateCompare();
+  });
+  return more;
+});
+function updateCompare() {
+  const all = features.every(item => item.open);
+  compare.textContent = all ? 'Stäng jämförelsen' : 'Jämför allt som ingår';
+  compare.setAttribute('aria-expanded', String(all));
+}
+compare.addEventListener('click', () => {
+  const open = !features.every(item => item.open);
+  features.forEach(item => item.open = open);
+  updateCompare();
+});
+$('.plans').before(compare);
+updateCompare();
+
+
+// Behåll hela jämförelsen synlig och markera bara det val besökaren gjorde.
+const choices = $('.choices');
+const plans = $$('.plan');
+choices.hidden = false;
+const result = element('p', '');
+result.className = 'recommendation';
+result.setAttribute('role', 'status');
+choices.after(result);
+$$('button', choices).forEach((button, index) => {
+  button.addEventListener('click', () => {
+    const chosen = plans[index];
+    $$('button', choices).forEach(b => b.setAttribute('aria-pressed', String(b === button)));
+    plans.forEach(p => p.classList.toggle('picked', p === chosen));
+    const name = $('h3', chosen).textContent;
+    $('#f-package').value = name;
+    const link = element('a', 'Visa ' + name + ' ↓');
+    chosen.id = 'val-' + index;
+    chosen.tabIndex = -1;
+    link.href = '#' + chosen.id;
+    result.replaceChildren('Vi föreslår ', link);
+    link.textContent = name + ' ↓';
+    updateEstimate();
+    reveal(chosen);
+    if (innerWidth <= 900) {
+      chosen.focus({ preventScroll: true });
+      chosen.scrollIntoView({ block: 'start', behavior: reduced ? 'instant' : 'smooth' });
+    }
+  });
+});
+
+// Räkna på tillägg med ett fast styckpris direkt från prislistan.
+const extras = $('.addons');
+const total = element('output', '');
+total.className = 'sum';
+const prices = [];
+for (const row of $$('tbody tr', extras)) {
+  const [label, price] = row.cells;
+  const amount = price.textContent.match(/^([\d ]+) kr/);
+  if (!amount) continue;
+  const check = document.createElement('input');
+  check.type = 'checkbox';
+  const field = element('label', '');
+  field.append(check, label.textContent);
+  label.replaceChildren(field);
+  prices.push([check, Number(amount[1].replace(/ /g, ''))]);
+}
+extras.append(total);
+const estimate = element('p', '');
+estimate.className = 'estimate';
+total.after(estimate);
+const explanation = element('p', 'Tilläggen är en prisberäkning. Skriv vilka du önskar i kontaktformuläret.');
+explanation.className = 'fine';
+estimate.after(explanation);
+$('#f-package').addEventListener('change', updateEstimate);
+form.addEventListener('reset', () => requestAnimationFrame(updateEstimate));
+function updateEstimate() {
+  const plan = plans.find(card => $('[data-pkg]', card).dataset.pkg === $('#f-package').value);
+  explanation.hidden = !prices.some(([box]) => box.checked);
+  estimate.hidden = !plan;
+  if (!plan) return;
+  const amount = str => Number(str.replace(/[^0-9]/g, ''));
+  const price = $('.price > b', plan);
+  const base = amount([...price.childNodes].filter(n => n.nodeType === 3).map(n => n.data).join(''));
+  const month = $('.price span b', plan);
+  const extra = selectedTotal();
+  estimate.textContent = $('h3', plan).textContent + ' med valda tillägg kostar ' +
+    (base + extra).toLocaleString('sv-SE') + ' kr i engångspris' +
+    (month ? ' och ' + month.textContent + ' per månad.' : '. Ingen månadsavgift till 30 juni.');
+}
+function selectedTotal() {
+  return prices.reduce((sum, [box, price]) => sum + (box.checked ? price : 0), 0);
+}
+function sumExtras() {
+  const value = selectedTotal();
+  updateEstimate();
+  total.textContent = 'Valda tillägg, ett av varje: ' + value.toLocaleString('sv-SE') + ' kr';
+}
+extras.addEventListener('change', sumExtras);
+sumExtras();
+
+// Separat, klickbar visning. De ordinarie länkarna finns kvar utan JavaScript.
+const viewer = $('#viewer');
+const screenArea = $('.screen', viewer);
+const device = $('.device', viewer);
+if (viewer.showModal) {
+  for (const card of $$('.demo-item')) {
+    const shot = $('.shot', card);
+    const name = $('h3', card).textContent;
+    const button = element('button', 'Prova ' + name);
+    button.type = 'button';
+    button.className = 'btn btn-p try';
+    button.setAttribute('aria-haspopup', 'dialog');
+    $('.demo-text .link', card).before(button);
+    function open() {
+      $('#viewer-title').textContent = name;
+      $('a', viewer).href = shot.href;
+      device.setAttribute('aria-pressed', 'false');
+      const frame = document.createElement('iframe');
+      frame.title = 'Prova ' + name;
+      frame.src = shot.href + (reduced ? '?utan-rorelse' : '');
+      screenArea.replaceChildren(frame);
+      viewer.showModal();
+      reveal(viewer);
+    }
+    button.addEventListener('click', open);
+    shot.addEventListener('click', e => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      open();
+    });
+  }
+  device.addEventListener('click', () => {
+    device.setAttribute('aria-pressed', String(device.getAttribute('aria-pressed') !== 'true'));
+    reveal(screenArea);
+  });
+  $('.close', viewer).addEventListener('click', () => viewer.close());
+  viewer.addEventListener('close', () => screenArea.replaceChildren());
+  viewer.addEventListener('click', e => {
+    if (e.target === viewer) viewer.close();
+  });
+}
+
+document.addEventListener('click', e => {
+  const button = e.target.closest('button, .btn, .link, summary');
+  if (button && animate && !reduced) {
+    animate(button, { scale: [0.97, 1.012, 1] }, { duration: .28, ease: 'easeOut' });
+  }
+});

@@ -2,10 +2,10 @@
 <html lang="sv">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Självintervjun – berätta om din nya hemsida | Nordvy</title>
 <meta name="description" content="Berätta om ditt företag i en chatt, en fråga i taget. Du ser hur vi planerar din hemsida medan du svarar, och inom 2 vardagar får du ett riktigt utkast byggt av Nordvy. Gratis och utan köpkrav.">
-<meta name="theme-color" content="#071428">
+<meta name="theme-color" content="#faf9f5">
 <link rel="canonical" href="__ORIGIN__/intervju">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="sv_SE">
@@ -17,6 +17,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/fraunces-latin-opsz-italic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css">
 <link rel="stylesheet" href="/assets/fonts/kund/typsnitt.css">
 <link rel="stylesheet" href="/assets/projektblad.css">
@@ -24,7 +25,7 @@
 <script src="/assets/boot.js"></script>
 <script type="module" src="/assets/intervju.js"></script>
 </head>
-<body class="iv" data-view="chat">
+<body class="iv welcome" data-view="chat">
 
 <svg width="0" height="0" class="sr" aria-hidden="true">
   <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 0c.9 6.6 4.4 10.1 12 12-7.6 1.9-11.1 5.4-12 12-.9-6.6-4.4-10.1-12-12C7.6 10.1 11.1 6.6 12 0z"/></symbol>
@@ -51,9 +52,10 @@
 
 <main class="iv-main">
   <section class="iv-chat" aria-label="Intervju">
+    <div class="chat-head"><svg class="star" aria-hidden="true"><use href="#i-star"/></svg><strong>Nordvys assistent</strong><span>AI</span></div>
     <div class="iv-log" id="log" role="log" aria-live="polite"></div>
 
-    <form class="iv-composer" id="composer" novalidate autocomplete="off">
+    <form class="iv-composer" id="composer" hidden novalidate autocomplete="off">
       <div class="iv-chips" id="chips" hidden></div>
       <div class="iv-row">
         <label class="sr" for="answer">Ditt svar</label>
@@ -68,7 +70,7 @@
         <button type="button" id="restart" hidden>Börja om</button>
       </div>
     </form>
-    <p class="iv-legal">Assistenten är en AI och kan missförstå. Nordvys team läser alltid igenom underlaget.</p>
+    <p class="iv-legal" hidden>Assistenten är en AI och kan missförstå. Nordvys team läser alltid igenom underlaget.</p>
   </section>
 
   <section class="iv-preview" aria-label="Planen för din sida">
@@ -79,7 +81,18 @@
         <button type="button" data-panel="list" aria-pressed="false">Dina svar</button>
       </div>
     </div>
-    <div class="iv-stage" id="stage"></div>
+    <div class="iv-stage" id="stage">
+      <div id="examples" hidden>
+        <div class="iv-examples" role="group" aria-label="Välj ett påhittat företag">
+          <button type="button" aria-pressed="true">Bageri</button>
+          <button type="button" aria-pressed="false">Salong</button>
+          <button type="button" aria-pressed="false">Snickeri</button>
+        </div>
+        <div id="sample"></div>
+        <p>Exempel med påhittade företag. Dina egna svar ersätter exemplet när du börjar.</p>
+        <button type="button" id="back-chat" class="btn btn-g">Tillbaka till intervjun</button>
+      </div>
+    </div>
     <div class="iv-list" id="list" hidden>
       <p class="iv-list-note">Här ser du det du har berättat hittills. Stämmer något inte kan du ändra det innan du skickar.</p>
       <dl id="fields"></dl>
