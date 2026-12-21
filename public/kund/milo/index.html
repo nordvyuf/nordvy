@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Milo Hundsalong – hundfrisör i Västra Hamnen, Malmö</title>
+<meta name="description" content="Hundsalong på Västra Varvsgatan 11e i Västra Hamnen. Bad, trimning, sax- och maskinklipp för alla storlekar. Öppet alla dagar.">
+<link rel="stylesheet" href="/assets/fonts/kund/typsnitt.css">
+<link rel="stylesheet" href="/assets/kund/rorelse.css">
+<style>
+/* Utkast för Milo Hundsalong. Designbeslut: kunder/milo/DESIGN.md */
+:root{--paper:#F7F4EE;--ink:#16302F;--soft:#4E6260;--line:#DCD8CF;--tint:#E8EEEC;--accent:#17676B;--accent-2:#0F5256;--sky:#3B8FD9;--display:"Young Serif",Georgia,serif;--sans:"Work Sans",system-ui,sans-serif;--img-r:14px;--radius:14px}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.6 var(--sans);overflow-x:clip}
+h1,h2,h3{font-family:var(--display);font-weight:var(--dw,400);margin:0;line-height:1.05;text-wrap:balance}
+p{margin:0}
+a{color:inherit}
+img{display:block;max-width:100%;height:auto}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.draft{background:#141414;color:#EEE;font-size:13px;text-align:center;padding:7px 16px}
+mark.todo{background:#F6E3A1;color:#1A1A1A;padding:0 4px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wrap{width:100%;max-width:calc(var(--max,1160px) + 2 * var(--pad));margin-inline:auto;padding-inline:var(--pad)}
+:root{--pad:max(18px,4vw);--gap:clamp(64px,9vw,120px)}
+.head{position:sticky;top:0;z-index:10;background:var(--paper);border-bottom:1px solid transparent;transition:border-color .3s}
+.head.r-ner{border-bottom-color:var(--line)}
+.head .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px 28px;min-height:66px}
+.brand{text-decoration:none;display:flex;align-items:center;gap:10px;min-width:0}
+.head nav ul{display:flex;gap:4px 26px;list-style:none;margin:0;padding:0}
+.head nav a{display:inline-block;padding-block:10px;text-decoration:none;font-weight:500}
+.head .side{display:flex;align-items:center;gap:26px}
+@media (max-width:820px){.head nav{display:none}.head .brand{flex:1 1 0}}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:12px 24px;border-radius:var(--radius,999px);font-weight:600;text-decoration:none;border:1.5px solid transparent;cursor:pointer;white-space:nowrap;background:none}
+.btn-a{background:var(--accent);color:var(--on-accent,#fff)}
+.btn-a:hover{background:var(--accent-2)}
+.btn-l{border-color:currentColor}
+.btn-sm{min-height:44px;padding:8px 18px;font-size:15.5px}
+.nu{display:flex;align-items:center;gap:10px;font-weight:600}
+.nu::before{content:"";width:10px;height:10px;border-radius:50%;background:#C98A1B;flex:none}
+.nu[data-open=true]::before{background:#3F9A5F}
+.acts{display:flex;flex-wrap:wrap;gap:12px}
+.ph{position:relative;overflow:hidden;background:var(--tint)}
+.ph img{width:100%;height:100%;object-fit:cover}
+.slot{display:grid;place-items:center;padding:20px;text-align:center;border:1.5px dashed var(--line-2,#9A9A9A);color:var(--soft);background:var(--tint)}
+.row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:10px 40px}
+.row p{color:var(--soft);max-width:44ch}
+section{padding-block:var(--gap) 0}
+.h2{font-size:clamp(2.1rem,4.4vw,3.3rem)}
+.cols{columns:2;column-gap:64px;margin-top:36px}
+.group{break-inside:avoid;margin-bottom:40px}
+.group h3{font-size:1.45rem}
+.group .gnote{margin-top:4px;color:var(--soft);font-size:15px}
+.group ul{list-style:none;margin:12px 0 0;padding:0}
+.group li{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:10px 0;border-top:1px solid var(--line)}
+.group li span:last-child{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.group li small{color:var(--soft);font-weight:400;margin-left:6px;font-size:14px}
+@media (max-width:820px){.cols{columns:1}}
+.quotes{list-style:none;margin:0;padding:0;display:grid;gap:28px}
+.quotes blockquote{margin:0}
+.who{margin-top:8px;font-size:15px;color:var(--soft)}
+.visit{padding-bottom:var(--gap)}
+.visit .grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:40px 64px;align-items:start}
+.visit address{font-style:normal;margin-top:18px;font-size:1.15rem}
+.maplink{display:inline-block;margin-top:6px;padding-block:10px;color:var(--accent-ink,var(--accent));font-weight:600}
+.tel{display:inline-block;font-weight:600;text-decoration:none;padding-block:6px;color:var(--accent-ink,var(--accent));font-size:1.35rem}
+.hours{margin-top:20px;width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.hours th{text-align:left;font-weight:400;padding:9px 0;border-top:1px solid var(--line)}
+.hours td{text-align:right;padding:9px 0;font-weight:600;border-top:1px solid var(--line)}
+.hours tr:last-child th,.hours tr:last-child td{border-bottom:1px solid var(--line)}
+.hours .off th,.hours .off td{color:var(--soft);font-weight:400}
+.hours .idag th::after{content:" · i dag";color:var(--accent-ink,var(--accent));font-weight:600}
+.note{margin-top:14px;font-size:15px;color:var(--soft)}
+.mapcol{display:grid;gap:16px}
+.map{width:100%;height:420px;border:0;background:var(--tint);pointer-events:none;border-radius:var(--img-r,6px)}
+.mapcol .ph,.mapcol .slot{aspect-ratio:16/9;border-radius:var(--img-r,6px)}
+@media (max-width:820px){.visit .grid{grid-template-columns:1fr}.map{height:300px}}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 24px;padding-block:22px 40px;border-top:1px solid var(--line);color:var(--soft);font-size:14.5px}
+footer a{display:inline-block;padding-block:12px;white-space:nowrap}
+dialog{border:0;border-radius:12px;padding:28px;max-width:min(420px,calc(100% - 32px));box-shadow:0 20px 60px rgba(0,0,0,.25);background:#fff;color:#1A1A1A}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog h2{font-size:1.7rem}
+dialog p{margin-top:10px;color:#555}
+dialog .btn{margin-top:20px}
+.nophoto .ph img{visibility:hidden}
+.nophoto .ph{outline:1.5px dashed #9A9A9A;outline-offset:-1.5px}
+.nophoto .ph::before{content:attr(data-foto);position:absolute;inset:0;display:grid;place-items:center;padding:16px;text-align:center;color:var(--soft)}
+.dot{width:16px;height:16px;border-radius:50%;background:var(--sky);box-shadow:10px 0 0 var(--accent)}
+.brand span:last-child{font:400 1.45rem/1 var(--display);margin-left:10px}
+.brand small{font:500 .95rem/1 var(--sans);color:var(--soft);margin-left:4px}
+.hero{padding-top:clamp(24px,4vw,48px)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:32px 56px;align-items:center}
+.hero h1{font-size:clamp(2.5rem,5.6vw,4.6rem);letter-spacing:-.01em;max-width:12ch}
+.hero .sub{margin-top:20px;font-size:clamp(1.08rem,1.6vw,1.2rem);color:var(--soft);max-width:40ch}
+.hero .nu{margin-top:22px}
+.hero .acts{margin-top:24px}
+.hero .rate{margin-top:24px;font-size:15.5px;color:var(--soft)}
+.hero .rate b{color:var(--ink)}
+.hero .pics{display:grid;grid-template-columns:3fr 2fr;gap:12px}
+.hero .ph{border-radius:var(--img-r)}
+.hero .pics .ph:first-child{aspect-ratio:3/4;grid-row:span 2}
+.hero .pics .ph:not(:first-child){aspect-ratio:auto}
+.matrix{margin-top:32px;overflow-x:auto}
+.matrix table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;min-width:560px}
+.matrix th,.matrix td{padding:14px 12px;border-top:1px solid var(--line);text-align:right;white-space:nowrap}
+.matrix thead th{border-top:0;font-size:14px;font-weight:600;color:var(--soft);text-transform:uppercase;letter-spacing:.06em}
+.matrix tbody th{text-align:left;font-weight:600}
+.matrix td small{display:block;color:var(--soft);font-size:13px;font-weight:400}
+.matrix td{font-weight:600}
+.matrix tr:last-child th,.matrix tr:last-child td{border-bottom:1px solid var(--line)}
+.extra{margin-top:24px;display:flex;flex-wrap:wrap;gap:8px 32px}
+.extra span b{font-variant-numeric:tabular-nums}
+.salon .grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:36px 56px;align-items:center;margin-top:8px}
+.salon .ph{aspect-ratio:3/4;border-radius:var(--img-r)}
+.salon blockquote{margin:0;font:400 clamp(1.6rem,3.2vw,2.4rem)/1.25 var(--display)}
+.salon .quotes{margin-top:32px}
+.salon .quotes blockquote{font:400 1.2rem/1.4 var(--display)}
+@media (max-width:820px){.hero .wrap,.salon .grid{grid-template-columns:1fr}.hero .pics{order:-1}.hero .pics .ph:first-child{aspect-ratio:4/5}.hero .acts .btn{flex:1 1 0}}
+</style>
+</head>
+<body>
+<div class="draft">Förslag från Nordvy UF, inte publicerat</div>
+
+<header class="head" data-r="huvud">
+  <div class="wrap">
+    <a class="brand" href="#"><span class="dot" aria-hidden="true"></span><span>Milo <small>Hundsalong</small></span></a>
+    <div class="side">
+      <nav aria-label="Meny"><ul>
+        <li><a class="r-lank" href="#priser">Priser</a></li>
+        <li><a class="r-lank" href="#salongen">Salongen</a></li>
+        <li><a class="r-lank" href="#hitta">Hitta hit</a></li>
+      </ul></nav>
+      <a class="btn btn-a btn-sm r-knapp" href="#boka" data-boka>Boka</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="hero" style="padding-bottom:0" aria-labelledby="h1">
+    <div class="wrap">
+      <div>
+        <h1 id="h1">Hundsalongen i Västra Hamnen.</h1>
+        <p class="sub">Bad, trimning, sax- och maskinklipp för små och stora hundar. Olga är diplomerad hundfrisör och behärskar alla tekniker.</p>
+        <p class="nu" data-nu>Öppet alla dagar</p>
+        <div class="acts">
+          <a class="btn btn-a r-knapp" href="#boka" data-boka>Boka tid</a>
+          <a class="btn btn-l r-knapp" href="tel:+46767693600">Ring 076-769 36 00</a>
+        </div>
+        <p class="rate"><b>4,9 av 5</b> från 750 betyg på Bokadirekt</p>
+      </div>
+      <div class="pics">
+        <div class="ph" data-foto="Foto kommer: Nyklippt vit doodle på trimbordet"><img src="bilder/doodle.webp" alt="Nyklippt vit doodle på trimbordet" width="886" height="1182" fetchpriority="high"></div>
+        <div class="ph" data-foto="Foto kommer: Två cavalierer på trimbordet framför målade hundar på väggen"><img data-r="bild" src="bilder/cavaliers.webp" alt="Två cavalierer på trimbordet framför målade hundar på väggen" width="886" height="1182" loading="lazy"></div>
+        <div class="ph" data-foto="Foto kommer: Liten ljus hund på golvet i salongen"><img data-r="bild" src="bilder/maltipoo.webp" alt="Liten ljus hund på golvet i salongen" width="886" height="1040" loading="lazy"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="prices" id="priser" aria-labelledby="h-pris">
+    <div class="wrap">
+      <div class="row">
+        <h2 id="h-pris" class="h2">Priser</h2>
+        <p>Från salongens prislista på Bokadirekt. Tiden står under priset.</p>
+      </div>
+      <div class="matrix">
+        <table>
+          <caption class="sr">Priser efter hundens storlek</caption>
+          <thead><tr><th scope="col"><span class="sr">Behandling</span></th><th scope="col">Liten</th><th scope="col">Mellan</th><th scope="col">Stor</th><th scope="col">Stor XL</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Bad och fön</th><td>650 kr<small>65 min</small></td><td>785 kr<small>75 min</small></td><td>990 kr<small>2 tim</small></td><td>1 150 kr<small>2 tim</small></td></tr>
+            <tr><th scope="row">Maskinklipp</th><td>1 050 kr<small>110 min</small></td><td>1 150 kr<small>2 tim</small></td><td>1 395 kr<small>160 min</small></td><td>1 595 kr<small>3 tim</small></td></tr>
+            <tr><th scope="row">Saxklipp</th><td>1 200 kr<small>2 tim</small></td><td>1 350 kr<small>150 min</small></td><td>1 675 kr<small>165 min</small></td><td>1 895 kr<small>190 min</small></td></tr>
+            <tr><th scope="row">Trimning</th><td>1 295 kr<small>150 min</small></td><td>1 495 kr<small>3 tim</small></td><td>1 895 kr<small>230 min</small></td><td>–</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="extra"><span>Huvud, gump, tassar och kloklipp <b>575 kr</b></span><span>Öronvård <b>250 kr</b></span></p>
+    </div>
+  </section>
+
+  <section class="salon" id="salongen" aria-labelledby="h-salong">
+    <div class="wrap">
+      <h2 id="h-salong" class="h2">Salongen</h2>
+      <div class="grid">
+        <div class="ph" data-foto="Foto kommer: Hundfrisören i salongen med en pomeranian på bordet"><img data-r="bild" src="bilder/olga.webp" alt="Hundfrisören i salongen med en pomeranian på bordet" width="886" height="1182" loading="lazy"></div>
+        <div>
+          <blockquote>”Alltid lika snäll och omtänksam mot min lilla Poppy som inte är så förtjust i att trimmas. Men hon blir så otroligt fin att det är värt det!”</blockquote>
+          <p class="who">AG, Bokadirekt</p>
+          <ul class="quotes">
+            <li><blockquote>”Olga var super duktig och gav oss värdefulla tips.”</blockquote><p class="who">Emma, Google</p></li>
+            <li><blockquote>”Min lilla valp fick sina klor klippta utan att vara stressad.”</blockquote><p class="who">Magnus, Google</p></li>
+          </ul>
+          <p class="note">Google: 4,9 av 5 från 22 omdömen.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="visit" id="hitta" aria-labelledby="h-hitta">
+    <div class="wrap grid">
+      <div>
+        <h2 id="h-hitta" class="h2">Hitta hit</h2>
+        <address>Västra Varvsgatan 11e<br>211 11 Malmö</address>
+        <a class="maplink r-lank" href="https://www.openstreetmap.org/?mlat=55.6091896&amp;mlon=12.978728#map=17/55.6091896/12.978728">Öppna i kartan</a><br>
+        <a class="tel" href="tel:+46767693600">076-769 36 00</a>
+        <table class="hours">
+          <caption class="sr">Öppettider</caption>
+          <tbody>
+            <tr data-dagar="1"><th scope="row">Måndag</th><td>8–19</td></tr>
+            <tr data-dagar="2"><th scope="row">Tisdag</th><td>8–18</td></tr>
+            <tr data-dagar="3,4,5"><th scope="row">Onsdag–fredag</th><td>8–19</td></tr>
+            <tr data-dagar="6,0"><th scope="row">Lördag–söndag</th><td>11–16</td></tr>
+          </tbody>
+        </table>
+        <p class="note">Salongen kan också ta emot på andra tider, ring och fråga. <mark class="todo">Google och Bokadirekt visar olika tider. Vilka gäller?</mark></p>
+      </div>
+      <div class="mapcol">
+        <iframe class="map" title="Karta: Västra Varvsgatan 11e i Malmö" src="https://www.openstreetmap.org/export/embed.html?bbox=12.9747280%2C55.6071896%2C12.9827280%2C55.6111896&amp;layer=mapnik&amp;marker=55.6091896%2C12.978728"></iframe>
+        <div class="ph" data-foto="Foto kommer: Salongens skyltfönster med en stor bild av en brun doodle"><img data-r="bild" src="bilder/fonster.webp" alt="Salongens skyltfönster med en stor bild av en brun doodle" width="1000" height="1173" loading="lazy"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Milo Hundsalong · Västra Varvsgatan 11e, Malmö · <a href="tel:+46767693600">076-769 36 00</a></p>
+    <p>Förslag från Nordvy UF</p>
+  </div>
+</footer>
+
+<dialog id="bokaruta" aria-labelledby="bokarubrik">
+  <h2 id="bokarubrik">Boka tid</h2>
+  <p>Här öppnas kundens bokningskalender när den är kopplad.</p>
+  <button class="btn btn-a r-knapp" type="button" data-stang>Stäng</button>
+</dialog>
+
+<script src="/assets/kund/rorelse.js" defer></script>
+<script src="app.js" defer></script>
+</body>
+</html>
