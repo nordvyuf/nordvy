@@ -53,7 +53,7 @@ const langtDatum = (d) => new Intl.DateTimeFormat('sv-SE', { day: 'numeric', mon
 export function avtalText({ foretag, paket, belopp, manadsavgift, datum }) {
   const uf = paket === 'UF';
   const manad = manadsavgift > 0
-    ? `- Månadsavgift: ${kr(manadsavgift)} i månaden, från att sidan är lanserad. Ingen bindningstid.`
+    ? `- Månadsavgift: ${kr(manadsavgift)} i månaden, från att testperioden på 7 dagar är slut. Ingen bindningstid.`
     : '- Ingen månadsavgift.';
   const doman = uf
     ? '- Adressen: sidan ligger på en adress under nordvyuf.se.'
@@ -78,7 +78,7 @@ Nordvy UF bygger en hemsida åt ${foretag} enligt paketet ${paket}. Det som ing�
 - Utkast: ett första utkast inom 2 vardagar efter intervjun.
 - Färdig sida: inom 7 dagar från att vi har fått allt material.
 - Ändringar: kunden kan ändra så mycket som önskas innan sidan går live.
-- Testperiod: efter lansering testar kunden sidan i 7 dagar innan betalning.
+- Testperiod: efter lansering testar kunden sidan i 7 dagar innan betalning. Vill kunden inte behålla sidan säger kunden till innan testperioden är slut. Då tar Nordvy ner sidan och kunden betalar ingenting.
 
 4. Pris och betalning
 - Engångspris: ${kr(belopp)}.

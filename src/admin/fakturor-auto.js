@@ -3,7 +3,7 @@
 // - Live → Aktiv dagen efter lanseringen, för Bas och Premium.
 // - Startfakturan när sidan har varit live i TESTDAGAR dagar (testveckan), med engångspriset ur avtalet.
 //   Kunden betalar alltså inget före lansering. Är engångspriset redan betalt skapas ingen startfaktura.
-// - Månadsfakturan vid första körningen under månaden för aktiva kunder med månadsavgift, från månaden efter lanseringen.
+// - Månadsfakturan vid första körningen under månaden för aktiva kunder med månadsavgift, från månaden efter att testveckan tog slut.
 // I testläget blir det testfakturor utan nummer (T-<id>). Indexet faktura_period stoppar dubbletter.
 import { todayStockholm } from './util.js';
 import { skapaFaktura } from './fakturor.js';
@@ -48,7 +48,7 @@ export async function skapaAutomatiskaFakturor(db, now, { testlage }) {
     }
     const manad = k.avtal_manad ?? standardPris(k.paket).manadsavgift;
     const aktiv = k.steg === 'aktiv' || (test && k.steg === 'live' && ['Bas', 'Premium'].includes(k.paket));
-    if (aktiv && manad > 0 && k.live_sedan && todayStockholm(new Date(k.live_sedan)) < forstaIManaden) {
+    if (aktiv && manad > 0 && testveckanSlut && testveckanSlut <= forstaIManaden) {
       const period = idag.slice(0, 7);
       const namn = `${MANADER[Number(period.slice(5)) - 1]} ${period.slice(0, 4)}`;
       const rader = [{ text: `Månadsavgift ${namn}, paketet ${k.paket}`, belopp: manad }];

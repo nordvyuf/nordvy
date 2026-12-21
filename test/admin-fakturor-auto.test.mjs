@@ -229,3 +229,23 @@ test('mejlknappen kräver samma mottagare, läge och dokument som granskades',as
   assert.equal(m.anrop.length,1);
   assert.deepEqual(m.anrop[0].to,['test@example.com']);
 });
+
+test('månadsavgiften börjar efter testveckan: live 28/1 ger ingen februarifaktura, men en i mars', async () => {
+  const m = miljo('av');
+  m.nyKund({ paket: 'Premium', steg: 'aktiv', live_sedan: '2027-01-28T09:00:00Z' });
+  await korRegler(m.env, new Date('2027-02-01T09:00:00Z'), m.fetchImpl);
+  assert.equal(m.fakturor().filter((f) => f.typ === 'manad').length, 0, 'testveckan slutar 4/2, så februari är gratis');
+  await korRegler(m.env, new Date('2027-03-01T09:00:00Z'), m.fetchImpl);
+  assert.deepEqual(m.fakturor().filter((f) => f.typ === 'manad').map((f) => f.period), ['2027-03']);
+});
+
+test('avslutad under testveckan: ingen startfaktura och ingen månadsfaktura', async () => {
+  const m = miljo('av');
+  const id = m.nyKund();
+  await godkantAvtal(m, id);
+  lansera(m, id, new Date('2027-01-14T09:00:00Z'));
+  m.db.raw.prepare("UPDATE kunder SET steg = 'avslutad' WHERE id = ?").run(id);
+  await korRegler(m.env, new Date('2027-01-22T09:00:00Z'), m.fetchImpl);
+  await korRegler(m.env, new Date('2027-02-01T09:00:00Z'), m.fetchImpl);
+  assert.equal(m.fakturor().length, 0);
+});
