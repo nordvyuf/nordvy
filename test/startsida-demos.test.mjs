@@ -1,4 +1,4 @@
-// Startsidan: sex demosidor med Sump och Tvåstryk först, och sidan "Arbete vi gjort" i menyn.
+// Startsidan: sju demosidor med Sump, Tvåstryk och Saltö först, och sidan "Arbete vi gjort" i menyn.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
@@ -6,18 +6,18 @@ import { readFileSync, existsSync } from 'node:fs';
 const index = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
 const exempel = index.slice(index.indexOf('<section id="exempel"'), index.indexOf('</section>', index.indexOf('<section id="exempel"')));
 
-test('startsidan har sex demosidor, Sump och Tvåstryk först, alla i samma mönster', () => {
+test('startsidan har sju demosidor, Sump, Tvåstryk och Saltö först, alla i samma mönster', () => {
   const items = [...exempel.matchAll(/<article class="demo-item[^"]*"[^>]*>([\s\S]*?)<\/article>/g)].map((m) => m[1]);
-  assert.equal(items.length, 6);
+  assert.equal(items.length, 7);
   const hrefs = items.map((i) => i.match(/class="shot" href="([^"]+)"/)[1]);
-  assert.deepEqual(hrefs, ['/demo/sump/', '/demo/tvastryk/', '/demo/salong-ask/', '/demo/fogen-snickeri/', '/demo/solkorn/', '/demo/havsglas-uf/']);
+  assert.deepEqual(hrefs, ['/demo/sump/', '/demo/tvastryk/', '/demo/salto/', '/demo/salong-ask/', '/demo/fogen-snickeri/', '/demo/solkorn/', '/demo/havsglas-uf/']);
   for (const [i, item] of items.entries()) {
     assert.match(item, /<iframe src="\/demo\/[a-z-]+\/[^"]*" title="" loading="lazy" tabindex="-1" aria-hidden="true"><\/iframe>/, hrefs[i]);
     assert.match(item, /<p class="demo-meta"><span>Demo<\/span>/, hrefs[i]);
     assert.ok(existsSync(new URL(`../public${hrefs[i]}index.html`, import.meta.url)), hrefs[i]);
   }
-  assert.match(exempel, /Sex demosidor/);
-  assert.doesNotMatch(exempel, /(Fyra|Fem) demosidor/);
+  assert.match(exempel, /Sju demosidor/);
+  assert.doesNotMatch(exempel, /(Fyra|Fem|Sex) demosidor/);
 });
 
 /* ------------------------------------------------------------- Arbete vi gjort */

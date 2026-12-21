@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saltö Havsbad – Privat bastu i Bohuslän | Demo av Nordvy UF</title>
+<meta name="description" content="Upptäck Saltö Havsbad, ett fiktivt flytande bastubad i Bohuslän. Utforska badet och prova en bokning i Nordvy UF:s demo.">
+<meta name="theme-color" content="#122927"><meta name="robots" content="noindex">
+<link rel="preload" href="sea.webp" as="image"><link rel="preload" href="serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="salt.css"><script defer src="salt.js"></script>
+</head>
+<body>
+<svg style="position:absolute;width:0;height:0" aria-hidden="true"><symbol id="sun" viewBox="0 0 66 44" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M12 24a21 21 0 0 1 42 0M18 23a15 15 0 0 1 30 0M24 24a9 9 0 0 1 18 0"/><path id="sw" d="M1 26q8-5 16 0t16 0 16 0 16 0"/><use href="#sw" y="6"/><use href="#sw" y="12"/></symbol></svg>
+<header><a class="brand" href="#hem"><svg><use href="#sun"/></svg>Saltö</a><nav id="nav"><a href="#badet">Havsbadet</a><a href="#tider">Tider & priser</a><a href="#info">Inför besöket</a></nav><button class="pill light" data-book>Boka bastu</button><button id="menu" aria-label="Meny" aria-expanded="false" aria-controls="nav"><span></span><span></span></button></header>
+<main>
+<section id="hem">
+<div id="water"></div><canvas aria-hidden="true"></canvas>
+<div class="intro">
+<div class="eyebrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 22S4 14 4 9a8 8 0 1 1 16 0c0 5-8 13-8 13Z"/><circle cx="12" cy="9" r="2.8"/></svg>Saltö, Bohuslän</div>
+<h1><span>Havet för</span> <span>er själva.</span></h1>
+<p>En vedeldad bastu på vattnet. En egen brygga.<br> Bara ni och havet i två timmar.</p>
+<button class="pill sand" data-book><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 2v6m10-6v6M3 11h18"/></svg>Se lediga tider</button>
+</div>
+<div class="bottom"><button id="audio" aria-pressed="false"><span class="bars"><i></i><i></i><i></i><i></i><i></i></span><span>Lyssna på havet</span></button><button id="openGallery"><span class="thumb pic a"></span><span>Visa bilder</span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm11 0h7v7h-7z"/></svg></button></div>
+</section>
+<section id="badet" class="pad">
+<div class="photo pic a rise" role="img" aria-label="Bastu med panoramafönster mot skärgården"></div>
+<div class="text rise"><div class="eyebrow">Havsbadet</div><h2>Från vedvärme<br> till saltvatten.</h2><p>Vi tänder i god tid. När ni kliver ombord är bastun varm och handdukarna framlagda. Slå er ner med utsikt över skären eller börja med ett dopp från stegen.</p>
+<div id="ritual" role="group" aria-label="Utforska havsbadet">
+<button aria-pressed="true" data-photo="0">Bastun</button><button aria-pressed="false" data-photo="1">Havsbadet</button><button aria-pressed="false" data-photo="3">Vilostunden</button></div>
+<p id="story" aria-live="polite">Elden sprakar bakom er. Framför er löper ett enda långt fönster från golv till tak.</p></div>
+</section>
+<section id="mist" aria-label="Interaktiv basturuta"><div class="glass"></div><canvas aria-hidden="true"></canvas><div class="hint"><h2>Dra bort imman.</h2><button id="clear" class="pill light">Visa hela utsikten</button></div></section><section id="tider" class="pad">
+<div class="rise"><div class="eyebrow">Tider & priser</div><h2>När vill ni bada?</h2><p>Två timmar för 1–8 personer. Priset gäller hela sällskapet.</p></div>
+<div class="options rise"></div>
+</section>
+<section class="panorama"><div class="pic b" role="img" aria-label="Ett dopp i havet vid badstegen"></div><div class="pic c" role="img" aria-label="Vatten hälls över varma bastustenar"></div><div class="pic d" role="img" aria-label="Te och handdukar på bryggan"></div></section>
+<section id="info" class="pad">
+<div class="rise"><div class="eyebrow">Inför besöket</div><h2>Bra att veta.</h2></div>
+<div class="faq rise">
+<details><summary>Vad ingår i priset?</summary><p>Ni har hela bastun och bryggan för er själva. Ved, en handduk per person, dricksvatten och varmt örtte ingår.</p></details>
+<details><summary>Vad behöver vi ta med?</summary><p>Ta med badkläder, badtofflor och torra kläder. En varm mössa är skön på bryggan när vinden ligger på.</p></details>
+<details><summary>Kan vi bada året runt?</summary><p>Ja, vi har tider alla dagar utom julafton och juldagen. Vid hårt väder ställer vi in och erbjuder en annan tid eller återbetalning.</p></details>
+<details><summary>Hur tar vi oss ombord?</summary><p>En landgång leder från bryggan till bastun. Den lutar olika mycket beroende på vattenståndet. Det finns ett trappsteg vid entrén och en stege ner i havet.</p></details>
+<details><summary>Hur fungerar avbokning?</summary><p>Du kan boka om eller avboka kostnadsfritt fram till 24 timmar före besöket. Den här demosidan skapar inga riktiga bokningar.</p></details>
+</div></section>
+</main>
+<footer><a href="#hem" class="brand"><svg><use href="#sun"/></svg>Saltö</a><div>Saltö Havsbad är en fiktiv verksamhet.<br>En interaktiv demo av <a href="https://nordvyuf.se/">Nordvy UF</a>.</div><button class="pill light" data-book>Boka bastu</button></footer>
+<dialog id="gallery" aria-label="Bilder från Saltö"><button class="close" aria-label="Stäng bildspel">×</button><div id="large"></div><div id="gFoot"><button id="prev" aria-label="Föregående bild">‹</button><span id="caption" aria-live="polite"></span><button id="next" aria-label="Nästa bild">›</button></div></dialog>
+<dialog id="book" aria-label="Prova att boka bastu"><button class="close" aria-label="Stäng bokning">×</button><div id="inside"></div></dialog>
+</body></html>
+
