@@ -231,7 +231,7 @@ Brytare (Kunder → Automatiska mejl):
 ## Fakturor och avprickning (kundflödet steg 3)
 
 **Fakturorna skapas av sig själva**, när huvudbrytaren är på och bara för kunder med automatiska mejl på:
-- **Startfakturan** när kunden har godkänt avtalet, med engångspriset ur avtalet.
+- **Startfakturan** 7 dagar efter lanseringen (testveckan), med engångspriset ur avtalet. Kunden betalar inget före lansering. Är kunden redan markerad som betald skapas ingen startfaktura. Vill kunden inte behålla sidan efter testveckan: markera inget, utan ändra steget innan dag 7 (vad som gäller då är inte beslutat än).
 - **Live → Aktiv** dagen efter lanseringen, för Bas och Premium. UF-kunder stannar i Live.
 - **Månadsfakturan** vid första lyckade körningen i månaden för aktiva Bas- och Premiumkunder, från månaden efter lanseringen. Månadsavgiften tas från avtalet. Resten av lanseringsmånaden är gratis.
 

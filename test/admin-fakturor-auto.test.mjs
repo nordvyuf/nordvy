@@ -41,31 +41,56 @@ async function godkantAvtal(m, kundId) {
   return senare;
 }
 
-test('startfakturan skapas när avtalet är godkänt och mejlas som PDF, en gång', async () => {
+// Lansera kunden: live i dag, som när teamet sätter steget Live på adminsidan.
+function lansera(m, id, nar) {
+  m.db.raw.prepare("UPDATE kunder SET steg = 'live', steg_sedan = ?, live_sedan = ? WHERE id = ?").run(nar.toISOString(), nar.toISOString(), id);
+}
+
+test('ingen startfaktura när avtalet godkänns, först 7 dagar efter lansering, och den mejlas som PDF en gång', async () => {
   const m = miljo('av');
   const id = m.nyKund();
   const senare = await godkantAvtal(m, id);
   await korRegler(m.env, senare, m.fetchImpl);
-  assert.deepEqual(m.fakturor().map((f) => [f.nummer, f.typ, f.belopp, f.test]), [[1001, 'start', 2999, 0]]);
+  assert.equal(m.fakturor().length, 0, 'kunden betalar inget före lansering');
+  const kopia = m.anrop.find((a) => /Kopia på avtalet/.test(a.subject));
+  assert.equal(kopia.attachments[0].filename, 'Avtal om hemsida.pdf');
+
+  lansera(m, id, new Date('2027-01-14T09:00:00Z'));
+  await korRegler(m.env, new Date('2027-01-20T09:00:00Z'), m.fetchImpl); // dag 6 av testveckan
+  assert.equal(m.fakturor().filter((f) => f.typ === 'start').length, 0, 'ingen faktura under testveckan');
+
+  await korRegler(m.env, new Date('2027-01-21T09:00:00Z'), m.fetchImpl); // dag 7
+  assert.deepEqual(m.fakturor().filter((f) => f.typ === 'start').map((f) => [f.nummer, f.belopp, f.test]), [[1001, 2999, 0]]);
   const mejl = m.anrop.find((a) => /^Faktura NV-1001/.test(a.subject));
   assert.ok(mejl, 'fakturamejlet skickades');
   assert.deepEqual(mejl.to, ['anna@example.com']);
   assert.equal(mejl.attachments[0].filename, 'NV-1001.pdf');
   assert.ok(Buffer.from(mejl.attachments[0].content, 'base64').toString('latin1').startsWith('%PDF-1.4'));
-  const kopia = m.anrop.find((a) => /Kopia på avtalet/.test(a.subject));
-  assert.equal(kopia.attachments[0].filename, 'Avtal om hemsida.pdf');
-  await korRegler(m.env, new Date(senare.getTime() + 30 * 60_000), m.fetchImpl);
-  assert.equal(m.fakturor().length, 1, 'ingen faktura till');
+
+  await korRegler(m.env, new Date('2027-01-21T09:30:00Z'), m.fetchImpl);
+  assert.equal(m.fakturor().filter((f) => f.typ === 'start').length, 1, 'ingen startfaktura till');
   assert.equal(m.anrop.filter((a) => /Faktura NV-1001/.test(a.subject)).length, 1, 'inget mejl till');
 });
 
-test('testläget: testfaktura utan nummer, och mejlet går till vår egen adress', async () => {
+test('ingen startfaktura om engångspriset redan är betalt', async () => {
+  const m = miljo('av');
+  const id = m.nyKund();
+  await godkantAvtal(m, id);
+  lansera(m, id, new Date('2027-01-14T09:00:00Z'));
+  m.db.raw.prepare("UPDATE kunder SET betalt = 'ja' WHERE id = ?").run(id);
+  await korRegler(m.env, new Date('2027-01-22T09:00:00Z'), m.fetchImpl);
+  assert.equal(m.fakturor().filter((f) => f.typ === 'start').length, 0);
+});
+
+test('testläget: testfaktura utan nummer efter testveckan, och mejlet går till vår egen adress', async () => {
   const m = miljo('pa');
   const id = m.nyKund();
-  await korRegler(m.env, await godkantAvtal(m, id), m.fetchImpl);
-  const [f] = m.fakturor();
+  await godkantAvtal(m, id);
+  lansera(m, id, new Date('2027-01-14T09:00:00Z'));
+  await korRegler(m.env, new Date('2027-01-21T09:00:00Z'), m.fetchImpl);
+  const f = m.fakturor().find((x) => x.typ === 'start');
   assert.deepEqual([f.nummer, f.test], [null, 1]);
-  const mejl = m.anrop.find((a) => /Faktura T-/.test(a.subject));
+  const mejl = m.anrop.find((a) => a.subject === `Faktura T-${f.id} från Nordvy UF` || new RegExp(`Faktura T-${f.id}`).test(a.subject));
   assert.deepEqual(mejl.to, ['test@example.com']);
   assert.equal(mejl.attachments[0].filename, `T-${f.id}.pdf`);
 });
