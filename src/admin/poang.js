@@ -1,11 +1,11 @@
 // Automatisk poäng för leads (0–10), enligt säljplanen 21/12: vem ska vi ringa först?
-// Används bara när ingen har satt en poäng själv. En poäng som någon har skrivit in skrivs aldrig över.
+// Fylls i automatiskt för leads utan poäng. En manuell poäng skrivs inte över, utom vid en omräkning (raknaOmPoang).
 //
 //   +2  ort i Skåne (vi säljer lokalt och kan träffas)
 //   +2  telefonnummer (vi ringer, vi mejlar inte kallt)
 //   +3  bransch som tar emot bokningar (passar Premium)
 //   +3  ingen egen hemsida, bara sociala medier eller inget alls
-//       (+2 om webbkollen säger att sidan är gammal eller inte fungerar i mobilen)
+//       (Webbkoll-raden i anteckningen går först: +2 gammal sida, +1 osäker, 0 egen sida, allt 0 vid "Pausa")
 //
 // Högst 10. 8 eller mer: ring den här veckan.
 
@@ -36,13 +36,21 @@ function egenSida(webb) {
 }
 
 export function autoPoang(lead) {
+  const anteckning = lead.anteckning || '';
+  const koll = (anteckning.match(/^Webbkoll · ([^\n]+)/m)?.[1] || '').toLowerCase();
+  // Webbkollen säger att verksamheten kanske har lagt ner: ring inte.
+  if (/pausa/.test(koll)) return 0;
   let p = 0;
   if (skane(lead.ort)) p += 2;
   if ((lead.telefon || '').replace(/\D/g, '').length >= 6) p += 2;
   if (BOKNING.test((lead.bransch || '').toLowerCase())) p += 3;
-  const koll = ((lead.anteckning || '').match(/^Webbkoll · ([^\n]+)/m)?.[1] || '').toLowerCase();
-  if (/ingen/.test(koll) || !egenSida(lead.webb_social)) p += 3;
-  else if (/gammal|föråldr|mobil|trasig|fungerar inte|långsam/.test(koll)) p += 2;
+  if (koll) {
+    if (/ingen|bara profil|utan färdig/.test(koll)) p += 3;
+    else if (/gammal|föråldr|mobil|trasig|fungerar inte|långsam/.test(koll)) p += 2;
+    else if (/osäker/.test(koll)) p += 1;
+    // "Egen hemsida hittad" och liknande: +0.
+  } else if (/hemsida i dag: ingen/i.test(anteckning)) p += 3;
+  else if (!egenSida(lead.webb_social)) p += 3;
   return Math.min(p, 10);
 }
 
@@ -58,4 +66,16 @@ export async function fyllPoang(db) {
     await db.batch(results.slice(i, i + 100).map((l) => stmt.bind(autoPoang(l), l.id)));
   }
   return results.length;
+}
+
+// Räknar om poängen för alla leads som inte är kund, nej tack eller inte aktuella (POST /api/admin/leads/poang).
+// Skriver över tidigare poäng. Returnerar antal ändrade.
+export async function raknaOmPoang(db) {
+  const { results } = await db
+    .prepare("SELECT id, ort, telefon, bransch, webb_social, anteckning, poang FROM leads WHERE status NOT IN ('kund','nej_tack','inte_aktuell')")
+    .all();
+  const andra = results.map((l) => [autoPoang(l), l]).filter(([p, l]) => p !== l.poang);
+  const stmt = db.prepare('UPDATE leads SET poang = ? WHERE id = ?');
+  for (let i = 0; i < andra.length; i += 100) await db.batch(andra.slice(i, i + 100).map(([p, l]) => stmt.bind(p, l.id)));
+  return andra.length;
 }

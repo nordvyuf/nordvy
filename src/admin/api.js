@@ -6,6 +6,7 @@ import { resultat, kostnad, stryk } from './resultat.js';
 import { todayStockholm, adminJson, fel, readBody, teamNamn } from './util.js';
 import { normalPath } from './auth.js';
 import { listLeads, createLead, showLead, updateLead, leadAction } from './leads.js';
+import { raknaOmPoang } from './poang.js';
 import { importPreview, importCommit, MAX_CSV } from './import.js';
 import { listKunder, createKund, updateKund } from './kunder.js';
 import { listUppgifter, createUppgift, updateUppgift } from './uppgifter.js';
@@ -59,6 +60,8 @@ export async function routeApi(request, env, url, who) {
       if (method === 'GET') return adminJson(await listLeads(db, url.searchParams));
       if (method === 'POST') return createLead(db, await body(), who);
     }
+
+    if (path === '/api/admin/leads/poang' && method === 'POST') return adminJson({ andrade: await raknaOmPoang(db) });
 
     let m = path.match(/^\/api\/admin\/leads\/(\d{1,9})$/);
     if (m) {

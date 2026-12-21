@@ -343,6 +343,6 @@ För varje lead räknas sista statusändringen under svensk kalendermånad. Kund
 
 ## Poäng på leads (21/12)
 
-Leads som saknar poäng får en automatisk poäng 0–10 var 30:e minut och direkt efter en import (`src/admin/poang.js`): ort i Skåne +2, telefonnummer +2, bransch som tar emot bokningar +3, ingen egen hemsida +3 (+2 om webbkollen säger att sidan är gammal). 8 eller mer är grönt i listan och betyder "ring den här veckan". Ringlistan på Översikt tar högst poäng först. En poäng som någon har skrivit in själv skrivs aldrig över. Kunder, nej tack och inte aktuella får ingen poäng.
+Leads som saknar poäng får en automatisk poäng 0–10 var 30:e minut och direkt efter en import (`src/admin/poang.js`): ort i Skåne +2, telefonnummer +2, bransch som tar emot bokningar +3, ingen egen hemsida +3 (Webbkoll-raden går först: gammal sida +2, osäker +1, egen sida 0, "Pausa" ger 0 totalt). Alla poäng räknades om 21/12 (POST /api/admin/leads/poang). 8 eller mer är grönt i listan och betyder "ring den här veckan". Ringlistan på Översikt tar högst poäng först. En poäng som någon har skrivit in själv skrivs aldrig över. Kunder, nej tack och inte aktuella får ingen poäng.
 
 Systemstatus på Översikt går att klicka upp och visar vad som inte fungerar.
