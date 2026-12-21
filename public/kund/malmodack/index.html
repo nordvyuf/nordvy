@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Malmö Däck – däck, fälgar och däckbyte på Lodgatan 12</title>
+<meta name="description" content="Däck, fälgar, däckbyte, däckhotell och hjulinställning på Lodgatan 12 i Malmö. Ring 040-92 82 45.">
+<link rel="stylesheet" href="/assets/fonts/kund/typsnitt.css">
+<link rel="stylesheet" href="/assets/kund/rorelse.css">
+<style>
+/* Utkast för Malmö Däck AB. Designbeslut: kunder/malmodack/DESIGN.md */
+:root{
+  --paper:#FFFFFF; --ink:#0E1726; --soft:#4F5868; --stone:#F1F3F6; --line:#DDE2E9;
+  --blue:#1E3FA6; --blue-2:#17317F; --red:#C8232B;
+  --head:"Bricolage Grotesque",system-ui,sans-serif; --sans:"Work Sans",system-ui,sans-serif;
+  --max:1180px; --pad:max(18px,4vw); --gap:clamp(64px,9vw,120px);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.6 var(--sans);overflow-x:clip}
+h1,h2,h3{font-family:var(--head);font-weight:800;margin:0;line-height:1;letter-spacing:-.025em;text-wrap:balance}
+p{margin:0}
+a{color:inherit}
+img{display:block;max-width:100%;height:auto}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.hero :focus-visible{outline-color:#fff}
+.draft{background:var(--ink);color:#E6EAF0;font-size:13px;text-align:center;padding:7px 16px}
+mark.todo{background:#F6E3A1;color:var(--ink);padding:0 4px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wrap{width:100%;max-width:calc(var(--max) + 2 * var(--pad));margin-inline:auto;padding-inline:var(--pad)}
+
+/* Sidhuvud */
+.head{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.97);border-bottom:1px solid transparent;transition:border-color .3s}
+.head.r-ner{border-bottom-color:var(--line)}
+.head .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px 28px;min-height:66px}
+.brand{text-decoration:none;font:800 1.5rem/1 var(--head);letter-spacing:-.02em;text-transform:none}
+.brand .b{color:var(--blue)}.brand .r{color:var(--red)}
+.head .side{display:flex;align-items:center;gap:24px}
+.head nav ul{display:flex;gap:4px 24px;list-style:none;margin:0;padding:0}
+.head nav a{display:inline-block;padding-block:10px;text-decoration:none;font-weight:500}
+@media (max-width:760px){.head .side{display:contents}.head .brand{flex:1 1 0;min-width:0}.head .wrap{flex-wrap:wrap;padding-block:6px}.head nav{display:block;order:3;width:100%}.head nav ul{gap:0 22px}.head nav a{padding-block:8px;font-size:15.5px}}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:12px 22px;border-radius:4px;font-weight:600;text-decoration:none;border:2px solid transparent;cursor:pointer;white-space:nowrap;background:none}
+.btn-blue{background:var(--blue);color:#fff}
+.btn-blue:hover{background:var(--blue-2)}
+.btn-white{background:#fff;color:var(--ink)}
+.btn-white:hover{background:var(--stone)}
+.btn-line{border-color:rgba(255,255,255,.85);color:#fff}
+.btn-line:hover{background:rgba(255,255,255,.12)}
+.btn-sm{min-height:42px;padding:8px 16px;font-size:15.5px}
+
+/* Hero */
+.hero{position:relative;overflow:hidden;color:#fff;background:#1a2230;display:grid;align-items:end;min-height:min(72vh,640px)}
+.hero>img{position:absolute;left:0;top:-60px;width:100%;height:calc(100% + 120px);object-fit:cover;object-position:50% 60%}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,13,22,.82) 0%,rgba(8,13,22,.5) 50%,rgba(8,13,22,.1) 100%),linear-gradient(0deg,rgba(8,13,22,.6) 0%,rgba(8,13,22,0) 50%)}
+.hero .in{position:relative;z-index:1;padding-block:clamp(48px,8vw,96px)}
+.hero h1{font-size:clamp(2.6rem,6.6vw,5.4rem);max-width:13ch}
+.hero .sub{margin-top:18px;font-size:clamp(1.08rem,1.7vw,1.22rem);max-width:42ch;color:#E5E9F0}
+.nu{display:flex;align-items:center;gap:10px;margin-top:20px;font-weight:600}
+.nu::before{content:"";width:10px;height:10px;border-radius:50%;background:#E0A030}
+.nu[data-open=true]::before{background:#5BCB85}
+.acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+@media (max-width:560px){.acts .btn{flex:1 1 0}.hero::after{background:linear-gradient(0deg,rgba(8,13,22,.9) 0%,rgba(8,13,22,.6) 60%,rgba(8,13,22,.4) 100%)}}
+
+/* Priser: sidans stora grej */
+.prices{padding-block:var(--gap) 0}
+.prices h2,.serv h2,.shop h2,.reviews h2,.visit h2{font-size:clamp(2.2rem,4.6vw,3.4rem)}
+.prices .grid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:40px 64px;align-items:start;margin-top:36px}
+.board{list-style:none;margin:0;padding:0;border-top:3px solid var(--ink)}
+.board li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 24px;padding:22px 0;border-bottom:1px solid var(--line)}
+.board b{font:600 clamp(1.15rem,2vw,1.35rem)/1.25 var(--sans)}
+.board span{grid-column:1;color:var(--soft);font-size:15.5px}
+.board i{grid-column:2;grid-row:1 / span 2;font:800 clamp(2.8rem,6.6vw,4.8rem)/.9 var(--head);font-style:normal;color:var(--red);letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.board i small{font-size:.42em;letter-spacing:0;margin-left:4px}
+.note{margin-top:16px;font-size:15.5px;color:var(--soft)}
+.prices figure{margin:0}
+.prices .ph{aspect-ratio:1000/887;overflow:hidden;border-radius:4px;background:var(--stone);position:relative}
+.prices .ph img{width:100%;height:100%;object-fit:cover}
+.prices figcaption{margin-top:10px;font-size:15px;color:var(--soft)}
+@media (max-width:860px){.prices .grid{grid-template-columns:1fr}.prices figure{max-width:460px}}
+
+/* Tjänster */
+.serv{padding-block:var(--gap) 0}
+.prices{padding-bottom:var(--gap)}
+.serv .grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:32px 64px;align-items:start}
+.serv p.lede{margin-top:14px;color:var(--soft);max-width:36ch}
+.slist{list-style:none;margin:0;padding:0;columns:2;column-gap:48px}
+.slist li{break-inside:avoid;padding:14px 0;border-top:1px solid var(--line);font-weight:500}
+.slist li span{display:block;font-weight:400;font-size:15px;color:var(--soft)}
+@media (max-width:860px){.serv .grid{grid-template-columns:1fr}}
+@media (max-width:520px){.slist{columns:1}}
+
+/* Butiken och verkstaden */
+.shop{padding-block:var(--gap) 0}
+.shop .top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:10px 40px}
+.shop .top p{color:var(--soft);max-width:40ch}
+.mosaic{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:clamp(160px,19vw,240px);gap:12px;margin-top:36px}
+.mosaic .ph{border-radius:4px;overflow:hidden;background:var(--stone);position:relative}
+.mosaic .ph img{width:100%;height:100%;object-fit:cover}
+.mosaic .big{grid-column:span 2;grid-row:span 2}
+@media (max-width:700px){.mosaic{grid-template-columns:1fr 1fr;grid-auto-rows:150px}.mosaic .big{grid-column:1 / -1;grid-row:span 2}.mosaic .ph:last-child{grid-column:1 / -1}}
+
+/* Omdömen */
+.reviews{background:var(--ink);color:#fff;padding-block:clamp(64px,9vw,112px)}
+.reviews .grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:40px 64px;align-items:start}
+.count{font:800 clamp(2.6rem,5.4vw,4rem)/1 var(--head);letter-spacing:-.03em}
+.stars{color:#F2C230;letter-spacing:2px;font-size:1.3rem}
+.count-sub{margin-top:14px;font-size:1.1rem;color:#C9D1DE;max-width:24ch}
+.quotes{list-style:none;margin:0;padding:0;display:grid;gap:26px}
+.quotes blockquote{margin:0;font:600 clamp(1.2rem,2vw,1.45rem)/1.35 var(--head);letter-spacing:-.01em}
+.quotes .who{margin-top:6px;font-size:15px;color:#AEB8C8}
+.reviews :focus-visible{outline-color:#fff}
+@media (max-width:860px){.reviews .grid{grid-template-columns:1fr}}
+
+/* Hitta hit */
+.visit{padding-block:var(--gap)}
+.visit .grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:40px 64px;align-items:start}
+.visit address{font-style:normal;margin-top:18px;font-size:1.15rem}
+.maplink{display:inline-block;margin-top:8px;padding-block:8px;color:var(--blue);font-weight:600}
+.tel{display:inline-block;margin-top:6px;font:800 1.9rem/1.2 var(--head);letter-spacing:-.02em;text-decoration:none;color:var(--blue);padding-block:4px}
+.tel:hover{text-decoration:underline}
+.hours{margin-top:22px;width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.hours th{text-align:left;font-weight:400;padding:9px 0;border-top:1px solid var(--line)}
+.hours td{text-align:right;padding:9px 0;font-weight:600;border-top:1px solid var(--line)}
+.hours tr:last-child th,.hours tr:last-child td{border-bottom:1px solid var(--line)}
+.hours .off th,.hours .off td{color:var(--soft);font-weight:400}
+.hours .idag th::after{content:" · i dag";color:var(--blue);font-weight:600}
+.small{margin-top:14px;font-size:15px;color:var(--soft)}
+.map{width:100%;height:440px;border:0;border-radius:4px;background:var(--stone)}
+@media (max-width:860px){.visit .grid{grid-template-columns:1fr}.map{height:320px}}
+
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;padding-block:22px 40px;border-top:1px solid var(--line);color:var(--soft);font-size:14.5px}
+
+dialog{border:0;border-radius:6px;padding:28px;max-width:min(420px,calc(100% - 32px));box-shadow:0 20px 60px rgba(14,23,38,.3)}
+dialog::backdrop{background:rgba(14,23,38,.5)}
+dialog h2{font-size:1.7rem}
+dialog p{margin-top:10px;color:var(--soft)}
+dialog .btn{margin-top:20px}
+
+.nophoto .ph img,.nophoto .hero>img{visibility:hidden}
+.nophoto .ph{outline:1.5px dashed #9AA3B0;outline-offset:-1.5px}
+.nophoto .ph::before{content:attr(data-foto);position:absolute;inset:0;display:grid;place-items:center;padding:16px;text-align:center;color:var(--soft)}
+footer a{display:inline-block;padding-block:12px}
+footer a{white-space:nowrap}
+
+/* gemensamt v3 */
+.map{pointer-events:none}
+footer .wrap{align-items:baseline}
+footer a{white-space:nowrap}
+@media (max-width:820px){.head{position:static;background:var(--head-bg,#fff)}}
+.head{--head-bg:#fff;background:#fff}
+.serv h2,.visit h2{font-size:clamp(1.8rem,3.4vw,2.4rem)}
+.quotes blockquote{font-size:clamp(1.1rem,1.6vw,1.25rem)}
+.glink{display:inline-block;margin-top:18px;padding-block:8px;color:#fff;font-weight:600}
+.reviews{padding-block:clamp(56px,7vw,88px)}
+.board i small{margin-left:2px}
+</style>
+</head>
+<body>
+<div class="draft">Förslag från Nordvy UF, inte publicerat</div>
+
+<header class="head" data-r="huvud">
+  <div class="wrap">
+    <a class="brand" href="#"><span class="b">Malmö</span> <span class="r">Däck</span></a>
+    <div class="side">
+      <nav aria-label="Meny"><ul>
+        <li><a class="r-lank" href="#priser">Priser</a></li>
+        <li><a class="r-lank" href="#tjanster">Tjänster</a></li>
+        <li><a class="r-lank" href="#hitta">Hitta hit</a></li>
+      </ul></nav>
+      <a class="btn btn-blue btn-sm r-knapp" href="tel:+4640928245">Ring</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="hero" aria-labelledby="h1" data-foto="Foto kommer: verkstaden">
+    <img data-r="intro-bild parallax" src="bilder/g24.webp" alt="Verkstaden uppifrån, med bilar på lyftar och hyllor fulla av däck" width="1400" height="1050" fetchpriority="high">
+    <div class="wrap in">
+      <h1>Däckbyte 200 kr. Däck och fälgar på Lodgatan.</h1>
+      <p class="sub">Butik och verkstad under samma tak, med väggar fulla av fälgar och hyllor fulla av däck.</p>
+      <p class="nu" data-nu>Öppet måndag till lördag</p>
+      <div class="acts">
+        <a class="btn btn-white r-knapp" href="tel:+4640928245">Ring 040-92 82 45</a>
+        <a class="btn btn-line r-knapp" href="#boka" data-boka>Boka däckbyte</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="prices" id="priser" aria-labelledby="h-pris">
+    <div class="wrap">
+      <h2 id="h-pris">Priser</h2>
+      <div class="grid">
+        <div>
+          <ul class="board">
+            <li><b>Däckbyte</b><span>Byte mellan sommar- och vinterdäck</span><i>200<small>kr</small></i></li>
+            <li><b>Däckhotell</b><span>Per säsong</span><i>400<small>kr</small></i></li>
+            <li><b>Däckbyte och däckhotell</b><span>Paketpris per säsong</span><i>500<small>kr</small></i></li>
+          </ul>
+          <p class="note"><mark class="todo">En annan skylt i butiken säger däckhotell 300 kr. Malmö Däck bekräftar vilket pris som gäller.</mark></p>
+        </div>
+        <figure>
+          <div class="ph" data-foto="Foto kommer: prisskylten i butiken">
+            <img data-r="bild" src="bilder/g05.webp" alt="Butikens skylt med priser framför en vägg full av fälgar" width="1000" height="887" loading="lazy">
+          </div>
+          <figcaption>Skylten i butiken, med priserna ovan</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="reviews" aria-labelledby="h-om">
+    <div class="wrap grid">
+      <div>
+        <h2 id="h-om" class="sr">Vad kunderna säger</h2>
+        <p class="stars" aria-hidden="true">★★★★★</p>
+        <p class="count">4,6 av 5</p>
+        <p class="count-sub">från 1&nbsp;132 omdömen på Google.</p>
+        <a class="glink r-lank" href="https://www.google.com/maps/search/?api=1&amp;query=Malm%C3%B6+D%C3%A4ck+AB+Lodgatan+12">Läs alla på Google</a>
+      </div>
+      <ul class="quotes">
+        <li><blockquote>”Mycket smidigt, bra pris och trevlig personal!”</blockquote><p class="who">Jakob, Google</p></li>
+        <li><blockquote>”Bytte ut alla fyra däcken väldigt billigt, snabbt och smidigt!”</blockquote><p class="who">Ruzze, Google</p></li>
+        <li><blockquote>”Nöjd kund, fantastiskt bemötande, bra service och bra pris.”</blockquote><p class="who">Susana, Google</p></li>
+        <li><blockquote>”Riktigt schyssta killar!”</blockquote><p class="who">Agnes, Google</p></li>
+      </ul>
+    </div>
+  </section>
+  <section class="serv" id="tjanster" aria-labelledby="h-tj">
+    <div class="wrap grid">
+      <div>
+        <h2 id="h-tj">Tjänster</h2>
+        <p class="lede">Ring och fråga om pris på det du behöver.</p>
+      </div>
+      <ul class="slist">
+        <li>Sommardäck och vinterdäck</li>
+        <li>Fälgar</li>
+        <li>Fälgrenovering</li>
+        <li>Däckhotell</li>
+        <li>Däckservice</li>
+        <li>Hjulinställning och balansering</li>
+        <li>Punkteringsservice<span>I mån av tid, inom Malmö stad <mark class="todo">ute på plats?</mark></span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="shop" aria-labelledby="h-shop">
+    <div class="wrap">
+      <div class="top">
+        <h2 id="h-shop">Butiken och verkstaden</h2>
+        <p>Fälgarna står på väggen i butiken, så du kan se dem innan du bestämmer dig.</p>
+      </div>
+      <div class="mosaic">
+        <div class="ph big" data-foto="Foto kommer: butiken"><img data-r="bild" src="bilder/g08.webp" alt="Butiken med fälgar på väggarna, soffor och en skärm med Malmö Däcks tjänster" width="1400" height="857" loading="lazy"></div>
+        <div class="ph" data-foto="Foto kommer: en fälg"><img data-r="bild" src="bilder/g23.webp" alt="En svart fälg på disken i butiken" width="1400" height="1050" loading="lazy"></div>
+        <div class="ph" data-foto="Foto kommer: verkstaden"><img data-r="bild" src="bilder/g04.webp" alt="En vit bil på lyft i verkstaden" width="1400" height="1050" loading="lazy"></div>
+        <div class="ph" data-foto="Foto kommer: däcklagret"><img data-r="bild" src="bilder/g11.webp" alt="Staplar av däck på fälg i verkstaden" width="1000" height="834" loading="lazy"></div>
+        <div class="ph" data-foto="Foto kommer: verkstaden"><img data-r="bild" src="bilder/g09.webp" alt="Bilar på lyftar i verkstaden, med däckhyllor bakom" width="1320" height="970" loading="lazy"></div>
+        <div class="ph" data-foto="Foto kommer: disken"><img data-r="bild" src="bilder/g14.webp" alt="Disken i butiken med Malmö Däcks skylt på väggen" width="1320" height="1389" loading="lazy"></div>
+      </div>
+    </div>
+  </section>
+
+
+  <section class="visit" id="hitta" aria-labelledby="h-hitta">
+    <div class="wrap grid">
+      <div>
+        <h2 id="h-hitta">Hitta hit</h2>
+        <address>Lodgatan 12<br>211 24 Malmö</address>
+        <a class="maplink r-lank" href="https://www.openstreetmap.org/?mlat=55.6200996&amp;mlon=13.0186999#map=17/55.6200996/13.0186999">Öppna i kartan</a><br>
+        <a class="tel" href="tel:+4640928245">040-92 82 45</a>
+        <table class="hours">
+          <caption class="sr">Öppettider</caption>
+          <tbody>
+            <tr data-dagar="1,2,3,4,5"><th scope="row">Måndag–fredag</th><td>9–18</td></tr>
+            <tr data-dagar="6"><th scope="row">Lördag</th><td>9–17</td></tr>
+            <tr class="off" data-dagar="0"><th scope="row">Söndag</th><td>Stängt</td></tr>
+          </tbody>
+        </table>
+        <p class="small">Stängt på juldagen.</p>
+        <p class="small"><mark class="todo">Skylten i butiken säger ”Öppet alla dagar”, Google säger stängt på söndagar. Malmö Däck bekräftar.</mark></p>
+      </div>
+      <iframe class="map" title="Karta: Lodgatan 12 i Malmö" src="https://www.openstreetmap.org/export/embed.html?bbox=13.0146999%2C55.6180996%2C13.0226999%2C55.6220996&amp;layer=mapnik&amp;marker=55.6200996%2C13.0186999"></iframe>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Malmö Däck AB · Lodgatan 12, Malmö · <a href="tel:+4640928245">040-92 82 45</a></span>
+    <span>Förslag från Nordvy UF</span>
+  </div>
+</footer>
+
+<dialog id="bokaruta" aria-labelledby="bokarubrik">
+  <h2 id="bokarubrik">Boka däckbyte</h2>
+  <p>Här öppnas kundens bokningskalender när den är kopplad.</p>
+  <button class="btn btn-blue r-knapp" type="button" data-stang>Stäng</button>
+</dialog>
+
+<script src="/assets/kund/rorelse.js" defer></script>
+<script src="app.js" defer></script>
+</body>
+</html>

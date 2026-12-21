@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Modern Frisörsalong 1 plus 2 – frisör på Lundavägen i Malmö</title>
+<meta name="description" content="Frisör för herr, dam och barn på Lundavägen 38 i Malmö. Öppet måndag till lördag. Ring 040-18 66 70.">
+<link rel="stylesheet" href="/assets/fonts/kund/typsnitt.css">
+<link rel="stylesheet" href="/assets/kund/rorelse.css">
+<style>
+/* Utkast för Modern Frisörsalong 1 plus 2. Designbeslut: kunder/modernfrisor/DESIGN.md */
+:root{
+  --paper:#FFFFFF; --ink:#111B2E; --soft:#535E6E; --stone:#F2F4F7; --line:#E0E4EA;
+  --blue:#1B5BB5; --blue-2:#14478F; --red:#D7262E;
+  --serif:"Young Serif",Georgia,serif; --sans:"Work Sans",system-ui,sans-serif;
+  --max:1120px; --pad:max(18px,4vw); --gap:clamp(64px,9vw,120px);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.6 var(--sans);overflow-x:clip}
+h1,h2,h3{font-family:var(--serif);font-weight:400;margin:0;line-height:1.08;text-wrap:balance}
+p{margin:0}
+a{color:inherit}
+img{display:block;max-width:100%;height:auto}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.draft{background:var(--ink);color:#E6EAF0;font-size:13px;text-align:center;padding:7px 16px}
+mark.todo{background:#F6E3A1;color:var(--ink);padding:0 4px}
+.wrap{width:100%;max-width:calc(var(--max) + 2 * var(--pad));margin-inline:auto;padding-inline:var(--pad)}
+
+/* Sidhuvud */
+.head{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.96);border-bottom:1px solid transparent;transition:border-color .3s}
+.head.r-ner{border-bottom-color:var(--line)}
+.head .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px 28px;min-height:68px}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;font:400 1.15rem/1.1 var(--serif)}
+.brand img{width:40px;height:40px;border-radius:4px}
+.head nav ul{display:flex;gap:4px 26px;list-style:none;margin:0;padding:0}
+.head nav a{display:inline-block;padding-block:10px;text-decoration:none;font-weight:500}
+.head .call{display:none}
+@media (max-width:760px){.head .side{display:contents}.head .brand{flex:1 1 0;min-width:0;font-size:1rem}.brand img{width:34px;height:34px}.head .wrap{flex-wrap:wrap;padding-block:6px}.head nav{display:block;order:3;width:100%}.head nav ul{gap:0 22px}.head nav a{padding-block:8px;font-size:15.5px}.head .call{display:inline-flex}}
+
+/* Knappar */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:12px 22px;border-radius:6px;font-weight:600;text-decoration:none;border:2px solid transparent;cursor:pointer;white-space:nowrap;background:none}
+.btn-blue{background:var(--blue);color:#fff}
+.btn-blue:hover{background:var(--blue-2)}
+.btn-line{border-color:var(--ink)}
+.btn-line:hover{background:var(--stone)}
+.btn-sm{min-height:42px;padding:8px 14px;font-size:15.5px}
+
+/* Hero */
+.hero{padding-block:clamp(36px,6vw,72px) 0}
+.hero .top{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:28px 48px}
+.hero h1{font-size:clamp(2.5rem,6.2vw,4.9rem);max-width:15ch}
+.hero .sub{margin-top:18px;font-size:clamp(1.1rem,1.8vw,1.25rem);max-width:40ch;color:var(--soft)}
+.nu{display:flex;align-items:center;gap:10px;margin-top:22px;font-weight:600}
+.nu::before{content:"";width:10px;height:10px;border-radius:50%;background:#C98A1B}
+.nu[data-open=true]::before{background:#2E9E5B}
+.acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.stars{margin-top:22px;font-size:15.5px;color:var(--soft)}
+.stars a{text-decoration:none;display:inline-block;padding-block:6px}
+.stars span{color:#E0A21B;letter-spacing:2px;margin-right:6px}
+.facade{margin-top:clamp(36px,5vw,56px);aspect-ratio:1600/739;overflow:hidden;border-radius:6px;background:var(--stone)}
+.facade img{width:100%;height:100%;object-fit:cover}
+@media (max-width:760px){
+  .hero .top{grid-template-columns:1fr}
+  .acts .btn{flex:1 1 0}
+  .facade{aspect-ratio:16/9}
+}
+
+/* Klippning */
+.cut{padding-block:var(--gap) 0}
+.cut .grid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,4fr);gap:40px 64px;align-items:start}
+.cut h2,.salon h2,.visit h2{font-size:clamp(2.1rem,4.4vw,3.2rem)}
+.lede{margin-top:14px;color:var(--soft);max-width:42ch}
+.list{list-style:none;margin:28px 0 0;padding:0}
+.list li{display:grid;grid-template-columns:1fr auto;gap:2px 16px;padding:13px 0;border-top:1px solid var(--line)}
+.list li:last-child{border-bottom:1px solid var(--line)}
+.list b{font-weight:600;font-size:1.08rem}
+.list span{grid-column:1;color:var(--soft);font-size:15.5px}
+.list i{grid-column:2;grid-row:1;font-style:normal;font-weight:600;font-variant-numeric:tabular-nums}
+.note{margin-top:16px;font-size:15.5px;color:var(--soft)}
+.cut figure{margin:0}
+.cut .ph{aspect-ratio:184/518;max-width:240px;overflow:hidden;border-radius:6px;background:var(--stone);position:relative}
+.cut .ph img{width:100%;height:100%;object-fit:cover}
+.cut figcaption{margin-top:10px;font-size:15px;color:var(--soft)}
+@media (max-width:760px){.cut .grid{grid-template-columns:1fr}.cut .ph{max-width:180px}}
+
+/* Omdömen: sidans stora grej */
+.reviews{margin-top:var(--gap);background:var(--blue);color:#fff;padding-block:clamp(64px,9vw,112px)}
+.reviews .grid{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:40px 64px;align-items:start}
+.reviews h2{font-size:clamp(2.1rem,4.4vw,3.2rem)}
+.big-sub{margin-top:14px;font-size:1.1rem;max-width:22ch;color:#E3ECF9}
+.quotes{display:grid;grid-template-columns:1fr 1fr;gap:36px 40px;margin:0;padding:0;list-style:none}
+.quotes blockquote{margin:0;font:400 clamp(1.2rem,1.9vw,1.4rem)/1.35 var(--serif)}
+.quotes p.who{margin-top:10px;font-size:15px;color:#D5E2F5}
+.reply{margin-top:40px;padding-top:20px;border-top:1px solid rgba(255,255,255,.3);color:#E3ECF9;max-width:60ch}
+.reviews :focus-visible{outline-color:#fff}
+@media (max-width:860px){.reviews .grid{grid-template-columns:1fr}.quotes{grid-template-columns:1fr}}
+
+/* Salongen */
+.salon{padding-block:var(--gap) 0}
+.salon .row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px 40px}
+.salon .row p{color:var(--soft);max-width:44ch}
+.salon .ph{margin-top:32px;aspect-ratio:1600/739;overflow:hidden;border-radius:6px;background:var(--stone);position:relative}
+.salon .ph img{width:100%;height:100%;object-fit:cover}
+@media (max-width:760px){.salon .ph{aspect-ratio:4/3}.salon .ph img{object-position:30% 50%}}
+
+/* Hitta hit */
+.visit{padding-block:var(--gap)}
+.visit .grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:40px 64px;align-items:start}
+.visit address{font-style:normal;margin-top:18px;font-size:1.15rem}
+.visit .tel{display:inline-block;margin-top:10px;font:400 1.6rem/1.2 var(--serif);color:var(--blue);text-decoration:none;padding-block:4px}
+.visit .tel:hover{text-decoration:underline}
+.hours{margin-top:24px;width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.hours th{text-align:left;font-weight:400;padding:9px 0;border-top:1px solid var(--line)}
+.hours td{text-align:right;padding:9px 0;font-weight:600;border-top:1px solid var(--line)}
+.hours tr:last-child th,.hours tr:last-child td{border-bottom:1px solid var(--line)}
+.hours .off th,.hours .off td{color:var(--soft);font-weight:400}
+.hours .idag th::after{content:" · i dag";color:var(--blue);font-weight:600}
+.pay{margin-top:18px;font-size:15.5px;color:var(--soft)}
+.maplink{display:inline-block;margin-top:10px;padding-block:8px;color:var(--blue);font-weight:600}
+.map{width:100%;height:440px;border:0;border-radius:6px;background:var(--stone)}
+@media (max-width:860px){.visit .grid{grid-template-columns:1fr}.map{height:320px}}
+
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;padding-block:22px 40px;border-top:1px solid var(--line);color:var(--soft);font-size:14.5px}
+
+/* Bokningsrutan i utkastet */
+dialog{border:0;border-radius:8px;padding:28px;max-width:min(420px,calc(100% - 32px));box-shadow:0 20px 60px rgba(17,27,46,.25)}
+dialog::backdrop{background:rgba(17,27,46,.45)}
+dialog h2{font-size:1.5rem}
+dialog p{margin-top:10px;color:var(--soft)}
+dialog .btn{margin-top:20px}
+
+/* Testläge: ?utan-foton */
+.nophoto .ph img,.nophoto .facade img{visibility:hidden}
+.nophoto .ph,.nophoto .facade{outline:1.5px dashed #9AA3B0;outline-offset:-1.5px;position:relative}
+.nophoto .ph::before,.nophoto .facade::before{content:attr(data-foto);position:absolute;inset:0;display:grid;place-items:center;padding:16px;text-align:center;color:var(--soft)}
+footer a{display:inline-block;padding-block:12px}
+
+/* v3 */
+.hero .top{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:center}
+.hero h1{max-width:12ch}
+.inside{aspect-ratio:5/4;overflow:hidden;border-radius:6px;background:var(--stone);position:relative}
+.inside img{width:100%;height:100%;object-fit:cover;object-position:30% 50%}
+.hero{padding-bottom:clamp(24px,4vw,40px)}
+.cut .row,.visit .row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px 40px}
+.groups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 48px;margin-top:28px}
+.groups h3{font-size:1.35rem}
+.groups .list{margin-top:12px}
+.reviews{background:#163E7A}
+.reviews .lead{margin:0;font:400 clamp(1.9rem,4.4vw,3.4rem)/1.12 var(--serif);max-width:22ch}
+.reviews .who{margin-top:12px;font-size:15px;color:#D5E2F5}
+.reviews .quotes{margin-top:44px}
+.facade{margin-top:0}
+.cap{margin-top:10px;color:var(--soft);font-size:15px}
+.visit .grid{margin-top:48px}
+.map{pointer-events:none}
+footer .wrap{align-items:baseline}
+@media (max-width:760px){
+  .hero .top{grid-template-columns:1fr}
+  .inside{aspect-ratio:4/3;order:-1}
+  .groups{grid-template-columns:1fr}
+  .head{position:static}
+  .facade img{object-position:0 50%}
+}
+</style>
+</head>
+<body>
+<div class="draft">Förslag från Nordvy UF, inte publicerat</div>
+
+<header class="head" data-r="huvud">
+  <div class="wrap">
+    <a class="brand" href="#"><img src="bilder/logga.webp" alt="" width="400" height="400">Modern Frisörsalong 1&nbsp;plus&nbsp;2</a>
+    <nav aria-label="Meny"><ul>
+      <li><a class="r-lank" href="#priser">Priser</a></li>
+      <li><a class="r-lank" href="#omdomen">Omdömen</a></li>
+      <li><a class="r-lank" href="#hitta">Hitta hit</a></li>
+    </ul></nav>
+    <a class="btn btn-blue btn-sm call r-knapp" href="tel:+4640186670">Ring</a>
+  </div>
+</header>
+
+<main>
+  <section class="hero" aria-labelledby="h1">
+    <div class="wrap top">
+      <div>
+        <h1 id="h1">Klippt på Lundavägen sedan 1994.</h1>
+        <p class="sub">Herr, dam och barn. Kom in direkt, eller ring och boka en tid.</p>
+        <p class="nu" data-nu>Öppet måndag till lördag</p>
+        <div class="acts">
+          <a class="btn btn-blue r-knapp" href="tel:+4640186670">Ring 040-18 66 70</a>
+          <a class="btn btn-line r-knapp" href="#boka" data-boka>Boka tid</a>
+        </div>
+        <p class="stars"><a class="r-lank" href="#omdomen"><span aria-hidden="true">★★★★★</span> 5,0 av 5 · 180 omdömen på Google</a></p>
+      </div>
+      <div class="inside" data-r="intro-bild" data-foto="Foto kommer: salongen inifrån">
+        <img src="bilder/salongen.webp" alt="Salongen inifrån med guldfärgade frisörstolar, speglar och barberarstång" width="1600" height="739" fetchpriority="high">
+      </div>
+    </div>
+  </section>
+
+  <section class="cut" id="priser" aria-labelledby="h-pris">
+    <div class="wrap">
+      <div class="row">
+        <h2 id="h-pris">Priser</h2>
+        <p class="lede">Från skylten i fönstret. Alla priser gäller från.</p>
+      </div>
+      <div class="groups">
+        <div><h3>Herr</h3><ul class="list">
+          <li><b>Herrklippning</b><i>200 kr</i></li>
+          <li><b>Herr stil</b><i>250 kr</i></li>
+          <li><b>Fade</b><i>200 kr</i></li>
+          <li><b>Snaggning</b><i>120 kr</i></li>
+          <li><b>Skägg</b><i>100 kr</i></li>
+          <li><b>Rakning med kniv</b><i>150 kr</i></li>
+        </ul></div>
+        <div><h3>Dam</h3><ul class="list">
+          <li><b>Damklippning</b><i>200 kr</i></li>
+          <li><b>Färgning</b><i>400 kr</i></li>
+        </ul></div>
+        <div><h3>Barn och pensionärer</h3><ul class="list">
+          <li><b>Barn</b><i>160 kr</i></li>
+          <li><b>Pensionär, herr</b><i>150 kr</i></li>
+          <li><b>Pensionär, dam</b><i>200 kr</i></li>
+        </ul></div>
+      </div>
+      <p class="note"><mark class="todo">Salongen bekräftar att priserna på skylten fortfarande gäller.</mark></p>
+    </div>
+  </section>
+
+  <section class="reviews" id="omdomen" aria-labelledby="h-om">
+    <div class="wrap">
+      <h2 id="h-om" class="sr">Vad kunderna säger</h2>
+      <blockquote class="lead">”Absolut bästa frisören i hela Malmö! Vår familjefrisör.”</blockquote>
+      <p class="who">Rabia, Google</p>
+      <ul class="quotes">
+        <li><blockquote>”Mycket duktig frisör, jättetrevlig och kunnig.”</blockquote><p class="who">Amer, Google</p></li>
+        <li><blockquote>”Jättebra. Tillgänglig, trevlig, prisvärt.”</blockquote><p class="who">Mattias, Google</p></li>
+      </ul>
+    </div>
+  </section>
+
+
+  <section class="visit" id="hitta" aria-labelledby="h-hitta">
+    <div class="wrap">
+      <div class="facade" data-foto="Foto kommer: salongen från gatan">
+        <img data-r="bild" src="bilder/fasad.webp" alt="Salongen från gatan, med den blå skylten Modern Frisörsalong 1 plus 2 över fönstret" width="1600" height="739" loading="lazy">
+      </div>
+      <p class="cap">Leta efter den blå skylten på Lundavägen 38.</p>
+    </div>
+    <div class="wrap grid">
+      <div>
+        <h2 id="h-hitta">Hitta hit</h2>
+        <address>Lundavägen 38<br>212 19 Malmö</address>
+        <a class="maplink r-lank" href="https://www.openstreetmap.org/?mlat=55.6094752&amp;mlon=13.0318942#map=17/55.6094752/13.0318942">Öppna i kartan</a><br>
+        <a class="tel" href="tel:+4640186670">040-18 66 70</a>
+        <table class="hours">
+          <caption class="sr">Öppettider</caption>
+          <tbody>
+            <tr data-dagar="1,2,3,4,5"><th scope="row">Måndag–fredag</th><td>10–18</td></tr>
+            <tr data-dagar="6"><th scope="row">Lördag</th><td>10–17</td></tr>
+            <tr class="off" data-dagar="0"><th scope="row">Söndag</th><td>Stängt</td></tr>
+          </tbody>
+        </table>
+        <p class="pay">Kort, kreditkort och mobilbetalning.</p>
+      </div>
+      <iframe class="map" title="Karta: Lundavägen 38 i Malmö" src="https://www.openstreetmap.org/export/embed.html?bbox=13.0278942%2C55.6074752%2C13.0358942%2C55.6114752&amp;layer=mapnik&amp;marker=55.6094752%2C13.0318942"></iframe>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Modern Frisörsalong 1 plus 2 · Lundavägen 38, Malmö · <a href="tel:+4640186670">040-18 66 70</a></span>
+    <span>Förslag från Nordvy UF</span>
+  </div>
+</footer>
+
+<dialog id="bokaruta" aria-labelledby="bokarubrik">
+  <h2 id="bokarubrik">Boka tid</h2>
+  <p>Här öppnas kundens bokningskalender när den är kopplad.</p>
+  <button class="btn btn-blue r-knapp" type="button" data-stang>Stäng</button>
+</dialog>
+
+<script src="/assets/kund/rorelse.js" defer></script>
+<script src="app.js" defer></script>
+</body>
+</html>

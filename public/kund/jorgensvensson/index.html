@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Jörgen Svensson Däck &amp; Fälg – däckverkstad i Gunnesbo, Lund</title>
+<meta name="description" content="Däck, fälgar, däckbyte och balansering på Nöbbelövs Mossaväg 1 i Lund. Ring 046-14 60 70.">
+<link rel="stylesheet" href="/assets/fonts/kund/typsnitt.css">
+<link rel="stylesheet" href="/assets/kund/rorelse.css">
+<style>
+/* Utkast för Jörgen Svensson Däck & Fälg. Designbeslut: kunder/jorgensvensson/DESIGN.md
+   Nästan inga egna foton finns, så sidan bärs av typografi, telefonnumret och kundernas egna ord. */
+:root{
+  --paper:#F4F2ED; --ink:#141414; --soft:#57544E; --line:#D9D5CC; --yellow:#F2C230; --yellow-2:#E2B21F; --white:#FFFFFF;
+  --head:"Space Grotesk",system-ui,sans-serif; --sans:"Work Sans",system-ui,sans-serif;
+  --max:1120px; --pad:max(18px,4vw); --gap:clamp(64px,9vw,120px);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.6 var(--sans);overflow-x:clip}
+h1,h2,h3{font-family:var(--head);font-weight:700;margin:0;line-height:1.02;letter-spacing:-.02em;text-wrap:balance}
+p{margin:0}
+a{color:inherit}
+img{display:block;max-width:100%;height:auto}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.draft{background:var(--ink);color:#EAE7E1;font-size:13px;text-align:center;padding:7px 16px}
+mark.todo{background:#F6E3A1;color:var(--ink);padding:0 4px;outline:1px solid #D9C27A}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wrap{width:100%;max-width:calc(var(--max) + 2 * var(--pad));margin-inline:auto;padding-inline:var(--pad)}
+
+/* Sidhuvud */
+.head{position:sticky;top:0;z-index:10;background:var(--yellow);border-bottom:2px solid transparent;transition:border-color .3s}
+.head.r-ner{border-bottom-color:var(--ink)}
+.head .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px 28px;min-height:64px}
+.brand{text-decoration:none;font:700 1.12rem/1.1 var(--head);letter-spacing:-.01em}
+.head .side{display:flex;align-items:center;gap:24px}
+.head nav ul{display:flex;gap:4px 24px;list-style:none;margin:0;padding:0}
+.head nav a{display:inline-block;padding-block:10px;text-decoration:none;font-weight:500}
+@media (max-width:720px){.brand{font-size:1rem;max-width:16ch}.head .side{display:contents}.head .brand{flex:1 1 0;min-width:0}.head .wrap{flex-wrap:wrap;padding-block:6px}.head nav{display:block;order:3;width:100%}.head nav ul{gap:0 22px}.head nav a{padding-block:8px;font-size:15.5px}}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:12px 22px;border-radius:0;font-weight:600;text-decoration:none;border:2px solid var(--ink);cursor:pointer;white-space:nowrap;background:none}
+.btn-ink{background:var(--ink);color:var(--white)}
+.btn-ink:hover{background:#333}
+.btn-sm{min-height:42px;padding:8px 16px;font-size:15.5px}
+
+/* Hero: gult block, telefonnumret är sidans stora grej */
+.hero{background:var(--yellow);padding-block:clamp(36px,6vw,80px) clamp(48px,7vw,96px)}
+.hero h1{font-size:clamp(2.3rem,5.6vw,4.4rem);max-width:17ch}
+.hero .sub{margin-top:18px;font-size:clamp(1.08rem,1.7vw,1.22rem);max-width:46ch}
+.phone{display:inline-block;margin-top:clamp(28px,4vw,44px);font:700 clamp(2.9rem,11vw,8.6rem)/1 var(--head);letter-spacing:-.035em;font-variant-numeric:tabular-nums;text-decoration:none;white-space:nowrap}
+.phone:hover{text-decoration:underline;text-decoration-thickness:4px;text-underline-offset:10px}
+.under{display:flex;flex-wrap:wrap;align-items:center;gap:12px 32px;margin-top:18px}
+.nu{display:flex;align-items:center;gap:10px;font-weight:600}
+.nu::before{content:"";width:12px;height:12px;border-radius:50%;background:#A35F00;border:2px solid var(--ink)}
+.nu[data-open=true]::before{background:#2F9A57}
+.rate{font-weight:500}
+
+/* Det här gör vi */
+.work{padding-block:var(--gap) 0}
+.work .grid{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:40px 64px;align-items:stretch}
+.work h2,.quotes h2,.visit h2{font-size:clamp(2rem,4.2vw,3rem)}
+.list{list-style:none;margin:28px 0 0;padding:0;border-top:2px solid var(--ink)}
+.list li{display:grid;gap:4px;padding:18px 0;border-bottom:1px solid var(--line)}
+.list b{font:700 1.3rem/1.3 var(--head);letter-spacing:-.01em}
+.list span{color:var(--soft)}
+.note{margin-top:16px;color:var(--soft);font-size:15.5px}
+.ph{position:relative;background:#E7E3DB;overflow:hidden}
+.ph img{width:100%;height:100%;object-fit:cover}
+.slot{aspect-ratio:4/3;outline:1.5px dashed #9D978C;outline-offset:-1.5px;display:grid;place-items:center;padding:20px;text-align:center;color:var(--soft)}
+.work-slot{aspect-ratio:auto;height:100%;min-height:280px}
+@media (max-width:820px){.work .grid{grid-template-columns:1fr}}
+
+/* Omdömen */
+.quotes{padding-block:var(--gap) 0}
+.lead{margin:40px 0 0;font:700 clamp(1.8rem,4.2vw,3.1rem)/1.08 var(--head);letter-spacing:-.03em;max-width:18ch}
+.lead-who{margin-top:14px;color:var(--soft)}
+.wall{list-style:none;margin:56px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 40px;border-top:2px solid var(--ink)}
+.wall li{padding:22px 0 26px;border-bottom:1px solid var(--line)}
+.wall blockquote{margin:0;font-size:1.12rem;line-height:1.45}
+.wall .who{margin-top:10px;font-size:14.5px;color:var(--soft)}
+.rate-big{margin-top:12px;font-size:1.1rem;color:var(--soft)}
+@media (max-width:900px){.wall{grid-template-columns:1fr 1fr}}
+@media (max-width:600px){.wall{grid-template-columns:1fr}}
+
+/* Hitta hit */
+.visit{padding-block:var(--gap)}
+.visit .grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:40px 64px;align-items:start}
+.visit address{font-style:normal;margin-top:18px;font-size:1.15rem}
+.maplink{display:inline-block;margin-top:8px;padding-block:8px;font-weight:600;text-underline-offset:4px}
+.hours{margin-top:26px;width:100%;border-collapse:collapse;font-size:17px;font-variant-numeric:tabular-nums}
+.hours th{text-align:left;font-weight:500;padding:11px 0;border-top:1px solid var(--line)}
+.hours td{text-align:right;padding:11px 0;border-top:1px solid var(--line)}
+.hours tbody tr:first-child th,.hours tbody tr:first-child td{border-top:2px solid var(--ink)}
+.hours tr:last-child th,.hours tr:last-child td{border-bottom:1px solid var(--line)}
+.hours .off th,.hours .off td{color:var(--soft)}
+.hours .idag th::before{content:"→ "}
+.small{margin-top:14px;font-size:15.5px;color:var(--soft)}
+.map{width:100%;height:440px;border:0;background:#E7E3DB}
+.visit .slot{margin-top:28px;aspect-ratio:16/9;height:auto}
+@media (max-width:820px){.visit .grid{grid-template-columns:1fr}.map{height:320px}}
+
+footer{background:var(--ink);color:#CFCBC3}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;padding-block:24px 40px;font-size:14.5px}
+footer :focus-visible{outline-color:var(--yellow)}
+footer a{display:inline-block;padding-block:12px}
+
+/* gemensamt v3 */
+.map{pointer-events:none}
+footer .wrap{align-items:baseline}
+footer a{white-space:nowrap}
+@media (max-width:820px){.head{position:static;background:var(--head-bg,#fff)}}
+.head{--head-bg:#F2C230;background:#F2C230}
+.narrow{max-width:640px}
+.lead{font-size:clamp(1.6rem,3.4vw,2.4rem);max-width:30ch}
+.wall{grid-template-columns:repeat(3,minmax(0,1fr))}
+.mapcol .slot{margin-top:16px}
+@media (max-width:720px){.head nav{display:none}.visit .grid{display:flex;flex-direction:column}.visit .mapcol{order:0}}
+</style>
+</head>
+<body>
+<div class="draft">Förslag från Nordvy UF, inte publicerat</div>
+
+<header class="head" data-r="huvud">
+  <div class="wrap">
+    <a class="brand" href="#">Jörgen Svensson Däck &amp; Fälg</a>
+    <div class="side">
+      <nav aria-label="Meny"><ul>
+        <li><a class="r-lank" href="#omdomen">Omdömen</a></li>
+        <li><a class="r-lank" href="#hitta">Hitta hit</a></li>
+      </ul></nav>
+      <a class="btn btn-ink btn-sm r-knapp" href="tel:+4646146070">Ring</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="hero" aria-labelledby="h1">
+    <div class="wrap">
+      <h1 id="h1">Däck och fälg i Lund. Ring, så löser vi det.</h1>
+      <p class="sub">Jörgen och Markus byter, balanserar och säljer däck och fälgar på Nöbbelövs Mossaväg i Gunnesbo.</p>
+      <a class="phone r-lank" href="tel:+4646146070"><span class="sr">Ring </span>046-14 60 70</a>
+      <div class="under">
+        <p class="nu" data-nu>Öppet vardagar</p>
+        <p class="rate">4,9 av 5 på Google, 173 omdömen</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="work" aria-labelledby="h-gor">
+    <div class="wrap">
+      <div class="narrow">
+        <h2 id="h-gor">Det här gör vi</h2>
+        <ul class="list">
+          <li><b>Däckbyte</b><span>Görs ute på gården. Ring, så hittar ni en tid.</span></li>
+          <li><b>Balansering</b><span>Med en Hunter-balanseringsmaskin.</span></li>
+          <li><b>Försäljning</b><span>Däck och fälgar. <mark class="todo">Vilka märken, nya eller begagnade?</mark></span></li>
+        </ul>
+        <p class="note"><mark class="todo">Verkstaden fyller i priser och om de har däckhotell.</mark></p>
+      </div>
+
+    </div>
+  </section>
+
+  <section class="quotes" id="omdomen" aria-labelledby="h-om">
+    <div class="wrap">
+      <h2 id="h-om">Vad kunderna säger</h2>
+      <p class="lead">”Jörgen och Markus stod för en kundupplevelse i världsklass. Proffsiga, kunniga och roliga dessutom!”</p>
+      <p class="lead-who">Jakob, Google</p>
+      <ul class="wall">
+        <li><blockquote>”Har fått hjälp av dem de senaste 20&#8209;25 åren.”</blockquote><p class="who">Göran, Google</p></li>
+        <li><blockquote>”Fixar saker lätt på kort varsel.”</blockquote><p class="who">Philip, Google</p></li>
+        <li><blockquote>”Snabbt och enkelt och billigt som attan.”</blockquote><p class="who">Emilia, Google</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="visit" id="hitta" aria-labelledby="h-hitta">
+    <div class="wrap grid">
+      <div>
+        <h2 id="h-hitta">Hitta hit</h2>
+        <address>Nöbbelövs Mossaväg 1<br>226 60 Lund</address>
+        <a class="maplink r-lank" href="https://www.openstreetmap.org/?mlat=55.7200333&amp;mlon=13.1519496#map=17/55.7200333/13.1519496">Öppna i kartan</a>
+        <table class="hours">
+          <caption class="sr">Öppettider</caption>
+          <tbody>
+            <tr data-dagar="1,2,3,4,5"><th scope="row">Mån–fre</th><td>09–13, 14–18</td></tr>
+            <tr class="off" data-dagar="6,0"><th scope="row">Lör–sön</th><td>Stängt</td></tr>
+          </tbody>
+        </table>
+        <p class="small">Lunchstängt 13–14.</p>
+        <p class="small"><mark class="todo">Öppettider i jul och nyår fylls i av verkstaden.</mark></p>
+
+      </div>
+      <div class="mapcol">
+      <iframe class="map" title="Karta: Nöbbelövs Mossaväg 1 i Lund" src="https://www.openstreetmap.org/export/embed.html?bbox=13.1479496%2C55.7180333%2C13.1559496%2C55.7220333&amp;layer=mapnik&amp;marker=55.7200333%2C13.1519496"></iframe>
+        <div class="slot">Foto kommer: gården och skylten från gatan</div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Jörgen Svensson Däck &amp; Fälg AB · Nöbbelövs Mossaväg 1, Lund · <a href="tel:+4646146070">046-14 60 70</a></span>
+    <span>Förslag från Nordvy UF</span>
+  </div>
+</footer>
+
+<script src="/assets/kund/rorelse.js" defer></script>
+<script src="app.js" defer></script>
+</body>
+</html>

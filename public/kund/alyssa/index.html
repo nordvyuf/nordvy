@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Alyssa Nails &amp; Spa – naglar, fransar och fotvård på Råå</title>
+<meta name="description" content="Gelénaglar, fransar, manikyr och pedikyr på Rååvägen 34 i Helsingborg. Öppet måndag till lördag.">
+<link rel="stylesheet" href="/assets/fonts/kund/typsnitt.css">
+<link rel="stylesheet" href="/assets/kund/rorelse.css">
+<style>
+/* Utkast för Alyssa Nails & Spa. Designbeslut: kunder/alyssa/DESIGN.md */
+:root{
+  --paper:#FAFAF6; --ink:#1D231F; --soft:#56605A; --sage:#E2EADD; --sage-2:#CCD8C5; --line:#DAE1D5;
+  --green:#2D4A38; --green-2:#223829; --blush:#F4E6E2;
+  --serif:"Newsreader",Georgia,serif; --sans:"Work Sans",system-ui,sans-serif;
+  --max:1160px; --pad:max(18px,4vw); --gap:clamp(64px,9vw,120px);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.6 var(--sans);overflow-x:clip}
+h1,h2,h3{font-family:var(--serif);font-weight:400;margin:0;line-height:1.05;text-wrap:balance}
+p{margin:0}
+a{color:inherit}
+img{display:block;max-width:100%;height:auto}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--green);outline-offset:3px}
+.draft{background:var(--ink);color:#E8ECE6;font-size:13px;text-align:center;padding:7px 16px}
+mark.todo{background:#F6E3A1;color:var(--ink);padding:0 4px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wrap{width:100%;max-width:calc(var(--max) + 2 * var(--pad));margin-inline:auto;padding-inline:var(--pad)}
+
+/* Sidhuvud */
+.head{position:sticky;top:0;z-index:10;background:rgba(250,250,246,.96);border-bottom:1px solid transparent;transition:border-color .3s}
+.head.r-ner{border-bottom-color:var(--line)}
+.head .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px 28px;min-height:66px}
+.brand{text-decoration:none;font:400 1.45rem/1 var(--serif);letter-spacing:.005em}
+.brand small{font:400 .95rem/1 var(--sans);color:var(--soft);margin-left:6px}
+.head nav ul{display:flex;gap:4px 26px;list-style:none;margin:0;padding:0}
+.head nav a{display:inline-block;padding-block:10px;text-decoration:none;font-weight:500}
+.head .side{display:flex;align-items:center;gap:26px}
+@media (max-width:800px){.head .side{display:contents}.head .brand{flex:1 1 0;min-width:0}.head .wrap{flex-wrap:wrap;padding-block:6px}.head nav{display:block;order:3;width:100%}.head nav ul{gap:0 22px}.head nav a{padding-block:8px;font-size:15.5px}.brand small{display:none}}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:12px 24px;border-radius:999px;font-weight:600;text-decoration:none;border:1.5px solid transparent;cursor:pointer;white-space:nowrap;background:none}
+.btn-green{background:var(--green);color:#fff}
+.btn-green:hover{background:var(--green-2)}
+.btn-line{border-color:var(--green);color:var(--green)}
+.btn-line:hover{background:var(--sage)}
+.btn-sm{min-height:42px;padding:8px 18px;font-size:15.5px}
+
+/* Hero */
+.hero{padding-block:clamp(32px,5vw,64px) 0}
+.hero .grid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:36px 64px;align-items:center}
+.hero h1{font-size:clamp(2.7rem,6.4vw,5.4rem);max-width:12ch;letter-spacing:-.01em}
+.hero .sub{margin-top:20px;font-size:clamp(1.08rem,1.7vw,1.22rem);max-width:40ch;color:var(--soft)}
+.nu{display:flex;align-items:center;gap:10px;margin-top:22px;font-weight:600}
+.nu::before{content:"";width:10px;height:10px;border-radius:50%;background:#C98A1B}
+.nu[data-open=true]::before{background:#3F9A5F}
+.acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.rating{margin-top:28px;font-size:15.5px;color:var(--soft)}
+.rating b{color:var(--ink);font-weight:600}
+.hero figure{margin:0}
+.hero .ph{aspect-ratio:4/5;border-radius:8px;overflow:hidden;background:var(--sage);position:relative}
+.hero .ph img{width:100%;height:100%;object-fit:cover}
+.hero figcaption{margin-top:10px;font-size:15px;color:var(--soft)}
+@media (max-width:820px){
+  .hero .grid{grid-template-columns:1fr}
+  .hero figure{max-width:420px}
+  .hero .ph{aspect-ratio:4/3;border-radius:8px}
+  .acts .btn{flex:1 1 0}
+}
+
+/* Seten: sidans stora grej */
+.sets{padding-block:var(--gap) 0}
+.sets .row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:10px 40px}
+.sets h2,.prices h2,.salon h2,.reviews h2,.visit h2{font-size:clamp(2.2rem,4.6vw,3.4rem)}
+.sets .row p{color:var(--soft);max-width:40ch}
+.strip{display:flex;gap:16px;margin-top:32px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:14px;
+  padding-inline:max(var(--pad),calc((100vw - var(--max)) / 2));scroll-padding-inline:max(var(--pad),calc((100vw - var(--max)) / 2));
+  scrollbar-color:var(--sage-2) transparent}
+.strip li{flex:0 0 auto;scroll-snap-align:start;list-style:none}
+.strip .ph{height:clamp(300px,38vw,440px);aspect-ratio:3/4;border-radius:8px;overflow:hidden;background:var(--sage);position:relative}
+.strip .ph.wide{aspect-ratio:4/3}
+.strip img{width:100%;height:100%;object-fit:cover}
+.strip-wrap{margin-block:32px 0}
+.hint{margin-top:6px;font-size:14.5px;color:var(--soft)}
+
+/* Priser */
+.prices{margin-top:var(--gap);background:var(--sage);padding-block:clamp(64px,9vw,112px)}
+.prices .top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:10px 40px}
+.prices .top p{color:var(--soft);max-width:44ch}
+.cols{columns:2;column-gap:64px;margin-top:40px}
+.group{break-inside:avoid;margin-bottom:44px}
+.group h3{font-size:1.6rem}
+.group p.gnote{margin-top:4px;color:var(--soft);font-size:15px}
+.group ul{list-style:none;margin:12px 0 0;padding:0}
+.group li{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-top:1px solid var(--sage-2)}
+.group li span:last-child{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+@media (max-width:820px){.cols{columns:1}}
+
+/* Salongen */
+.salon{padding-block:var(--gap) 0}
+.salon .grid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:36px 64px;align-items:start}
+.salon .ph{aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:var(--sage);position:relative}
+.salon .ph img{width:100%;height:100%;object-fit:cover}
+.salon p.lede{margin-top:14px;color:var(--soft)}
+.facts{margin:24px 0 0}
+.facts div{padding:12px 0;border-top:1px solid var(--line)}
+.facts dt{font-weight:600}
+.facts dd{margin:2px 0 0;color:var(--soft)}
+@media (max-width:820px){.salon .grid{grid-template-columns:1fr}}
+
+/* Omdömen */
+.reviews{padding-block:var(--gap) 0}
+.reviews .grid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:40px 64px;margin-top:36px;align-items:start}
+.lead-q blockquote{margin:0;font:400 clamp(1.7rem,3.4vw,2.6rem)/1.2 var(--serif)}
+.who{margin-top:10px;font-size:15px;color:var(--soft)}
+.answer{margin-top:22px;padding:18px 20px;background:var(--blush);border-radius:8px;max-width:46ch}
+.answer b{display:block;font-size:15px;margin-bottom:4px}
+.more{list-style:none;margin:0;padding:0;display:grid;gap:28px}
+.more blockquote{margin:0;font:400 1.3rem/1.35 var(--serif)}
+.score{margin-top:36px;color:var(--soft)}
+.score b{color:var(--ink)}
+@media (max-width:820px){.reviews .grid{grid-template-columns:1fr}}
+
+/* Hitta hit */
+.visit{padding-block:var(--gap)}
+.visit .grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:40px 64px;align-items:start}
+.visit address{font-style:normal;margin-top:18px;font-size:1.15rem}
+.maplink{display:inline-block;margin-top:8px;padding-block:8px;color:var(--green);font-weight:600}
+.tel{display:inline-block;margin-top:6px;font:400 1.7rem/1.2 var(--serif);text-decoration:none;color:var(--green);padding-block:4px}
+.tel:hover{text-decoration:underline}
+.hours{margin-top:22px;width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.hours th{text-align:left;font-weight:400;padding:9px 0;border-top:1px solid var(--line)}
+.hours td{text-align:right;padding:9px 0;font-weight:600;border-top:1px solid var(--line)}
+.hours tr:last-child th,.hours tr:last-child td{border-bottom:1px solid var(--line)}
+.hours .off th,.hours .off td{color:var(--soft);font-weight:400}
+.hours .idag th::after{content:" · i dag";color:var(--green);font-weight:600}
+.map{width:100%;height:440px;border:0;border-radius:8px;background:var(--sage)}
+@media (max-width:820px){.visit .grid{grid-template-columns:1fr}.map{height:320px}}
+
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;padding-block:22px 40px;border-top:1px solid var(--line);color:var(--soft);font-size:14.5px}
+
+dialog{border:0;border-radius:12px;padding:28px;max-width:min(420px,calc(100% - 32px));box-shadow:0 20px 60px rgba(29,35,31,.25);background:var(--paper)}
+dialog::backdrop{background:rgba(29,35,31,.45)}
+dialog h2{font-size:1.7rem}
+dialog p{margin-top:10px;color:var(--soft)}
+dialog .btn{margin-top:20px}
+
+.nophoto .ph img{visibility:hidden}
+.nophoto .ph{outline:1.5px dashed #9AA59C;outline-offset:-1.5px}
+.nophoto .ph::before{content:attr(data-foto);position:absolute;inset:0;display:grid;place-items:center;padding:16px;text-align:center;color:var(--soft)}
+footer a{display:inline-block;padding-block:12px}
+
+/* gemensamt v3 */
+.map{pointer-events:none}
+footer .wrap{align-items:baseline}
+footer a{white-space:nowrap}
+@media (max-width:820px){.head{position:static;background:var(--head-bg,#fff)}}
+.head{--head-bg:#FAFAF6}
+.answer{background:none;border-left:3px solid #D9B8B1;border-radius:0;padding:4px 0 4px 18px}
+.strip .ph.wide{aspect-ratio:3/4}
+.group li span:last-child{font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<div class="draft">Förslag från Nordvy UF, inte publicerat</div>
+
+<header class="head" data-r="huvud">
+  <div class="wrap">
+    <a class="brand" href="#">Alyssa <small>Nails &amp; Spa</small></a>
+    <div class="side">
+      <nav aria-label="Meny"><ul>
+        <li><a class="r-lank" href="#seten">Seten</a></li>
+        <li><a class="r-lank" href="#priser">Priser</a></li>
+        <li><a class="r-lank" href="#hitta">Hitta hit</a></li>
+      </ul></nav>
+      <a class="btn btn-green btn-sm r-knapp" href="#boka" data-boka>Boka</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="hero" aria-labelledby="h1">
+    <div class="wrap grid">
+      <div>
+        <h1 id="h1">Naglar, fransar och fötter på Rååvägen.</h1>
+        <p class="sub">Alyssa och Vu är certifierade nagelteknologer på Råå. Gelé, akryl, fransar och spa för fötterna, och du betalar först på plats.</p>
+        <p class="nu" data-nu>Öppet måndag till lördag</p>
+        <div class="acts">
+          <a class="btn btn-green r-knapp" href="#boka" data-boka>Boka tid</a>
+          <a class="btn btn-line r-knapp" href="tel:+46727282282">Ring 072-728 22 82</a>
+        </div>
+        <p class="rating"><b>5,0</b> på Google · <b>4,9</b> av 202 betyg på Bokadirekt</p>
+      </div>
+      <figure>
+        <div class="ph" data-foto="Foto kommer: ett set från salongen">
+          <img src="bilder/set-05.webp" alt="Mandelformade naglar med vit fransk spets, bredvid en suckulent" width="900" height="1200" fetchpriority="high">
+        </div>
+        <figcaption>Fransk gelé på mandelform</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="sets" id="seten" aria-labelledby="h-set">
+    <div class="wrap row">
+      <h2 id="h-set">Senaste seten</h2>
+      <p>Från salongens egna bilder på Google.</p>
+    </div>
+    <ul class="strip strip-wrap" tabindex="0" aria-label="Bilder på nagelset, scrolla i sidled">
+      <li><div class="ph" data-foto="Foto kommer: nagelset"><img data-r="bild" src="bilder/set-03.webp" alt="Långa naglar i rosa med marmor och guldlinjer" width="900" height="1200" loading="lazy"></div></li>
+      <li><div class="ph" data-foto="Foto kommer: nagelset"><img data-r="bild" src="bilder/set-04.webp" alt="Mandelnaglar med fransk spets i sebramönster" width="900" height="1200" loading="lazy"></div></li>
+      <li><div class="ph" data-foto="Foto kommer: nagelset"><img data-r="bild" src="bilder/set-09.webp" alt="Naglar med röda körsbär och blommor" width="900" height="675" loading="lazy"></div></li>
+      <li><div class="ph" data-foto="Foto kommer: nagelset"><img data-r="bild" src="bilder/set-11.webp" alt="Naglar i orange och ljusblått med blommor" width="900" height="1200" loading="lazy"></div></li>
+      <li><div class="ph" data-foto="Foto kommer: nagelset"><img data-r="bild" src="bilder/set-06.webp" alt="Fransk manikyr med vita blommor och en ring" width="900" height="969" loading="lazy"></div></li>
+      <li><div class="ph" data-foto="Foto kommer: nagelset"><img data-r="bild" src="bilder/set-02.webp" alt="Korta naglar med fransk spets i tigermönster" width="900" height="675" loading="lazy"></div></li>
+      <li><div class="ph" data-foto="Foto kommer: nagelset"><img data-r="bild" src="bilder/set-13.webp" alt="Rosa naglar med prickar och en röd blomma" width="900" height="1200" loading="lazy"></div></li>
+      <li><div class="ph" data-foto="Foto kommer: nagelset"><img data-r="bild" src="bilder/set-07.webp" alt="Långa fyrkantiga naglar med prickar och gul blomma" width="900" height="1200" loading="lazy"></div></li>
+      <li><div class="ph" data-foto="Foto kommer: nagelset"><img data-r="bild" src="bilder/set-10.webp" alt="Nude naglar med vit spets och små prickar" width="900" height="675" loading="lazy"></div></li>
+      <li><div class="ph" data-foto="Foto kommer: nagelset"><img data-r="bild" src="bilder/set-14.webp" alt="Ljusrosa naglar med små blommor" width="900" height="1200" loading="lazy"></div></li>
+    </ul>
+  </section>
+
+  <section class="prices" id="priser" aria-labelledby="h-pris">
+    <div class="wrap">
+      <div class="top">
+        <h2 id="h-pris">Priser</h2>
+        <p>Samma priser som i bokningen. Hittar du ingen ledig tid där, ring salongen.</p>
+      </div>
+      <div class="cols">
+        <div class="group">
+          <h3>Gelénaglar, nytt set</h3>
+          <ul>
+            <li><span>Naturell</span><span>500 kr</span></li>
+            <li><span>Naturell med design</span><span>från 600 kr</span></li>
+            <li><span>Med färg</span><span>520 kr</span></li>
+            <li><span>Fransk</span><span>520 kr</span></li>
+            <li><span>Rosa och vit, ombre</span><span>520 kr</span></li>
+            <li><span>Chrome, glitter, cat eye</span><span>550 kr</span></li>
+          </ul>
+        </div>
+        <div class="group">
+          <h3>Påfyllning gelé</h3>
+          <ul>
+            <li><span>Naturell</span><span>450 kr</span></li>
+            <li><span>Med färg</span><span>500 kr</span></li>
+            <li><span>Fransk</span><span>500 kr</span></li>
+            <li><span>Ombre</span><span>500 kr</span></li>
+            <li><span>Chrome</span><span>520 kr</span></li>
+          </ul>
+        </div>
+        <div class="group">
+          <h3>Fransar</h3>
+          <p class="gnote">Nytt set / påfyllning</p>
+          <ul>
+            <li><span>Singel</span><span>650 / 550 kr</span></li>
+            <li><span>Mix</span><span>700 / 600 kr</span></li>
+            <li><span>Volym</span><span>800 / 650 kr</span></li>
+            <li><span>Megavolym</span><span>950 / 800 kr</span></li>
+            <li><span>Lash lift</span><span>550 kr</span></li>
+          </ul>
+        </div>
+        <div class="group">
+          <h3>Fötter</h3>
+          <ul>
+            <li><span>Fotvård</span><span>450 kr</span></li>
+            <li><span>Spa-pedikyr med färg</span><span>520 kr</span></li>
+            <li><span>Spa-pedikyr med gelé och fransk</span><span>550 kr</span></li>
+            <li><span>Spa-pedikyr, fransk med förlängning</span><span>800 kr</span></li>
+            <li><span>Gellack på tånaglar</span><span>350 kr</span></li>
+            <li><span>Gelé fransk på tånaglar</span><span>450 kr</span></li>
+            <li><span>Gelé på tånaglar med förlängning</span><span>550 kr</span></li>
+          </ul>
+        </div>
+        <div class="group">
+          <h3>Händer och bryn</h3>
+          <ul>
+            <li><span>Spa-manikyr</span><span>200 kr</span></li>
+            <li><span>Manikyr med gellack</span><span>350 kr</span></li>
+            <li><span>Plockning och färg av bryn</span><span>250 kr</span></li>
+            <li><span>Brow lift</span><span>450 kr</span></li>
+          </ul>
+        </div>
+        <div class="group">
+          <h3>Under 18 år</h3>
+          <p class="gnote">Gelé, nytt set / påfyllning</p>
+          <ul>
+            <li><span>Naturell</span><span>425 / 400 kr</span></li>
+            <li><span>Med färg</span><span>450 / 420 kr</span></li>
+            <li><span>Fransk</span><span>450 / 420 kr</span></li>
+            <li><span>Ombre</span><span>470 / 440 kr</span></li>
+          </ul>
+        </div>
+        <div class="group">
+          <h3>Borttagning</h3>
+          <ul>
+            <li><span>Gelé</span><span>200 kr</span></li>
+            <li><span>Akryl</span><span>250 kr</span></li>
+            <li><span>Fransar</span><span>250 kr</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="salon" aria-labelledby="h-salong">
+    <div class="wrap grid">
+      <div class="ph" data-foto="Foto kommer: salongen inifrån">
+        <img data-r="bild" src="bilder/salongen.webp" alt="Salongen inifrån med kristallkrona, pedikyrstol och färgprover vid disken" width="1600" height="900" loading="lazy">
+      </div>
+      <div>
+        <h2 id="h-salong">Salongen</h2>
+        <p class="lede">Bra att veta innan du kommer.</p>
+        <dl class="facts">
+          <div><dt>Betalning</dt><dd>Du betalar på salongen. Ingen förskottsbetalning.</dd></div>
+          <div><dt>Parkering</dt><dd>Gratis parkering i två timmar utanför.</dd></div>
+          <div><dt>Avbokning</dt><dd>Senast 24 timmar innan.</dd></div>
+          <div><dt>Presentkort</dt><dd>Vi tar bara emot våra egna presentkort.</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="reviews" aria-labelledby="h-om">
+    <div class="wrap">
+      <h2 id="h-om">Vad kunderna säger</h2>
+      <div class="grid">
+        <div class="lead-q">
+          <blockquote>”Naglarna håller över en månad och blir väldigt fina.”</blockquote>
+          <p class="who">Edith, Google</p>
+          <div class="answer"><b>Salongen svarade</b>”Tack så mycket för dina fina ord, Edith. Det gläder oss att dina naglar håller sig vackra så länge.”</div>
+        </div>
+        <ul class="more">
+          <li><blockquote>”Trevlig och varm tjej, fräsch och mysig salong.”</blockquote><p class="who">Anna Antonia, Google</p></li>
+          <li><blockquote>”Jag är supernöjd! Kommer komma tillbaka hit!”</blockquote><p class="who">Lia, Google</p></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="visit" id="hitta" aria-labelledby="h-hitta">
+    <div class="wrap grid">
+      <div>
+        <h2 id="h-hitta">Hitta hit</h2>
+        <address>Rååvägen 34<br>252 70 Helsingborg</address>
+        <a class="maplink r-lank" href="https://www.openstreetmap.org/?mlat=55.9998996&amp;mlon=12.7395872#map=17/55.9998996/12.7395872">Öppna i kartan</a><br>
+        <a class="tel" href="tel:+46727282282">072-728 22 82</a>
+        <table class="hours">
+          <caption class="sr">Öppettider</caption>
+          <tbody>
+            <tr data-dagar="1,2,3,4,5"><th scope="row">Måndag–fredag</th><td>9–19</td></tr>
+            <tr data-dagar="6"><th scope="row">Lördag</th><td>9–16</td></tr>
+            <tr class="off" data-dagar="0"><th scope="row">Söndag</th><td>Stängt</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <iframe class="map" title="Karta: Rååvägen 34 i Helsingborg" src="https://www.openstreetmap.org/export/embed.html?bbox=12.7355872%2C55.9978996%2C12.7435872%2C56.0018996&amp;layer=mapnik&amp;marker=55.9998996%2C12.7395872"></iframe>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Alyssa Nails &amp; Spa · Rååvägen 34, Helsingborg · <a href="tel:+46727282282">072-728 22 82</a></span>
+    <span>Förslag från Nordvy UF</span>
+  </div>
+</footer>
+
+<dialog id="bokaruta" aria-labelledby="bokarubrik">
+  <h2 id="bokarubrik">Boka tid</h2>
+  <p>Här öppnas kundens bokningskalender när den är kopplad.</p>
+  <button class="btn btn-green r-knapp" type="button" data-stang>Stäng</button>
+</dialog>
+
+<script src="/assets/kund/rorelse.js" defer></script>
+<script src="app.js" defer></script>
+</body>
+</html>
