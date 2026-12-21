@@ -351,6 +351,9 @@ html:has(#viewer[open]) { overflow: hidden; }
 .home .plans { align-items:start; gap:24px; }
 .home .plan { padding:15px 24px 24px; border-radius:24px; background:white; box-shadow:0 18px 34px -18px #172e651c; }
 .home .plan.hl { border-color:#98acf2; }
+.home .plan.hl { border-width:2px; border-color:var(--blue); box-shadow:0 26px 48px -22px #284ad755; }
+.home .plan.hl .plan-fit { margin:-4px 0 14px; padding:8px 12px; border-radius:12px; background:#eef2ff; font-size:.9rem; color:#24366e; }
+@media (min-width:900px) { .home .plan.hl { transform:translateY(-10px); } }
 .plan-art { width:100%; height:130px; margin:0 auto 18px; border-radius:14px; color:#315c50; background:linear-gradient(140deg,#f3f9f0,#d6eddb); }
 .plan:nth-child(2) .plan-art { background:linear-gradient(140deg,#fff5e2,#ffdfa5); color:#8a4917; }
 .plan:nth-child(3) .plan-art { background:linear-gradient(140deg,#f0f3ff,#cbd9ff); color:var(--blue); }
