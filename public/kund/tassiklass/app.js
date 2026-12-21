@@ -19,6 +19,10 @@ const day = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(parts.week
 const now = (Number(parts.hour) % 24) + Number(parts.minute) / 60;
 
 function status() {
+  // Källorna anger olika stängningstid på fredagar.
+  if (day === 5 && now >= 11 && now < 19) {
+    return { open: false, text: 'Ring för fredagens öppettider' };
+  }
   const today = HOURS[day] || [];
   const open = today.find(([f, t]) => now >= f && now < t);
   if (open) return { open: true, text: `Öppet nu, till ${fmt(open[1])}` };

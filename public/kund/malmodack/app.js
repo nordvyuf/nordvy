@@ -32,7 +32,8 @@ function status() {
   }
   return { open: false, text: 'Stängt nu' };
 }
-const s = status();
+// Bekräfta tiderna med företaget innan utkastet publiceras.
+const s = DRAFT ? { open: false, text: 'Ring för aktuella öppettider' } : status();
 document.querySelectorAll('[data-nu]').forEach((el) => {
   el.textContent = s.text;
   el.dataset.open = String(s.open);
