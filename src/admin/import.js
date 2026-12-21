@@ -2,6 +2,7 @@
 // som visar vilka rader som blir nya, vilka som är dubbletter och vilka som matchar spärren.
 // Sedan bekräftar man, och samma kontroll görs igen på servern innan något sparas.
 
+import { fyllPoang } from './poang.js';
 import { adminJson, fel, nowIso, norms, findMatch, normEmail, isDate, BOLAGSFORM, KALLA, STATUS } from './util.js';
 import { readLead } from './leads.js';
 
@@ -245,5 +246,6 @@ export async function importCommit(db, input, who) {
   }
   // Två satser per rad (lead och händelse). Delas i mindre batcher så att D1 inte slår i taket.
   for (let i = 0; i < statements.length; i += 50) await db.batch(statements.slice(i, i + 50));
+  await fyllPoang(db);
   return adminJson({ sparade: save.length, summa: summary(items) });
 }

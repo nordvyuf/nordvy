@@ -1221,3 +1221,8 @@ tr.t-ogiltig td {
 .money-totals div:last-child strong{margin:0}
 .money-row{gap:.42rem;padding:.75rem;flex-wrap:wrap}
 }
+
+/* Systemstatus: vad som inte fungerar, öppnas med ett klick */
+.sys-fel summary { cursor: pointer; font-weight: 600; }
+.sys-fel ul { margin: .6rem 0 0; padding-left: 1.2rem; }
+.sys-fel li { margin: .25rem 0; }

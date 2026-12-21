@@ -340,3 +340,9 @@ Ange affärsvärde i hela kronor, en egen bedömning av vinstchansen från 0 til
 Månadsväljaren styr mål och utfall. Tavlan och prognosen visar alltid dagens läge. Klicka på en säljare för att ange månadsmål i kronor och antal vunna affärer. Ett tomt fält tar bort det målet. Alla som använder teamets gemensamma inloggning kan ändra målen.
 
 För varje lead räknas sista statusändringen under svensk kalendermånad. Kund är vinst, Nej tack och Inte aktuell är förlust. Avvisade förslag räknas inte. Konvertering är vunna delat med avgjorda affärer. Öppnas en lead igen samma månad räknas det tidigare avslutet bort. Ägare och värde sparas vid avslut. Äldre händelser utan dessa uppgifter bidrar till teamets antal och konvertering men saknar individuellt utfall och ordervärde. Att välja Kund skapar ingen faktura eller separat kundpost.
+
+## Poäng på leads (21/12)
+
+Leads som saknar poäng får en automatisk poäng 0–10 var 30:e minut och direkt efter en import (`src/admin/poang.js`): ort i Skåne +2, telefonnummer +2, bransch som tar emot bokningar +3, ingen egen hemsida +3 (+2 om webbkollen säger att sidan är gammal). 8 eller mer är grönt i listan och betyder "ring den här veckan". Ringlistan på Översikt tar högst poäng först. En poäng som någon har skrivit in själv skrivs aldrig över. Kunder, nej tack och inte aktuella får ingen poäng.
+
+Systemstatus på Översikt går att klicka upp och visar vad som inte fungerar.
