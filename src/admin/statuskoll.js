@@ -10,6 +10,7 @@
 // Kundsidor på andra domäner hämtas över nätet med 10 sekunders timeout.
 
 import { lasAutomatik } from './regler.js';
+import { checkClaudeKey } from '../interview.js';
 
 const TIMEOUT_MS = 10_000;
 const MAX_SIDOR = 40; // håller oss långt under gränsen för antal anrop per körning
@@ -44,6 +45,13 @@ export async function checkHealth(selfFetch) {
     ms,
     detalj: missing.length ? missing.map((k) => text[k]).join(', ') : null,
   };
+}
+
+// Intervjuns Claude-nyckel: rött när den gått ut eller krediterna är slut. Intervjun fungerar ändå, men sämre.
+export async function checkClaude(env) {
+  const start = Date.now();
+  const r = await checkClaudeKey(env);
+  return r && { mal: 'Claude i intervjun', ok: r.ok ? 1 : 0, http: r.status || null, ms: Date.now() - start, detalj: r.text };
 }
 
 // Kontrollerar en kundsida: status 200 och svarstid.
@@ -116,7 +124,7 @@ export async function runStatusCheck(env, selfFetch, now = new Date()) {
     .prepare("SELECT id, namn, adress_sida FROM kunder WHERE adress_sida IS NOT NULL AND adress_sida != '' AND status != 'pausad' AND steg != 'avslutad' ORDER BY id LIMIT ?")
     .bind(MAX_SIDOR)
     .all();
-  const rows = (await Promise.all([checkHealth(selfFetch), checkAutomatik(env), checkFakturor(env), ...kunder.map((k) => checkSite(k, selfFetch))])).filter(Boolean);
+  const rows = (await Promise.all([checkHealth(selfFetch), checkClaude(env), checkAutomatik(env), checkFakturor(env), ...kunder.map((k) => checkSite(k, selfFetch))])).filter(Boolean);
   const tid = now.toISOString();
   const gräns = new Date(now.getTime() - BEHALL_DAGAR * 86_400_000).toISOString();
   await db.batch([

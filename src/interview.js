@@ -22,6 +22,10 @@ import {
   hasAnswer,
   isSaknas,
   isNegative,
+  startsWithNo,
+  saysMore,
+  hasStreet,
+  siteOf,
   missing,
   detectIndustry,
   fallbackQuestion,
@@ -81,6 +85,7 @@ REGLER
 1. Ställ EN fråga i taget, kort. Du får slå ihop två närliggande fält i samma fråga.
 2. Hitta ALDRIG på uppgifter. Gissa aldrig priser, öppettider, adresser, omdömen, kunder eller tjänster.
 3. Lägg i "saves" VARJE fält som kundens senaste svar täcker, med det kunden faktiskt sa, helst i kundens egna ord. Spara bara sådant kunden själv har sagt. Läs hela svaret, också när det innehåller [telefon] eller [mejl]: "Jag bor i Alingsås, ring mig på [telefon]" svarar på ort_omrade, och "priserna är från 30 till 60 kronor" svarar på priser, vad du än frågade om. Korta fält tolkar du: ort_omrade som ortnamn, bransch som en kort mening, erfarenhet som antal år.
+3a. Rättar kunden något som står under SPARAT ("jag menade Lund, inte Malmö"), lägg det rättade fältet med det nya värdet i "saves".
 3b. Är kundens svar en fråga eller förvirring ("vad menar du?", "jag förstår inte datorer", "vad ska en hemsida vara bra för?"), sätt "kind" till "question" och skriv i "help" ett kort, vänligt svar (högst 30 ord) med ett exempel som passar kundens bransch. Är svaret nonsens ("asdf", "ok" på en fråga som kräver mer), sätt "kind" till "nonsense". Annars "answer". Spara aldrig en fråga eller nonsens som svar på fältet.
 4. Om kunden inte vet eller inte har något: spara värdet "saknas" för fältet du just frågade om. Spara aldrig "saknas" för ett fält du inte har frågat om.
 5. Är svaret vagt (t.ex. "allt möjligt"): be EN gång om 3-5 konkreta exempel. Sätt då "asked" till samma fält och spara inget för det. För tjanster_produkter: be om en lista där varje tjänst eller produkt nämns för sig.
@@ -253,13 +258,14 @@ const ABOUT = {
   leverans: /leverans|levereras|frakt|hämta|skickar (ni|varan|varorna|produkt)|får kunden (varan|produkt)|får man varan/i,
   swish: /swish-?nummer|nummer.{0,30}swish|swish.{0,30}nummer/i,
   bransch: /gör ni|^vad gör |verksamhet|bransch|vad är ni|beskriv/i,
-  ort_omrade: /\bvar\b|\bort\b|område|stad|ligger|finns ni|verksam|online|sverige|hela landet|lokalt/i,
-  tjanster_produkter: /tjänst|produkt|erbjud|behandling|sälj|meny|bakar|lagar|sortiment|fler (böcker|saker|varor)/i,
+  ort_omrade: /^(och )?var(?! för sig)\b|\bvar (finns|ligger|är|har|håller|säljer|jobbar|verkar|tar|bor|någonstans)\b|\bort\b|område|stad|ligger|finns ni|verksam|online|sverige|hela landet|lokalt/i,
+  // "Säljer ni bara online?" handlar inte om vilka produkter det är. Svaret hamnade annars som en produkt (22 december).
+  tjanster_produkter: /^(?!.*(privatpersoner|andra företag))(?!(och )?(säljer|har|kan|finns) (ni|kunderna|man)[^?]*(online|på nätet|hämta|butik|lokal)).*(tjänst|produkt|erbjud|behandling|sälj|meny|bakar|lagar|sortiment|fler (böcker|saker|varor))/i,
   mal_med_sidan: /mål|viktigaste|besökare|kunna göra|syfte|sidan ska/i,
   stil: /stil|känsla|känn|färg|utseende|ser ut|design|ton\b|uttryck/i,
   varfor_valja_oss: /varför|unik|bättre|bästa|skiljer|väljer|speciell|särskil|annorlunda|sticker ut/i,
   erfarenhet: /hur länge|sedan när|funnits|erfarenhet|år\b|startade|verksamma|hur gammal/i,
-  malgrupp: /målgrupp|vilka är era kunder|vem är|kunder är|vilka kunder|vem vänder|vem köper|vilka köper|nå ut till|riktar/i,
+  malgrupp: /målgrupp|vilka är era kunder|vem är (era?|din|kunde|det för)|kunder är|vilka kunder|vem vänder|vem köper|vilka köper|nå ut till|riktar/i,
   funktioner: /funktion|bokning|boka|kontaktformulär|karta|webshop|ska finnas|på sidan|beställa|köpa direkt|betala/i,
   kontakt: /telefon|mejl|e-post|adress|kontakt|nå er|nummer/i,
   oppettider: /öppettid|öppet|öppnar|tider/i,
@@ -406,8 +412,27 @@ export function isVagueGoal(text) {
 
 // Svar som inte går att bygga en sida av ger en följdfråga, en gång. Det avgörs här i koden, inte av AI:n.
 const FOLLOW_UPS = {
+  foretagsnamn: {
+    // "Jag heter Anna" eller "Vi är en salong i Lund" säger inte vad företaget heter.
+    needs: (t) => !NO_NAME.test(String(t || '')) && /^(hej[\s,.!]+)?(jag heter|(vi|jag) (är|har|säljer|gör|driver|jobbar|ska)(?![a-zåäö]))/i.test(String(t || '').trim()) && !/(företaget|firman|det|som|vi|den|salongen|butiken|caféet) heter/i.test(String(t || '')),
+    question: 'Tack. Och vad heter företaget, som det ska stå på sidan?',
+  },
+  befintlig_sida: {
+    // "Ja" räcker inte: teamet behöver adressen för att kunna titta på sidan.
+    needs: (t) => /^(ja|japp|jo|jadå|yes|absolut|visst|det har vi|vi har (en|redan))(?![a-zåäö])/i.test(String(t || '').trim()) && !DOMAIN.test(String(t || '')),
+    question: 'Vilken adress har den? Till exempel dittforetag.se.',
+    keep: (t) => String(t || '').trim().split(/\s+/).length > 2,
+  },
+  doman_onskemal: {
+    needs: (t) => /^(en |ett |vi vill ha en )?(helt )?(ny|nytt)( adress)?[\s.!]*$/i.test(String(t || '').trim()),
+    question: 'Vilken adress vill ni ha? Till exempel dittforetag.se. Vet ni inte än går det bra.',
+  },
+  funktioner: {
+    needs: (t) => /^(ja|japp|jo|yes|gärna|absolut)[\s.!]*$/i.test(String(t || '').trim()),
+    question: 'Vilka av de här vill ni ha? Välj en eller flera.',
+  },
   bransch: { needs: isVague, question: 'Kan du berätta med några konkreta exempel vad ni gör?' },
-  tjanster_produkter: { needs: isVague, question: 'Kan du ge tre exempel på det ni gör mest? Skriv dem som en lista, så blir sidan tydlig.' },
+  tjanster_produkter: { needs: (t) => isVague(t) || /^(kolla|titta|se|finns|står)?\s*(in\s*)?(på\s*)?(vår|min|våran)?\s*(instagram|insta|facebook|hemsida|meny)[\s.!]*$/i.test(String(t || '').trim()), question: 'Kan du ge tre exempel på det ni gör mest? Skriv dem som en lista, så blir sidan tydlig.' },
   mal_med_sidan: {
     needs: (t, brief) => isVagueGoal(t) && !ACTION_WORDS.test(String(brief?.funktioner || '')),
     question: 'Vad ska en besökare kunna göra direkt på sidan för att det ska hända? Till exempel köpa, beställa, boka tid eller kontakta er.',
@@ -415,11 +440,13 @@ const FOLLOW_UPS = {
   kontakt: {
     // Kunden har bara sagt hur man når dem ("nummer och mejl"), inte själva uppgifterna.
     // Har företaget en lokal behövs också adressen, så att kunderna hittar dit.
-    needs: (t, brief) => !/\d{3}|@/.test(String(t || '')) || (profileOf(brief) === 'lokal' && !hasStreet(t)),
+    needs: (t, brief) => !/\d{3}|@/.test(String(t || '')) || badEmail(t) || badPhone(t) || (profileOf(brief) === 'lokal' && !hasStreet(t) && !hasStreet(brief?.ort_omrade)),
     // Ett första svar med telefon eller mejl följer med när kunden sedan skriver adressen.
     keep: (t) => /\d{3}|@/.test(String(t || '')),
-    question: (t) =>
-      /\d{3}|@/.test(String(t || ''))
+    question: (t, brief) =>
+      badEmail(t) || badPhone(t)
+        ? `${badEmail(t) ? 'Mejladressen' : 'Telefonnumret'} ser inte komplett ut. Kan du skriva ${badEmail(t) ? 'den' : 'det'} en gång till${profileOf(brief) === 'lokal' && !hasStreet(t) && !hasStreet(brief?.ort_omrade) ? ', och er adress' : ''}?`
+        : /\d{3}|@/.test(String(t || ''))
         ? 'Vilken adress ska stå på sidan, så att kunderna hittar er?'
         : 'Vilket telefonnummer och vilken mejladress ska stå på sidan? Skriv dem gärna här, så kommer de med direkt.',
   },
@@ -431,13 +458,13 @@ const FOLLOW_UPS = {
   stil: {
     // En knapp som "Exklusiv" säger inget om färgerna. Fråga en gång, så att kunden får säga dem här
     // och inte behöver klämma in dem på slutet (det hände i ett test 19 november).
-    needs: (t) => !detectAccent(t) && !/färg|logga|instagram/i.test(String(t || '')),
+    needs: (t) => !detectAccent(t) && !/färg|logga|instagram|(?<![a-zåäö])(vit|vitt|vita|grå|grått)(?![a-zåäö])/i.test(String(t || '')),
     question: 'Har ni några färger ni vill ha? Till exempel färgerna i loggan eller på Instagram.',
     keep: () => true,
   },
   priser: {
     // Den som säljer något behöver priser på sidan. Utan siffror frågar vi en gång till.
-    needs: (t, brief) => ['uf', 'webshop', 'lokal'].includes(profileOf(brief)) && !/\d/.test(String(t || '')) && !NO_PRICES.test(String(t || '')),
+    needs: (t, brief) => ['uf', 'webshop', 'lokal'].includes(profileOf(brief)) && !/\d/.test(String(t || '')) && !NUMBER_WORD.test(String(t || '')) && !NO_PRICES.test(String(t || '')),
     // Exemplet följer branschen: ett café fick tidigare "Doftljus 149 kr".
     question: (t, brief) => `Skriv gärna några priser, till exempel ${priceExample(brief)}. Vill ni inte visa priser går det också bra.`,
   },
@@ -459,21 +486,31 @@ const FOLLOW_UPS = {
   },
   oppettider: {
     // En lokal behöver tider på sidan, inte bara "vanliga tider".
-    needs: (t, brief) => profileOf(brief) === 'lokal' && !/\d/.test(String(t || '')) && !/online|inga fasta|bokning|efter överenskommelse/i.test(String(t || '')),
+    needs: (t, brief) => profileOf(brief) === 'lokal' && !/\d/.test(String(t || '')) && !NUMBER_WORD.test(String(t || '')) && !/dygnet runt|online|inga fasta|bokning|efter överenskommelse/i.test(String(t || '')),
     question: 'Vilka dagar och tider har ni öppet? Till exempel "tis–fre 10–18, lör 10–14".',
   },
 };
 
 const NO_PRICES = /inte (visa|ha|skriva)|inga priser|offert|varierar|olika|efter överenskommelse|gratis/i;
-// Gatuadress: ett ord följt av ett nummer, till exempel "Bangatan 4".
-const hasStreet = (t) => /[a-zåäö]{3,}\s+\d{1,4}[a-z]?\b/i.test(String(t || ''));
+const NUMBER_WORD = /(?<![a-zåäö])(ett|två|tre|fyra|fem|sex|sju|åtta|nio|tio|elva|tolv|tretton|fjorton|femton|sexton|sjutton|arton|nitton|tjugo|trettio|fyrtio|femtio|sextio|sjuttio|åttio|nittio|hundra|tusen)[a-zåäö]*(?![a-zåäö])/i;
+const EMAIL_OK = /[^\s@,;:]+@[^\s@,;:]+\.[a-zåäö]{2,}/i;
+// En mejladress utan ändelse ("info@fik") eller ett för kort telefonnummer hamnar annars fel på kundens sida.
+const badEmail = (t) => /[^\s@,;:]+@[^\s@,;:]*/.test(String(t || '')) && !EMAIL_OK.test(String(t || ''));
+const badPhone = (t) => {
+  const s = String(t || '').match(/(?<!\d)(?:\+46|0)[\d\s()/.–-]*\d/)?.[0] || '';
+  const n = s.replace(/\D/g, '').length;
+  return n >= 4 && n < 8;
+};
+// "info(at)fik.se" är ett vanligt sätt att skriva en mejladress.
+const plainEmail = (t) => String(t || '').replace(/\s*[([]\s*(at|snabel-?a)\s*[)\]]\s*/gi, '@');
 
 // "Nej, inget särskilt" på frågan om vad de vill undvika är ett svar, inte något som saknas.
 // "Vet inte" är fortfarande "saknas".
 const NOTHING = /^\s*(nej|nä|inget|ingenting)(?![a-zåäö])(?!.*vet inte)/i;
+const ENOUGH = /^\s*(det räcker|det är bra)( så| nu)?[\s.!]*$/i;
 
 // Webbadress i ett svar, till exempel "www.spiideo.com" eller "spiideo.se".
-const DOMAIN = /\b(?:www\.)?[a-z0-9-]{2,}\.(?:se|com|nu|net|org|io|eu|info|biz|co)\b/i;
+var DOMAIN = /\b(?:www\.)?[a-z0-9-]{2,}\.(?:se|com|nu|net|org|io|eu|info|biz|co)\b/i;
 
 // "www.Spiideo.com" och "spiideo.com" är samma adress.
 const lowerDomain = (v) => (String(v || '').match(DOMAIN)?.[0] || '').toLowerCase().replace(/^www\./, '');
@@ -497,17 +534,67 @@ export const asksUs = (text) => {
   const t = String(text || '').trim();
   return /\?\s*$|^(vad|hur|när)\b/i.test(t) && /(kostar|kosta\b|pris|betala|avgift|hur lång tid|när blir|när är|leverans|avtal|bindning|uppsägning)/i.test(t);
 };
+// Pris och utkast står på sidan och är samma för alla. Avtal och allt annat tar teamet.
+const answerUs = (t) =>
+  /avtal|bindning|uppsägning|extra/i.test(t)
+    ? 'Det går teamet igenom med dig efter intervjun.'
+    : /hur lång tid|när (blir|är|får)/i.test(t)
+      ? 'Du får en länk till ett utkast inom 2 vardagar efter att du har skickat in svaren. Resten av tiden går teamet igenom med dig.'
+      : /kostar|kosta\b|pris|betala|avgift/i.test(t)
+        ? 'Intervjun och utkastet är gratis. Paketen och priserna ser du på slutet, innan du skickar in.'
+        : 'Det går teamet igenom med dig efter intervjun.';
+// Ja/nej-frågor om material. Ett nej är ett nej även när kunden skriver mer.
+const PHONE = /(?<!\d)(?:\+46|0)[\d\s()/.–-]{6,16}\d/;
+export function editContact(old, message) {
+  const text = String(message || '');
+  const mail = text.match(EMAIL_OK)?.[0].replace(/[.,]+$/, '');
+  const phone = /swish/i.test(text) ? '' : text.match(PHONE)?.[0].trim();
+  if (!mail && !phone) return '';
+  let v = isSaknas(old) ? '' : String(old || '');
+  const swap = (re, now) => (v = re.test(v) ? v.replace(re, () => now) : [v, now].filter(Boolean).join(', '));
+  if (mail) swap(EMAIL_OK, mail);
+  if (phone) swap(PHONE, phone);
+  return v;
+}
+const YES_NO = new Set(['logga', 'bilder', 'egna_texter', 'omdomen', 'befintlig_sida', 'referens_ok']);
 const LISTS_AVOIDED = /^(inga|ingen|inget)\s+(?!(särskilt|speciellt|alls|direkt|än|tyvärr|egentligen|aning|koll)(?![a-zåäö]))[a-zåäö]/i;
 // Svaret som intervjun skriver när kunden laddat upp filer, till exempel "Laddade upp loggan (logga.png)".
 const UPLOADED = /^laddade upp/i;
-const LOGO_HELP = /(göra|skapa|designa|fixa|ta fram|hjälp).{0,30}(logga|logotyp)|(logga|logotyp).{0,30}(åt (mig|oss)|hjälp)/i;
+const LOGO_HELP = /^(nej|nä|inte än|ingen).{0,30}(vill (gärna )?ha en|behöver en|en ny)|(göra|skapa|designa|fixa|ta fram|hjälp).{0,30}(logga|logotyp)|(logga|logotyp).{0,30}(åt (mig|oss)|hjälp)/i;
 
 /* ------------------------------------- frågor, förvirring och nonsens */
 
 // Kunden frågar vad vi menar, förstår inte eller undrar vad en hemsida är bra för.
 // Tidigare räknades det som "vet inte" (eller sparades som svar), och frågan fick inget svar.
-const CONFUSED = /(vad menar (du|ni)|hur menar (du|ni)|vad (betyder|innebär)|förstår (inte|ej)|fattar (inte|ej)|begriper inte|kan (du|ni) förklara|förklara (vad|det)|inte (så )?(bra|duktig|van) (på|med|vid) (data|datorer|teknik|internet)|förstår mig inte på|vad (ska|är) (en |ett )?[a-zåäö ]{0,25}bra för|vad ska jag (svara|skriva)|kan (du|ni) hjälpa mig|what do you mean|i don'?t understand|what does .{1,30} mean)/i;
-const RUDE = /(idiot|korkad|dum(ma)? (robot|maskin|ai|bot)|skräp|jävla|jävel|(?<![a-zåäö])fan(?![a-zåäö])|helvete|håll käften|stupid|useless|fuck|shit|crap)/i;
+const CONFUSED = /(vad menar (du|ni)|hur menar (du|ni)|vad (betyder|innebär)|förstår (inte|ej)|fattar (inte|ej)|begriper inte|kan (du|ni) förklara|förklara (vad|det)|inte (så )?(bra|duktig|van) (på|med|vid) (data|datorer|teknik|internet)|förstår mig inte på|vad (ska|är) (en |ett )?[a-zåäö ]{0,25}bra för|vad ska jag (svara|skriva)|kan (du|ni) hjälpa mig|^vad är (det|det här|detta|den|en (domän|webbadress|logga|logotyp|funktion)[a-z]*)( för något)?\s*\??$|what do you mean|i don'?t understand|what does .{1,30} mean)/i;
+const RUDE = /(idiot|korkad|dum(ma)? (robot|maskin|ai|bot)|(jävla|vilket|det här är|är bara) skräp|jävel|helvete|håll käften|stupid|useless|fuck|shit|crap)/i;
+// "Jävligt gott kaffe" och "vi hämtar skräp" är riktiga svar. En svordom räknas som otrevlig bara när svaret är kort
+// eller riktar sig mot oss.
+const SWEAR = /(?<![a-zåäö])(fan|jävla|jävlar|skit|skräp)(?![a-zåäö])/i;
+const AT_US = /(?<![a-zåäö])(du|ni|robot|bot|ai|fråg[a-zåäö]*|intervju[a-zåäö]*|tjat[a-zåäö]*|jobbig[a-zåäö]*|orka[a-zåäö]*)(?![a-zåäö])/i;
+const isRude = (t, field) => {
+  const n = t.split(/\s+/).length;
+  if (n > 16) return false;
+  if (RUDE.test(t)) return true;
+  return SWEAR.test(t) && (AT_US.test(t) || (n <= 2 && field !== 'foretagsnamn'));
+};
+
+// Frågor om själva intervjun. Koden svarar, så att svaret alltid stämmer, och ställer sedan samma fråga igen.
+const GREETING_ONLY = /^(hej+(san)?|hejhej|hej hej|tja+|tjena|hallå|halloj|god ?(dag|morgon|kväll)|hi|hello)[\s!.,]*$/i;
+const ABOUT_US = [
+  [/(är|pratar|chattar|skriver).{0,20}(robot|människa|riktig person|\bai\b|\bbot\b|dator)|vem är du/i, () => 'Jag är en AI-assistent, inte en människa. Teamet på Nordvy läser dina svar och bygger sidan.'],
+  [/hur (många|mycket|långt).{0,25}(frågor|kvar)|(mycket|många|långt).{0,15}kvar|(är vi|är det) (snart )?klar|hur lång(t| tid) (är|tar) (intervjun|det här)/i, (left) => `Det är ${left <= 1 ? 'en fråga' : `ungefär ${left} korta frågor`} kvar. Vill du sluta tidigare skriver du "skicka det jag har".`],
+  [/(vad händer med|var hamnar|vem (ser|läser)|sparas|sparar ni|gdpr).{0,40}(svar|uppgift|detta|det här|informationen|jag skriver)|gdpr/i, () => 'En AI-tjänst tolkar svaren, och de mejlas till Nordvy när du skickar in dem på sista steget. Telefonnummer och mejladresser tas bort innan AI:n ser dem.'],
+  [/(kan|går|får).{0,20}(ändra|gå tillbaka|ångra|rätta)/i, () => 'Ja. Tryck på "Ändra förra svaret" under rutan, eller ändra vad du vill på slutet innan du skickar in.'],
+];
+const QUESTION_LIKE = /\?\s*$|^(vad|vem|hur|är|kan|får|går|var|vart|pratar|sparas|sparar)(?![a-zåäö])/i;
+const aboutUs = (t) => (QUESTION_LIKE.test(t) && t.split(/\s+/).length <= 16 ? ABOUT_US.find(([re]) => re.test(t))?.[1] : null);
+
+// "Det sa jag ju nyss": kunden ska aldrig behöva svara en gång till.
+const ALREADY_SAID = /((sa|skrev|svarade|nämnde|berättade) (jag|vi) (ju |precis |redan )*(nyss|innan|förut|precis|tidigare|redan)|(jag|vi|har) (har )?(ju )?(redan|precis) (sagt|svarat|skrivit|berättat)|samma (som|svar) (jag |vi )?(sa |skrev |svarade )?(innan|förut|nyss|ovan|tidigare))/i;
+
+// "Oj, jag menade Lund": kunden rättar något i stället för att svara.
+const CORRECTION = /^(nej[,.]? |oj[,.]? |förlåt[,.]? |vänta[,.]? |ursäkta[,.]? |förresten[,.]? )*(jag|vi) (menade|skrev fel|sa fel)|(det|jag) (blev|skrev|var) fel|^(förresten|rättelse|ändra(?! förra))(?![a-zåäö])/i;
 const ENGLISH_REQUEST = /(in english|answer in english|speak english|english,? please|please,? english|på engelska)/i;
 const WEBSITE_Q = /(hemsida|webbsida|sida)[^?.]{0,30}(bra för|till för|behövs|nytta)|varför (ska|behöver) (jag|vi) (ha )?(en )?(hemsida|sida)/i;
 const KEYBOARD = /(asdf|sdfg|dfgh|qwer|wert|zxcv|xcvb|hjkl|jklö|ölkj|fdsa|lkjh)/i;
@@ -531,7 +618,9 @@ export function kindOf(message, field, ai) {
   const t = String(message || '').trim();
   if (!t) return '';
   if (ENGLISH_REQUEST.test(t) && t.split(/\s+/).length <= 10) return 'language';
-  if (RUDE.test(t) && t.split(/\s+/).length <= 16) return 'rude';
+  if (GREETING_ONLY.test(t)) return 'greeting';
+  if (aboutUs(t)) return 'about';
+  if (isRude(t, field)) return 'rude';
   if (WEBSITE_Q.test(t)) return 'confused';
   if (CONFUSED.test(t) && !asksUs(t)) return 'confused';
   if (field && isNonsense(t, field)) return 'nonsense';
@@ -590,9 +679,23 @@ const priceSentences = (text) =>
 
 // Fria svar på fält som ska vara korta tolkas. "Jag har ett litet kafe, min dotter sa att…" blev annars typen.
 const NORMALIZE = new Set(['bransch', 'ort_omrade', 'erfarenhet', 'malgrupp']);
-function normalized(field, said, ai) {
+function normalized(field, said, ai, brief = {}) {
+  if (field === 'foretagsnamn') return companyName(said);
+  if (field === 'doman_onskemal' && siteOf(brief) && /^(ja|jo|samma|behåll|den gamla|på den)(?![a-zåäö])/i.test(said)) return `${siteOf(brief)} (samma som i dag)`;
+  if (field === 'undvik' && ENOUGH.test(said)) return 'Inget särskilt';
+  // "Alla" på en fråga med knappar betyder alla knapparna.
+  if (FIELD[field].multi && EVERYTHING.test(said)) return (questionFor(field, brief)?.chips || []).filter((c) => !/vet inte/i.test(c)).join(', ') || said;
+  if (field === 'kontakt') {
+    let v = said;
+    // Den ofullständiga adressen från första försöket ersätts av den rätta.
+    if (EMAIL_OK.test(v)) v = v.split(/\s\/\s/).map((p) => (badEmail(p) ? p.replace(/[^\s@,;:]+@[^\s@,;:]*/, '').replace(/^[\s,]+|[\s,]+$/g, '').replace(/,\s*,/g, ',') : p)).filter(Boolean).join(' / ');
+    if (profileOf(brief) === 'lokal' && !hasStreet(v) && hasStreet(brief.ort_omrade)) v = `${v}, ${brief.ort_omrade}`;
+    return v;
+  }
   if (field === 'foretagstyp') {
     const p = typeFromText(said);
+    // En förening säljer inte till företag, så kundens eget ord står kvar.
+    if (/förening|klubb/i.test(said)) return said;
     if (p) return PROFILES[p].label;
   }
   if (field === 'ort_omrade' && said.length > 40) {
@@ -606,7 +709,29 @@ function normalized(field, said, ai) {
   return said;
 }
 
-const yesNo = (text) => (/^(ja|japp|jajamän|absolut|självklart|gärna|okej|ok|visst)(?![a-zåäö])/i.test(text.trim()) ? 'Ja' : isNegative(text) ? 'Nej' : '');
+// Svaret är ett samtycke. "Inga problem" är ett ja, och ett ja med villkor ("om vi får se den först") sparas ordagrant.
+const CONDITION = /(?<![a-zåäö])(men|om|först|bara|förutom|beror|utan|när|kanske)(?![a-zåäö])/i;
+const YES = /^(ja|jo|jadå|japp|jajamän|yes|sure|absolut|självklart|gärna|okej|ok|visst|klart|(det är |det )?(helt )?(okej|ok|lugnt|går bra|går fint)|(det är )?(inga|inget) problem|kör på)(?![a-zåäö])/i;
+const yesNo = (text) => {
+  const t = text.trim();
+  if (CONDITION.test(t) && t.split(/\s+/).length > 2) return '';
+  return YES.test(t) ? 'Ja' : startsWithNo(t) ? 'Nej' : '';
+};
+
+// "Vi heter Salong Vera och ligger i Lund" blir "Salong Vera".
+export function companyName(text) {
+  const t = String(text || '').trim().replace(/^(hej(san)?|tja|hallå)[\s,.!]+(?=\S)/i, '');
+  const m = t.match(/^(?:(?:vi|det|den|företaget|firman|(?:mitt|vårt|min|vår) [a-zåäö]+|salongen|butiken|caféet|kaféet|restaurangen)\s+(?:heter|kallas(?: för)?)|(?:vi|jag) .{2,60}? som heter|(?:it'?s|(?:our |my |the )?company is|we are|we're) called)\s+(.{2,})$/i);
+  if (!m) return t;
+  const name = m[1]
+    .replace(/[,.]?\s+(och|som|där)\s+(vi|jag|ligger|finns|säljer|gör|är|har|erbjuder)(?![a-zåäö])[^]*$/i, '')
+    .replace(/[,.]\s+(vi|jag|en|ett|det)(?![a-zåäö])[^]*$/i, '')
+    .replace(/^["'”“«»]+|["'”“«».!]+$/g, '')
+    .trim();
+  return name.length >= 2 ? name : t;
+}
+const NO_NAME = /(har (inget|inte något|inte) namn|inget namn (än|ännu)|inte (bestämt|kommit på) .{0,12}namn)/i;
+const EVERYTHING = /^(ja[, ]+)?(alla|allt|allihop|allihopa|samtliga|allt (du|ni) (listade|skrev|sa)|alla (de |av )?(där|här|dem|dom)|allt det( där)?|everything|all of (them|it))[\s.!]*$/i;
 
 /**
  * Kärnan i intervjun: tar läget och (om det finns) AI:ns förslag och avgör
@@ -616,21 +741,31 @@ const yesNo = (text) => (/^(ja|japp|jajamän|absolut|självklart|gärna|okej|ok|
  * ai:    { saves, issue, reply, asked } eller null
  */
 export function applyTurn(state, ai) {
-  const { asked: lastAsked = [], askCount = 1, message = '', edit = false } = state;
+  const { asked: lastAsked = [], askCount = 1, edit = false } = state;
+  const message = lastAsked[0] === 'kontakt' ? plainEmail(state.message || '') : state.message || '';
   const brief = { ...state.brief };
   let issues = [...(state.issues || [])];
   const saves = [];
   // "Inga priser på sidan" är ett svar på vad de vill undvika, inte ett nej.
-  const negative = isNegative(message) && !(lastAsked[0] === 'undvik' && LISTS_AVOIDED.test(message.trim()));
+  // Ett nej med innehåll ("Inga tillsatser, allt bakas här") sparas med kundens ord. På ja/nej-frågor är det
+  // fortfarande ett nej, men resten av svaret följer med till teamet som en punkt.
+  const asks = lastAsked[0] || '';
+  const yesNoField = YES_NO.has(asks) && !(asks === 'befintlig_sida' && DOMAIN.test(message));
+  // "Ingen Aning AB" är ett företagsnamn.
+  const more = (asks === 'foretagsnamn' && /\s(AB|HB|KB|UF)\s*$/.test(message)) || saysMore(message, ['stil', 'foretagsnamn'].includes(asks) ? 1 : 2);
+  const negative = startsWithNo(message) && (yesNoField || !more) && !(asks === 'undvik' && LISTS_AVOIDED.test(message.trim())) && !(asks === 'referens_ok' && yesNo(message) !== 'Nej');
   // En fråga till oss, förvirring, nonsens, ett otrevligt svar eller en önskan om engelska är inget svar.
   // Då svarar vi kort och ställer samma fråga igen (högst två gånger), och inget sparas på fältet.
   const kind = !edit && lastAsked[0] ? kindOf(message, lastAsked[0], ai) : '';
   const helping = Boolean(kind) && askCount < 3;
+  const already = !edit && asks && !kind && ALREADY_SAID.test(message);
+  // Kunden rättar ett tidigare svar. AI:n får då skriva över det, och frågan ställs igen.
+  const correcting = !edit && asks && !kind && askCount < 3 && asks !== 'undvik' && Object.keys(state.brief || {}).length > 0 && CORRECTION.test(message.trim());
   // Ett vagt svar på bransch eller tjänster ger en följdfråga, en gång. Det avgörs här i koden, inte av AI:n.
   const followUp = FOLLOW_UPS[lastAsked[0]];
-  const vagueField = !edit && !kind && !negative && askCount < 2 && followUp && followUp.needs(message, state.brief) ? lastAsked[0] : '';
+  const vagueField = !edit && !kind && !negative && !already && !correcting && askCount < 2 && followUp && followUp.needs(message, state.brief) ? lastAsked[0] : '';
   // Kunden vet inte: en enklare fråga om samma sak, en gång. Andra gången sparas "saknas" och teamet följer upp.
-  const unsure = !edit && !helping && Boolean(lastAsked[0]) && (isUnsure(message) || kind === 'nonsense') && !asksUs(message);
+  const unsure = !edit && !helping && Boolean(lastAsked[0]) && !(asks === 'foretagsnamn' && more) && (isUnsure(message) || kind === 'nonsense') && !asksUs(message);
   // Ett svar som bara slutar med "?" räknas som osäkert för fält med en enklare fråga, men på andra fält
   // kan det vara ett riktigt svar ("Är starkmedsara.se ledig?"). Där krävs ett tydligt "vet inte".
   const givesUp = (field) => unsure && field === lastAsked[0] && (altQuestion(field) || isUnsure(message.replace(/\?\s*$/, '')));
@@ -648,11 +783,12 @@ export function applyTurn(state, ai) {
   const asksUsAgain = !edit && asksUs(message) && askCount >= 2;
   if (!edit && lastAsked[0] && asksUs(message) && askCount < 2 && !hasValue(brief, lastAsked[0])) {
     const again = fallbackQuestion(lastAsked[0], 0, brief);
-    return { brief, issues, saves, reply: `Det går teamet igenom med dig efter intervjun. ${again}`, asked: [lastAsked[0]], skip: true, done: false, missing: missing(brief) };
+    return { brief, issues, saves, reply: `${answerUs(message)} ${again}`, asked: [lastAsked[0]], reask: true, skip: true, done: false, missing: missing(brief) };
   }
 
   // Kunden vill sluta: intervjun avslutas med det som finns, och teamet får veta vad som saknas.
-  if (!edit && wantsToStop(message)) {
+  // "Det räcker" på frågan om något mer betyder nej tack, inte att hela intervjun ska sluta.
+  if (!edit && wantsToStop(message) && !(asks === 'undvik' && /det räcker/i.test(message))) {
     const left = missing(brief);
     if (left.length) issues = cleanIssues([...issues, { topic: 'annat', text: `Kunden ville avsluta intervjun. Saknar: ${left.map((k) => FIELD[k].label).join(', ')}.` }]);
     return { brief, issues, saves, reply: null, asked: [], done: true, stopped: true, missing: left };
@@ -670,7 +806,7 @@ export function applyTurn(state, ai) {
       const field = String(s?.field || '');
       if (!ASKABLE.includes(field) || field === vagueField || field === altField) continue;
       if (asksUs(message) && lastAsked.includes(field)) continue; // en fråga till oss är inget svar
-      if (helping && lastAsked.includes(field)) continue; // en fråga, förvirring eller nonsens är inget svar
+      if (helping && (kind !== 'confused' || lastAsked.includes(field))) continue; // en fråga, förvirring eller nonsens är inget svar
       let value = cleanText(s?.value);
       if (!value) continue;
       const wasAsked = lastAsked.includes(field);
@@ -680,12 +816,31 @@ export function applyTurn(state, ai) {
       } else if (!wasAsked && !overlaps(value, message)) {
         continue; // AI:n får inte lägga till sådant kunden inte sagt
       }
-      if (hasValue(state.brief, field) && !wasAsked && !edit) continue; // skriv inte över tidigare svar i förbifarten
+      if (!edit && !wasAsked && (isUnsure(value) || isNegative(value))) continue; // "vet inte" gäller bara frågan vi ställde
+      if (correcting && wasAsked) continue;
+      if (hasValue(state.brief, field) && !wasAsked && !edit && !correcting) continue; // skriv inte över tidigare svar i förbifarten
       // Svaret på frågan vi ställde sparas med kundens egna ord längre ner, inte med AI:ns förkortning
       // ("Vi gör doftljus av sojavax för hand" blev annars "tillverkning av doftljus").
       if (!edit && field === lastAsked[0] && !isSaknas(value) && field !== 'referens_ok') continue;
       if (field === 'referens_ok') value = yesNo(message) || yesNo(value) || value;
       accept(field, value);
+    }
+  }
+
+  // Rättelsen är inget svar på frågan. Förstod AI:n vad som skulle ändras säger vi det, annars visar vi hur man gör.
+  if (correcting && !hasValue(brief, asks)) {
+    const changed = saves.map((s) => FIELD[s.field].label.toLocaleLowerCase('sv-SE'));
+    if (!changed.length) issues = cleanIssues([...issues, { topic: 'annat', text: `Kunden ville rätta ett svar: ${message.slice(0, 160)}` }]);
+    const lead = changed.length ? `Tack, jag har ändrat det (${changed.join(', ')}).` : 'Jag har noterat det till teamet. Du kan också ändra alla svar på slutet, innan du skickar in.';
+    const left = missing(brief);
+    return { brief, issues, saves, reply: `${lead} ${fallbackQuestion(left[0], 0, brief)}`, asked: [left[0]], reask: true, skip: true, done: false, missing: left };
+  }
+  if (already && !hasValue(brief, asks)) {
+    // Har kunden berättat vad de gör räcker det som svar på vad de säljer. Annars läser teamet chatten.
+    if (asks === 'tjanster_produkter' && hasAnswer(brief, 'bransch')) accept(asks, brief.bransch);
+    else {
+      accept(asks, 'saknas');
+      issues = cleanIssues([...issues, { topic: 'annat', text: `Kunden säger att ${FIELD[asks].label.toLocaleLowerCase('sv-SE')} redan är besvarat. Se chatten.` }]);
     }
   }
 
@@ -707,8 +862,11 @@ export function applyTurn(state, ai) {
       } else if (negative || givesUp(field)) {
         // "Vet inte" blir "saknas" på alla fält, inte bara de som har en alternativ fråga.
         // Annars sparades "idk, whatever" som sociala länkar (test med riktig AI, november).
-        accept(field, field === 'referens_ok' ? 'Nej' : field === 'undvik' && NOTHING.test(message) ? 'Inget särskilt' : 'saknas');
-        if (unsure) issues = cleanIssues([...issues, { topic: 'annat', text: `Kunden visste inte: ${FIELD[field].label.toLocaleLowerCase('sv-SE')}. Ta det i samtalet.` }]);
+        const guess = field === 'foretagstyp' ? typeFromText(brief.foretagsnamn) : '';
+        accept(field, field === 'referens_ok' ? 'Nej' : field === 'undvik' && NOTHING.test(message) ? 'Inget särskilt' : field === 'priser' && !unsure ? 'Vi visar inga priser' : guess && guess !== 'uf' ? PROFILES[guess].label : 'saknas');
+        // "Nej, men vi vill ha en" på en ja/nej-fråga: resten av svaret ska inte försvinna.
+        if (yesNoField && saysMore(message, 1) && field !== 'referens_ok') issues = cleanIssues([...issues, { topic: 'annat', text: `${FIELD[field].label}: kunden svarade "${message.slice(0, 160)}"` }]);
+        if (unsure && !guess) issues = cleanIssues([...issues, { topic: 'annat', text: `Kunden visste inte: ${FIELD[field].label.toLocaleLowerCase('sv-SE')}. Ta det i samtalet.` }]);
       }
       else if (kind && field === lastAsked[0]) {
         // Tredje gången utan svar: fältet sparas som "saknas" och teamet tar det i samtalet. Rå chattext sparas aldrig.
@@ -717,7 +875,8 @@ export function applyTurn(state, ai) {
       }
       else {
         const said = cleanText(joinAnswers(carryFor(field), message));
-        if (said) accept(field, field === 'referens_ok' ? yesNo(message) || said : normalized(field, said, ai));
+        if (field === 'foretagsnamn' && NO_NAME.test(said)) accept(field, 'saknas');
+        else if (said) accept(field, field === 'referens_ok' ? yesNo(message) || said : normalized(field, said, ai, brief));
       }
     }
   }
@@ -725,6 +884,8 @@ export function applyTurn(state, ai) {
   // Uppgifter som kunden gav fast vi frågade om något annat sparas också, även när AI:n missar dem
   // (till exempel när svaret också innehöll telefon och mejl som döljs för AI:n).
   if (!edit) {
+    // "Vi är en salong i Lund" på frågan om namnet säger ändå vad de gör.
+    if (vagueField === 'foretagsnamn' && !hasValue(brief, 'bransch') && !/^(hej[\s,.!]+)?jag heter/i.test(message.trim())) accept('bransch', message);
     const free = (k) => plan(brief).includes(k) && !hasValue(brief, k) && (helping || !lastAsked.includes(k));
     if (free('ort_omrade') && LIVES_IN.test(message)) {
       const city = detectCity(message);
@@ -740,7 +901,11 @@ export function applyTurn(state, ai) {
   if (helping && !hasValue(brief, lastAsked[0])) {
     const field = lastAsked[0];
     const lead =
-      kind === 'confused'
+      kind === 'about'
+        ? aboutUs(message.trim())(missing(brief).length)
+        : kind === 'greeting'
+        ? 'Hej, vad bra att du är här.'
+        : kind === 'confused'
         ? helpFor(field, brief, message)
         : kind === 'rude'
           ? 'Förstått, vi gör det snabbt. Vill du sluta kan du skriva "skicka det jag har", så går vi vidare med det du har berättat.'
@@ -757,8 +922,13 @@ export function applyTurn(state, ai) {
     accept('logga', 'saknas');
     issues = cleanIssues([...issues, { topic: 'logga', text: 'Kunden vill ha hjälp att ta fram en logga (tillägget Enkel logotyp).' }]);
   }
-  if (lastAsked[0] === 'doman_onskemal' && /ledig|upptagen|tagen|finns den/i.test(message)) {
-    issues = cleanIssues([...issues, { topic: 'annat', text: 'Kunden undrar om webbadressen är ledig. Kolla det innan ni lovar något.' }]);
+  if (lastAsked[0] === 'bilder' && /(kan|hjälper|brukar) (ni|du).{0,30}(bild|foto|fota)/i.test(message)) {
+    accept('bilder', 'saknas');
+    issues = cleanIssues([...issues, { topic: 'bilder', text: 'Kunden undrar om Nordvy kan ta bilder. Ta det i samtalet.' }]);
+  }
+  const wondersFree = lastAsked[0] === 'doman_onskemal' && /ledig|upptagen|tagen|finns den/i.test(message);
+  if (wondersFree) {
+    issues = cleanIssues([...issues, { topic: 'annat', text: `Kunden undrar om webbadressen ${message.match(DOMAIN)?.[0] || ''} är ledig. Kolla det innan ni lovar något.`.replace('  ', ' ') }]);
   }
 
   // Fält som appen sköter själv.
@@ -767,14 +937,16 @@ export function applyTurn(state, ai) {
   const addIssue = (topic, text) => {
     issues = cleanIssues([...issues, { topic, text }]);
   };
-  if (ai?.issue && typeof ai.issue === 'object') addIssue(ai.issue.topic, ai.issue.text);
+  // "Vet inte" och frågor till oss har koden redan skrivit upp. AI:ns egen variant blev en dubblett för teamet.
+  const noted = unsure || (!edit && asksUs(message));
+  if (!noted && ai?.issue && typeof ai.issue === 'object') addIssue(ai.issue.topic, ai.issue.text);
   for (const s of saves) {
     // Uppladdade filer följer med mejlet (servern kollar att de kom med). Bara "mejlar senare" behöver följas upp.
     if (s.field === 'logga' && !isSaknas(s.value) && !UPLOADED.test(s.value)) addIssue('logga', 'Kunden har en logga men laddade inte upp den. Be om den.');
     if (s.field === 'bilder' && !isSaknas(s.value) && !UPLOADED.test(s.value)) addIssue('bilder', 'Kunden har bilder men laddade inte upp dem. Be om dem.');
     // Samma adress som hemsidan de redan har är redan uppföljd.
     const sameAsSite = (v) => lowerDomain(v) && lowerDomain(v) === lowerDomain(brief.befintlig_sida);
-    if (s.field === 'doman_onskemal' && DOMAIN.test(s.value) && !sameAsSite(s.value)) {
+    if (s.field === 'doman_onskemal' && DOMAIN.test(s.value) && !sameAsSite(s.value) && !wondersFree) {
       const domain = s.value.match(DOMAIN)[0];
       // Har kunden redan sagt att de inte har någon hemsida är frågan bara om adressen är ledig.
       const noSite = hasValue(brief, 'befintlig_sida') && (isSaknas(brief.befintlig_sida) || isNegative(brief.befintlig_sida));
@@ -810,6 +982,12 @@ export function applyTurn(state, ai) {
   if (sells && isSaknas(brief.bilder) && saves.some((s) => s.field === 'bilder')) {
     addIssue('bilder', 'Kunden vill sälja eller ta emot beställningar men har inga produktbilder än. De behövs innan sidan kan bli klar.');
   }
+  // Telefon och mejl döljs för AI:n, så den kan inte ändra dem. Förut stod det gamla numret kvar fast kunden fick
+  // svaret "jag har noterat ändringen" (test 22 december). Koden byter ut dem själv.
+  if (edit) {
+    const contact = editContact(state.brief.kontakt, plainEmail(message));
+    if (contact) accept('kontakt', contact);
+  }
   // "Nej" när kunden fått frågan "Vad vill du ändra?" betyder att inget ska ändras.
   if (edit && !saves.length && message && !isNegative(message)) addIssue('annat', `Kunden vill ändra: ${message}`);
 
@@ -818,7 +996,7 @@ export function applyTurn(state, ai) {
   if (!left.length) return { brief, issues, saves, reply: null, asked: [], done: true, missing: left };
 
   if (altField) {
-    return { brief, issues, saves, reply: altQuestion(altField), asked: [altField], done: false, missing: left };
+    return { brief, issues, saves, reply: altQuestion(altField, brief), asked: [altField], done: false, missing: left };
   }
   if (vagueField) {
     return { brief, issues, saves, reply: followQuestion(vagueField, message, state.brief), asked: [vagueField], done: false, missing: left };
@@ -827,8 +1005,14 @@ export function applyTurn(state, ai) {
   // faktiskt frågar om, så att kundens svar sparas på rätt plats.
   let reply = ai ? tidyReply(ai.reply, message) : '';
   // Själva frågan är meningen som slutar med frågetecken, inte ett exempel efter den.
-  const question = reply.slice(0, reply.lastIndexOf('?') + 1);
-  let asked = question ? fieldForQuestion(question.slice(question.lastIndexOf('.') + 1), ai.asked, left, NEED.filter((k) => !plan(brief).includes(k) && !hasValue(brief, k))) : '';
+  // Två frågor på rad blir en: den som handlar om fältet AI:n angav, annars den sista.
+  const asksFor = reply.slice(0, reply.lastIndexOf('?') + 1).split(/(?<=[.?])\s+/).filter((s) => s.endsWith('?'));
+  const question = asksFor.length > 1 ? asksFor.find((s) => ABOUT[ai.asked]?.test(s)) || asksFor.at(-1) : asksFor[0] || '';
+  if (asksFor.length > 1) reply = question.replace(/^och\s+(.)/i, (_, c) => c.toLocaleUpperCase('sv-SE'));
+  let asked = question ? fieldForQuestion(question, ai.asked, left, NEED.filter((k) => !plan(brief).includes(k) && !hasValue(brief, k))) : '';
+  // Frågorna kommer i checklistans ordning. AI:n hoppade annars från målet till öppettiderna och tillbaka till stilen
+  // (testkunden kafé 22 december). Näst i tur går bra, resten får vänta.
+  if (asked && left.indexOf(asked) > 1) asked = '';
   if (!asked) reply = '';
   // Frågan måste handla om fältet den gäller. Annars används checklistans fråga.
   if (!reply || !reply.includes('?')) {
@@ -914,19 +1098,25 @@ const CALL_MS = 4500;
 // väntar på den vid varje fråga. Pausen gäller den instans av workern som fick felet.
 const paused = new Map();
 const PAUSE_MS = { 429: 15 * 60000, 503: 5 * 60000, 500: 5 * 60000, timeout: 5 * 60000, 401: 60 * 60000, 403: 60 * 60000, 404: 24 * 60 * 60000 };
-export const resetPauses = () => paused.clear();
+export const resetPauses = () => (paused.clear(), slow.clear());
 const isPaused = (id) => (paused.get(id) || 0) > Date.now();
+const slow = new Map();
 const pause = (id, reason) => paused.set(id, Date.now() + (PAUSE_MS[reason] || 60000));
 
 // Telefonnummer och mejladresser skickas aldrig till AI:n. Koden sparar dem direkt ur kundens svar.
 export function redact(text) {
   return String(text ?? '')
-    .replace(/[^\s@,;:<>()«»"]+@[^\s@,;:<>()«»"]+\.[a-z]{2,}/gi, '[mejl]')
+    .replace(/[^\s@,;:<>()«»"]+(?:@|\s?[([]at[)\]]\s?)[^\s@,;:<>()«»"]+/gi, '[mejl]')
+    // Personnummer ska aldrig skrivas i intervjun, men händer det ser AI:n dem inte.
+    .replace(/(?<!\d)(?:19|20)?\d{6}[-+]\d{4}(?!\d)/g, '[personnummer]')
+    // "+46 (0)70-123 45 67", "070/123 45 67" och "070.123.45.67".
+    .replace(/(?:\+|00)46[\d\s()./–-]{7,18}\d/g, '[telefon]')
+    .replace(/(?<!\d)07\d(?:[\s./–-]*\d){7}(?!\d)/g, '[telefon]')
     .replace(/(?:\+46|(?<![\d])0)[\d\s-]{6,14}\d/g, '[telefon]')
     // Swish-nummer för företag börjar på 123 och har tio siffror.
     .replace(/(?<![\d])123[\d\s-]{6,10}\d/g, '[swish]');
 }
-const REDACTED = /\[(mejl|telefon|swish)\]/;
+const REDACTED = /\[(mejl|telefon|swish|personnummer)\]/;
 const redactMessages = (messages) => messages.map((m) => ({ ...m, content: redact(m.content) }));
 
 /* ------------------------------------------------- Claude (Anthropic) */
@@ -951,6 +1141,30 @@ async function claudeClient(env) {
   if (env.CLAUDE_CLIENT) return env.CLAUDE_CLIENT;
   const { default: Anthropic } = await import('@anthropic-ai/sdk');
   return new Anthropic({ apiKey: env.ANTHROPIC_API_KEY, maxRetries: 0, timeout: CLAUDE_MS });
+}
+
+// Fungerar nyckeln på riktigt? /api/health ser bara att den finns, så en nyckel som gått ut märktes inte:
+// intervjun gick tyst över till reserven. Statuskollen (src/admin/statuskoll.js) skickar därför en mycket
+// kort fråga var 30:e minut, ungefär en krona om året. Ger null när svaret inte säger något om nyckeln.
+export async function checkClaudeKey(env) {
+  if (!env?.ANTHROPIC_API_KEY) return null;
+  try {
+    const client = await claudeClient(env);
+    await client.messages.create(
+      { model: env.CLAUDE_MODEL || CLAUDE_MODEL, max_tokens: 16, thinking: { type: 'disabled' }, output_config: { effort: 'low' }, messages: [{ role: 'user', content: 'Svara ok.' }] },
+      { timeout: 10_000, maxRetries: 0 },
+    );
+    return { ok: true, status: 200, text: null };
+  } catch (error) {
+    const status = error?.status;
+    const message = String(error?.message || '');
+    if (/credit balance/i.test(message)) return { ok: false, status, text: 'Krediterna hos Claude är slut. Fyll på under Billing på platform.claude.com.' };
+    if (/workspace/i.test(message) && status === 400) return { ok: false, status, text: 'Claude-nyckeln gäller inte en workspace. Skapa en ny med Scope satt till en workspace.' };
+    if (status === 401 || status === 403) return { ok: false, status, text: 'Claude-nyckeln fungerar inte. Den har gått ut eller är borttagen. Skapa en ny och byt den i Cloudflare.' };
+    if (status === 404) return { ok: false, status, text: 'Claude-modellen finns inte längre.' };
+    // Överbelastat, tillfälligt fel eller långsamt nät säger inget om nyckeln.
+    return null;
+  }
 }
 
 // Ger JSON-svaret från Claude, eller null (och en rad i errors) när det inte gick.
@@ -984,13 +1198,22 @@ export async function runClaude(env, messages, schema, maxTokens, meta = {}, err
     const json = JSON.parse(text);
     if (!json || typeof json !== 'object') throw new Error('inget json i svaret');
     meta.provider = id;
+    slow.delete(id);
     return json;
   } catch (error) {
     const status = error?.status;
     errors.push(`${id}${status ? ` ${status}` : ''}: ${String(error?.message || error).replace(/\s+/g, ' ').slice(0, 140)}`);
     // 529 betyder att Anthropic är överbelastat, som 503 hos andra.
     if (status) pause(id, status === 529 ? 503 : status);
-    else if (/timed? ?out|timeout|abort/i.test(String(error?.name || error?.message))) pause(id, 'timeout');
+    else if (/timed? ?out|timeout|abort/i.test(`${error?.name || ''} ${error?.message || ''}`)) {
+      // Ett enda långsamt svar är otur. Först efter två i rad pausas Claude, så att kunden inte får
+      // den sämre reserven i fem minuter för en seg fråga.
+      slow.set(id, (slow.get(id) || 0) + 1);
+      if (slow.get(id) >= 2) {
+        pause(id, 'timeout');
+        slow.delete(id);
+      }
+    }
     return null;
   }
 }

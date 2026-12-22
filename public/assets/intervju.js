@@ -162,7 +162,10 @@ function useIcon(id) {
   return svg;
 }
 function scrollDown() {
-  log.scrollTo({ top: log.scrollHeight, behavior: reduced ? 'auto' : 'smooth' });
+  // Ett kort som inte får plats visas uppifrån. Förut hamnade kunden längst ner och missade rubriken och kontaktuppgifterna.
+  const card = log.lastElementChild;
+  const top = card?.matches('.card') && card.offsetHeight > log.clientHeight - 24 ? log.scrollTop + card.getBoundingClientRect().top - log.getBoundingClientRect().top - 12 : log.scrollHeight;
+  log.scrollTo({ top, behavior: reduced ? 'auto' : 'smooth' });
 }
 function avatar() {
   const a = node('span', 'who');
@@ -271,6 +274,7 @@ function hideComposer() {
 function setupComposer() {
   // Svarsknapparna beror på typen av företag (ett UF-företag får andra val än en salong).
   const field = questionFor(state.asked[0], state.brief);
+  const changing = state.stage === 'edit' && state.asked[0]; // ett enda svar ändras från sammanfattningen
   composer.hidden = false;
   legal.hidden = false;
   input.value = '';
@@ -282,7 +286,7 @@ function setupComposer() {
   // Ställs samma fråga igen för att kunden inte svarade (fråga, förvirring, nonsens), eller gäller den ett
   // val (typ av företag, funktioner), kommer knapparna tillbaka. Förut försvann de på andra försöket.
   const again = repeat && (state.reask || field?.pick) && !repeatChips(state.asked[0]);
-  const chips = state.stage === 'edit' ? (state.edits ? ['Nej, inget mer'] : null) : repeat ? repeatChips(state.asked[0]) || (again ? field?.chips : null) : field?.chips;
+  const chips = changing ? field?.chips : state.stage === 'edit' ? (state.edits ? ['Nej, inget mer'] : null) : repeat ? repeatChips(state.asked[0]) || (again ? field?.chips : null) : field?.chips;
   const multi = (!repeat || again) && Boolean(field?.multi);
   chipsBox.hidden = !chips;
   if (chips) {
@@ -305,7 +309,12 @@ function setupComposer() {
       chipsBox.append(chip);
     }
   }
-  if (state.stage === 'edit') {
+  if (changing) {
+    input.placeholder = 'Skriv det nya svaret';
+    setHint(multi ? 'Välj en eller flera och tryck på pilen.' : 'Ändra svaret och skicka igen.');
+    // Har fältet knappar börjar rutan tom, annars skulle det gamla svaret läggas till efter valet.
+    if (!multi && !isSaknas(state.brief[state.asked[0]])) input.value = state.brief[state.asked[0]] || '';
+  } else if (state.stage === 'edit') {
     input.placeholder = 'Skriv vad som ska ändras';
     setHint('Till exempel: "Telefonnumret ska vara 040-12 34 56".');
   } else {
@@ -345,19 +354,25 @@ async function post(path, payload, ms = 20000) {
   }
 }
 
-// Samma regler som servern, för när servern inte går att nå alls.
-function offlineTurn(message) {
-  const brief = { ...state.brief };
-  const field = state.asked[0];
-  if (field && !hasValue(brief, field)) {
+// Sparar kundens ord som de är. Används när servern inte går att nå och när kunden ändrar ett svar på slutet.
+function plainSave(before, field, message) {
+  const brief = { ...before };
+  if (field) {
     brief[field] = isNegative(message) ? (field === 'referens_ok' ? 'Nej' : field === 'undvik' && /^\s*(nej|nä|inget|ingenting)(?![a-zåäö])(?!.*vet inte)/i.test(message) ? 'Inget särskilt' : 'saknas') : message.slice(0, LIMITS.value);
     if (field === 'logga') brief.logga_status = isSaknas(brief.logga) ? 'saknas' : 'ej verifierad';
   }
+  return brief;
+}
+
+// Samma regler som servern, för när servern inte går att nå alls.
+function offlineTurn(message) {
+  const field = state.asked[0];
+  const brief = plainSave(state.brief, hasValue(state.brief, field) ? '' : field, message);
   const left = missing(brief);
   return {
     brief,
     issues: state.issues,
-    reply: left.length ? fallbackQuestion(left[0], NEED.length - left.length, state.brief) : null,
+    reply: left.length ? fallbackQuestion(left[0], NEED.length - left.length, brief) : null,
     asked: left.length ? [left[0]] : [],
     done: !left.length,
   };
@@ -397,6 +412,27 @@ async function submitAnswer({ thumbs } = {}) {
   // eller hamnar på fel fråga (test november).
   composer.setAttribute('aria-busy', 'true');
   hideComposer();
+  // Ett svar ändrat med knappen "Ändra" i sammanfattningen: det nya gäller direkt, utan AI.
+  if (editing && previousAsked) {
+    const before = new Set(missing(state.brief));
+    state.brief = cleanBrief(plainSave(state.brief, previousAsked, message));
+    state.asked = [];
+    renderChecklist();
+    updatePreview();
+    // En ny typ av företag eller Swish som val kan ge en fråga till.
+    const extra = missing(state.brief).filter((k) => !before.has(k));
+    if (extra.length) {
+      state.stage = 'chat';
+      state.askCount = 1;
+      state.reask = false;
+      state.undo = [];
+      save();
+      await guideSays('Tack, det är ändrat. Då behöver jag veta lite till.');
+      return resumeQuestion();
+    }
+    await guideSays('Tack, det är ändrat.');
+    return showSummary();
+  }
   // "Nej" på "Vad vill du ändra?" betyder att allt stämmer. Det är ingen ändring att notera.
   if (editing && isNegative(message)) {
     await guideSays(state.edits ? 'Okej, då har jag alla ändringar.' : 'Okej, då låter vi allt vara som det är.');
@@ -406,7 +442,7 @@ async function submitAnswer({ thumbs } = {}) {
   const typing = showTyping();
   const started = Date.now();
 
-  const data = await post('/api/interview/turn', {
+  const payload = {
     brief: state.brief,
     issues: state.issues,
     history: state.log.slice(-14),
@@ -416,7 +452,13 @@ async function submitAnswer({ thumbs } = {}) {
     carryField: state.carryField,
     message,
     edit: editing,
-  });
+  };
+  // Ett kort avbrott (tunnel, byte av wifi) ska inte göra att svaret tolkas utan servern. Prova en gång till.
+  let data = await post('/api/interview/turn', payload);
+  if (!data && Date.now() - started < 8000) {
+    await sleep(900);
+    data = await post('/api/interview/turn', payload, 12000);
+  }
   const turn = data || (editing ? { brief: state.brief, issues: cleanIssues([...state.issues, { topic: 'annat', text: `Kunden vill ändra: ${message}` }]), reply: null, asked: [], done: true } : offlineTurn(message));
   const wait = 600 - (Date.now() - started);
   if (wait > 0) await sleep(wait);
@@ -431,7 +473,8 @@ async function submitAnswer({ thumbs } = {}) {
     // Fältet står kvar, så att kunden kan göra flera ändringar i rad utan att trycka på knappen igen.
     state.edits = (state.edits || 0) + 1;
     save();
-    await guideSays('Tack, jag har noterat ändringen. Är det något mer du vill ändra? Skriv det i så fall, annars trycker du på "Nej, inget mer".');
+    const changed = (turn.saves || []).map((s) => FIELD[s.field]?.label.toLocaleLowerCase('sv-SE')).filter(Boolean);
+    await guideSays(`${changed.length ? `Tack, jag har ändrat det (${changed.join(', ')}).` : 'Tack, jag har skrivit upp det till teamet.'} Är det något mer du vill ändra? Skriv det i så fall, annars trycker du på "Nej, inget mer".`);
     return setupComposer();
   }
   // Följdfråga på samma fält: spara det kunden redan sagt så att det inte tappas.
@@ -497,8 +540,8 @@ input.addEventListener('keydown', (e) => {
 });
 // Sparar läget före varje svar, så att kunden kan gå tillbaka och ändra ett svar som blev fel.
 function remember(message) {
-  const { brief, issues, asked, askCount, carry, carryField, coreShown, answers } = state;
-  state.undo.push({ brief, issues, asked, askCount, carry, carryField, coreShown, answers, logLen: state.log.length, message });
+  const { brief, issues, asked, askCount, carry, carryField, coreShown, answers, reask = false } = state;
+  state.undo.push({ brief, issues, asked, askCount, carry, carryField, coreShown, answers, reask, logLen: state.log.length, message });
   if (state.undo.length > UNDO_MAX) state.undo.shift();
 }
 
@@ -645,27 +688,42 @@ function showSummary() {
   // Det som står ordagrant på sidan visas först, så att kunden kollar det extra noga.
   // ReBoard UF fick annars frågan i efterhand om vilken mejladress som skulle stå på sidan.
   const onPage = ['kontakt', 'swish', 'oppettider', 'sociala_lankar'].filter((k) => hasValue(state.brief, k) && !isSaknas(state.brief[k]));
+  const row = (k, text) => {
+    const item = node('div');
+    const b = node('button', 'sum-edit', 'Ändra');
+    b.type = 'button';
+    b.setAttribute('aria-label', `Ändra ${FIELD[k].label.toLocaleLowerCase('sv-SE')}`);
+    b.addEventListener('click', async () => {
+      card.remove();
+      state.stage = 'edit';
+      state.edits = 0;
+      state.askCount = 1;
+      state.reask = false;
+      state.asked = [k];
+      save();
+      await guideSays(fallbackQuestion(k, 0, state.brief));
+      setupComposer();
+    });
+    item.append(node('dt', '', FIELD[k].label), node('dd', '', text), b);
+    return item;
+  };
   const top = node('div', 'onpage');
   if (onPage.length) {
-    top.append(node('h3', '', 'Det här står på er sida'), node('p', '', 'Kolla extra noga att det stämmer. Är något fel, tryck på "Jag vill ändra något".'));
+    top.append(node('h3', '', 'Det här står på er sida'), node('p', '', 'Kolla extra noga att det stämmer. Är något fel, tryck på Ändra.'));
     const pdl = node('dl');
     for (const k of onPage) {
-      const item = node('div');
-      item.append(node('dt', '', FIELD[k].label), node('dd', '', state.brief[k]));
-      pdl.append(item);
+      pdl.append(row(k, state.brief[k]));
     }
     top.append(pdl);
   }
   const dl = node('dl');
   for (const f of FIELDS) {
     if (f.level === 0 || !hasValue(state.brief, f.key) || onPage.includes(f.key)) continue;
-    const item = node('div');
-    item.append(node('dt', '', f.label), node('dd', '', isSaknas(state.brief[f.key]) ? 'Saknas' : state.brief[f.key]));
-    dl.append(item);
+    dl.append(row(f.key, isSaknas(state.brief[f.key]) ? 'Saknas' : state.brief[f.key]));
   }
   const yes = node('button', 'btn btn-p btn-lg', 'Ja, det stämmer');
   yes.type = 'button';
-  const change = node('button', 'textlink', 'Jag vill ändra något');
+  const change = node('button', 'textlink', 'Skriv en ändring med egna ord');
   change.type = 'button';
   card.append(node('h2', '', 'Stämmer det här?'), ...(onPage.length ? [top] : []), dl, yes, change);
   log.append(card);

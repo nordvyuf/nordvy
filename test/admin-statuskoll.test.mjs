@@ -13,6 +13,7 @@ function makeEnv(extra = {}) {
     ADMIN_DB: db,
     AI: {},
     ANTHROPIC_API_KEY: 'test-nyckel',
+    CLAUDE_CLIENT: { messages: { create: async () => ({}) } }, // annars ringer kontrollen av nyckeln ut på nätet
     CONTACT_ENDPOINT: 'https://script.google.com/test',
     SITE_URL: 'https://nordvyuf.se',
     ASSETS: {
@@ -57,10 +58,11 @@ test('hälsan och våra egna kundsidor kontrolleras i koden, utan att gå ut på
     ('Testkund', 'utkast', 'https://nordvyuf.se/kund/testkund/', 'x'),
     ('Saknas', 'live', 'https://nordvyuf.se/kund/finns-inte/', 'x')`);
   const res = await runStatusCheck(env, self(env));
-  assert.deepEqual(res, { ok: true, kontroller: 4, fel: 1 });
+  assert.deepEqual(res, { ok: true, kontroller: 5, fel: 1 });
   assert.deepEqual(external, []);
   assert.deepEqual(rows(env.ADMIN_DB), [
     { mal: 'nordvyuf.se/api/health', ok: 1, http: 200, detalj: null },
+    { mal: 'Claude i intervjun', ok: 1, http: 200, detalj: null },
     { mal: 'ReBoard UF', ok: 1, http: 200, detalj: null },
     { mal: 'Testkund', ok: 1, http: 200, detalj: null },
     { mal: 'Saknas', ok: 0, http: 404, detalj: 'Svarade 404' },
@@ -85,7 +87,7 @@ test('externa sidor: 200 är grönt, 503 och timeout är rött, pausade hoppas �
     ('Pausad', 'pausad', 'https://nere.example.com/pausad', 'x'),
     ('Utan adress', 'utkast', NULL, 'x')`);
   await runStatusCheck(env, self(env));
-  assert.deepEqual(rows(env.ADMIN_DB).slice(1), [
+  assert.deepEqual(rows(env.ADMIN_DB).slice(2), [
     { mal: 'Okej', ok: 1, http: 200, detalj: null },
     { mal: 'Nere', ok: 0, http: 503, detalj: 'Svarade 503' },
     { mal: 'Seg', ok: 0, http: null, detalj: 'Svarade inte på 10 sekunder' },
@@ -99,7 +101,7 @@ test('rader äldre än 7 dagar rensas', async () => {
   env.ADMIN_DB.raw.exec(`INSERT INTO status_koll (mal, ok, tid) VALUES ('gammal', 1, '2026-11-29T12:00:00.000Z'), ('ny nog', 1, '2026-12-01T12:00:00.000Z')`);
   await runStatusCheck(env, self(env), now);
   const kvar = env.ADMIN_DB.raw.prepare('SELECT mal FROM status_koll ORDER BY id').all().map((r) => r.mal);
-  assert.deepEqual(kvar, ['ny nog', 'nordvyuf.se/api/health']);
+  assert.deepEqual(kvar, ['ny nog', 'nordvyuf.se/api/health', 'Claude i intervjun']);
 });
 
 test('scheduled() kör kollen med waitUntil, och utan databas gör den ingenting', async () => {
@@ -108,7 +110,7 @@ test('scheduled() kör kollen med waitUntil, och utan databas gör den ingenting
   await worker.scheduled({ cron: '*/30 * * * *' }, env, { waitUntil: (p) => waits.push(p) });
   assert.equal(waits.length, 1);
   await waits[0];
-  assert.equal(rows(env.ADMIN_DB).length, 1);
+  assert.equal(rows(env.ADMIN_DB).length, 2);
   assert.deepEqual(await runStatusCheck({}, () => {}), { ok: false, reason: 'no_db' });
 });
 

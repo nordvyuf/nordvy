@@ -165,7 +165,8 @@ test('AI-svar rensas från utropstecken, fyllnad och reaktioner så att bara fr�
 test('frågan sparas på det fält den faktiskt handlar om, även när AI:n märker den fel', () => {
   // Från en riktig körning: AI:n frågade om det unika med boken men märkte frågan som "tjänster".
   const ai = { saves: [{ field: 'bransch', value: 'en kockbok' }], reply: 'Vad gör kockboken annorlunda?', asked: 'tjanster_produkter' };
-  const r = applyTurn({ brief: { foretagsnamn: 'A' }, asked: ['bransch'], askCount: 1, message: 'en kockbok' }, ai);
+  const known = { foretagsnamn: 'A', foretagstyp: 'Säljer på nätet', ort_omrade: 'Malmö', tjanster_produkter: 'Kockbok', priser: '199 kr', produktdetaljer: '200 sidor', mal_med_sidan: 'Köpa', stil: 'Rosa' };
+  const r = applyTurn({ brief: known, asked: ['bransch'], askCount: 1, message: 'en kockbok' }, ai);
   assert.equal(r.reply, 'Vad gör kockboken annorlunda?');
   assert.deepEqual(r.asked, ['varfor_valja_oss']);
   assert.equal(fieldForQuestion('Ska man kunna beställa boken direkt på sidan?', 'funktioner', ['stil', 'funktioner']), 'funktioner');
@@ -215,7 +216,8 @@ test('intervjun är klar först när inget saknas', () => {
 
 test('ändringar skriver över, och oklara ändringar går till teamet', () => {
   const a = applyTurn({ brief: full(), edit: true, message: 'Telefon ska vara 040-123456' }, { saves: [{ field: 'kontakt', value: 'Telefon 040-123456' }], reply: '', asked: '' });
-  assert.equal(a.brief.kontakt, 'Telefon 040-123456');
+  // Koden byter bara ut numret, resten av kontakten står kvar.
+  assert.equal(a.brief.kontakt, 'x, 040-123456');
   const b = applyTurn({ brief: full(), issues: [], edit: true, message: 'Byt färgen' }, null);
   assert.equal(b.issues[0].text, 'Kunden vill ändra: Byt färgen');
 });
@@ -339,7 +341,7 @@ test('frågan knyts till rätt fält, och inledande "låter"-meningar tas bort',
   assert.equal(questionFits('stil', 'Vilken känsla ska sidan ha?'), true);
   assert.equal(questionFits('oppettider', 'Vilka öppettider har ni?'), true);
   const ai = { saves: [], reply: 'Ska ni ha en meny som man kan beställa från direkt på sidan?', asked: 'stil' };
-  const r = applyTurn({ brief: { foretagsnamn: 'A', bransch: 'Bageri', ort_omrade: 'Malmö', tjanster_produkter: 'Bröd', mal_med_sidan: 'Se meny' }, asked: ['mal_med_sidan'], askCount: 1, message: 'Se meny' }, ai);
+  const r = applyTurn({ brief: { foretagsnamn: 'A', bransch: 'Bageri', ort_omrade: 'Malmö', tjanster_produkter: 'Bröd', mal_med_sidan: 'Se meny', foretagstyp: 'Butik, café eller salong', priser: '45 kr', stil: 'Varm, brun', varfor_valja_oss: 'Surdeg', erfarenhet: '3 år', om_oss: 'Anna' }, asked: ['befintlig_sida'], askCount: 1, message: 'gammalbageri.se' }, ai);
   // Frågan handlar om funktioner, så svaret ska sparas där och inte under stil.
   assert.deepEqual(r.asked, ['funktioner']);
   // Funktioner har svarsknappar, så checklistans fråga används och passar knapparna.
@@ -423,7 +425,7 @@ test('en fråga om pris sparas inte som svar, och samma fråga ställs igen', ()
   assert.equal(r.brief.mal_med_sidan, undefined);
   assert.deepEqual(r.asked, ['mal_med_sidan']);
   assert.equal(r.skip, true);
-  assert.match(r.reply, /^Det går teamet igenom med dig efter intervjun\. /);
+  assert.match(r.reply, /^Intervjun och utkastet är gratis\. Paketen och priserna ser du på slutet/);
   assert.equal(asksUs('Hur lång tid tar det?'), true);
   assert.equal(asksUs('Vi vill att man ska kunna boka tid'), false);
 });

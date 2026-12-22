@@ -436,7 +436,7 @@ export const SUBDOMAINS = {
   reboard: { dir: 'reboard', live: true },
   matochmatt: { dir: 'matochmatt', live: true },
 };
-export const ROOT_DOMAIN = 'nordvyuf.se';
+const ROOT_DOMAIN = 'nordvyuf.se';
 const subdomainUrl = (name) => `https://${name}.${ROOT_DOMAIN}/`;
 // Kundsidans huvudadress: den egna domänen om den finns, annars underadressen.
 const mainUrl = (name) => (SUBDOMAINS[name]?.domain ? `https://${SUBDOMAINS[name].domain}/` : subdomainUrl(name));

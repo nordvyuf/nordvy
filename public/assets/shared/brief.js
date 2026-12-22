@@ -29,7 +29,7 @@ export const FIELDS = [
   { key: 'bransch', label: 'Bransch', level: 1, about: 'Vad de gör, i en mening.', question: 'Vad gör ni? Beskriv det gärna i en mening.' },
   { key: 'ort_omrade', label: 'Ort / område', level: 1, about: 'Var de verkar och var de vill synas.', question: 'Var finns ni, och i vilket område vill ni synas?' },
   { key: 'tjanster_produkter', label: 'Tjänster / produkter', level: 1, about: 'Lista VARJE tjänst eller produkt separat: namn och kort beskrivning. Pris bara om kunden själv anger det.', question: 'Vilka tjänster eller produkter erbjuder ni? Skriv dem som en lista.' },
-  { key: 'priser', label: 'Priser', level: 2, about: 'Priser som ska synas på sidan, exakt som kunden anger. Eller att de inte vill visa priser.', question: 'Vad kostar det? Skriv de priser som ska synas, eller säg att ni inte vill visa priser.', chips: ['Vi visar inga priser'] },
+  { key: 'priser', label: 'Priser', level: 2, about: 'Priser som ska synas på sidan, exakt som kunden anger. Eller att de inte vill visa priser.', question: 'Vad kostar det hos er? Skriv de priser som ska synas, eller säg att ni inte vill visa priser.', chips: ['Vi visar inga priser'] },
   // Det här fick vi fråga ReBoard UF om i efterhand (mått, virke, skötsel). Bara för den som säljer produkter.
   { key: 'produktdetaljer', label: 'Om produkterna', level: 2, about: 'Det köparen vill veta om produkterna: storlek eller mått, vad de är gjorda av, vad de passar till och skötsel.', question: 'Berätta lite mer om produkterna: storlek eller mått, vad de är gjorda av, och om något är bra att veta, till exempel skötsel.' },
   { key: 'mal_med_sidan', label: 'Mål med sidan', level: 1, about: 'Boka tid, beställa, ringa, visa arbeten eller bara visa information.', question: 'Vad är det viktigaste en besökare ska kunna göra på sidan?', chips: ['Boka tid', 'Beställa eller köpa', 'Ringa eller mejla', 'Se våra arbeten', 'Hitta information'], multi: true, pick: true },
@@ -177,6 +177,7 @@ const VIEW = {
   },
   oppettider: {
     lokal: { question: 'Vilka öppettider har ni? Till exempel "tis–fre 10–18, lör 10–14".', chips: ['Bara tidsbokning'] },
+    hantverk: { question: 'När går det att nå er? Till exempel "vardagar 7–16".', chips: ['Vi har inga fasta tider'] },
   },
 };
 
@@ -190,9 +191,11 @@ export function profileOf(brief) {
   if (t && !isSaknas(t)) {
     if (/(^|[^a-zåäö])uf([^a-zåäö]|$)|ung företagsamhet/.test(t)) return 'uf';
     if (/andra företag|b2b|organisation|förening|klubb/.test(t)) return 'b2b';
+    // "Både butik och webshop": lokalen avgör, annars frågas det aldrig om adress och öppettider.
+    if (/(butik|affär|lokal|café|kafé|salong)/.test(t.replace(/nätbutik|webbutik|webbbutik/g, '')) && /(både|och|\+|&)/.test(t) && /nätet|online|webb?shop/.test(t)) return 'lokal';
     if (/nätet|online|webshop|webbshop|e-handel/.test(t)) return 'webshop';
     if (/hantverk|hos kunden|bygg|städ|flytt/.test(t)) return 'hantverk';
-    if (/butik|café|kafé|cafe|kafe|fik(?![a-zåäö])|bageri|kondit|salong|frisör|restaurang|pizzeria|lokal|klinik|gym/.test(t)) return 'lokal';
+    if (/butik|café|kafé|cafe|kafe|fik(?![a-zåäö])|bageri|kondit|salong|frisör|restaurang|pizzeria|lokal|klinik|gym|hotell|vandrarhem|pensionat|bed (and|&) breakfast|b&b|camping|hundtrim|hunddagis/.test(t)) return 'lokal';
   }
   if (isUF(b)) return 'uf';
   if (!hasAnswer(b, 'bransch')) return 'tjanst';
@@ -236,8 +239,21 @@ export function progressOf(brief) {
 
 // Svar som betyder "jag vet inte" (inte "nej, vi har inget").
 // Engelska och "du bestämmer" räknas också: "idk man, whatever you think is best" sparades annars ordagrant som priser.
-const UNSURE = /(vet (inte|ej)|ingen aning|osäker|kommer inte på|har inte bestämt|inte bestämt|svår(t)? fråga|förstår inte|vad menas|hmm+|\?\s*$|(?<![a-zåäö])idk(?![a-zåäö])|i don'?t know|dunno|no idea|not sure|whatever|(du|ni) (får |kan )?bestämm|gör som (du|ni) (vill|tycker)|spelar ingen roll|vad som helst)/i;
-export const isUnsure = (text) => UNSURE.test(String(text || '').trim());
+const UNSURE = /(vet (inte|ej)|ingen aning|osäker|kommer inte på|har inte bestämt|inte bestämt|svår(t)? fråga|förstår inte|vad menas|hmm+|\?\s*$|(?<![a-zåäö])idk(?![a-zåäö])|i don'?t know|dunno|no idea|not sure|whatever|(du|ni) (får |kan )?bestämm|bestäm (du|ni)|gör som (du|ni) (vill|tycker)|spelar ingen roll|vad som helst)/i;
+const ASKING = /^(och |men |så |jaha,? |okej,? )?(vad|hur|varför|när|var|vart|vilk|vem|kan|ska|är|har|finns|får|måste|behöver|går|menar|what|how|why|can|do|is)(?![a-zåäö])|^vilk/i;
+export function isUnsure(text) {
+  const t = String(text || '').trim();
+  // "Hmm, beige och brunt": betänketiden är inget svar i sig, men resten är det.
+  const said = t.replace(/^(hmm+|öh+|eh+|äh+|jo|alltså|ja)[\s,.…]+/i, '');
+  if (!UNSURE.test(said || t)) return false;
+  // "Vet inte riktigt, men kanske mörkblått" är ett svar. Det som står efter "kanske" räknas.
+  const tail = said.match(/(?<![a-zåäö])(?:men|kanske|typ|gissar(?: på)?|tror|troligen|ungefär|eventuellt)(?![a-zåäö])\s+(.+)$/i);
+  if (tail && !/\?\s*$/.test(tail[1]) && !UNSURE.test(tail[1]) && contentWords(tail[1]).length) return false;
+  // "Beige och brunt?" är ett försiktigt svar, inte en fråga till oss.
+  const bare = said.replace(/[\s?]+$/, '');
+  if (/\?\s*$/.test(said) && bare && !ASKING.test(said) && !UNSURE.test(bare) && !said.includes('? ') && contentWords(bare).length && bare.split(/\s+/).length <= 8 && !/(förslag|menar|exempel)/i.test(bare)) return false;
+  return true;
+}
 
 // En enklare fråga när kunden inte vet. Ställs en gång, så att intervjun ändå får något att bygga på.
 const ALT = {
@@ -251,7 +267,9 @@ const ALT = {
   erfarenhet: 'Vilket år började ni ungefär?',
   malgrupp: 'Vem var er senaste kund, ungefär? Till exempel en student, en familj eller ett företag.',
 };
-export const altQuestion = (key) => ALT[key] || '';
+// En hantverkare säljer inget "billigaste": där gäller frågan vad ett vanligt jobb kostar.
+const ALT_PRICE_JOB = 'Vad brukar ett vanligt jobb kosta, ungefär? Vill ni hellre ge en offert varje gång går det också bra.';
+export const altQuestion = (key, brief) => (key === 'priser' && ['hantverk', 'tjanst'].includes(brief ? profileOf(brief) : '') ? ALT_PRICE_JOB : ALT[key] || '');
 
 // Knappar på en följdfråga om samma fält. Fältets vanliga knappar passar inte där: på färgfrågan
 // efter stilen låg stilknapparna kvar, och kunden tryckte "Varm och personlig" i stället för en färg
@@ -269,6 +287,9 @@ export const wantsToStop = (text) => STOP.test(String(text || '').trim());
 // Varje fält får högst en följdfråga, så en normal intervju är 17–30 svar.
 export const MAX_ANSWERS = 36;
 
+// Adressen till hemsidan de redan har, till exempel "gerdasfik.se".
+export const siteOf = (brief) => String(brief?.befintlig_sida || '').match(/\b(?:www\.)?[a-z0-9-]{2,}\.(?:se|com|nu|net|org|io|eu)\b/i)?.[0] || '';
+
 // Frågan och svarsknapparna för ett fält, anpassade efter typen av företag.
 export function questionFor(key, brief) {
   const f = FIELD[key];
@@ -281,6 +302,8 @@ export function questionFor(key, brief) {
     if (!['frisor', 'halsa'].includes(industry)) chips = chips.filter((c) => c !== 'Bara tidsbokning');
     if (!chips.length) chips = ['Vi har inga fasta tider'];
   }
+  // Har de redan en hemsida är frågan om den ska ligga kvar (se fallbackQuestion). Då passar andra knappar.
+  if (key === 'doman_onskemal' && siteOf(brief)) chips = ['Samma adress som i dag', 'En ny adress', 'Vet inte än'];
   return {
     key,
     question: own.question || f.question,
@@ -338,8 +361,26 @@ export const missing = (brief) => plan(brief).filter((k) => !hasValue(brief, k))
 export const coreDone = (brief) => CORE.every((k) => hasValue(brief, k));
 
 // Svar som betyder "nej / har inget / vet inte".
-const NEGATIVE = /^(nej|nä|nix|nope|inga|inget|ingen|ingenting|inte än|vi har inga|vi har inget|har inga|har inget|har ingen|vet inte|vet ej|det vet jag inte|ingen aning|ingen koll|hellre inte|helst inte|inte direkt|saknas|finns inte|finns inga|-+)(?![a-zåäö])/i;
-export const isNegative = (text) => NEGATIVE.test(String(text || '').trim());
+const NEGATIVE = /^(nej|nä|nix|nope|no|none|not yet|inga|inget|ingen|ingenting|inte än|vi har inga|vi har inget|har inga|har inget|har ingen|vet inte|vet ej|det vet jag inte|ingen aning|ingen koll|hellre inte|helst inte|inte direkt|saknas|finns inte|finns inga|-+)(?![a-zåäö])/i;
+// Ord som bara fyller ut ett nej ("nej, vi har tyvärr ingen hemsida än"). Allt annat är ett riktigt svar.
+const NO_FILLER = new Set(
+  'nej nä nix inga inget ingen ingenting inte ej än ännu tyvärr just nu direkt alls särskilt särskilda speciellt speciella tack har vi jag det den de som är var finns något några någon mer annat på av i sidan sida hemsida hemsidan webbsida logga logotyp bilder bild foton foto priser pris texter text omdömen recensioner tider fasta öppettider färger färg önskemål namn konton konto sociala medier idag dag bra så räcker här gång att visa vill ha kan för till ett en och men om då väl länge tror riktigt egentligen vad vet får ni du bestämma bestämmer bestäm tänkt faktiskt nog kanske'.split(' '),
+);
+const contentWords = (text) => lower(text).split(/[^a-zåäöéü0-9@.]+/).map((w) => w.replace(/^\.+|\.+$/g, '')).filter((w) => w.length >= 2 && !NO_FILLER.has(w));
+
+// "Inga tillsatser, allt bakas här" och "Inget telefonnummer, bara mejl: info@fik.se" börjar som ett nej men är
+// riktiga svar. Förut sparades de som "saknas" och kundens ord försvann (test 22 december).
+export function saysMore(text, min = 2) {
+  const t = String(text || '').trim();
+  const m = t.match(NEGATIVE);
+  if (!m) return false;
+  if (UNSURE.test(m[0])) return !isUnsure(t);
+  const rest = t.slice(m[0].length);
+  if (/@|\d{2}|\.(se|com|nu)\b/i.test(rest)) return true;
+  return new Set(contentWords(rest)).size >= min;
+}
+export const startsWithNo = (text) => NEGATIVE.test(String(text || '').trim());
+export const isNegative = (text) => startsWithNo(text) && !saysMore(text);
 
 // Tar emot vad som helst från webbläsaren och ger tillbaka en säker, begränsad brief.
 export function cleanBrief(raw) {
@@ -538,7 +579,7 @@ export function typeFromText(text) {
 // Ett exempel på priser som passar branschen. "Doftljus 149 kr" passade inte ett café (test november).
 export function priceExample(b = {}) {
   if (profileOf(b) === 'uf') return '"Doftljus 149 kr"';
-  const industry = detectIndustry(`${b.bransch || ''} ${hasAnswer(b, 'tjanster_produkter') ? b.tjanster_produkter : ''} ${b.foretagstyp || ''}`);
+  const industry = detectIndustry(`${b.bransch || ''} ${hasAnswer(b, 'tjanster_produkter') ? b.tjanster_produkter : ''} ${Object.values(PROFILES).some((p) => p.label === b.foretagstyp) ? b.foretagsnamn || '' : b.foretagstyp || ''}`);
   return { cafe: '"Kaffe 35 kr, kanelbulle 30 kr"', frisor: '"Klippning 450 kr"', hantverk: '"Timpris 650 kr"', halsa: '"Massage 60 min 650 kr"', butik: '"Halsband 299 kr"' }[industry] || '"Konsultation 500 kr"';
 }
 
@@ -827,10 +868,15 @@ export function sellsOnlineOnly(b = {}) {
 }
 
 // Checklistans fråga, anpassad lite efter det kunden redan sagt. Används när AI:n inte svarar.
+// Gatuadress: ett ord följt av ett nummer, till exempel "Bangatan 4".
+export const hasStreet = (t) => /[a-zåäö]{3,}\s+\d{1,4}\s?[a-z]?\b/i.test(String(t || '').replace(/(öppet|sedan|år|kl|klockan|från|till|cirka|ungefär)\s+\d+/gi, ' '));
+
 export function fallbackQuestion(key, seed = 0, brief = {}) {
   // Har kunden redan en hemsida frågar vi om den ska ligga kvar på samma adress.
-  const site = key === 'doman_onskemal' && String(brief?.befintlig_sida || '').match(/\b(?:www\.)?[a-z0-9-]{2,}\.(?:se|com|nu|net|org|io|eu)\b/i);
-  if (site) return `Ska den nya sidan ligga på ${site[0]}, eller vill ni ha en ny adress?`;
+  const site = key === 'doman_onskemal' && siteOf(brief);
+  if (site) return `Ska den nya sidan ligga på ${site}, eller vill ni ha en ny adress?`;
+  // Står gatuadressen redan i svaret om orten frågar vi inte om den igen.
+  if (key === 'kontakt' && profileOf(brief) === 'lokal' && hasStreet(brief?.ort_omrade)) return 'Adressen har jag redan. Vilket telefonnummer och vilken mejladress ska stå på sidan?';
   // Har typen av företag en egen fråga för fältet används den.
   const own = VIEW[key]?.[profileOf(brief)]?.question;
   if (own) return own;
