@@ -31,6 +31,7 @@ export async function skapaAvtal(db, kundId, input, who, now = new Date()) {
       .prepare("INSERT INTO avtal (kund_id, token, version, text, paket, belopp, manadsavgift, status, skapad, skapad_av) VALUES (?, ?, ?, ?, ?, ?, ?, 'skickat', ?, ?)")
       .bind(kundId, token, AVTAL_VERSION, text, kund.paket, belopp, manadsavgift, tid, who?.namn ?? null),
     db.prepare("UPDATE kunder SET steg = 'avtal_skickat', steg_sedan = ?, belopp = ?, uppdaterad = ? WHERE id = ?").bind(tid, belopp, tid, kundId),
+    db.prepare("UPDATE uppgifter SET status = 'klar', klar_tid = ? WHERE kund_id = ? AND status = 'öppen' AND titel LIKE 'Skicka avtal till %'").bind(tid, kundId),
   ]);
   const avtal = await db.prepare('SELECT id, version, paket, belopp, manadsavgift, status, skapad FROM avtal WHERE token = ?').bind(token).first();
   return adminJson({ avtal: { ...avtal, url: avtalUrl(token) } }, 201);

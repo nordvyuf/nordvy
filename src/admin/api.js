@@ -96,7 +96,7 @@ export async function routeApi(request, env, url, who) {
 
     if (path === '/api/admin/kunder') {
       if (method === 'GET') return listKunder(db);
-      if (method === 'POST') return createKund(db, await body());
+      if (method === 'POST') return createKund(db, await body(), who);
     }
     m = path.match(/^\/api\/admin\/kunder\/(\d{1,9})$/);
     if (m && method === 'PATCH') return updateKund(db, Number(m[1]), await body());

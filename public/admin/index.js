@@ -267,6 +267,7 @@ function render(d) {
       'section',
       {},
       secHead('Dina uppgifter i dag', d.mina_uppgifter.length),
+      d.utan_person ? h('p', { style: 'margin-bottom:.6rem' }, h('a', { href: '/admin/uppgifter' }, d.utan_person === 1 ? '1 uppgift har ingen tagit' : `${d.utan_person} uppgifter har ingen tagit`)) : null,
       d.mina_uppgifter.length
         ? h(
             'ul',

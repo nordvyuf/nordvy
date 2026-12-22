@@ -169,6 +169,44 @@ test('uppgifter utan en person i teamet syns för alla och kan tas', async () =>
   assert.equal(d.uppgifter.length, 1);
 });
 
+test('från ja till avtal: kunden skapas från leaden och uppgiften bockas av', async () => {
+  const c = client();
+  const u = await ny(c);
+  await ring(c, u, 'ja');
+  const kund = { namn: 'Påhittade Salongen', paket: 'Premium', steg: 'utkast_skickat', epost: 'test@example.com', faktura_adress: 'Gatan 1', sida: 'pahittad', formular_epost: 'form@example.com', lead_id: u.lead_id };
+  const r = await c.call('kunder', 'POST', kund);
+  assert.equal(r.status, 201);
+  for (const f of ['faktura_adress', 'sida', 'formular_epost']) assert.equal(r.data.kund[f], kund[f], f);
+  const { lead, handelser } = (await c.call(`leads/${u.lead_id}`)).data;
+  assert.deepEqual([lead.status, lead.nasta_steg, lead.nasta_datum], ['kund', null, null]);
+  assert.equal(handelser.filter((e) => e.till === 'kund').length, 1);
+  assert.equal((await c.call('kunder', 'POST', kund)).status, 409);
+  assert.equal((await c.call('kunder')).data.kunder.length, 1);
+  assert.equal((await c.call('uppgifter?vy=alla')).data.uppgifter.length, 1);
+  assert.equal((await c.call(`kunder/${r.data.kund.id}/avtal`, 'POST', {})).status, 201);
+  assert.equal((await c.call('uppgifter?vy=alla')).data.uppgifter.length, 0);
+});
+
+test('den som sagt nej tack kan inte läggas in som kund', async () => {
+  const c = client();
+  const u = await ny(c);
+  await ring(c, u, 'nej');
+  assert.equal((await c.call('kunder', 'POST', { namn: 'X', lead_id: u.lead_id })).status, 409);
+  assert.equal((await c.call('kunder')).data.kunder.length, 0);
+});
+
+test('Veckan räknar ett företag som svarar direkt som en kontakt', async () => {
+  const c = client();
+  const nyLead = async (n) => (await c.call('leads', 'POST', { foretag: `Firma ${n}`, telefon: `070-000 00 7${n}` })).data.lead.id;
+  await c.call(`leads/${await nyLead(1)}/events`, 'POST', { handling: 'svarat', kanal: 'ring' });
+  await c.call(`leads/${await nyLead(2)}/events`, 'POST', { handling: 'nej_tack', kanal: 'ring' });
+  await c.call(`leads/${await nyLead(3)}/events`, 'POST', { handling: 'inte_aktuell', kanal: 'ring' });
+  const { denna } = (await c.call('veckan')).data;
+  assert.deepEqual([denna.totalt.kontakter, denna.totalt.svar], [2, 2]);
+  await c.call('uppgifter', 'POST', { titel: 'Gemensam', ansvarig: 'Nordvy' });
+  assert.equal((await c.call('idag')).data.utan_person, 1);
+});
+
 test('helgdagar hoppas över', () => {
   assert.equal(addWeekdays('2026-12-23', 1), '2026-12-28');
   assert.equal(addWeekdays('2026-12-30', 1), '2027-01-04');

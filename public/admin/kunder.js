@@ -10,6 +10,7 @@ const MEJL_STATUS = { skickar: 'Skickas', skickad: 'Skickat', fel: 'Provas igen'
 const BETALT = { nej: 'Inte betalt', delvis: 'Delvis betalt', ja: 'Betalt' };
 let team = [];
 let editing = null;
+let franLead = null;
 
 const kr = (n) => `${new Intl.NumberFormat('sv-SE').format(n)} kr`;
 
@@ -190,8 +191,9 @@ async function load() {
   }
 }
 
-function open(k = null) {
+function open(k = null, lead = null) {
   editing = k;
+  franLead = lead;
   const f = $('#form');
   f.reset();
   $('#dtitle').textContent = k ? `Ändra ${k.namn}` : 'Ny kund';
@@ -202,6 +204,16 @@ function open(k = null) {
   if (k?.ansvarig && !team.includes(k.ansvarig)) people.push([k.ansvarig, k.ansvarig]);
   fill($('#k-ansvarig'), people, k ? k.ansvarig || '' : '');
   for (const name of ['namn', 'adress_sida', 'kontakt_namn', 'epost', 'faktura_adress', 'sida', 'formular_epost', 'saknas', 'nasta_steg', 'nasta_datum', 'belopp', 'anteckning']) f.elements[name].value = k?.[name] ?? '';
+  $('#k-paket').required = Boolean(lead);
+  if (lead) {
+    // Paketet styr priset i avtalet, så det måste väljas.
+    $('#dtitle').textContent = `Lägg in ${lead.foretag} som kund`;
+    fill($('#k-paket'), [['', 'Välj paket'], ...PAKET.map((p) => [p, p])], '');
+    fill($('#k-steg'), Object.entries(STEG), 'utkast_skickat');
+    fill($('#k-ansvarig'), people, team.includes(lead.agare) ? lead.agare : '');
+    f.elements.namn.value = lead.foretag;
+    f.elements.epost.value = lead.epost || '';
+  }
   $('#k-auto').checked = Boolean(k?.auto);
   $('#error').hidden = true;
   $('#dialog').showModal();
@@ -219,6 +231,7 @@ async function start() {
     ev.preventDefault();
     const body = Object.fromEntries(new FormData(ev.target));
     body.auto = $('#k-auto').checked ? 1 : 0;
+    if (franLead) body.lead_id = franLead.id;
     try {
       await api(editing ? `kunder/${editing.id}` : 'kunder', { method: editing ? 'PATCH' : 'POST', body });
       $('#dialog').close();
@@ -231,6 +244,17 @@ async function start() {
   });
   load();
   visaAutomatik();
+  // Från Ring eller Leads: /admin/kunder?lead=12 öppnar formuläret ifyllt.
+  const leadId = Number(new URLSearchParams(location.search).get('lead'));
+  if (!leadId) return;
+  history.replaceState(null, '', location.pathname);
+  try {
+    const { lead } = await api(`leads/${leadId}`);
+    if (lead.status === 'kund') toast(`${lead.foretag} är redan kund.`);
+    else open(null, lead);
+  } catch (e) {
+    toast(e.message, true);
+  }
 }
 
 start();

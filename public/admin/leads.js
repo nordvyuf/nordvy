@@ -321,6 +321,7 @@ function renderDetail({ lead, handelser }) {
         btn('Inte aktuell', 'inte_aktuell', { cls: 'small', disabled: lead.status === 'inte_aktuell' }),
       ),
     ),
+    blocked || ['kund', 'inte_aktuell'].includes(lead.status) ? null : h('section', {}, h('a', { class: 'btn small', href: `/admin/kunder?lead=${lead.id}` }, 'Lägg in som kund')),
     blocked ? null : callbackSection(lead),
   );
 

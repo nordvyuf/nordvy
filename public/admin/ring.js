@@ -165,7 +165,7 @@ function detalj(u) {
   if (klar) {
     return [h('div', { class: 'samtal' }, huvud,
       h('p', { class: 'note-ok' }, u.status === 'kund' ? 'Företaget är kund.' : u.status === 'inte_aktuell' ? 'Inte aktuell just nu.' : 'De har sagt ja. Måns har uppgiften att skicka avtalet.'),
-      u.nasta_steg === 'Skicka avtalet' ? h('p', {}, h('a', { href: '/admin/kunder' }, 'Lägg in dem som kund'), ' med e-post och fakturaadress, så kan avtalet skickas.') : null, andra), telefon(u)];
+      u.nasta_steg === 'Skicka avtalet' ? h('p', { style: 'margin-top:.8rem' }, h('a', { class: 'btn primary', href: `/admin/kunder?lead=${u.lead_id}` }, 'Lägg in som kund'), h('span', { class: 'muted', style: 'display:block;margin-top:.4rem' }, 'Fyll i paket och e-post. Sedan kan avtalet skickas från Kunder.')) : null, andra), telefon(u)];
   }
   const fragor = (u.fragor || '').split('\n').filter(Boolean);
   return [

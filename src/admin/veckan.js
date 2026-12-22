@@ -2,7 +2,8 @@
 // Inget lagras dubbelt: siffrorna räknas fram vid varje anrop.
 //
 // Så räknas det:
-//   Kontakter  = leads som fick ett kontaktförsök (Ringde – inget svar) eller blev kontaktade. En lead räknas en gång per person och vecka.
+//   Kontakter  = leads som fick ett kontaktförsök (Ringde – inget svar) eller blev kontaktade,
+//                också när de svarade direkt på första samtalet (knappen har då en kanal). En lead räknas en gång per person och vecka.
 //   Svar       = leads som gick från ej kontaktad/kontaktad till svarat, intervju, utkast, kund eller nej tack. "Nej tack" är ett svar.
 //   Intervjuer, Utkast, Nya kunder = statusbyten till intervju, utkast och kund.
 // Händelser vars lead har raderats (gallringen efter 12 månader) räknas var för sig.
@@ -10,7 +11,7 @@
 import { adminJson, fel, readFields, todayStockholm, mondayOf, addDays, stockholmMidnight, teamNamn } from './util.js';
 
 const KEY = 'COALESCE(lead_id, -id)';
-const KONTAKT = "(typ = 'kontakt' OR (typ = 'status' AND till = 'kontaktad'))";
+const KONTAKT = "(typ = 'kontakt' OR (typ = 'status' AND (till = 'kontaktad' OR (kanal IS NOT NULL AND fran = 'ej_kontaktad' AND till IN ('svarat', 'intervju', 'utkast', 'kund', 'nej_tack')))))";
 const SVAR = "(typ = 'status' AND (till IN ('svarat', 'nej_tack') OR (till IN ('intervju', 'utkast', 'kund') AND (fran IS NULL OR fran IN ('förslag', 'ej_kontaktad', 'kontaktad')))))";
 const MATT = {
   kontakter: KONTAKT,

@@ -145,7 +145,7 @@ Utan den fungerar resten av adminsidan, men Ring säger att tabellen saknas.
 |---|---|
 | Inget svar, Ring igen senare | Nytt datum. Standard är nästa vardag, och helgdagar hoppas över |
 | Vill se förslaget | Status *Utkast*, och manuset byts till andra samtalet |
-| Ja, de vill ha sidan | Måns får uppgiften att skicka avtalet |
+| Ja, de vill ha sidan | Måns får uppgiften att skicka avtalet. *Lägg in som kund* öppnar kundformuläret ifyllt, och uppgiften bockas av när avtalet skickas |
 | Nej tack | Spärras, ingen kan ringa igen |
 
 Har någon annan hunnit spara på samma företag stoppas ditt, så att två inte ringer samma. Sms skickas aldrig av sidan, knappen öppnar bara telefonens egen sms-app.
@@ -331,7 +331,7 @@ Inte provat mot ett riktigt Smoobu-konto än. Kontrollera datum och priser med k
 
 ## Hur siffrorna räknas
 
-- **Kontakter:** ett företag som fick ett kontaktförsök ("Ringde – inget svar") eller blev kontaktat. Det räknas en gång per person och vecka.
+- **Kontakter:** ett företag som fick ett kontaktförsök ("Ringde – inget svar") eller blev kontaktat, också när det svarade direkt. Det räknas en gång per person och vecka.
 - **Svar:** ett företag som gick från ej kontaktad eller kontaktad till svarat, intervju, utkast, kund eller nej tack. "Nej tack" räknas som ett svar.
 - **Veckan** är måndag till söndag i svensk tid.
 - Allt räknas från händelseloggen (`lead_events`). Inget sparas dubbelt.

@@ -86,7 +86,7 @@ function render(d) {
           h('li', {}, h('strong', {}, s.svar), ` svarade, ${pct(s.svar, s.kontakter)} av de kontaktade`),
           h('li', {}, h('strong', {}, s.kunder), ` blev kunder, ${pct(s.kunder, s.svar)} av svaren`),
         ),
-        h('p', { class: 'muted', style: 'margin-top:.7rem;font-size:.9rem' }, 'En kontakt är ett företag som ni ringt eller kontaktat, en gång per person och vecka. Nej tack räknas som ett svar.'),
+        h('p', { class: 'muted', style: 'margin-top:.7rem;font-size:.9rem' }, 'En kontakt är ett företag som ni ringt eller kontaktat, en gång per person och vecka. Det räknas även när de svarar direkt. Nej tack räknas som ett svar.'),
       ),
     ),
   );

@@ -1,5 +1,5 @@
 // Idag: allt den inloggade behöver se på morgonen, i ett anrop. Plus godkännande av morgonagentens förslag.
-import { adminJson, fel, readFields, todayStockholm, stockholmMidnight, addDays, SPARR_SQL } from './util.js';
+import { adminJson, fel, readFields, todayStockholm, stockholmMidnight, addDays, teamNamn, SPARR_SQL } from './util.js';
 import { resultat } from './resultat.js';
 import { fakturaNr } from './fakturor.js';
 import { setLeadStatus } from './leads.js';
@@ -107,6 +107,7 @@ export async function idag(db, who, now = new Date()) {
     osanda_utkast: utkast,
     att_godkanna: { uppgifter: forslagUppgifter, leads: forslagLeads },
     mina_uppgifter: minaUppgifter,
+    utan_person: (await db.prepare("SELECT COUNT(*) AS n FROM uppgifter WHERE status = 'öppen' AND (ansvarig IS NULL OR ansvarig NOT IN (SELECT value FROM json_each(?)))").bind(JSON.stringify([...(await teamNamn(db)), who.namn])).first('n')) || 0,
     folj_upp: foljUpp.map((l) => ({ ...l, utkast_id: forslagId.get(l.id) ?? null })),
     forslag_att_ringa: forslagRing,
     mejl_fel: await mejlFel(db),

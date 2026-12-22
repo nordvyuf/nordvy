@@ -1,6 +1,7 @@
 // Kunder: ett kort per kund med steg i kundflödet, paket, betalt och kontaktuppgifter för de automatiska mejlen.
 // Kontaktuppgifterna ligger bara i D1. Underlag och anteckningar finns i kundanteckningen i Obsidian.
 import { adminJson, fel, readFields, nowIso, normEmail } from './util.js';
+import { getLead, statusChange } from './leads.js';
 
 export const PAKET = ['UF', 'Bas', 'Premium'];
 export const STEG = ['intervju', 'utkast_skickat', 'väntar_material', 'avtal_skickat', 'avtal_godkänt', 'betald', 'bygg', 'live', 'aktiv', 'avslutad'];
@@ -35,20 +36,33 @@ export async function listKunder(db) {
 
 const hamta = (db, id) => db.prepare(`SELECT ${COLS} FROM kunder WHERE id = ?`).bind(id).first();
 
-export async function createKund(db, input) {
+// Med lead_id blir företaget kund även under Leads, och uppgiften "Skicka avtal" kopplas till kunden.
+export async function createKund(db, input, who) {
   const r = readFields(input, FIELDS);
   if (!r.ok) return fel(r.error);
   const v = { paket: 'UF', steg: 'intervju', betalt: 'nej', ...r.values };
   if (!v.namn) return fel('Skriv kundens namn.');
   v.auto = v.auto ? 1 : 0;
   const tid = nowIso();
-  const res = await db
-    .prepare(
-      `INSERT INTO kunder (namn, paket, steg, steg_sedan, live_sedan, kontakt_namn, epost, saknas, auto, adress_sida, ansvarig, nasta_steg, nasta_datum, betalt, belopp, anteckning, uppdaterad)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    )
-    .bind(v.namn, v.paket, v.steg, tid, v.steg === 'live' ? tid : null, v.kontakt_namn ?? null, v.epost ?? null, v.saknas ?? null, v.auto, v.adress_sida ?? null, v.ansvarig ?? null, v.nasta_steg ?? null, v.nasta_datum ?? null, v.betalt, v.belopp ?? null, v.anteckning ?? null, tid)
-    .run();
+  let lead = null;
+  if (input.lead_id != null && input.lead_id !== '') {
+    lead = Number.isInteger(Number(input.lead_id)) ? await getLead(db, Number(input.lead_id)) : null;
+    if (!lead) return fel('Leaden finns inte.', 404);
+    if (lead.sparr_datum) return fel('Företaget har sagt nej tack.', 409);
+    if (lead.status === 'kund') return fel('Företaget är redan kund.', 409);
+  }
+  const rad = { ...v, steg_sedan: tid, live_sedan: v.steg === 'live' ? tid : null, uppdaterad: tid };
+  const cols = Object.keys(rad);
+  const satser = [db.prepare(`INSERT INTO kunder (${cols.join(', ')}) VALUES (${cols.map(() => '?').join(', ')})`).bind(...cols.map((c) => rad[c]))];
+  if (lead) {
+    const byte = await statusChange(db, lead, 'kund', { vem: who.namn, now: tid });
+    satser.push(
+      db.prepare("UPDATE uppgifter SET kund_id = last_insert_rowid() WHERE lead_id = ? AND status = 'öppen' AND titel LIKE 'Skicka avtal till %'").bind(lead.id),
+      db.prepare("UPDATE leads SET status = 'kund', nasta_steg = NULL, nasta_datum = NULL, uppdaterad = ? WHERE id = ?").bind(tid, lead.id),
+      ...byte.statements,
+    );
+  }
+  const [res] = await db.batch(satser);
   return adminJson({ kund: await hamta(db, res.meta.last_row_id) }, 201);
 }
 
