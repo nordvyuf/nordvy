@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { applyTurn, noteUnknown, questionFits, tidyReply } from '../src/interview.js';
 import { fitted, PHOTO_CHARS, LOGO_CHARS, MAX_PHOTOS } from '../public/assets/uploads.js';
-import { profileOf } from '../public/assets/shared/brief.js';
+import { altQuestion, profileOf, siteOf } from '../public/assets/shared/brief.js';
 import { FILE_RULES } from '../src/worker.js';
 
 const tur = (asked, message, ai, brief = { foretagsnamn: 'Lumen UF' }, extra = {}) =>
@@ -51,4 +51,19 @@ test('en snickare med föreningar som kunder är kvar i hantverksspåret', () =>
   const b = { foretagstyp: 'saknas', bransch: 'Snickeri, vi bygger om kök', malgrupp: 'Villaägare och bostadsrättsföreningar' };
   assert.equal(profileOf(b), 'hantverk');
   assert.equal(profileOf({ foretagstyp: 'saknas', bransch: 'Vi utvecklar system', malgrupp: 'Företag' }), 'b2b');
+});
+
+test('webbadresser med å, ä och ö blir hela', () => {
+  const r = tur('doman_onskemal', 'mätomätt.se', null, { foretagsnamn: 'mätochmätt', befintlig_sida: 'saknas' });
+  assert.match(r.issues.map((i) => i.text).join(' '), /adressen mätomätt\.se\./);
+  assert.equal(siteOf({ befintlig_sida: 'Vi har www.blåbär.se i dag' }), 'www.blåbär.se');
+});
+
+test('en kokbok får ingen fråga om offert', () => {
+  assert.doesNotMatch(altQuestion('priser', { foretagstyp: 'saknas', bransch: 'en kockbok' }), /offert|jobb/);
+  assert.match(altQuestion('priser', { bransch: 'Snickeri' }), /offert/);
+});
+
+test('en fråga börjar inte med "Och"', () => {
+  assert.equal(tidyReply('Och vilka är ni som driver företaget?'), 'Vilka är ni som driver företaget?');
 });

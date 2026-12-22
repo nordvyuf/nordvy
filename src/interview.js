@@ -369,7 +369,7 @@ export function tidyReply(raw, message = '') {
   }
   // Bara frågan visas: reaktioner före frågan blev oftast tomma ("September är en bra start.").
   while (sentences.length > 1 && !sentences[0].includes('?')) sentences.shift();
-  let out = stripEcho(sentences.join(' ').trim(), message);
+  let out = stripEcho(sentences.join(' ').trim().replace(/^och\s+/i, ''), message);
   out = stripLeadIn(out);
   // En fråga som inte går att förstå på egen hand ("Hur länge?", "Var ligger den?") används inte.
   const n = out.split(/\s+/).length;
@@ -512,7 +512,8 @@ const NOTHING = /^\s*(nej|nä|inget|ingenting)(?![a-zåäö])(?!.*vet inte)/i;
 const ENOUGH = /^\s*(det räcker|det är bra)( så| nu)?[\s.!]*$/i;
 
 // Webbadress i ett svar, till exempel "www.spiideo.com" eller "spiideo.se".
-var DOMAIN = /\b(?:www\.)?[a-z0-9-]{2,}\.(?:se|com|nu|net|org|io|eu|info|biz|co)\b/i;
+// Å, ä och ö är tillåtna i webbadresser: "mätomätt.se" blev annars "tt.se" i teamets lista (22 december).
+var DOMAIN = /(?:www\.)?[a-zåäöéü0-9-]{2,}\.(?:se|com|nu|net|org|io|eu|info|biz|co)(?![a-zåäö0-9-])/i;
 
 // "www.Spiideo.com" och "spiideo.com" är samma adress.
 const lowerDomain = (v) => (String(v || '').match(DOMAIN)?.[0] || '').toLowerCase().replace(/^www\./, '');
@@ -745,9 +746,10 @@ const EVERYTHING = /^(ja[, ]+)?(alla|allt|allihop|allihopa|samtliga|allt (du|ni)
 // Allt kunden inte visste samlas på en rad, så att teamet får en kort lista att ta upp i samtalet.
 const UNKNOWN_NOTE = /^Kunden visste inte: (.+)\. Ta det i samtalet\.$/;
 export function noteUnknown(issues, label) {
-  const at = issues.findIndex((i) => UNKNOWN_NOTE.test(i.text));
-  const known = at >= 0 ? issues[at].text.match(UNKNOWN_NOTE)[1].split(', ') : [];
-  if (known.includes(label)) return issues;
+  const labels = (i) => i.text.match(UNKNOWN_NOTE)?.[1].split(', ') || [];
+  if (issues.some((i) => labels(i).includes(label))) return issues;
+  const at = issues.findLastIndex((i) => UNKNOWN_NOTE.test(i.text));
+  const known = at >= 0 ? labels(issues[at]) : [];
   const text = `Kunden visste inte: ${[...known, label].join(', ')}. Ta det i samtalet.`;
   if (at < 0 || text.length > 235) return cleanIssues([...issues, { topic: 'annat', text: `Kunden visste inte: ${label}. Ta det i samtalet.` }]);
   return issues.map((i, n) => (n === at ? { ...i, text } : i));

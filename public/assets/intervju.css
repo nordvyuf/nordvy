@@ -357,7 +357,13 @@ body.iv {
   line-height: 1;
   cursor: pointer;
 }
+/* Bilderna ligger under bubblan. Utan radbrytning trängdes de i en smal kolumn bredvid (22 december). */
+.msg.me:has(.thumbs) {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
 .msg.me .thumbs {
+  margin-top: 0;
   justify-content: flex-end;
   flex-basis: 100%;
 }

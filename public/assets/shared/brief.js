@@ -272,7 +272,9 @@ const ALT = {
 };
 // En hantverkare säljer inget "billigaste": där gäller frågan vad ett vanligt jobb kostar.
 const ALT_PRICE_JOB = 'Vad brukar ett vanligt jobb kosta, ungefär? Vill ni hellre ge en offert varje gång går det också bra.';
-export const altQuestion = (key, brief) => (key === 'priser' && ['hantverk', 'tjanst'].includes(brief ? profileOf(brief) : '') ? ALT_PRICE_JOB : ALT[key] || '');
+// Vet vi inte vad det är för företag får frågan passa både varor och tjänster. En kokbok fick annars frågan om offert.
+const ALT_PRICE_ANY = 'Ungefär vad kostar det ni säljer mest av? En ungefärlig siffra räcker.';
+export const altQuestion = (key, brief) => (key === 'priser' && brief ? { hantverk: ALT_PRICE_JOB, tjanst: ALT_PRICE_ANY }[profileOf(brief)] : '') || ALT[key] || '';
 
 // Knappar på en följdfråga om samma fält. Fältets vanliga knappar passar inte där: på färgfrågan
 // efter stilen låg stilknapparna kvar, och kunden tryckte "Varm och personlig" i stället för en färg
@@ -291,7 +293,7 @@ export const wantsToStop = (text) => STOP.test(String(text || '').trim());
 export const MAX_ANSWERS = 36;
 
 // Adressen till hemsidan de redan har, till exempel "gerdasfik.se".
-export const siteOf = (brief) => String(brief?.befintlig_sida || '').match(/\b(?:www\.)?[a-z0-9-]{2,}\.(?:se|com|nu|net|org|io|eu)\b/i)?.[0] || '';
+export const siteOf = (brief) => String(brief?.befintlig_sida || '').match(/(?:www\.)?[a-zåäöéü0-9-]{2,}\.(?:se|com|nu|net|org|io|eu)(?![a-zåäö0-9-])/i)?.[0] || '';
 
 // Frågan och svarsknapparna för ett fält, anpassade efter typen av företag.
 export function questionFor(key, brief) {
