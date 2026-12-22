@@ -230,7 +230,7 @@ ${header}
   <div class="wrap b-two">
     <div>
       <h2>Vilka är vi?</h2>
-      <p>Fyra gymnasieelever i Malmö som driver Nordvy UF. Vi går igenom hela sidan med ${ni ? 'er' : 'dig'}, och ${ni ? 'ni' : 'du'} pratar alltid direkt med någon av oss.</p>
+      <p>Fyra gymnasieelever i Malmö som driver Nordvy UF. Vi bygger sidan för hand, och ${ni ? 'ni' : 'du'} pratar alltid direkt med någon av oss.</p>
       <a class="btn btn-g" href="tel:+46763156835">Ring 076-315 68 35</a>
     </div>
     <figure>
