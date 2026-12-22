@@ -18,6 +18,9 @@ export const PRICES = {
   premium: { name: 'Premium', once: '5 999', month: '299', tail: 'Introduktionspris till 31 januari 2027. Ordinarie 6 999 kr.' },
 };
 
+// Bilden som syns när länken delas i sms, DM och mejl.
+export const OG = { 'hemsida-frisor': 'og-frisor', 'hemsida-hantverkare': 'og-hantverkare', 'hemsida-kafe': 'og-kafe', 'hemsida-boende': 'og-boende', 'hemsida-uf-foretag': 'og-uf' };
+
 export const PAGES = [
   {
     slug: 'hemsida-frisor', short: 'Frisörer och salonger',
@@ -187,7 +190,7 @@ export function render(page, arbete = read('../public/arbete.html')) {
 <meta property="og:url" content="__ORIGIN__/${page.slug}">
 <meta property="og:title" content="${esc(page.title)}">
 <meta property="og:description" content="${esc(page.description)}">
-<meta property="og:image" content="__ORIGIN__/assets/img/og.jpg">
+<meta property="og:image" content="__ORIGIN__/assets/img/${OG[page.slug]}.jpg">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css">
@@ -227,7 +230,7 @@ ${header}
   <div class="wrap b-two">
     <div>
       <h2>Vilka är vi?</h2>
-      <p>Fyra gymnasieelever i Malmö som driver Nordvy UF. Vi bygger sidan för hand, och ${ni ? 'ni' : 'du'} pratar alltid direkt med någon av oss.</p>
+      <p>Fyra gymnasieelever i Malmö som driver Nordvy UF. Vi går igenom hela sidan med ${ni ? 'er' : 'dig'}, och ${ni ? 'ni' : 'du'} pratar alltid direkt med någon av oss.</p>
       <a class="btn btn-g" href="tel:+46763156835">Ring 076-315 68 35</a>
     </div>
     <figure>

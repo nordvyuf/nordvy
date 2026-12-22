@@ -116,3 +116,11 @@ test('/arbete visar bara riktiga kunder, inga demosidor, och följer CSP:n', () 
   assert.ok(kunder[0].includes(`<blockquote>${reviews[0].text}</blockquote>`));
   assert.ok(kunder[1].includes(`<blockquote>${reviews[1].text}</blockquote>`));
 });
+
+test('varje sida har en delningsbild som finns', () => {
+  for (const f of ['index', 'exempel', 'priser', 'om-oss', 'kontakt', 'hemsida-frisor', 'hemsida-hantverkare', 'hemsida-kafe', 'hemsida-boende', 'hemsida-uf-foretag']) {
+    const m = read(`${f}.html`).match(/property="og:image" content="__ORIGIN__\/(assets\/img\/og-[a-z]+\.jpg)"/);
+    assert.ok(m, f);
+    assert.ok(existsSync(new URL(`../public/${m[1]}`, import.meta.url)), m[1]);
+  }
+});
