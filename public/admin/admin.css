@@ -1,13 +1,13 @@
 /* Nordvy admin – säljverktyget för teamet. Mobilen först.
    Grön (--ring) betyder alltid "ring" och används bara på ring-knappar. Gul (--sen) betyder försenat.
-   Röd (--fel) är bara fel och spärr. Fraunces används bara i ordet Nordvy. */
+   Röd (--fel) är bara fel och spärr. Gloock används bara i ordet Nordvy. */
 
 @font-face {
-  font-family: "Fraunces";
+  font-family: "Gloock";
   font-style: normal;
-  font-weight: 100 900;
+  font-weight: 400;
   font-display: swap;
-  src: url("/assets/fonts/fraunces-latin-opsz-normal.woff2") format("woff2");
+  src: url("/assets/fonts/gloock-latin-400-normal.woff2") format("woff2");
 }
 
 :root {
@@ -110,9 +110,9 @@ h3 {
   border-bottom: 1px solid var(--linje);
 }
 .brand {
-  font-family: "Fraunces", Georgia, serif;
+  font-family: "Gloock", Georgia, serif;
   font-size: 1.15rem;
-  font-weight: 560;
+  font-weight: 400;
   color: var(--text);
   text-decoration: none;
   letter-spacing: -0.01em;

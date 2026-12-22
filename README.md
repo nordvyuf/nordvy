@@ -116,4 +116,4 @@ Efter en publicering: öppna `/api/health`. Den ska svara `"ai": true, "mail": t
 - Lägg till företagets telefonnummer i `index.html` när det finns.
 - Bilduppladdning i självintervjun och en adminsida med alla underlag finns inte än. Underlagen kommer i dag bara som mejl.
 
-Typsnitten Fraunces och Inter ligger i `public/assets/fonts` (SIL Open Font License). Ikonerna i utkastet kommer från Lucide (ISC-licens).
+Typsnitten Gloock och Inter ligger i `public/assets/fonts` (SIL Open Font License). Ikonerna i utkastet kommer från Lucide (ISC-licens).

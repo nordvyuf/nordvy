@@ -29,7 +29,7 @@ test('typsnittsfilen pekar bara på filer som finns, och varje typsnitt har sin 
     assert.ok(existsSync(new URL(`LICENSE-${name}.txt`, dir)), name);
   }
   const families = [...css.matchAll(/font-family:\s*"([^"]+)"/g)].map((m) => m[1]);
-  assert.ok(!families.includes('Fraunces') && !families.includes('Inter'), families.join(', '));
+  assert.ok(!families.includes('Gloock') && !families.includes('Inter'), families.join(', '));
 });
 
 test('omdömesrutans utseende går att skriva över, men det som döljer fält finns kvar', () => {
