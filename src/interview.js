@@ -265,7 +265,7 @@ const ABOUT = {
   stil: /stil|känsla|känn|färg|utseende|ser ut|design|ton\b|uttryck/i,
   varfor_valja_oss: /varför|unik|bättre|bästa|skiljer|väljer|speciell|särskil|annorlunda|sticker ut/i,
   erfarenhet: /hur länge|sedan när|funnits|erfarenhet|år\b|startade|verksamma|hur gammal/i,
-  malgrupp: /målgrupp|vilka är era kunder|vem är (era?|din|kunde|det för)|kunder är|vilka kunder|vem vänder|vem köper|vilka köper|nå ut till|riktar/i,
+  malgrupp: /målgrupp|vilka är era kunder|vem är (era kund|er kund|er målgrupp|din kund|kunde|det för)|kunder är|vilka kunder|vem vänder|vem köper|vilka köper|nå ut till|riktar/i,
   funktioner: /funktion|bokning|boka|kontaktformulär|karta|webshop|ska finnas|på sidan|beställa|köpa direkt|betala/i,
   // "Vad är adressen till er hemsida?" gäller hemsidan. Svaret hamnade annars bland kontaktuppgifterna (22 december).
   kontakt: /^(?!.*adress[a-z]* (till|på|för) (er |den )?(nuvarande |gamla )?(hemsida|sida|webb))(?!.*webbadress).*(telefon|mejl|e-post|adress|kontakt|nå er|nummer)/i,
@@ -442,7 +442,7 @@ const FOLLOW_UPS = {
     question: 'Vilka av de här vill ni ha? Välj en eller flera.',
   },
   bransch: { needs: isVague, question: 'Kan du berätta med några konkreta exempel vad ni gör?' },
-  tjanster_produkter: { needs: (t) => isVague(t) || /^(kolla|titta|se|finns|står)?\s*(in\s*)?(på\s*)?(vår|min|våran)?\s*(instagram|insta|facebook|hemsida|meny)[\s.!]*$/i.test(String(t || '').trim()), question: 'Kan du ge tre exempel på det ni gör mest? Skriv dem som en lista, så blir sidan tydlig.' },
+  tjanster_produkter: { keep: (t) => !isVague(t), needs: (t) => isVague(t) || shortList(t) || /^(kolla|titta|se|finns|står)?\s*(in\s*)?(på\s*)?(vår|min|våran)?\s*(instagram|insta|facebook|hemsida|meny)[\s.!]*$/i.test(String(t || '').trim()), question: 'Kan du ge tre exempel på det ni gör mest? Skriv dem som en lista, så blir sidan tydlig.' },
   mal_med_sidan: {
     needs: (t, brief) => isVagueGoal(t) && !ACTION_WORDS.test(String(brief?.funktioner || '')),
     question: 'Vad ska en besökare kunna göra direkt på sidan för att det ska hända? Till exempel köpa, beställa, boka tid eller kontakta er.',
@@ -501,6 +501,8 @@ const FOLLOW_UPS = {
   },
 };
 
+// "fika" eller "ja krukor då" räcker inte till en lista på sidan. Då ber vi om tre exempel, en gång.
+const shortList = (t) => /^[^\d,;\n]{2,24}$/.test(String(t || '').trim()) && !/\s(och|samt)\s|&|\//i.test(t) && String(t).trim().split(/\s+/).length <= 3;
 const NO_PRICES = /inte (visa|ha|skriva)|inga priser|offert|varierar|olika|efter överenskommelse|gratis/i;
 const NUMBER_WORD = /(?<![a-zåäö])(ett|två|tre|fyra|fem|sex|sju|åtta|nio|tio|elva|tolv|tretton|fjorton|femton|sexton|sjutton|arton|nitton|tjugo|trettio|fyrtio|femtio|sextio|sjuttio|åttio|nittio|hundra|tusen)[a-zåäö]*(?![a-zåäö])/i;
 const EMAIL_OK = /[^\s@,;:]+@[^\s@,;:]+\.[a-zåäö]{2,}/i;

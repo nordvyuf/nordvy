@@ -312,7 +312,17 @@ const ALT = {
 const ALT_PRICE_JOB = 'Vad brukar ett vanligt jobb kosta, ungefär? Vill ni hellre ge en offert varje gång går det också bra.';
 // Vet vi inte vad det är för företag får frågan passa både varor och tjänster. En kokbok fick annars frågan om offert.
 const ALT_PRICE_ANY = 'Ungefär vad kostar det ni säljer mest av? En ungefärlig siffra räcker.';
-export const altQuestion = (key, brief) => (key === 'priser' && brief ? { hantverk: ALT_PRICE_JOB, tjanst: ALT_PRICE_ANY }[profileOf(brief)] : '') || ALT[key] || '';
+// En förening har inga kunder som köper något.
+const ALT_CLUB = {
+  tjanster_produkter: 'Vad brukar ni göra tillsammans i föreningen?',
+  priser: 'Ungefär vad kostar det att vara med ett år? En ungefärlig siffra räcker.',
+  mal_med_sidan: 'Hur gör den som vill vara med i dag? Mejlar den, ringer eller kommer förbi?',
+  varfor_valja_oss: 'Vad brukar de som är med säga att de gillar?',
+  erfarenhet: 'Vilket år startade föreningen, ungefär?',
+  malgrupp: 'Vem gick med senast, ungefär? Till exempel ett barn, en student eller en pensionär.',
+  ort_omrade: 'Var bor de flesta som är med, ungefär?',
+};
+export const altQuestion = (key, brief) => (brief && profileOf(brief) === 'forening' && ALT_CLUB[key]) || (key === 'priser' && brief ? { hantverk: ALT_PRICE_JOB, tjanst: ALT_PRICE_ANY }[profileOf(brief)] : '') || ALT[key] || '';
 
 // Knappar på en följdfråga om samma fält. Fältets vanliga knappar passar inte där: på färgfrågan
 // efter stilen låg stilknapparna kvar, och kunden tryckte "Varm och personlig" i stället för en färg
@@ -467,7 +477,7 @@ const INDUSTRY_STEMS = {
   frisor: ['fris', 'salong', 'barber', 'skönhet', 'nagel', 'naglar', 'fransar', 'hudvård', 'massage', 'makeup', 'smink', 'bryn', 'hårvård', 'klippning'],
   cafe: ['café', 'cafe', 'kafé', 'kafe', 'restaurang', 'bageri', 'kondit', 'pizz', 'bistro', 'lunch', 'sushi', 'krog', 'catering', 'foodtruck', 'glass', 'fika'],
   hantverk: ['snick', 'bygg', 'målar', 'måleri', 'elektr', 'elinstall', 'rörmok', 'vvs', 'städ', 'flytt', 'trädgård', 'takläg', 'golv', 'murar', 'plåt', 'hantverk', 'renover', 'bilverk', 'verkstad', 'däck', 'låssm', 'kakel', 'fönsterputs'],
-  butik: ['butik', 'affär', 'kläd', 'blomster', 'blommor', 'second hand', 'inredning', 'smycken', 'present', 'leksak', 'cykel', 'webshop', 'keramik', 'bokhandel', 'säljer'],
+  butik: ['butik', 'affär', 'kläd', 'blomster', 'blommor', 'second hand', 'inredning', 'smycken', 'present', 'leksak', 'cykel', 'webshop', 'keramik', 'krukor', 'krukmak', 'drejar', 'bokhandel', 'säljer'],
   halsa: ['gym', 'träning', 'tränare', 'yoga', 'fysio', 'naprapat', 'kiroprakt', 'tandläk', 'tandvård', 'klinik', 'terapi', 'terapeut', 'hälsa', 'pilates', 'kostråd', 'psykolog', 'friskvård'],
 };
 
@@ -626,7 +636,7 @@ export function typeFromText(text) {
 export function priceExample(b = {}) {
   if (profileOf(b) === 'uf') return '"Doftljus 149 kr"';
   const industry = detectIndustry(`${b.bransch || ''} ${hasAnswer(b, 'tjanster_produkter') ? b.tjanster_produkter : ''} ${Object.values(PROFILES).some((p) => p.label === b.foretagstyp) ? b.foretagsnamn || '' : b.foretagstyp || ''}`);
-  return { cafe: '"Kaffe 35 kr, kanelbulle 30 kr"', frisor: '"Klippning 450 kr"', hantverk: '"Timpris 650 kr"', halsa: '"Massage 60 min 650 kr"', butik: '"Halsband 299 kr"' }[industry] || ownPrice(b) || '"Konsultation 500 kr"';
+  return { cafe: '"Kaffe 35 kr, kanelbulle 30 kr"', frisor: '"Klippning 450 kr"', hantverk: '"Timpris 650 kr"', halsa: '"Massage 60 min 650 kr"', butik: ownPrice(b) || '"Litet 150 kr, stort 300 kr"' }[industry] || ownPrice(b) || (['lokal', 'webshop'].includes(profileOf(b)) ? '"Litet 150 kr, stort 300 kr"' : '"Konsultation 500 kr"');
 }
 // Känner vi inte igen branschen används kundens egen vara. En keramiker fick annars "Konsultation 500 kr".
 function ownPrice(b) {

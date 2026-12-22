@@ -1,8 +1,8 @@
-// Fel som åtta nya testkunder hittade med riktiga Claude den 22 december.
+// Fel som åtta nya testkunder hittade den 22 december.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { applyTurn, sameQuestion, swapOf } from '../src/interview.js';
-import { profileOf, plan, questionFor, fallbackQuestion, isUnsure, siteOf, FIELD } from '../public/assets/shared/brief.js';
+import { profileOf, plan, questionFor, fallbackQuestion, altQuestion, isUnsure, siteOf, FIELD } from '../public/assets/shared/brief.js';
 
 const tur = (field, message, ai = null, brief = {}, extra = {}) => applyTurn({ brief, asked: [field], askCount: 1, message, ...extra }, ai);
 const texts = (r) => r.issues.map((i) => i.text).join(' | ');
@@ -12,7 +12,7 @@ test('en förening får egna frågor, utan ordet kunder', () => {
   assert.equal(profileOf(b), 'forening');
   assert.ok(FIELD.foretagstyp.chips.includes('Förening'));
   assert.ok(!plan(b).includes('omdomen'));
-  for (const k of ['ort_omrade', 'tjanster_produkter', 'priser', 'malgrupp', 'bilder', 'om_oss']) assert.doesNotMatch(fallbackQuestion(k, 0, b), /kund|företag|länder/i);
+  for (const k of ['ort_omrade', 'tjanster_produkter', 'priser', 'malgrupp', 'bilder', 'om_oss']) assert.doesNotMatch(`${fallbackQuestion(k, 0, b)} ${altQuestion(k, b)}`, /kund|företag|länder|säljer/i);
 });
 
 test('nattklubbar och de som säljer till föreningar är inga föreningar', () => {
@@ -79,6 +79,20 @@ test('leveransen frågas en gång, och laget.se är ingen egen adress', () => {
 test('prisfrågan har ett exempel som passar', () => {
   assert.match(fallbackQuestion('priser', 0, { foretagstyp: 'Butik, café eller salong', bransch: 'Jag drejar', tjanster_produkter: 'Krukor, skålar' }), /Krukor från 200 kr/);
   assert.match(fallbackQuestion('priser', 0, { foretagstyp: 'Butik, café eller salong', bransch: 'Frisör' }), /Klippning 450 kr/);
+});
+
+test('en enda vara ger en följdfråga om tre exempel, och varan följer med', () => {
+  const r = tur('tjanster_produkter', 'fika', null, { foretagsnamn: 'A', bransch: 'kafé' });
+  assert.match(r.reply, /tre exempel/);
+  const två = tur('tjanster_produkter', 'kaffe, bullar och tårtor', null, { foretagsnamn: 'A', bransch: 'kafé' }, { askCount: 2, carry: 'fika', carryField: 'tjanster_produkter' });
+  assert.match(två.brief.tjanster_produkter, /fika.*tårtor/);
+  assert.equal(tur('tjanster_produkter', 'vet inte', null, { foretagsnamn: 'A', bransch: 'kafé' }, { askCount: 2, carry: 'fika', carryField: 'tjanster_produkter' }).brief.tjanster_produkter, 'fika');
+});
+
+test('frågan om lärare är ingen fråga om målgruppen', () => {
+  const b = { foretagsnamn: 'Lumen UF' };
+  const r = tur('bransch', 'Vi gör doftljus', { saves: [], reply: 'Vem är er lärare eller handledare?', asked: 'malgrupp' }, b);
+  assert.doesNotMatch(r.reply, /lärare/);
 });
 
 test('ett villkorat ja till att visas som exempel följs upp', () => {

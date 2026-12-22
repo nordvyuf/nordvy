@@ -131,9 +131,9 @@ test('ett kort exempel efter AI:ns fråga får vara kvar', () => {
   // En salong: priser har ingen fast formulering, så AI:ns egen fråga med exempel används.
   const brief = { foretagsnamn: 'Vera', foretagstyp: 'Butik, café eller salong', bransch: 'Frisörsalong', ort_omrade: 'Lund', tjanster_produkter: 'Damklippning' };
   const ai = { saves: [], reply: 'Vad kostar en damklippning? Till exempel Damklippning 650 kr.', asked: 'priser' };
-  const r = applyTurn({ brief, asked: ['tjanster_produkter'], askCount: 1, message: 'Damklippning' }, ai);
+  const r = applyTurn({ brief, asked: ['tjanster_produkter'], askCount: 1, message: 'Damklippning, herrklippning' }, ai);
   assert.equal(r.reply, 'Vad kostar en damklippning? Till exempel Damklippning 650 kr.');
-  const long = applyTurn({ brief, asked: ['tjanster_produkter'], askCount: 1, message: 'Damklippning' }, { ...ai, reply: 'Vad kostar en damklippning? Det är viktigt för kunderna att se det direkt.' });
+  const long = applyTurn({ brief, asked: ['tjanster_produkter'], askCount: 1, message: 'Damklippning, herrklippning' }, { ...ai, reply: 'Vad kostar en damklippning? Det är viktigt för kunderna att se det direkt.' });
   assert.equal(long.reply, 'Vad kostar en damklippning?');
 });
 

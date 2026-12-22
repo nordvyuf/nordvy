@@ -55,7 +55,9 @@ async function run(p) {
       brief: state.brief, issues: state.issues, history: state.log.slice(-14), asked: state.asked, askCount: state.askCount,
       carry: state.carry, carryField: state.carryField, message, edit: false, debug: true,
     });
-    sources[t.source] = (sources[t.source] || 0) + 1;
+    // Vilken AI som svarade. Förhandsvisningarna har ingen Claude-nyckel, så där svarar reserven (22 december).
+    const from = t.source === 'ai' ? t.debug?.provider || 'ai' : t.source;
+    sources[from] = (sources[from] || 0) + 1;
     for (const e of t.debug?.errors || []) errors.add(e.slice(0, 160));
     state.brief = t.brief;
     state.issues = t.issues;
