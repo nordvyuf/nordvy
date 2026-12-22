@@ -57,3 +57,12 @@ test('/arbete visar bara riktiga kunder, inga demosidor, och följer CSP:n', () 
   assert.ok(kunder[0].includes(`<blockquote>${reviews[0].text}</blockquote>`));
   assert.ok(kunder[1].includes(`<blockquote>${reviews[1].text}</blockquote>`));
 });
+
+test('varje bransch sitter på rätt demokort, även efter att ordningen ändras', () => {
+  const labels = [...exempel.matchAll(/<article class="demo-item" data-category="([^"]+)">\s*<a class="shot" href="([^"]+)"/g)];
+  assert.deepEqual(Object.fromEntries(labels.map(([, label, url]) => [label, url])), {
+    Kafé: '/demo/sump/', Måleri: '/demo/tvastryk/', Havsbad: '/demo/salto/',
+    Salong: '/demo/salong-ask/', Snickeri: '/demo/fogen-snickeri/',
+    Bageri: '/demo/solkorn/', 'UF-butik': '/demo/havsglas-uf/',
+  });
+});

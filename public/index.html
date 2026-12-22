@@ -69,6 +69,7 @@
       </ul>
     </nav>
     <a class="btn btn-p hd-cta" href="https://cal.com/nordvy-zovyfw" data-cal="nordvy-zovyfw" target="_blank" rel="noopener">Boka möte</a>
+    <a class="quick-price" href="#paket">Se priser</a>
     <button class="burger" type="button" aria-expanded="false" aria-controls="nav" aria-label="Meny"><span></span></button>
   </div>
 </header>
@@ -77,14 +78,17 @@
 
 <section class="hero" id="top">
   <div class="waves" aria-hidden="true"></div>
+  <button class="wave-toggle" type="button" aria-label="Pausa vågorna" title="Pausa vågorna" hidden>
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4h4v16H6zm8 0h4v16h-4z"/></svg>
+  </button>
   <div class="wrap">
     <h1>Din hemsida, <em>klar inom 7 dagar.</em></h1>
-    <p class="lead">Du berättar om ditt företag. Vi bygger en hemsida där dina kunder kan boka, beställa och betala.</p>
+    <p class="lead">Berätta om ditt företag. Vi bygger en sida där dina kunder kan boka och handla.</p>
     <div class="hero-cta">
-      <a class="btn btn-p btn-lg" href="/intervju">Se ett utkast av din sida <svg class="arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      <a class="btn btn-p btn-lg" href="/intervju">Få ett gratis utkast <svg class="arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a>
       <a class="btn btn-g btn-lg" href="https://cal.com/nordvy-zovyfw" data-cal="nordvy-zovyfw" target="_blank" rel="noopener">Boka möte</a>
     </div>
-    <p class="quiet">10 minuters intervju. Gratis utkast inom 2 vardagar. Du betalar först efter 7 dagars test.</p>
+    <p class="quiet">Inom 2 vardagar, utan köpkrav.</p>
     <div class="atelier" id="sjalvintervju" aria-label="Interaktivt exempel med ett påhittat bageri" role="region">
       <div class="workbar">
         <span class="worktitle"><svg class="star" aria-hidden="true"><use href="#i-star"/></svg>Från intervju till hemsida</span>
@@ -136,7 +140,7 @@
         </div>
       </div>
     </div>
-    <p class="explain">Solkorn är ett påhittat bageri. Efter intervjun bygger vi ditt utkast för hand.</p>
+    <p class="explain">Prova en ny färg på bageriet Solkorn.</p>
   </div>
 </section>
 
@@ -144,10 +148,10 @@
 <section class="facts" aria-label="Kort om Nordvy">
   <div class="wrap">
     <ul>
-      <li><b>2 999<small>kr</small></b><span>Introduktionspris för Bas, till 31 januari 2027</span></li>
-      <li><b>7<small>dagar</small></b><span>Leverans från att vi fått ditt material</span></li>
-      <li><b>2<small>rundor</small></b><span>Ändringar ingår innan lansering</span></li>
-      <li><b>0<small>mån</small></b><span>Bindningstid på månadsavgiften</span></li>
+      <li><b>2 999<small>kr</small></b><span>Bas till 31 januari 2027</span></li>
+      <li><b>7<small>dagar</small></b><span>Från material till färdig sida</span></li>
+      <li><b>7<small>dagar</small></b><span>Prova gratis efter lansering</span></li>
+      <li><b>0<small>mån</small></b><span>Bindningstid</span></li>
     </ul>
   </div>
 </section>
@@ -162,12 +166,12 @@
       <a href="https://reboard.nordvyuf.se/" target="_blank" rel="noopener">
         <img src="/assets/img/arbete/reboard-dator.webp" alt="" width="1440" height="900" loading="lazy">
         <h3>ReBoard UF <span aria-hidden="true">↗</span></h3>
-        <p>Från återvunnet trä till färdig skärbräda. Kunden väljer storlek och skickar sin beställning direkt på sidan.</p>
+        <p>Beställ en skärbräda i valfri storlek.</p>
       </a>
       <a href="https://matochmatt.nordvyuf.se/" target="_blank" rel="noopener">
         <img src="/assets/img/arbete/matochmatt-dator.webp" alt="" width="1440" height="900" loading="lazy">
         <h3>Mät &amp; Mätt UF <span aria-hidden="true">↗</span></h3>
-        <p>En kokbok i mobilen. Läsaren köper tillgång till recepten och kan öppna dem direkt i köket.</p>
+        <p>En digital kokbok för mobilen.</p>
       </a>
     </div>
   </div>
@@ -177,10 +181,10 @@
   <div class="wrap">
     <div class="sec-head">
       <h2>Prova en sida <em>i din bransch.</em></h2>
-      <p class="lead">Sju demosidor för påhittade företag. Testa en bokning, beställning eller offert utan att något skickas.</p>
+      <p class="lead">Sju demosidor. Prova fritt, inget skickas.</p>
     </div>
     <div class="demos">
-      <article class="demo-item">
+      <article class="demo-item" data-category="Kafé">
         <a class="shot" href="/demo/sump/" aria-label="Öppna demosidan Sump"><span class="shot-bar" aria-hidden="true"><i></i><i></i><i></i><b>sump</b></span><span class="shot-frame"><template><iframe src="/demo/sump/" title="" loading="lazy" tabindex="-1" aria-hidden="true"></iframe></template></span></a>
         <div class="demo-text">
           <p class="demo-meta"><span>Demo</span></p>
@@ -190,7 +194,7 @@
           <a class="link" href="/demo/sump/">Öppna sidan <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
         </div>
       </article>
-      <article class="demo-item">
+      <article class="demo-item" data-category="Måleri">
         <a class="shot" href="/demo/tvastryk/" aria-label="Öppna demosidan Tvåstryk"><span class="shot-bar" aria-hidden="true"><i></i><i></i><i></i><b>Tvåstryk</b></span><span class="shot-frame"><template><iframe src="/demo/tvastryk/" title="" loading="lazy" tabindex="-1" aria-hidden="true"></iframe></template></span></a>
         <div class="demo-text">
           <p class="demo-meta"><span>Demo</span></p>
@@ -200,7 +204,7 @@
           <a class="link" href="/demo/tvastryk/">Öppna sidan <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
         </div>
       </article>
-      <article class="demo-item">
+      <article class="demo-item" data-category="Havsbad">
         <a class="shot" href="/demo/salto/" aria-label="Öppna demosidan Saltö Havsbad"><span class="shot-bar" aria-hidden="true"><i></i><i></i><i></i><b>Saltö</b></span><span class="shot-frame"><template><iframe src="/demo/salto/" title="" loading="lazy" tabindex="-1" aria-hidden="true"></iframe></template></span></a>
         <div class="demo-text">
           <p class="demo-meta"><span>Demo</span></p>
@@ -210,7 +214,7 @@
           <a class="link" href="/demo/salto/">Öppna sidan <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
         </div>
       </article>
-      <article class="demo-item">
+      <article class="demo-item" data-category="Salong">
         <a class="shot" href="/demo/salong-ask/" aria-label="Öppna demosidan Salong Ask"><span class="shot-bar" aria-hidden="true"><i></i><i></i><i></i><b>Salong Ask</b></span><span class="shot-frame"><template><iframe src="/demo/salong-ask/" title="" loading="lazy" tabindex="-1" aria-hidden="true"></iframe></template></span></a>
         <div class="demo-text">
           <p class="demo-meta"><span>Demo</span></p>
@@ -220,7 +224,7 @@
           <a class="link" href="/demo/salong-ask/">Öppna sidan <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
         </div>
       </article>
-      <article class="demo-item">
+      <article class="demo-item" data-category="Snickeri">
         <a class="shot" href="/demo/fogen-snickeri/" aria-label="Öppna demosidan Fogen Snickeri"><span class="shot-bar" aria-hidden="true"><i></i><i></i><i></i><b>Fogen Snickeri</b></span><span class="shot-frame"><template><iframe src="/demo/fogen-snickeri/" title="" loading="lazy" tabindex="-1" aria-hidden="true"></iframe></template></span></a>
         <div class="demo-text">
           <p class="demo-meta"><span>Demo</span></p>
@@ -230,7 +234,7 @@
           <a class="link" href="/demo/fogen-snickeri/">Öppna sidan <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
         </div>
       </article>
-      <article class="demo-item">
+      <article class="demo-item" data-category="Bageri">
         <a class="shot" href="/demo/solkorn/" aria-label="Öppna demosidan Bageri Solkorn"><span class="shot-bar" aria-hidden="true"><i></i><i></i><i></i><b>solkorn</b></span><span class="shot-frame"><template><iframe src="/demo/solkorn/" title="" loading="lazy" tabindex="-1" aria-hidden="true"></iframe></template></span></a>
         <div class="demo-text">
           <p class="demo-meta"><span>Demo</span></p>
@@ -240,7 +244,7 @@
           <a class="link" href="/demo/solkorn/">Öppna sidan <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
         </div>
       </article>
-      <article class="demo-item">
+      <article class="demo-item" data-category="UF-butik">
         <a class="shot" href="/demo/havsglas-uf/" aria-label="Öppna demosidan Havsglas UF"><span class="shot-bar" aria-hidden="true"><i></i><i></i><i></i><b>Havsglas UF</b></span><span class="shot-frame"><template><iframe src="/demo/havsglas-uf/" title="" loading="lazy" tabindex="-1" aria-hidden="true"></iframe></template></span></a>
         <div class="demo-text">
           <p class="demo-meta"><span>Demo</span><span>UF-paket</span></p>
@@ -258,19 +262,15 @@
   <div class="wrap steps-grid">
     <div class="sec-head">
       <p class="eyebrow">Så funkar det</p>
-      <h2>Från första svar <em>till lansering.</em></h2>
-      <p class="lead">Du ser ett utkast innan du bestämmer dig och betalar först efter en veckas test. När vi har ditt material är sidan klar inom sju dagar.</p>
-      <p><a class="btn btn-g" href="/intervju">Börja med steg ett <svg class="arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+      <h2>Vi bygger. <em>Du provar.</em></h2>
+      <p><a class="btn btn-g" href="/intervju">Starta självintervjun <svg class="arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
     </div>
     <div class="tl-wrap" id="tl">
       <span class="tl-fill" aria-hidden="true"></span>
       <ol class="tl">
-        <li><span class="n" aria-hidden="true">01</span><h3>Berätta om ditt företag</h3><p>Gör självintervjun här på sajten när det passar dig, eller ta intervjun tillsammans med oss i ett samtal på ungefär 15 minuter. Du behöver inte förbereda något.</p><a class="link" href="/intervju">Starta självintervjun <svg aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
-        <li><span class="n" aria-hidden="true">02</span><h3>Du får ett gratis utkast</h3><p>Inom 2 vardagar får du en länk till din sida. Du ser den innan du bestämmer något.</p></li>
-        <li><span class="n" aria-hidden="true">03</span><h3>Du svarar på frågor och ändrar fritt</h3><p>Med sidan framför dig svarar du på det vi behöver veta för att den ska bli perfekt. Du kan ändra så mycket du vill innan den går live.</p></li>
-        <li><span class="n" aria-hidden="true">04</span><h3>Lansering</h3><p>Din sida går live med domän och Google-profil.</p></li>
-        <li><span class="n" aria-hidden="true">05</span><h3>Du testar i 7 dagar</h3><p>Du använder sidan en vecka utan att ha betalat något. Vill du inte behålla den tar vi ner den, och du betalar ingenting.</p></li>
-        <li><span class="n" aria-hidden="true">06</span><h3>Du betalar med Swish</h3><p>Först efter testveckan betalar du engångspriset, och månadsavgiften börjar. Sedan finns vi kvar för support.</p></li>
+        <li><span class="n" aria-hidden="true">01</span><h3>Berätta om ditt företag</h3><p>Prata eller skriv i självintervjun. Det tar ungefär 10 minuter.</p></li>
+        <li><span class="n" aria-hidden="true">02</span><h3>Få ett första förslag</h3><p>Inom 2 vardagar får du ett gratis utkast som vi byggt för hand. Du får ändra fritt före lansering.</p></li>
+        <li><span class="n" aria-hidden="true">03</span><h3>Testa i 7 dagar</h3><p>Du betalar först efter testveckan. Säg till under veckan om du vill avstå, så tar vi ner sidan utan kostnad.</p></li>
       </ol>
     </div>
   </div>
@@ -279,7 +279,7 @@
 <section id="paket">
   <div class="wrap">
     <div class="sec-head center">
-      <h2>Vad ska din sida <em>kunna göra?</em></h2>
+      <h2>Vilket paket <em>passar dig?</em></h2>
       <p class="lead">Välj det som är viktigast för dig så föreslår vi ett paket.</p>
     </div>
 
@@ -346,7 +346,6 @@
         </svg>
         <div class="plan-top"><h3>Premium</h3><span class="badge">Med bokning</span></div>
         <p>Allt du behöver för att ta emot bokningar och betalningar online.</p>
-        <p class="plan-fit">Passar dig som tar emot bokningar: salong, boende, kafé, träning eller hantverk med tidsbokning.</p>
         <div class="price"><b><s>6 999 kr</s>5 999 <small>kr engångspris</small></b><span><b>299 kr</b> per månad</span><em>Introduktionspris till 31 januari 2027</em></div>
         <ul class="feat">
           <li>Allt i Bas</li>
@@ -394,7 +393,7 @@
 <section id="varfor">
   <div class="wrap">
     <h2>Vilka bygger din sida?</h2>
-    <p class="lead">Vi är fyra gymnasieelever i Malmö som driver Nordvy UF. Du kan prata in dina svar i intervjun. Sedan tar vi hand om text, form och teknik.</p>
+    <p class="lead">Hej! Vi är fyra gymnasieelever i Malmö. Vi hjälper dig hela vägen, från första texten till en färdig hemsida.</p>
     <a class="link" href="#kontakt">Prata med oss <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
   </div>
 </section>
@@ -403,23 +402,23 @@
   <div class="wrap faq-grid">
     <div class="sec-head">
       <h2>Vanliga frågor.</h2>
-      <p class="lead">Raka svar innan du bestämmer dig.</p>
+      <p class="lead">Undrar du något mer? <a href="#kontakt">Fråga oss.</a></p>
     </div>
     <div class="faq">
       <details><summary>Vad är Nordvy och vad gör ni?<span class="plus" aria-hidden="true"></span></summary><p>Nordvy är ett UF-företag i Malmö som bygger hemsidor med bokning och onlinebetalning åt småföretag i Skåne, till exempel bagerier, målare, frisörer, snickare och kaféer. Vi har fast pris, levererar inom 7 dagar och bygger ett gratis utkast av din sida innan du bestämmer dig.</p></details>
       <details><summary>Vilka områden arbetar ni i?<span class="plus" aria-hidden="true"></span></summary><p>Vi bygger för företag i hela Skåne, bland annat Malmö, Lund, Helsingborg, Kristianstad, Ystad och Trelleborg. Du kan berätta om ditt företag i självintervjun eller i ett kort samtal.</p></details>
       <details><summary>Vad kostar en hemsida för ett litet företag?<span class="plus" aria-hidden="true"></span></summary><p>En enkel hemsida med kontaktformulär, karta och sökvänlig grund (Bas) kostar 2 999 kr i introduktionspris plus 149 kr/mån. En hemsida med bokning, Swish och webbshop (Premium) kostar 5 999 kr plus 299 kr/mån. UF-företag kan få en egen sida för 499 kr.</p></details>
-      <details><summary>Vad kostar det?<span class="plus" aria-hidden="true"></span></summary><p>Just nu har vi introduktionspris till 31 januari 2027: Bas kostar 2 999 kr (ordinarie 3 499 kr) plus 149 kr/mån, och Premium kostar 5 999 kr (ordinarie 6 999 kr) plus 299 kr/mån. UF-företag får en sida för 499 kr. Priset är fast. Tillägg hittar du under paketen.</p></details>
-      <details><summary>Måste jag betala något innan jag ser sidan?<span class="plus" aria-hidden="true"></span></summary><p>Nej. Utkastet är gratis och utan köpkrav, och du betalar ingen startavgift eller handpenning. Du betalar först efter att sidan har varit live och du har testat den i 7 dagar.</p></details>
+      <details data-common><summary>Vad kostar det?<span class="plus" aria-hidden="true"></span></summary><p>Just nu har vi introduktionspris till 31 januari 2027: Bas kostar 2 999 kr (ordinarie 3 499 kr) plus 149 kr/mån, och Premium kostar 5 999 kr (ordinarie 6 999 kr) plus 299 kr/mån. UF-företag får en sida för 499 kr. Priset är fast. Tillägg hittar du under paketen.</p></details>
+      <details data-common><summary>Måste jag betala något innan jag ser sidan?<span class="plus" aria-hidden="true"></span></summary><p>Nej. Utkastet är gratis och utan köpkrav, och du betalar ingen startavgift eller handpenning. Du betalar först efter att sidan har varit live och du har testat den i 7 dagar.</p></details>
       <details><summary>Hur går det till steg för steg?<span class="plus" aria-hidden="true"></span></summary><p>1. Du gör en intervju på ungefär 10 minuter. 2. Inom 2 vardagar får du ett gratis utkast av din sida. 3. Du ser sidan och svarar på våra frågor, och du kan ändra så mycket du vill innan den går live. 4. Sidan lanseras och du testar den i 7 dagar. 5. Därefter betalar du, till exempel med Swish.</p></details>
-      <details><summary>Vad händer om jag inte vill ha sidan efter testveckan?<span class="plus" aria-hidden="true"></span></summary><p>Säg till innan testveckan är slut, så tar vi ner sidan och du betalar ingenting. Inte engångspriset och inte månadsavgiften.</p></details>
+      <details data-common><summary>Vad händer om jag inte vill ha sidan efter testveckan?<span class="plus" aria-hidden="true"></span></summary><p>Säg till innan testveckan är slut, så tar vi ner sidan och du betalar ingenting. Inte engångspriset och inte månadsavgiften.</p></details>
       <details><summary>Hur betalar jag?<span class="plus" aria-hidden="true"></span></summary><p>Du betalar först efter att du har testat din nya sida i 7 dagar. Du får ett gratis utkast inom 2 vardagar, ändrar så mycket du vill innan sidan går live, testar den en vecka och betalar sedan engångspriset, till exempel med Swish. Månadsavgiften börjar efter testveckan och faktureras varje månad.</p></details>
-      <details><summary>Hur lång tid tar det?<span class="plus" aria-hidden="true"></span></summary><p>Vi levererar inom 7 dagar från att vi har fått ditt material, alltså logga, bilder och det du berättat i intervjun. Vill du ha det snabbare finns snabbleverans som tillägg.</p></details>
+      <details data-common><summary>Hur lång tid tar det?<span class="plus" aria-hidden="true"></span></summary><p>Vi levererar inom 7 dagar från att vi har fått ditt material, alltså logga, bilder och det du berättat i intervjun. Vill du ha det snabbare finns snabbleverans som tillägg.</p></details>
       <details><summary>Vad är självintervjun?<span class="plus" aria-hidden="true"></span></summary><p>En chatt här på sajten där vår assistent ställer frågor om ditt företag, en i taget. Assistenten är en AI. Medan du svarar ser du hur vi planerar din sida. När du är klar bygger vi ett riktigt utkast och skickar en länk inom 2 vardagar. Det är gratis och innebär inget köpkrav.</p></details>
       <details><summary>Vad ingår i månadsavgiften?<span class="plus" aria-hidden="true"></span></summary><p>Hosting, domän, support och små ändringar. Hur många ändringar som ingår beror på paketet.</p></details>
       <details><summary>Vem äger sidan?<span class="plus" aria-hidden="true"></span></summary><p>Du. Domänen registreras i ditt företags namn och innehållet är ditt. Vi sköter tekniken så länge du har månadsavgiften. Vill du flytta sidan någon gång hjälper vi dig steg för steg, utan kostnad.</p></details>
       <details><summary>Kan jag säga upp?<span class="plus" aria-hidden="true"></span></summary><p>Ja. Månadsavgiften har ingen bindningstid och du säger upp med en månads varsel.</p></details>
-      <details><summary>Vad behöver ni av mig?<span class="plus" aria-hidden="true"></span></summary><p>Logga, bilder, öppettider och vilka tjänster du erbjuder. Det går vi igenom i en kort intervju, antingen tillsammans eller i självintervjun här på sajten, så du behöver inte skriva några texter själv.</p></details>
+      <details data-common><summary>Vad behöver ni av mig?<span class="plus" aria-hidden="true"></span></summary><p>Logga, bilder, öppettider och vilka tjänster du erbjuder. Det går vi igenom i en kort intervju, antingen tillsammans eller i självintervjun här på sajten, så du behöver inte skriva några texter själv.</p></details>
       <details><summary>Hur betalar mina kunder på sidan?<span class="plus" aria-hidden="true"></span></summary><p>I Premium kan dina kunder betala med Swish till ditt företags Swish-nummer, eller betala på plats. Pengarna går direkt till dig, aldrig via oss. Vill du även ta kortbetalning hjälper vi dig att koppla in det.</p></details>
       <details><summary>Vilka är ni?<span class="plus" aria-hidden="true"></span></summary><p>Nordvy är ett UF-företag inom Ung Företagsamhet som drivs av fyra gymnasieelever i Skåne.</p></details>
     </div>
@@ -430,7 +429,7 @@
   <div class="wrap faq-grid">
     <div class="sec-head">
       <h2>Vad tycker du om Nordvy?</h2>
-      <p class="lead">Har vi byggt din sida? Berätta hur det var. Vi läser varje omdöme innan det visas här.</p>
+      <p class="lead">Vi läser varje omdöme innan det visas här.</p>
       <p><a class="btn btn-g" href="https://g.page/r/CRbeWLr7NfXeEBM/review" target="_blank" rel="noopener">Lämna ett omdöme på Google <svg class="arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
       <!-- TODO(Måns): länken nedan är samma kortlänk som knappen ovan, utan /review. Den leder till vår profil på Google (kontrollerat 15/12). Byt den om Google Företagsprofil (Dela profil) ger en annan. -->
       <p><a class="link" href="https://g.page/r/CRbeWLr7NfXeEBM" target="_blank" rel="noopener">Se alla omdömen på Google <svg aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
@@ -446,7 +445,7 @@
     <div>
       <div class="sec-head">
         <h2>Ska vi prata <em>om din sida?</em></h2>
-        <p class="lead">Berätta kort vad du behöver så hör vi av oss. Osäker på paket? Välj "Vet inte än".</p>
+        <p class="lead">Skriv eller ring oss. Du behöver inte ha valt paket.</p>
       </div>
       <dl class="direct">
         <div><dt>Telefon</dt><dd><a href="tel:+46763156835">076-315 68 35</a></dd></div>
@@ -541,7 +540,7 @@
 </footer>
 
 <div class="mbar" id="mbar">
-  <a class="btn btn-p" href="/intervju">Se ett utkast av din sida</a>
+  <a class="btn btn-p" href="/intervju">Få ett gratis utkast</a>
   <a class="btn btn-g" href="https://cal.com/nordvy-zovyfw" data-cal="nordvy-zovyfw" target="_blank" rel="noopener">Boka</a>
 </div>
 
