@@ -10,6 +10,7 @@ import {
   nowIso,
   todayStockholm,
   addWeekdays,
+  teamNamn,
   norms,
   findMatch,
   SPARR_SQL,
@@ -210,6 +211,7 @@ const HANDLINGAR = {
   ringde: { typ: 'kontakt', kanal: 'ring' },
   kontaktad: { till: 'kontaktad' },
   svarat: { till: 'svarat' },
+  vill_ha: { till: 'svarat', bygg: true }, // vill se ett gratis utkast: någon måste bygga det
   intervju: { till: 'intervju' },
   nej_tack: { till: 'nej_tack' },
   inte_aktuell: { till: 'inte_aktuell' },
@@ -252,6 +254,16 @@ export async function leadAction(db, id, input, who) {
       sets.push('nasta_datum = ?');
       args.push(addWeekdays(todayStockholm(), 2));
     }
+  }
+  if (h.bygg) {
+    const senast = addWeekdays(todayStockholm(), 2);
+    sets.push('nasta_steg = ?', 'agare = ?');
+    args.push('Bygg utkastet och skicka länken', lead.agare || who.namn);
+    statements.push(
+      db
+        .prepare("INSERT INTO uppgifter (titel, ansvarig, klart_senast, status, kalla, lead_id, skapad) VALUES (?, ?, ?, 'öppen', 'manuell', ?, ?)")
+        .bind(`Bygg utkast till ${lead.foretag}`, (await teamNamn(db)).includes('Måns') ? 'Måns' : who.namn, senast, id, now),
+    );
   }
   statements.unshift(db.prepare(`UPDATE leads SET ${sets.join(', ')} WHERE id = ?`).bind(...args, id));
   await db.batch(statements);

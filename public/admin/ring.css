@@ -20,6 +20,11 @@ main.ringsida { max-width: 1320px; }
 .val-lage.nej { color: var(--fel); }
 .list-fot { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: 1.5rem; }
 
+.dagens { margin-bottom: .8rem; font-size: .92rem; color: var(--dampad); }
+.dagens b { color: var(--text); font-size: 1.1rem; }
+.bygg { flex-wrap: wrap; }
+.bygg .main { min-width: 11rem; }
+
 /* Företaget */
 .fhuvud h1 { overflow-wrap: anywhere; }
 .fhuvud .meta { margin-top: .35rem; font-size: .95rem; }
@@ -79,7 +84,7 @@ main.ringsida { max-width: 1320px; }
   main.ringsida { display: grid; grid-template-columns: 250px minmax(0, 1fr); column-gap: 2.5rem; align-items: start; }
   main.ringsida > :not(.lista):not(.samtal):not(.visning) { grid-column: 1 / -1; }
   .lista { position: sticky; top: 76px; max-height: calc(100vh - 92px); overflow: auto; margin-left: -.75rem; padding: 3px; }
-  .lista h2, .lista .seg, .lista .empty { padding-inline: .75rem; }
+  .lista h2, .lista .seg, .lista .empty, .lista .dagens { padding-inline: .75rem; }
   .tillbaka, .se-mobil { display: none; }
   .visning { grid-column: 2; margin-top: 2.5rem; }
   .utfall .grid-2 { grid-template-columns: 11rem 1fr; }

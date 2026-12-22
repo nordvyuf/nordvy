@@ -80,6 +80,7 @@ function row(k) {
         h('span', { class: k.auto ? '' : 'muted' }, k.auto ? 'Auto-mejl på' : 'Auto-mejl pausade'),
         statusTag(k.betalt, `${BETALT[k.betalt]}${k.belopp ? `, ${kr(k.belopp)}` : ''}`),
         h('span', {}, k.ansvarig || 'Ingen ansvarig'),
+        !k.epost && k.steg !== 'avslutad' ? h('span', { class: 'late' }, 'E-post saknas') : null,
       ),
       k.nasta_steg || k.nasta_datum
         ? h('p', { style: 'margin-top:.35rem' }, k.nasta_steg || '', k.nasta_datum ? h('span', { class: isLate(k.nasta_datum) ? 'late' : 'muted' }, `${k.nasta_steg ? ', ' : ''}${fmtDate(k.nasta_datum)}`) : null)
@@ -103,7 +104,12 @@ function row(k) {
       'div',
       { class: 'end', style: 'display:flex;flex-direction:column;gap:.4rem' },
       h('button', { type: 'button', class: 'small', onclick: () => open(k) }, 'Ändra'),
-      ['intervju', 'utkast_skickat', 'väntar_material', 'avtal_skickat'].includes(k.steg) ? h('button', { type: 'button', class: 'small', onclick: () => skickaAvtal(k) }, k.steg === 'avtal_skickat' ? 'Nytt avtal' : 'Skicka avtal') : null,
+      ['intervju', 'utkast_skickat', 'väntar_material', 'avtal_skickat'].includes(k.steg) ? h('button', { type: 'button', class: 'small', onclick: () => {
+        if (k.epost) return skickaAvtal(k);
+        toast('Fyll i kundens e-post först, så att avtalet kan skickas.', true);
+        open(k);
+        $('#k-epost')?.focus();
+      } }, k.steg === 'avtal_skickat' ? 'Nytt avtal' : 'Skicka avtal') : null,
     ),
   );
 }

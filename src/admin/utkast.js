@@ -1,6 +1,6 @@
 // Sidan Ring (/admin/ring): förslag vi redan har byggt till företag, och vad som hände i samtalet.
 // Företaget är en vanlig lead, så historik, spärr, Veckan och Säljpipeline fungerar som för alla andra.
-import { adminJson, fel, readFields, isDate, text, norms, findMatch, nowIso, todayStockholm, addWeekdays, teamNamn, SPARR_SQL } from './util.js';
+import { adminJson, fel, readFields, isDate, stockholmMidnight, text, norms, findMatch, nowIso, todayStockholm, addWeekdays, teamNamn, SPARR_SQL } from './util.js';
 import { getLead, statusChange, eventStatement } from './leads.js';
 
 const TEXTER = { url: 'url', omdomen: 120, krok: 200, hej: 40, visar: 400, fragor: 1500, tips: 600, tider: 80, sms: 600 };
@@ -31,7 +31,31 @@ const ett = (db, id) => db.prepare(`SELECT ${COLS} ${FROM} WHERE u.id = ?`).bind
 export async function listUtkast(db, who) {
   const { results } = await db.prepare(`SELECT ${COLS} ${FROM} ORDER BY u.id`).all();
   const datum = todayStockholm();
-  return adminJson({ utkast: results, datum, jag: who.namn, nasta_vardag: addWeekdays(datum, 1) });
+  // Teamets samtal i dag, både härifrån och från den vanliga ringlistan.
+  const dag = await db
+    .prepare(
+      `SELECT COUNT(DISTINCT CASE WHEN kanal = 'ring' AND typ IN ('kontakt', 'status') THEN COALESCE(lead_id, -id) END) AS ringda,
+              COUNT(DISTINCT CASE WHEN typ = 'status' AND till = 'utkast' THEN COALESCE(lead_id, -id) END) AS vill_se,
+              COUNT(DISTINCT CASE WHEN typ = 'kontakt' AND text = 'Sa ja' THEN COALESCE(lead_id, -id) END) AS ja
+       FROM lead_events WHERE tid >= ?`,
+    )
+    .bind(stockholmMidnight(datum))
+    .first();
+  return adminJson({ utkast: results, dag, datum, jag: who.namn, nasta_vardag: addWeekdays(datum, 1) });
+}
+
+// Nästa företag att bygga förslag till: högst poäng, telefonnummer och ingen egen sida enligt webbkollen.
+export async function kandidater(db) {
+  const { results } = await db
+    .prepare(
+      `SELECT l.id, l.foretag, l.ort, l.telefon, l.bransch, l.poang, l.webb_social FROM leads l
+       WHERE l.status = 'ej_kontaktad' AND l.poang >= 8 AND length(trim(coalesce(l.telefon, ''))) >= 6
+         AND (l.anteckning LIKE '%Webbkoll · Ingen egen sida%' OR l.anteckning LIKE '%Webbkoll · Bara profil%')
+         AND ${SPARR_SQL} IS NULL AND NOT EXISTS (SELECT 1 FROM utkast u WHERE u.lead_id = l.id)
+       ORDER BY l.poang DESC, l.id LIMIT 12`,
+    )
+    .all();
+  return adminJson({ kandidater: results });
 }
 
 export async function bildUtkast(db, id) {

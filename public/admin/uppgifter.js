@@ -2,10 +2,15 @@
 import { api, h, $, set, fill, shell, icon, fmtDate, fmtTime, isLate, isDue, toast } from './admin.js';
 
 let vy = 'mina';
+let jag = '';
 
 async function change(u, status, message) {
+  return andra(u, { status }, message);
+}
+
+async function andra(u, body, message) {
   try {
-    await api(`uppgifter/${u.id}`, { method: 'PATCH', body: { status } });
+    await api(`uppgifter/${u.id}`, { method: 'PATCH', body });
     toast(message);
     load();
   } catch (e) {
@@ -13,7 +18,7 @@ async function change(u, status, message) {
   }
 }
 
-function row(u) {
+function row(u, gemensam = false) {
   const done = u.status === 'klar';
   const meta = [
     vy !== 'mina' ? h('span', {}, u.ansvarig || 'Ingen') : null,
@@ -30,6 +35,7 @@ function row(u) {
     h(
       'div',
       { class: 'end' },
+      gemensam ? h('button', { type: 'button', class: 'small', 'aria-label': `Jag tar ${u.titel}`, onclick: () => andra(u, { ansvarig: jag }, 'Nu är den din') }, 'Jag tar den') : null,
       done
         ? h('button', { type: 'button', class: 'small', onclick: () => change(u, 'öppen', 'Uppgiften är öppen igen') }, 'Ångra')
         : h('button', { type: 'button', class: 'quiet small', 'aria-label': `Stryk ${u.titel}`, onclick: () => change(u, 'struken', 'Struken') }, 'Stryk'),
@@ -39,11 +45,12 @@ function row(u) {
 
 async function load() {
   try {
-    const { uppgifter } = await api(`uppgifter?vy=${vy}`);
+    const { uppgifter, gemensamma = [] } = await api(`uppgifter?vy=${vy}`);
     // Det som är försenat eller ska göras i dag först, sedan resten.
     if (vy !== 'klara') uppgifter.sort((a, b) => (isDue(a.klart_senast) ? 0 : 1) - (isDue(b.klart_senast) ? 0 : 1) || b.bradskande - a.bradskande);
     const empty = { mina: 'Du har inga öppna uppgifter.', alla: 'Inga öppna uppgifter.', klara: 'Inget är klart än.' }[vy];
-    set($('#list'), uppgifter.length ? uppgifter.map(row) : h('li', { class: 'empty' }, empty));
+    set($('#list'), uppgifter.length ? uppgifter.map((u) => row(u)) : h('li', { class: 'empty' }, empty));
+    set($('#gemensamma'), gemensamma.length ? [h('div', { class: 'sec-head' }, h('h2', {}, 'Ingen har tagit de här'), h('span', { class: 'count' }, String(gemensamma.length))), h('ul', { class: 'rows' }, gemensamma.map((u) => row(u, true)))] : null);
   } catch (e) {
     set($('#list'), h('li', { class: 'note-bad' }, e.message));
   }
@@ -56,6 +63,7 @@ async function start() {
   } catch {
     return;
   }
+  jag = t.jag;
   const people = [['', 'Ingen'], ...t.team.map((n) => [n, n])];
   fill($('#u-ansvarig'), people, t.jag);
   $('#add').addEventListener('submit', async (ev) => {

@@ -65,7 +65,7 @@ function nextPanel(list) {
       if (handling==='nej_tack' && !confirm('Spärra fortsatt kontakt med '+l.foretag+'?')) return;
       const buttons=ev.currentTarget.parentElement.querySelectorAll('button');
       buttons.forEach(b=>b.disabled=true);
-      const ok=await post(`leads/${l.id}/events`, { handling, kanal: 'ring' }, handling === 'ringde' ? 'Sparat. Följ upp om två vardagar.' : handling === 'svarat' ? 'Sparat. Den ligger under Att göra om två vardagar.' : 'Sparat');
+      const ok=await post(`leads/${l.id}/events`, { handling, kanal: 'ring' }, handling === 'ringde' ? 'Sparat. Följ upp om två vardagar.' : handling === 'vill_ha' ? 'Sparat. Måns har fått uppgiften att bygga utkastet.' : handling === 'svarat' ? 'Sparat. Den ligger under Att göra om två vardagar.' : 'Sparat');
       if(!ok) buttons.forEach(b=>b.disabled=false);
     } }, label);
   return h(
@@ -87,7 +87,7 @@ function nextPanel(list) {
     tel
       ? h('a', { class: 'btn call big', href: tel }, icon('ring'), `Ring ${l.telefon}`)
       : h('p', { class: 'note-warn' }, `Inget telefonnummer. ${l.nasta_steg || 'Besök eller skicka ett DM.'}`),
-    h('div', { class: 'outcomes' }, outcome('Inget svar', 'ringde'), outcome('Svarade', 'svarat'), outcome('Nej tack', 'nej_tack', 'danger')),
+    h('div', { class: 'outcomes' }, outcome('Inget svar', 'ringde'), outcome('Svarade', 'svarat'), outcome('Vill ha utkast', 'vill_ha'), outcome('Nej tack', 'nej_tack', 'danger')),
     list.length > 1
       ? h(
           'div',

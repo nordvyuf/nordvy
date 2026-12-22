@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import worker from '../src/worker.js';
 import { sqliteD1 } from '../scripts/sqlite-d1.mjs';
 import { addWeekdays, helgdag, todayStockholm } from '../src/admin/util.js';
-import { manus, nastaText, SVAR, PRIS, smsText, smsHref, lasTider, tiderText, braTid, grupp, ordna, svenskTid } from '../public/admin/ring-data.js';
+import { byggprompt, manus, nastaText, SVAR, PRIS, smsText, smsHref, lasTider, tiderText, braTid, grupp, ordna, svenskTid } from '../public/admin/ring-data.js';
 
 const HOST = 'http://localhost:8787';
 function client() {
@@ -129,6 +129,44 @@ test('svarade i ringlistan får ett datum så att leaden inte försvinner', asyn
   const { lead } = (await c.call('leads', 'POST', { foretag: 'Testfirman', telefon: '070-000 00 30' })).data;
   const r = await c.call(`leads/${lead.id}/events`, 'POST', { handling: 'svarat', kanal: 'ring' });
   assert.equal(r.data.lead.nasta_datum, addWeekdays(todayStockholm(), 2));
+});
+
+test('dagens siffror och kandidater att bygga till', async () => {
+  const c = client();
+  const u = await ny(c);
+  await ring(c, u, 'lank');
+  assert.deepEqual((await c.call('utkast')).data.dag, { ringda: 1, vill_se: 1, ja: 0 });
+  const lead = (namn, tel, anteckning, poang = 9) => c.call('leads', 'POST', { foretag: namn, telefon: tel, anteckning, poang });
+  await lead('Utan sida', '070-000 00 41', 'Webbkoll · Ingen egen sida hittad');
+  await lead('Med sida', '070-000 00 42', 'Webbkoll · Egen hemsida hittad');
+  await lead('Pausad', '070-000 00 43', 'Webbkoll · Pausa · kontrollera');
+  await lead('Låg', '070-000 00 44', 'Webbkoll · Ingen egen sida hittad', 5);
+  const k = (await c.call('utkast/kandidater')).data.kandidater;
+  assert.deepEqual(k.map((x) => x.foretag), ['Utan sida']);
+  assert.match(byggprompt(k[0]), /åt Utan sida/);
+});
+
+test('vill ha utkast ger en bygguppgift', async () => {
+  const c = client();
+  const { lead } = (await c.call('leads', 'POST', { foretag: 'Testfirman', telefon: '070-000 00 30' })).data;
+  const r = await c.call(`leads/${lead.id}/events`, 'POST', { handling: 'vill_ha', kanal: 'ring' });
+  assert.equal(r.data.lead.status, 'svarat');
+  assert.equal(r.data.lead.agare, 'Philip');
+  assert.equal(r.data.lead.nasta_steg, 'Bygg utkastet och skicka länken');
+  const { uppgifter } = (await c.call('uppgifter?vy=alla')).data;
+  assert.deepEqual([uppgifter[0].titel, uppgifter[0].ansvarig], ['Bygg utkast till Testfirman', 'Måns']);
+});
+
+test('uppgifter utan en person i teamet syns för alla och kan tas', async () => {
+  const c = client();
+  const { uppgift } = (await c.call('uppgifter', 'POST', { titel: 'Gemensam', ansvarig: 'Nordvy' })).data;
+  await c.call('uppgifter', 'POST', { titel: 'Noahs', ansvarig: 'Noah' });
+  let d = (await c.call('uppgifter?vy=mina')).data;
+  assert.deepEqual(d.gemensamma.map((x) => x.titel), ['Gemensam']);
+  await c.call(`uppgifter/${uppgift.id}`, 'PATCH', { ansvarig: 'Philip' });
+  d = (await c.call('uppgifter?vy=mina')).data;
+  assert.equal(d.gemensamma.length, 0);
+  assert.equal(d.uppgifter.length, 1);
 });
 
 test('helgdagar hoppas över', () => {

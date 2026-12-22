@@ -150,6 +150,12 @@ Utan den fungerar resten av adminsidan, men Ring säger att tabellen saknas.
 
 Har någon annan hunnit spara på samma företag stoppas ditt, så att två inte ringer samma. Sms skickas aldrig av sidan, knappen öppnar bara telefonens egen sms-app.
 
+**Bygg härnäst** visar upp till tolv företag med minst 8 poäng som saknade egen hemsida vid webbkollen och inte har något förslag än. *Kopiera prompt* ger en färdig text att klistra in hos Claude. Lägg till förslaget på sidan när det är byggt.
+
+I den vanliga ringlistan på Översikt ger *Vill ha utkast* Måns uppgiften att bygga, med två vardagars frist.
+
+Uppgifter som inte har någon av er fyra som ansvarig syns för alla under *Ingen har tagit de här* på sidan Uppgifter.
+
 Texterna finns i `public/admin/ring-data.js`. Ändras priserna på nordvyuf.se säger testerna till.
 
 ## Omdömen (sidan Omdömen)

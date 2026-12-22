@@ -114,3 +114,13 @@ export function ordna(lista, datum, nu) {
   g.vantar.sort((a, b) => a.nasta_datum.localeCompare(b.nasta_datum) || a.id - b.id);
   return g;
 }
+
+// Klistras in hos Claude för att bygga nästa förslag. Följer Rutin 2 i säljrutinerna.
+export function byggprompt(l) {
+  return `Bygg ett utkast enligt skillen kundsida åt ${l.foretag}${l.ort ? `, ${l.ort}` : ''}${l.bransch ? ` (${l.bransch.toLowerCase()})` : ''}.
+Kontrollera först på Google att företaget finns kvar och fortfarande saknar egen hemsida. Har de en, stanna och säg det.
+Använd bara fakta från deras Google-profil, Bokadirekt, Facebook och Instagram: tjänster, priser, öppettider, betyg och antal omdömen. Hitta inte på något. Saknas något, skriv en gul fråga till företaget i stället.
+Märk sidan "Förslag från Nordvy UF, inte publicerat" och använd noindex. Bokningsknappen ska inte vara kopplad.
+Arbeta på en egen gren och pusha bara den. Ingen PR och ingen sammanslagning. Skriv inga privata uppgifter i repot.
+Kontrollera sidan på dator och mobil. Ge mig sedan länken, antal omdömen, två bra ringtider och frågorna till företaget, så att jag kan lägga in det på nordvyuf.se/admin/ring.`;
+}

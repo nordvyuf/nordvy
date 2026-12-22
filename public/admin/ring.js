@@ -1,6 +1,6 @@
 // Ring: förslagen vi redan har byggt, med telefonbild, manus, svar och knappar för hur det gick.
 import { api, h, $, set, shell, icon, fmtDate, fmtTime, toast, telHref } from './admin.js';
-import { manus, nastaText, SVAR, HJALP, smsText, smsHref, tiderText, braTid, svenskTid, grupp, ordna, ar_uppfoljning } from './ring-data.js';
+import { byggprompt, manus, nastaText, SVAR, HJALP, smsText, smsHref, tiderText, braTid, svenskTid, grupp, ordna, ar_uppfoljning } from './ring-data.js';
 
 let data;
 let namn = '';
@@ -47,10 +47,12 @@ function lista() {
   const flik = (v, t) => h('button', { type: 'button', 'aria-pressed': String(bara === v), onclick: () => { bara = v; ritaLista(); } }, t);
   return [
     h('h1', { class: 'sr' }, 'Ring'),
+    h('p', { class: 'dagens' }, h('b', {}, data.dag.ringda), ' ringda i dag, ', h('b', {}, data.dag.vill_se), ' vill se, ', h('b', {}, data.dag.ja), ' ja'),
     h('div', { class: 'seg' }, flik('alla', 'Alla'), flik('mina', 'Mina')),
     visa.length ? null : h('p', { class: 'empty' }, 'Du har inga företag än. De du ringer hamnar här.'),
     del('Ring i dag', g.ring), del('Väntar', g.vantar), del('Klara', g.klar),
     h('div', { class: 'list-fot' },
+      h('button', { type: 'button', class: 'small', onclick: byggHarnast }, 'Bygg härnäst'),
       h('button', { type: 'button', class: 'small', onclick: () => redigera() }, 'Lägg till förslag'),
       h('button', { type: 'button', class: 'small quiet', onclick: importera }, 'Läs in fil')),
   ];
@@ -96,9 +98,7 @@ function smsdel(u) {
     h('p', { class: 'sms-text' }, text),
     h('div', { class: 'row-btns' },
       href ? h('a', { class: 'btn', href }, 'Öppna sms') : null,
-      h('button', { type: 'button', onclick: async () => {
-        try { await navigator.clipboard.writeText(text); toast('Sms:et är kopierat'); } catch { toast('Det gick inte att kopiera. Markera texten i stället.', true); }
-      } }, 'Kopiera sms')),
+      h('button', { type: 'button', onclick: () => kopiera(text, 'Sms:et är kopierat') }, 'Kopiera sms')),
     href ? null : h('p', { class: 'muted' }, 'Det här är inget mobilnummer. Fråga vilket nummer du ska skicka till.'));
 }
 
@@ -199,13 +199,34 @@ const FALT = [
   ['tips', 'Innan du ringer', 600, false, '', 'rader'], ['fragor', 'Frågor till dem, en per rad', 1500, false, '', 'rader'], ['visar', 'Vad förslaget visar', 400, false, '', 'rader'],
 ];
 
-function redigera(u) {
+async function kopiera(text, klart) {
+  try { await navigator.clipboard.writeText(text); toast(klart); } catch { toast('Det gick inte att kopiera.', true); }
+}
+
+async function byggHarnast() {
+  let rader;
+  try { rader = (await api('utkast/kandidater')).kandidater; } catch (e) { return toast(e.message, true); }
+  const dialog = h('dialog', { 'aria-labelledby': 'b-titel' },
+    h('h2', { id: 'b-titel' }, 'Bygg härnäst'),
+    h('p', { class: 'muted', style: 'margin:.3rem 0 .9rem' }, 'Företag med höga poäng som saknade egen hemsida när vi kollade. Kopiera prompten och klistra in den hos Claude. Lägg till förslaget här när det är byggt.'),
+    rader.length ? h('ul', { class: 'rows' }, rader.map((l) => h('li', { class: 'item bygg' },
+      h('div', { class: 'main' }, h('a', { class: 'title', href: `/admin/leads#${l.id}` }, l.foretag), h('div', { class: 'meta' }, [l.ort, l.bransch, `Poäng ${l.poang}`].filter(Boolean).map((t) => h('span', {}, t)))),
+      h('div', { class: 'row-btns' },
+        h('button', { type: 'button', class: 'small', onclick: () => kopiera(byggprompt(l), 'Prompten är kopierad') }, 'Kopiera prompt'),
+        h('button', { type: 'button', class: 'small quiet', onclick: () => { dialog.close(); redigera(null, l); } }, 'Lägg till'))))) : h('p', { class: 'empty' }, 'Inga företag med 8 poäng eller mer kvar. Importera fler under Leads.'),
+    h('div', { class: 'dialog-buttons' }, h('button', { type: 'button', onclick: () => dialog.close() }, 'Stäng')));
+  dialog.addEventListener('close', () => dialog.remove());
+  document.body.append(dialog);
+  dialog.showModal();
+}
+
+function redigera(u, forifyllt) {
   const dialog = h('dialog', { 'aria-labelledby': 'd-titel' });
   const felruta = h('div', { role: 'alert' });
   const form = h('form', { class: 'grid' }, h('h2', { id: 'd-titel' }, u ? `Ändra ${u.foretag}` : 'Lägg till förslag'),
     FALT.filter(([n]) => !u || !['foretag', 'ort', 'telefon', 'bransch'].includes(n)).map(([n, label, max, krav, ex, typ]) => {
       const el = h(typ ? 'textarea' : 'input', { id: `d-${n}`, name: n, maxlength: max, required: krav, placeholder: ex || null });
-      el.value = u?.[n] || '';
+      el.value = (u || forifyllt)?.[n] || '';
       return h('div', {}, h('label', { for: `d-${n}` }, label), el);
     }),
     u ? h('p', { class: 'muted' }, 'Namn, ort och telefon ändrar du på ', h('a', { href: `/admin/leads#${u.lead_id}` }, 'leaden'), '.') : null,
@@ -261,7 +282,7 @@ function rita() {
   if (!data.utkast.length) {
     set(main, h('div', { class: 'head' }, h('h1', {}, 'Ring')),
       h('p', {}, 'Här samlas förslagen vi har byggt, med manus och svar till varje samtal.'),
-      h('div', { class: 'row-btns', style: 'margin-top:1rem' }, h('button', { type: 'button', class: 'primary', onclick: importera }, 'Läs in fil'), h('button', { type: 'button', onclick: () => redigera() }, 'Lägg till förslag')));
+      h('div', { class: 'row-btns', style: 'margin-top:1rem' }, h('button', { type: 'button', class: 'primary', onclick: importera }, 'Läs in fil'), h('button', { type: 'button', onclick: () => redigera() }, 'Lägg till förslag'), h('button', { type: 'button', onclick: byggHarnast }, 'Bygg härnäst')));
     return;
   }
   if (valt && !hitta(valt)) valt = 0;

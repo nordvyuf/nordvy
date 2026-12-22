@@ -1,5 +1,5 @@
 // Uppgifter: mina, alla öppna och klara. Förslag från morgonagenten visas på Idag och godkänns där.
-import { adminJson, fel, readFields, nowIso } from './util.js';
+import { adminJson, fel, readFields, nowIso, teamNamn } from './util.js';
 
 export const UPPGIFT_STATUS = ['förslag', 'öppen', 'klar', 'struken'];
 const FIELDS = { titel: 200, ansvarig: 60, klart_senast: 'date', status: UPPGIFT_STATUS };
@@ -19,7 +19,11 @@ export async function listUppgifter(db, params, who) {
     args.push(who.namn);
   } else return fel('Okänd vy.');
   const { results } = await db.prepare(sql).bind(...args).all();
-  return adminJson({ uppgifter: results });
+  if (vy !== 'mina') return adminJson({ uppgifter: results });
+  // Uppgifter utan en person i teamet (till exempel "Nordvy") syntes förut inte för någon.
+  const team = await teamNamn(db);
+  const { results: oppna } = await db.prepare(`SELECT ${COLS} ${FROM} WHERE u.status = 'öppen' ORDER BY u.klart_senast IS NULL, u.klart_senast, u.id`).all();
+  return adminJson({ uppgifter: results, gemensamma: oppna.filter((u) => u.ansvarig !== who.namn && !team.includes(u.ansvarig)) });
 }
 
 export async function createUppgift(db, input, who) {

@@ -1,7 +1,7 @@
 // JSON-API:t för adminsidan, /api/admin/*. Anropen är redan inloggade och kontrollerade i index.js.
 
 import { dokument } from './dokument.js';
-import { MAX_UTKAST, medTabell, listUtkast, bildUtkast, sparaUtkast, taBortUtkast, samtal } from './utkast.js';
+import { MAX_UTKAST, medTabell, listUtkast, kandidater, bildUtkast, sparaUtkast, taBortUtkast, samtal } from './utkast.js';
 import { pipeline, sparaMal } from './salj.js';
 import { resultat, kostnad, stryk } from './resultat.js';
 import { todayStockholm, adminJson, fel, readBody, teamNamn } from './util.js';
@@ -82,6 +82,7 @@ export async function routeApi(request, env, url, who) {
         return await medTabell(() => sparaUtkast(db, data, who));
       }
     }
+    if (path === '/api/admin/utkast/kandidater' && method === 'GET') return await medTabell(() => kandidater(db));
     m = path.match(/^\/api\/admin\/utkast\/(\d{1,9})(?:\/(bild|samtal))?$/);
     if (m) {
       const id = Number(m[1]);
