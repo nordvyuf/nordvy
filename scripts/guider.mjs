@@ -1,4 +1,4 @@
-// Skapar sidorna som svarar på det folk söker på: /hemsida-malmo och /vad-kostar-en-hemsida.
+// Skapar sidorna som svarar på det folk söker på: /hemsida-malmo, /vad-kostar-en-hemsida och /hjalp-med-hemsida.
 // Lägger också in frågorna från /fragor som strukturerad data, så att sökmotorer och AI-tjänster kan läsa dem.
 // Ändra texten här och kör: node scripts/guider.mjs
 // Testet test/guider.test.mjs säger till om en sida inte stämmer med den här filen.
@@ -21,7 +21,7 @@ const tel = '<a class="btn btn-g btn-lg" href="tel:+46763156835">Ring 076-315 68
 export const GUIDES = [
   {
     slug: 'hemsida-malmo', og: 'og-start', crumb: 'Hemsida i Malmö',
-    title: 'Hemsida för företag i Malmö, fast pris | Nordvy',
+    title: 'Hemsida för företag i Malmö, webbdesign till fast pris',
     description: 'Vi bygger hemsidor åt småföretag i Malmö. Gratis utkast inom 2 vardagar, klar inom 7 dagar och fast pris från 2 999 kr. Betala efter 7 dagars test.',
     h1: ['Hemsida för företag', 'i Malmö.'],
     lead: 'Vi är fyra gymnasieelever i Malmö som bygger hemsidor åt frisörer, kaféer, hantverkare och andra småföretag här.',
@@ -60,6 +60,7 @@ export const GUIDES = [
   </div>
 </section>`,
     faq: [
+      ['Är ni en webbyrå i Malmö?', 'Vi är ett UF-företag, inte en vanlig webbyrå. Vi hjälper dig med samma grunder: webbdesign, texter, domän och teknik, fast bara för småföretag och till fast pris.'],
       ['Kan vi träffas?', 'Ja, vi finns i Malmö. Oftast räcker ett kort möte online eller ett samtal, och du väljer det som passar dig.'],
       ['Bygger ni åt företag utanför Malmö?', 'Ja, i hela Skåne, till exempel Lund, Helsingborg, Kristianstad, Ystad och Trelleborg.'],
       ['Hur snabbt syns sidan på Google?', 'Det brukar ta från några dagar till några veckor innan en ny sida syns. Vi anmäler den till Google när den går live.'],
@@ -120,6 +121,55 @@ export const GUIDES = [
     ],
     end: ['Se din sida', 'innan du betalar.'],
   },
+  {
+    slug: 'hjalp-med-hemsida', og: 'og-start', crumb: 'Hjälp med hemsida',
+    title: 'Hjälp med hemsida till fast pris, från 2 999 kr | Nordvy',
+    description: 'Behöver du någon som fixar hemsidan åt ditt företag? Vi gör design, texter och teknik till fast pris. Se ett gratis utkast innan du bestämmer dig.',
+    h1: ['Hjälp med', 'hemsidan.'],
+    lead: 'Letar du efter en hemsidefixare? Du berättar om ditt företag, och vi fixar hemsidan åt dig till ett fast pris.',
+    body: () => `
+<section class="b-asks">
+  <div class="wrap">
+    <h2>Vad behöver du hjälp med?</h2>
+    <dl>
+      <div><dt>Jag har ingen hemsida</dt><dd>Vi gör en från början: design, texter, domän och teknik. Du behöver inte kunna något om hemsidor.</dd></div>
+      <div><dt>Min hemsida är gammal</dt><dd>Skicka adressen, så visar vi i ett gratis utkast hur en ny kan se ut. Du kan behålla din domän.</dd></div>
+      <div><dt>Kunder ska kunna boka eller betala</dt><dd>I Premium kan de boka en tid och betala med Swish direkt på sidan.</dd></div>
+      <div><dt>Jag vill synas på Google</dt><dd>Vi skriver vad du gör och var du finns så att Google förstår det, och hjälper dig att komma igång med en Google-profil. Ingen kan lova en viss plats i sökresultatet.</dd></div>
+      <div><dt>Någon behöver sköta sidan</dt><dd>Hosting, domän, support och små ändringar ingår i månadsavgiften.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="b-price">
+  <div class="wrap">
+    <h2>Vad hjälpen kostar.</h2>
+    ${table()}
+    <a class="link" href="/priser">Se allt som ingår <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+  </div>
+</section>
+
+<section class="b-who">
+  <div class="wrap b-two">
+    <div>
+      <h2>Vilka som hjälper dig.</h2>
+      <p>Nordvy UF drivs av fyra gymnasieelever i Malmö. Vi bygger hemsidor åt småföretag i hela Skåne, och du pratar alltid direkt med någon av oss.</p>
+      <a class="link" href="/arbete">Se sidor vi har byggt <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+    </div>
+    <figure>
+      <blockquote>”${esc(QUOTES.reboard.text)}”</blockquote>
+      <figcaption>ReBoard UF i Malmö, kund hos oss. <a href="${QUOTES.reboard.url}" target="_blank" rel="noopener">Se deras sida</a></figcaption>
+    </figure>
+  </div>
+</section>`,
+    faq: [
+      ['Vad kostar det att få hjälp med en hemsida?', 'Bas kostar 2 999 kr och 149 kr i månaden. Premium med bokning och betalning kostar 5 999 kr och 299 kr i månaden. Det är introduktionspriser till 31 januari 2027.'],
+      ['Kan jag få en billig hemsida till mitt företag?', 'Bas är vårt billigaste paket för företag. Priset är fast, så du vet hela kostnaden innan du bestämmer dig. UF-företag betalar 499 kr.'],
+      ['Måste jag skriva texterna själv?', 'Nej. Du svarar på frågor om företaget i ungefär 10 minuter, och sedan skriver vi texterna. Du läser och ändrar innan sidan går live.'],
+      ['Hur snabbt kan ni hjälpa mig?', 'Du får ett gratis utkast inom 2 vardagar. Sidan är klar inom 7 dagar från att vi har fått ditt material.'],
+    ],
+    end: ['Se din sida', 'innan du bestämmer dig.'],
+  },
 ];
 
 function table() {
@@ -145,7 +195,7 @@ export function render(page, arbete = read('../public/arbete.html')) {
   const { header, footer } = frame(page.slug, arbete);
   const a = arbete.indexOf('<svg width="0" height="0"');
   const symbols = arbete.slice(a, arbete.indexOf('</symbol>\n</svg>') + '</symbol>\n</svg>'.length);
-  const other = GUIDES.find((p) => p !== page);
+  const others = GUIDES.filter((p) => p !== page);
   return `<!doctype html>
 <html lang="sv">
 <head>
@@ -209,7 +259,7 @@ ${page.faq.map(([q, x]) => `      <details><summary>${esc(q)}<span class="plus" 
     <a class="btn btn-p btn-lg" href="/intervju">Starta intervjun ${arrow}</a>
     <nav class="b-others" aria-label="Läs mer">
       <ul>
-        <li><a href="/${other.slug}">${esc(other.crumb)}</a></li>
+${others.map((o) => `        <li><a href="/${o.slug}">${esc(o.crumb)}</a></li>`).join('\n')}
         <li><a href="/exempel">Exempel att prova</a></li>
         <li><a href="/arbete">Arbete vi gjort</a></li>
       </ul>
