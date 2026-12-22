@@ -12,6 +12,7 @@ const bred = matchMedia('(min-width: 900px)');
 const EXEMPEL = [
   ['Saltö Havsbad', '/demo/salto/'],
   ['Sump kafferosteri', '/demo/sump/'],
+  ['Fogstreck snickeri', '/demo/fogstreck/'],
   ['Tvåstryk måleri', '/demo/tvastryk/'],
 ];
 

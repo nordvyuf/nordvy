@@ -51,7 +51,7 @@ export const PAGES = [
     description: 'Hemsida för målare, snickare och andra hantverkare i Skåne. Visa dina jobb och få förfrågningar till mejlen. Fast pris och gratis utkast.',
     h1: ['Hemsida för', 'hantverkare.'],
     lead: 'Visa jobben du är stolt över och få förfrågningar direkt till mejlen.',
-    demo: 'tvastryk', demoName: 'Tvåstryk', demoText: 'Tvåstryk är en påhittad målerifirma. Prova kulörerna och skicka en låtsasförfrågan. Offerten i steg och ROT-räknaren är specialbyggda och ingår inte i Bas.',
+    demo: 'fogstreck', demoName: 'Fogstreck', demoText: 'Fogstreck är ett påhittat snickeri. Dra hyveln över plankan och skicka en låtsasförfrågan. Hyveln och bilderna man drar i är specialbyggda och ingår inte i Bas.',
     asks: 'Det kunden vill veta innan hen ringer',
     needs: [
       ['Har de gjort sådant här förut?', 'Dina egna jobb, gärna med en bild före och en bild efter.'],

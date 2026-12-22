@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="sv"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<title>Fogstreck, Dalby (demo av Nordvy UF)</title>
+<meta name="description" content="Fogstreck är ett påhittat snickeri i Skåne. En demo av Nordvy UF.">
+<link rel="stylesheet" href="style.css">
+<script src="main.js" defer></script></head>
+<body>
+<main>
+<header><strong><svg viewBox="0 0 46 46" aria-hidden="true"><path fill="currentColor" d="M1 1h44v11H31v10H20V12h-8v22h8v-8h11v8h14v11H1Z"/></svg>Fogstreck</strong><nav><a href="#jobb">Arbeten</a><a href="#om">Så jobbar jag</a></nav><a class="cta" href="#kontakt">Ta kontakt</a></header>
+<section class="board"><div class="rough"></div><div class="type"><h1>Byggt för sin plats.</h1><p>Snickeri i Skåne</p></div><div class="smooth" aria-hidden="true"><div class="type"><div>Byggt för sin plats.</div><p>Snickeri i Skåne</p></div></div>
+<div class="marks"></div><button id="plane" aria-label="Hyvla med piltangenterna eller tryck för ett helt drag"><img src="hyvel.webp" draggable="false" alt=""></button><canvas></canvas><button id="hint">Dra hyveln åt höger <svg viewBox="0 0 80 20" aria-hidden="true"><path d="M0 10h77m-9-8 9 8-9 8" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></section>
+<section id="jobb"><div><h2>Före och efter</h2><p>Dra i linjen för att jämföra.</p><div class="jobs"><button>Kök</button><button>Trappa</button><button>Bokhylla</button></div><p id="caption"></p></div>
+<figure><img src="jobb0.webp" alt=""><img src="jobb1.webp" alt=""><span>Före</span><span>Efter</span><i>↔</i><input aria-label="Jämför före och efter" type="range" min="0" max="100" value="44"></figure></section>
+<section id="om"><div><h2>Från mått<br>till montage</h2><p>Jag heter Nils och bygger kök, trappor och platsbyggda hyllor i ask och ek. Jag gör inga el- eller VVS-arbeten och tar inte på mig målning.</p></div>
+<ol><li><b>Vi pratas vid</b>Berätta vad som saknas hemma och hur du vill använda rummet.</li><li><b>Jag mäter och ritar</b>Jag kommer förbi, tar mått och skissar på en lösning. Vi väljer träslag tillsammans.</li><li><b>Jag bygger och monterar</b>Delarna görs i verkstaden. Hemma hos dig passar jag in dem mot golv och väggar.</li></ol></section>
+<section id="kontakt"><div><h2>Vad vill du<br>bygga?</h2><p>Verkstaden ligger i Dalby. Jag tar jobb i Lund, Malmö, Staffanstorp och runt om på Romeleåsen.</p></div><form>
+<label>Vad ska göras?<textarea rows="3" required placeholder="Till exempel en hylla under trappan"></textarea></label>
+<label>Ort<input required autocomplete="address-level2"></label><label>Namn<input required autocomplete="given-name"></label><label>Telefon<input type="tel" required autocomplete="tel" pattern="[0-9+ \(\)\-]{6,22}"></label>
+<button class="cta">Skicka förfrågan</button></form>
+<div role="status" hidden><h3>Tack för din förfrågan!</h3><p>Det här är en demo. Inget har skickats och ingen kommer att ringa dig.</p><button class="cta">Börja om</button></div></section>
+
+</main>
+<p class="nv-demo"><span>Det här är en demosida av Nordvy UF. Fogstreck är påhittat, och inget du gör här skickas. Bilderna är gjorda med AI.</span><a href="/intervju" target="_top">Få ett utkast till ditt företag</a></p>
+</body></html>
