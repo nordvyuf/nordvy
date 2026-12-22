@@ -26,6 +26,7 @@ Jämför alltid med paketbeskrivningen i `public/priser.html`, som är facit.
 - [ ] Tjänster eller meny, med priser om de ska synas.
 - [ ] Öppettider, eller att de bara finns online.
 - [ ] Adress för kartan.
+- [ ] Ja eller nej till "Hemsida av Nordvy" i sidfoten, med länk till oss.
 - [ ] Domänönskan. Domänen registreras i kundens namn.
 - [ ] Premium, bokning: vad som ska kunna bokas (tjänst, tid, pris) och kundens Cal.com-länk. Kunden skapar ett gratiskonto på cal.com i sitt eget namn. Vi hjälper till men får aldrig lösenordet.
 - [ ] Premium, betalning: kundens nummer för Swish Företag (inte ett privat nummer), och vad besökaren ska skriva som meddelande.

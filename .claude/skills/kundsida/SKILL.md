@@ -130,6 +130,14 @@ Kunden behöver **Swish Företag** via sin bank. Ett privat Swish-nummer får in
 3. Jämför filstorlekarna på förhandsvisningen med de lokala filerna, så att rätt version ligger uppe.
 4. Ge Måns länken och en kort lista över vad som är klart, vad som saknas och vad som inte är testat.
 
+### Länken till oss i sidfoten
+
+Fråga kunden om vi får ha den. Säger kunden ja, sist i sidfoten, i sidans egen färg och minst 44 px hög att trycka på (raden och luften tillsammans):
+
+`<a href="https://nordvyuf.se/" target="_blank" rel="nofollow noopener">Hemsida av Nordvy</a>`
+
+Skriv alltid bara "Hemsida av Nordvy", aldrig sökord som "billig hemsida Malmö". `rel="nofollow"` ska vara kvar: Google räknar länkar i sidfoten på många sajter som länkspam. Säger kunden nej, ta bort raden.
+
 ## 7. Göra sidan skarp
 
 Först när Måns säger till:

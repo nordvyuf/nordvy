@@ -179,6 +179,7 @@ form{display:grid;gap:20px;max-width:560px}
 .fot{background:var(--svart);color:#fff;padding-block:40px;font-size:18px}
 .fot .wrap{display:grid;gap:12px}
 .fot strong{font:750 1.3rem var(--rubrik)}
+.fot a{color:inherit;display:inline-block;padding-block:8px;text-underline-offset:4px}
 
 
 /* ---------- Konto, boken och admin ---------- */
