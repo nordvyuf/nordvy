@@ -100,3 +100,24 @@
 }
 @media (min-width:901px) and (max-width:1080px) { .nav ul { gap:15px; } .nav a { font-size:.88rem; } .head .bar { gap:14px; } }
 #omdomen { scroll-margin-top:72px; }
+
+/* Guiderna: /hemsida-malmo och /vad-kostar-en-hemsida */
+.under .g-top { padding-bottom:clamp(64px,8vw,112px); }
+.g-scroll { margin-top:clamp(22px,3vw,36px); overflow:hidden; border-radius:18px; background:#fff; }
+.g-table { width:100%; border-collapse:collapse; text-align:left; font-variant-numeric:tabular-nums; }
+.g-table :is(th,td) { padding:18px 22px; border-bottom:1px solid var(--line); vertical-align:top; line-height:1.45; }
+.g-table tr:last-child > * { border-bottom:0; }
+.g-table tbody tr:last-child > * { border-bottom:0; }
+.g-table thead th { color:var(--mut); font-weight:500; font-size:.92rem; }
+.g-table tbody th { font-weight:600; color:var(--night); }
+.b-price .g-note { max-width:46em; font-size:.94rem; }
+@media (max-width:700px) {
+  .g-table thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+  .g-table :is(tbody,tr,th,td) { display:block; }
+  .g-table tbody tr { padding:18px 20px; border-bottom:1px solid var(--line); }
+  .g-table tbody tr:last-child { border-bottom:0; }
+  .g-table tbody :is(th,td) { padding:0; border:0; }
+  .g-table tbody th { font-size:1.12rem; }
+  .g-table tbody td { display:grid; grid-template-columns:7.6em 1fr; gap:12px; margin-top:8px; }
+  .g-table td::before { content:attr(data-l); color:var(--mut); font-size:.92rem; }
+}
