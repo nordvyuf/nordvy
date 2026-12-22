@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<title>KORN Burgers, Malmö (demo av Nordvy UF)</title><meta name="description" content="Demosida av Nordvy UF: KORN är ett påhittat hamburgerställe i Malmö. Bygg din burgare, snurra tillbehören och fyll påsen."><link rel="stylesheet" href="style.css"></head>
+<body>
+<div id="home"><header><div class="brand"><svg viewBox="0 0 64 58" fill="none" stroke="currentColor" stroke-width="3.3" stroke-linecap="round"><path d="M5 33C-1 0 60-10 59 30Q59 34 55 34L10 36Z M7 45L57 43Q57 54 48 54L17 55Q8 55 7 45Z M4 41Q8 36 14 40T26 40T38 40T50 39T61 39"/><path d="M21 21q10 16 22-1M26 14v4m9-5v4m-20 7 4-5m25-2 5 5"/></svg>KORN</div><nav><button data-go="visit" class="wide">Hitta hit</button><button data-go="sides">Tillbehör</button><button data-go="lunch">Lunch</button><button id="bag" data-go="order" aria-label="Öppna påsen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 7h14l2 14H3ZM9 10V6a3 3 0 016 0v4"/></svg><span>0</span></button></nav><a href="/">Demo av Nordvy UF</a></header>
+<main><section class="title"><div class="eyebrow">SMASH BURGERS &nbsp; / &nbsp; MALMÖ</div><div class="carousel"><button aria-label="Föregående burgare" id="prev">←</button><h1>Klassikern</h1><button aria-label="Nästa burgare" id="next">→</button></div><p id="desc"></p></section>
+<section class="visual"><button id="art" aria-label="Tryck eller dra uppåt för att se lagren" aria-pressed="false"></button><div class="price"></div><button id="layers"><svg viewBox="0 0 26 24" stroke="currentColor" stroke-width="2" fill="none"><path d="M2 7l11-5 11 5-11 5ZM2 12l11 5 11-5M2 17l11 5 11-5"/></svg><span>Visa lager</span></button></section>
+<section class="build"><h2>Extra allt?</h2><div id="options"></div><button id="add" class="primary"></button></section>
+</main>
+
+</div>
+<section id="sides" class="chapter">
+<div class="ticker"></div>
+<div class="panel"><div class="poster"><b>01 / 03</b><h2>På sidan</h2></div>
+<div id="spin"><div id="wheel"></div><button id="back" aria-label="Föregående tillbehör">←</button><button id="forth" aria-label="Nästa tillbehör">→</button></div>
+<div class="copy"><h3></h3><p></p><button class="primary" id="extra"></button><div class="dots"></div></div></div></section>
+<section id="lunch" class="chapter">
+<div class="panel"><div class="poster"><b>Mån – fre &nbsp; 11–14</b><h2>Lunchrusch!</h2></div>
+<div id="tray"><div id="combo"></div><div class="price">139:–</div></div>
+<div class="copy"><h3>Hela brickan</h3><p>Klassikern, frasiga pommes och en iskall citronläsk. Varje vardag fram till två.</p><button id="deal" class="primary">Lägg i påsen <span>139 kr</span></button></div></div></section>
+<section id="order" class="chapter"><div class="ticker"></div><div id="ticket"></div></section>
+<footer id="visit" class="chapter">
+<b>Malmö &nbsp;✦&nbsp; Torget 7</b><h2>Vi ses!</h2><div id="cast"></div><div id="sign">KORN</div>
+<p>Mån–tor 11–21 &nbsp; • &nbsp; Fre–lör 11–23 &nbsp; • &nbsp; Sön 12–20</p>
+<button data-go="home">Till burgarna ↑</button></footer>
+<p class="nv-demo"><span>Det här är en demosida av Nordvy UF. KORN är påhittat, och inget du gör här skickas.</span><a href="/intervju" target="_top">Få ett utkast till ditt företag</a></p>
+<div id="toast" role="status"></div>
+<script src="art.js"></script><script src="main.js"></script></body></html>

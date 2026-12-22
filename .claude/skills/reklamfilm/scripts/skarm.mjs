@@ -4,7 +4,7 @@
 // En adress som börjar med / hämtas från repots public/ via en egen liten server, så att
 // demosidor och intervjun kan fotas utan att sajten är igång. Andra adresser hämtas som de är.
 //
-// Varje skärmbild: { "namn": "salong", "url": "/demo/salong-ask/", "typ": "mobil" | "dator",
+// Varje skärmbild: { "namn": "salong", "url": "/demo/salto/", "typ": "mobil" | "dator",
 //   "hojd": 2400 (valfri: lång bild att panorera i), "rulla": 900 (valfri: rulla först),
 //   "intervju": { brief, logg } (valfri: fyller i intervjun innan bilden tas),
 //   "klicka": "css-väljare" (valfri: klickar innan bilden tas) }

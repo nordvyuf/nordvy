@@ -58,7 +58,7 @@ Vill du ha en ny scentyp: lägg till en funktion i `BUILD` i `mall/film.html` oc
 
 ## Regler
 
-- **Bara sant innehåll.** Priser, tider och löften ska stämma med `public/index.html`. Skriv aldrig "flest kunder", "bäst i Skåne" eller siffror vi inte kan visa.
+- **Bara sant innehåll.** Priser, tider och löften ska stämma med `public/priser.html`. Skriv aldrig "flest kunder", "bäst i Skåne" eller siffror vi inte kan visa.
 - **Demosidor är exempel.** Demosidorna är påhittade företag, och varje sida har en remsa högst upp som säger det. Sätt `"etikett": "Exempelsida"` när de visas, och låt dem aldrig se ut som riktiga kunder.
 - **Riktiga kunder bara med lov.** En riktig kunds sida (till exempel ReBoard UF) får bara vara med om kunden har sagt ja till att synas i reklam, och om Måns har bekräftat det.
 - **Personuppgifter:** inga riktiga namn, telefonnummer eller mejladresser i skärmbilderna. Fyll i intervjun med påhittade svar (`intervju.brief` och `intervju.logg`).

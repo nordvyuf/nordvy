@@ -259,9 +259,9 @@ test('manuset säger rätt dag före helg och jul', () => {
 });
 
 test('priserna i manuset är samma som på nordvyuf.se', () => {
-  const sida = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8').replace(/&nbsp;|\u00a0/g, ' ');
+  const sida = ['priser', 'fragor'].map((s) => readFileSync(new URL(`../public/${s}.html`, import.meta.url), 'utf8')).join('').replace(/&nbsp;|\u00a0/g, ' ');
   for (const pris of ['5 999 kr', '299 kr/mån', '2 999 kr', '149 kr/mån']) {
-    assert.ok(sida.includes(pris), pris);
+    assert.ok(sida.replaceAll(' per månad', '/mån').replaceAll('</b>', '').includes(pris), pris);
     assert.ok(PRIS.replaceAll(' i månaden', '/mån').includes(pris), pris);
   }
   assert.ok(SVAR.length > 8);

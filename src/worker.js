@@ -384,20 +384,38 @@ function subdomainSitemap(origin) {
 }
 
 function sitemap(origin) {
-  const urls = ['/', '/arbete', '/hemsida-frisor', '/hemsida-hantverkare', '/hemsida-kafe', '/hemsida-boende', '/hemsida-uf-foretag', '/intervju', '/integritet'].map((p) => `  <url><loc>${origin}${p}</loc></url>`).join('\n');
+  const urls = ['/', '/sa-funkar-det', '/exempel', '/arbete', '/priser', '/om-oss', '/fragor', '/kontakt', '/hemsida-frisor', '/hemsida-hantverkare', '/hemsida-kafe', '/hemsida-boende', '/hemsida-uf-foretag', '/intervju', '/integritet'].map((p) => `  <url><loc>${origin}${p}</loc></url>`).join('\n');
   return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`, {
     headers: { 'content-type': 'application/xml; charset=utf-8', 'cache-control': 'public, max-age=3600' },
   });
 }
 
+// Safari spelar bara film om servern kan skicka en bit i taget (Range). Filmerna är små, så hela filen läses in.
+async function videoPart(request, response) {
+  const headers = new Headers(response.headers);
+  headers.set('Accept-Ranges', 'bytes');
+  const range = /^bytes=(\d*)-(\d*)$/.exec(request.headers.get('range') || '');
+  if (!range || (!range[1] && !range[2]) || response.status !== 200) return new Response(response.body, { status: response.status, headers });
+  const data = await response.arrayBuffer();
+  const last = data.byteLength - 1;
+  const from = range[1] ? Number(range[1]) : Math.max(0, data.byteLength - Number(range[2]));
+  const to = range[1] && range[2] ? Math.min(last, Number(range[2])) : last;
+  if (from > to) return new Response(null, { status: 416, headers: { 'Content-Range': `bytes */${data.byteLength}` } });
+  headers.set('Content-Range', `bytes ${from}-${to}/${data.byteLength}`);
+  headers.set('Content-Length', String(to - from + 1));
+  return new Response(data.slice(from, to + 1), { status: 206, headers });
+}
+
 async function handleAsset(request, env, url) {
+  // Salongdemon togs bort 22/12 2026. Gamla länkar till den hamnar bland de andra demosidorna.
+  if (url.pathname.startsWith('/demo/salong-ask')) return Response.redirect(`${url.origin}/exempel`, 301);
   const response = await env.ASSETS.fetch(request);
   const type = response.headers.get('content-type') || '';
   const isDemo = url.pathname.startsWith('/demo/');
   if (!type.includes('text/html')) {
-    const out = secure(response);
+    const out = secure(response.ok && type === 'video/mp4' ? await videoPart(request, response) : response);
     if (response.ok && url.pathname.startsWith('/assets/')) {
-      const long = /\.(woff2|webp|jpg|png|svg)$/.test(url.pathname);
+      const long = /\.(woff2|webp|jpg|png|svg|mp4)$/.test(url.pathname);
       out.headers.set('Cache-Control', long ? 'public, max-age=2592000' : 'public, max-age=300, must-revalidate');
     }
     return out;

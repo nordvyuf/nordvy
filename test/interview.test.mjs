@@ -267,7 +267,7 @@ test('sidor får säkerhetsrubriker och rätt adress, demosidor lämnas utan CSP
   const res = await worker.fetch(new Request('https://nordvy.test/'), env());
   assert.match(res.headers.get('content-security-policy'), /script-src 'self' https:\/\/app\.cal\.com/);
   assert.match(await res.text(), /href="https:\/\/nordvy\.test\/"/);
-  const demo = await worker.fetch(new Request('https://nordvy.test/demo/salong-ask/'), env());
+  const demo = await worker.fetch(new Request('https://nordvy.test/demo/korn/'), env());
   assert.equal(demo.headers.get('content-security-policy'), null);
   assert.equal(demo.headers.get('x-frame-options'), 'SAMEORIGIN');
 });

@@ -1,6 +1,6 @@
 # Checklista före bygget
 
-Jämför alltid med paketbeskrivningen i `public/index.html`, som är facit.
+Jämför alltid med paketbeskrivningen i `public/priser.html`, som är facit.
 
 ## Alla paket
 

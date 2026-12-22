@@ -3,539 +3,222 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Nordvy – Hemsida med bokning och betalning, klar inom 7 dagar</title>
-<meta name="description" content="Nordvy bygger hemsidor med bokning och onlinebetalning för lokala företag. Fast pris och leverans inom 7 dagar. Gör självintervjun, så bygger vi ett gratis utkast av din sida inom 2 vardagar. Du betalar först efter 7 dagars test.">
+<title>Nordvy | Hemsida klar inom 7 dagar, med gratis utkast</title>
+<meta name="description" content="Nordvy bygger hemsidor med bokning och betalning åt företag i Skåne. Fast pris. Gratis utkast inom 2 vardagar, och du betalar först efter 7 dagars test.">
 <meta name="theme-color" content="#faf9f5">
 <link rel="canonical" href="__ORIGIN__/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="sv_SE">
 <meta property="og:site_name" content="Nordvy">
 <meta property="og:url" content="__ORIGIN__/">
-<meta property="og:title" content="Nordvy – Din hemsida, klar inom 7 dagar">
-<meta property="og:description" content="Hemsidor med bokning och betalning för lokala företag. Fast pris. Gratis utkast inom 2 vardagar. Du betalar först efter 7 dagars test.">
+<meta property="og:title" content="Nordvy | Hemsida klar inom 7 dagar, med gratis utkast">
+<meta property="og:description" content="Nordvy bygger hemsidor med bokning och betalning åt företag i Skåne. Fast pris. Gratis utkast inom 2 vardagar, och du betalar först efter 7 dagars test.">
 <meta property="og:image" content="__ORIGIN__/assets/img/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="/assets/fonts/fraunces-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/fraunces-latin-opsz-italic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css">
 <link rel="stylesheet" href="/assets/atelje.css">
-<link rel="modulepreload" href="/assets/prova.js">
+<link rel="stylesheet" href="/assets/undersida.css">
+<link rel="stylesheet" href="/assets/sidor.css">
+<script src="/assets/boot.js"></script>
+<script type="module" src="/assets/sida.js"></script>
 <script type="module" src="/assets/home.js"></script>
-<script type="module" src="/assets/omdomen.js"></script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"ProfessionalService","name":"Nordvy UF","description":"Hemsidor med bokning och onlinebetalning för lokala småföretag.","url":"__ORIGIN__/","image":"__ORIGIN__/assets/img/og.jpg","email":"Nordvyuf@gmail.com","telephone":"+46763156835","areaServed":[{"@type":"AdministrativeArea","name":"Skåne"},{"@type":"City","name":"Malmö"},{"@type":"City","name":"Lund"},{"@type":"City","name":"Helsingborg"},{"@type":"City","name":"Kristianstad"},{"@type":"City","name":"Ystad"},{"@type":"City","name":"Trelleborg"},{"@type":"City","name":"Landskrona"},{"@type":"City","name":"Eslöv"}],"address":{"@type":"PostalAddress","addressLocality":"Malmö","addressRegion":"Skåne","addressCountry":"SE"},"serviceType":"Webbdesign och webbplatsutveckling","sameAs":["https://www.instagram.com/nordvy.uf/","https://g.page/r/CRbeWLr7NfXeEBM"],"knowsAbout":["Hemsidor för småföretag","Bokningssystem på hemsida","Onlinebetalning med Swish","Lokal sökmotoroptimering"],"makesOffer":[{"@type":"Offer","name":"UF-paket","description":"Hemsida för UF-företag med produktlista och beställningsknapp.","price":"499","priceCurrency":"SEK"},{"@type":"Offer","name":"Bas","description":"Hemsida med kontaktformulär, karta, domän och hosting. 149 kr per månad.","price":"2999","priceCurrency":"SEK"},{"@type":"Offer","name":"Premium","description":"Hemsida med bokning, onlinebetalning och webbshop. 299 kr per månad.","price":"5999","priceCurrency":"SEK"}]}
 </script>
-<noscript>
-  <style>
-    .tryit, .workbar, .burger, .mbar, .form-card, .demo-item .shot { display: none; }
-    @media (max-width: 900px) {
-      .head { position: static; }
-      .bar { height: auto; display: block; }
-      .nav { display: block; position: static; }
-      .nav ul { flex-flow: row wrap; gap: 1rem; }
-      .nav a { font-size: .92rem; }
-    }
-  </style>
-</noscript>
 </head>
-<body class="has-mbar home">
+<body class="home under p-index">
 <a class="skip" href="#main">Hoppa till innehållet</a>
 
 <svg width="0" height="0" class="sr" aria-hidden="true">
   <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 0c.9 6.6 4.4 10.1 12 12-7.6 1.9-11.1 5.4-12 12-.9-6.6-4.4-10.1-12-12C7.6 10.1 11.1 6.6 12 0z"/></symbol>
   <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></symbol>
-  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
 </svg>
-
-<!--
-  ÄNDRA INNEHÅLL: all text, alla priser och alla frågor står direkt i den här filen.
-  Priserna finns också i assets/shared/brief.js (PACKAGES), som självintervjun använder.
-  Ändrar du ett pris här: ändra det där också.
--->
 
 <header class="head" id="head">
   <div class="wrap bar">
-    <a class="logo" href="#top" aria-label="Nordvy, till toppen"><svg class="star" aria-hidden="true"><use href="#i-star"/></svg>Nordvy</a>
+    <a class="logo" href="/" aria-label="Nordvy, till startsidan"><svg class="star" aria-hidden="true"><use href="#i-star"/></svg>Nordvy</a>
     <nav class="nav" id="nav" aria-label="Huvudmeny">
       <ul>
-        <li><a href="/intervju">Självintervjun</a></li>
-        <li><a href="#sa-funkar-det">Så funkar det</a></li>
-        <li><a href="#paket">Paket</a></li>
+        <li><a href="/sa-funkar-det">Så funkar det</a></li>
+        <li><a href="/exempel">Exempel</a></li>
         <li><a href="/arbete">Arbete vi gjort</a></li>
-        <li><a href="#exempel">Exempel</a></li>
-        <li><a href="#faq">Frågor</a></li>
+        <li><a href="/priser">Priser</a></li>
+        <li><a href="/om-oss">Om oss</a></li>
+        <li><a href="/fragor">Frågor</a></li>
+        <li class="only-m"><a href="/kontakt">Kontakt</a></li>
+        <li class="only-m"><a href="/intervju">Självintervjun</a></li>
       </ul>
     </nav>
     <a class="btn btn-p hd-cta" href="https://cal.com/nordvy-zovyfw" data-cal="nordvy-zovyfw" target="_blank" rel="noopener">Boka möte</a>
-    <a class="quick-price" href="#paket">Se priser</a>
+    <a class="quick-price" href="/priser">Se priser</a>
     <button class="burger" type="button" aria-expanded="false" aria-controls="nav" aria-label="Meny"><span></span></button>
   </div>
 </header>
 
 <main id="main">
-
 <section class="hero" id="top">
-  <div class="waves" aria-hidden="true"></div>
-  <button class="wave-toggle" type="button" aria-label="Pausa vågorna" title="Pausa vågorna" hidden>
-    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4h4v16H6zm8 0h4v16h-4z"/></svg>
-  </button>
   <div class="wrap">
     <h1>Din hemsida, <em>klar inom 7 dagar.</em></h1>
-    <p class="lead">Vi är fyra gymnasieelever i Malmö som bygger sidor där dina kunder kan boka och handla.</p>
+    <p class="lead">Vi bygger sidor där dina kunder kan boka och handla. Du ser ett gratis utkast först.</p>
     <div class="hero-cta">
       <a class="btn btn-p btn-lg" href="/intervju">Få ett gratis utkast <svg class="arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a>
       <a class="btn btn-g btn-lg" href="https://cal.com/nordvy-zovyfw" data-cal="nordvy-zovyfw" target="_blank" rel="noopener">Boka möte</a>
     </div>
-    <p class="quiet">Gratis utkast inom 2 vardagar. Du betalar först när du har testat sidan i 7 dagar.</p>
-    <div class="atelier" id="sjalvintervju" aria-label="Interaktivt exempel med ett påhittat bageri" role="region">
-      <form class="tryit">
-        <label for="try-name">Skriv ditt företagsnamn</label>
-        <input id="try-name" name="namn" maxlength="48" autocomplete="organization" enterkeyhint="done" placeholder="Till exempel Salong Anna">
-        <div class="trades" role="group" aria-label="Välj bransch">
-          <button type="button" data-trade="kafe" aria-pressed="true">Kafé</button>
-          <button type="button" data-trade="salong" aria-pressed="false">Salong</button>
-          <button type="button" data-trade="hantverk" aria-pressed="false">Hantverk</button>
-          <button type="button" data-trade="boende" aria-pressed="false">Boende</button>
-        </div>
-      </form>
-      <div class="workbar">
-        <span class="worktitle"><svg class="star" aria-hidden="true"><use href="#i-star"/></svg>Från intervju till hemsida</span>
-        <div class="swatches" role="group" aria-label="Välj färg på exempelsidan">
-          <button type="button" aria-label="Smörgult" aria-pressed="true" data-color="0"></button>
-          <button type="button" aria-label="Pistagegrönt" aria-pressed="false" data-color="1"></button>
-          <button type="button" aria-label="Rosa" aria-pressed="false" data-color="2"></button>
-          <button type="button" aria-label="Isblått" aria-pressed="false" data-color="3"></button>
-        </div>
-        <div class="views">
-          <button type="button" id="letter" aria-label="Byt typsnitt" title="Byt typsnitt" aria-pressed="false">Aa</button>
-          <button type="button" id="split" aria-label="Byt layout" title="Byt layout" aria-pressed="false">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16M3 9h9"/></svg><span>Layout</span>
-          </button>
-          <button type="button" id="phone" aria-label="Mobilvy" title="Mobilvy" aria-pressed="false">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M10 18h4"/></svg>
-          </button>
-          <button type="button" id="replay" aria-label="Spela igen" title="Spela igen">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></svg><span>Spela igen</span>
-          </button>
-        </div>
-      </div>
-      <div class="board">
-        <div class="brief-scene" aria-hidden="true">
-          <div class="exchange">
-            <div class="ask"><svg class="star"><use href="#i-star"/></svg>Vad heter ditt företag?</div>
-            <div class="reply"><span>Solkorn</span><i>, ett bageri i Malmö.</i></div>
-            <div class="ask"><svg class="star"><use href="#i-star"/></svg>Vad ska kunderna kunna göra?</div>
-            <div class="reply"><span>Boka bord</span><i> och se sortimentet.</i></div>
-          </div>
-        </div>
-        <div class="bakery" data-color="0">
-          <div class="shopbar">
-            <span class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M1 30h38M5 35h30M20 2v24M11 4l9 22 9-22M4 10l16 16 16-16M1 19l19 7 19-7" fill="none" stroke="currentColor" stroke-width="2.6"/></svg><span class="brand-name">Solkorn</span></span>
-            <span class="shoptype">Hantverksbageri i Malmö</span>
-            <a href="/demo/solkorn/#boka">Boka bord ↗</a>
-          </div>
-          <div class="scene">
-            <div class="photo">
-              <img src="/assets/img/solkorn.webp" srcset="/assets/img/solkorn-liten.webp 820w, /assets/img/solkorn.webp 1600w" sizes="(max-width: 700px) 96vw, 960px" width="1600" height="666" alt="Nybakade kardemummabullar på ett mörkt träbord">
-            </div>
-            <div class="typeset">
-              <p class="slogan"><span>Malmö vaknar</span><em>med oss.</em></p>
-              <a class="order" href="/demo/solkorn/#sortiment">Se vårt sortiment <span>→</span></a>
-            </div>
-          </div>
-          <div class="guide" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-          <span class="pen" aria-hidden="true"><svg viewBox="0 0 30 32"><path d="M3 2L27 17 16 19 10 29Z" stroke="white" stroke-width="2" fill="#264de3"/></svg><b>Nordvy</b></span>
-        </div>
-      </div>
-    </div>
-    <p class="explain" aria-live="polite">Solkorn är ett påhittat bageri. Skriv ditt eget namn och se hur det blir.</p>
   </div>
-</section>
-
-
-<section class="facts" aria-label="Kort om Nordvy">
-  <div class="wrap">
-    <ul>
-      <li><b>2 999<small>kr</small></b><span>Bas, sedan 149 kr i månaden</span></li>
-      <li><b>7<small>dagar</small></b><span>Från material till färdig sida</span></li>
-      <li><b>0<small>kr</small></b><span>Tills du har testat sidan i 7 dagar</span></li>
-      <li><b>0<small>mån</small></b><span>Bindningstid</span></li>
+  <div class="reel deep" data-reel data-auto data-start="2" role="region" aria-roledescription="bildspel" aria-label="Demosidor du kan prova">
+    <ul class="reel-track">
+        <li class="slide" style="--c:#c98d5c">
+          <a class="slide-win" href="/demo/sump/" aria-label="Prova demosidan Sump">
+            <img src="/assets/img/demo/sump.webp" alt="" width="1040" height="650" loading="lazy" decoding="async">
+            <video data-src="/assets/video/demo/sump.mp4" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video>
+          </a>
+          <div class="slide-text"><h3>Sump</h3><p>Se bönorna rostas medan du läser.</p><a class="link" href="/demo/sump/">Prova sidan <svg aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
+        </li>
+        <li class="slide" style="--c:#7fae8b">
+          <a class="slide-win" href="/demo/falt/" aria-label="Prova demosidan FÄLT">
+            <img src="/assets/img/demo/falt.webp" alt="" width="1040" height="650" loading="lazy" decoding="async">
+            <video data-src="/assets/video/demo/falt.mp4" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video>
+          </a>
+          <div class="slide-text"><h3>FÄLT</h3><p>Tänd trädgården med ett tryck.</p><a class="link" href="/demo/falt/">Prova sidan <svg aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
+        </li>
+        <li class="slide" style="--c:#ffcf4a">
+          <a class="slide-win" href="/demo/korn/" aria-label="Prova demosidan KORN">
+            <img src="/assets/img/demo/korn.webp" alt="" width="1040" height="650" fetchpriority="high" decoding="async">
+            <video data-src="/assets/video/demo/korn.mp4" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video>
+          </a>
+          <div class="slide-text"><h3>KORN</h3><p>Plocka isär burgaren och fyll påsen.</p><a class="link" href="/demo/korn/">Prova sidan <svg aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
+        </li>
+        <li class="slide" style="--c:#ff7a52">
+          <a class="slide-win" href="/demo/vik/" aria-label="Prova demosidan VIK Ljud">
+            <img src="/assets/img/demo/vik.webp" alt="" width="1040" height="650" loading="lazy" decoding="async">
+            <video data-src="/assets/video/demo/vik.mp4" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video>
+          </a>
+          <div class="slide-text"><h3>VIK Ljud</h3><p>Skrolla isär högtalaren i 3D.</p><a class="link" href="/demo/vik/">Prova sidan <svg aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
+        </li>
+        <li class="slide" style="--c:#e0a36b">
+          <a class="slide-win" href="/demo/salto/" aria-label="Prova demosidan Saltö Havsbad">
+            <img src="/assets/img/demo/salto.webp" alt="" width="1040" height="650" loading="lazy" decoding="async">
+            <video data-src="/assets/video/demo/salto.mp4" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video>
+          </a>
+          <div class="slide-text"><h3>Saltö Havsbad</h3><p>Dra bort imman och boka en tid.</p><a class="link" href="/demo/salto/">Prova sidan <svg aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
+        </li>
+        <li class="slide" style="--c:#8ea2ff">
+          <a class="slide-win" href="/demo/tvastryk/" aria-label="Prova demosidan Tvåstryk">
+            <img src="/assets/img/demo/tvastryk.webp" alt="" width="1040" height="650" loading="lazy" decoding="async">
+            <video data-src="/assets/video/demo/tvastryk.mp4" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video>
+          </a>
+          <div class="slide-text"><h3>Tvåstryk</h3><p>Prova kulörerna på väggen.</p><a class="link" href="/demo/tvastryk/">Prova sidan <svg aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
+        </li>
     </ul>
+      <div class="reel-ctrl" hidden>
+        <button type="button" class="reel-prev" aria-label="Föregående demosida"><svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
+        <div class="reel-dots"></div>
+        <button type="button" class="reel-next" aria-label="Nästa demosida"><svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
+        <button type="button" class="reel-play" aria-label="Pausa bildspelet"></button>
+      </div>
+  </div>
+  <p class="hero-more"><a class="link" href="/exempel">Se alla nio exempel <svg aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+</section>
+
+<section class="trip">
+  <div class="wrap">
+    <h2>Tre steg till <em>en färdig sida.</em></h2>
+    <ol class="trip-row">
+      <li data-go>
+        <div class="vig v-chat" aria-hidden="true"><span class="ask">Vad säljer ni?</span><span class="reply">Surdegsbröd och bullar</span><span class="ask">Vad ska kunderna göra?</span><span class="reply">Boka bord</span></div>
+        <h3>Du berättar</h3>
+        <p>Prata eller skriv i ungefär 10 minuter.</p>
+      </li>
+      <li data-go>
+        <div class="vig v-build" aria-hidden="true"><i class="vb-bar"></i><i class="vb-photo"><img src="/assets/img/solkorn-liten.webp" alt="" width="820" height="341" loading="lazy" decoding="async"></i><i class="vb-title">Malmö vaknar med oss.</i><i class="vb-btn">Boka bord</i></div>
+        <h3>Vi bygger</h3>
+        <p>Gratis utkast inom 2 vardagar.</p>
+      </li>
+      <li data-go>
+        <div class="vig v-week" aria-hidden="true"><div><i style="--n:0">m</i><i style="--n:1">t</i><i style="--n:2">o</i><i style="--n:3">t</i><i style="--n:4">f</i><i style="--n:5">l</i><i style="--n:6">s</i></div><b>0 kr</b><span>under testveckan</span></div>
+        <h3>Du testar</h3>
+        <p>7 dagar live. Först därefter betalar du.</p>
+      </li>
+    </ol>
+    <a class="link" href="/sa-funkar-det">Se hela vägen <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
   </div>
 </section>
 
-<section id="kunder">
+<section class="said">
   <div class="wrap">
-    <div class="case-head">
-      <h2>Sidor vi har byggt, <em>med kundernas egna ord.</em></h2>
-      <a class="link" href="/arbete">Se fler bilder och omdömen <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
-    </div>
-    <div class="cases">
-      <article>
-        <a href="https://reboard.nordvyuf.se/" target="_blank" rel="noopener">
-          <img src="/assets/img/arbete/reboard-dator.webp" alt="" width="1440" height="900" loading="lazy">
-          <h3>ReBoard UF <span aria-hidden="true">↗</span></h3>
-        </a>
-        <p>Skärbrädor av återvunnet trä. Man väljer storlek och beställer på sidan.</p>
-        <blockquote>”Den blev mycket bättre än jag hade förväntat mig och de fick verkligen till det precis som jag ville ha det.”</blockquote>
-      </article>
-      <article>
-        <a href="https://matochmatt.nordvyuf.se/" target="_blank" rel="noopener">
-          <img src="/assets/img/arbete/matochmatt-dator.webp" alt="" width="1440" height="900" loading="lazy">
-          <h3>Mät &amp; Mätt UF <span aria-hidden="true">↗</span></h3>
-        </a>
-        <p>En digital kokbok. Man köper med Swish och läser recepten i mobilen.</p>
-        <blockquote>”Intervjun var också ett bra möte och hemsidan blev exakt som vi ville!”</blockquote>
-      </article>
-    </div>
-  </div>
-</section>
-
-<section id="exempel" class="alt">
-  <div class="wrap">
-    <div class="sec-head">
-      <h2>Prova en sida <em>i din bransch.</em></h2>
-      <p class="lead">Sju demosidor. Prova fritt, inget skickas.</p>
-    </div>
-    <div class="demos">
-      <article class="demo-item" data-category="Kafé">
-        <a class="shot" href="/demo/sump/" aria-label="Öppna demosidan Sump"><span class="shot-bar" aria-hidden="true"><i></i><i></i><i></i><b>sump</b></span><span class="shot-frame"><img class="poster" src="/assets/img/demo/sump.webp" alt="" width="1040" height="650" loading="lazy" decoding="async"><template><iframe src="/demo/sump/" title="" loading="lazy" tabindex="-1" aria-hidden="true"></iframe></template></span></a>
-        <div class="demo-text">
-          <p class="demo-meta"><span>Demo</span></p>
-          <h3>Sump</h3>
-          <p>Kafferosteri och kafé i Malmö (påhittat)</p>
-          <ul><li>Bönorna rostas på skärmen</li><li>Från bär till kopp</li><li>Hitta din böna</li><li>Webbshop med varukorg</li></ul>
-          <a class="link" href="/demo/sump/">Öppna sidan <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
-        </div>
-      </article>
-      <article class="demo-item" data-category="Måleri">
-        <a class="shot" href="/demo/tvastryk/" aria-label="Öppna demosidan Tvåstryk"><span class="shot-bar" aria-hidden="true"><i></i><i></i><i></i><b>Tvåstryk</b></span><span class="shot-frame"><img class="poster" src="/assets/img/demo/tvastryk.webp" alt="" width="1040" height="650" loading="lazy" decoding="async"><template><iframe src="/demo/tvastryk/" title="" loading="lazy" tabindex="-1" aria-hidden="true"></iframe></template></span></a>
-        <div class="demo-text">
-          <p class="demo-meta"><span>Demo</span></p>
-          <h3>Tvåstryk</h3>
-          <p>Målerifirma i Malmö (påhittad)</p>
-          <ul><li>Rubriken målas fram av en roller</li><li>Före och efter</li><li>Kulörprovare</li><li>ROT-räknare</li><li>Offertförfrågan i steg</li></ul>
-          <a class="link" href="/demo/tvastryk/">Öppna sidan <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
-        </div>
-      </article>
-      <article class="demo-item" data-category="Havsbad">
-        <a class="shot" href="/demo/salto/" aria-label="Öppna demosidan Saltö Havsbad"><span class="shot-bar" aria-hidden="true"><i></i><i></i><i></i><b>Saltö</b></span><span class="shot-frame"><img class="poster" src="/assets/img/demo/salto.webp" alt="" width="1040" height="650" loading="lazy" decoding="async"><template><iframe src="/demo/salto/" title="" loading="lazy" tabindex="-1" aria-hidden="true"></iframe></template></span></a>
-        <div class="demo-text">
-          <p class="demo-meta"><span>Demo</span></p>
-          <h3>Saltö Havsbad</h3>
-          <p>Privat bastu och havsbad i Bohuslän (påhittat)</p>
-          <ul><li>Dra bort imman på basturutan</li><li>Lyssna på havet</li><li>Välj tid och se priset direkt</li><li>Prova bokningen i mobilen</li></ul>
-          <a class="link" href="/demo/salto/">Öppna sidan <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
-        </div>
-      </article>
-      <article class="demo-item" data-category="Salong">
-        <a class="shot" href="/demo/salong-ask/" aria-label="Öppna demosidan Salong Ask"><span class="shot-bar" aria-hidden="true"><i></i><i></i><i></i><b>Salong Ask</b></span><span class="shot-frame"><img class="poster" src="/assets/img/demo/salong-ask.webp" alt="" width="1040" height="650" loading="lazy" decoding="async"><template><iframe src="/demo/salong-ask/" title="" loading="lazy" tabindex="-1" aria-hidden="true"></iframe></template></span></a>
-        <div class="demo-text">
-          <p class="demo-meta"><span>Demo</span></p>
-          <h3>Salong Ask</h3>
-          <p>Frisörsalong i Malmö (påhittad)</p>
-          <ul><li>Onlinebokning</li><li>Tiden räknas ut efter behandling</li><li>Välj frisör</li><li>Prislista</li></ul>
-          <a class="link" href="/demo/salong-ask/">Öppna sidan <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
-        </div>
-      </article>
-      <article class="demo-item" data-category="Snickeri">
-        <a class="shot" href="/demo/fogen-snickeri/" aria-label="Öppna demosidan Fogen Snickeri"><span class="shot-bar" aria-hidden="true"><i></i><i></i><i></i><b>Fogen Snickeri</b></span><span class="shot-frame"><img class="poster" src="/assets/img/demo/fogen-snickeri.webp" alt="" width="1040" height="650" loading="lazy" decoding="async"><template><iframe src="/demo/fogen-snickeri/" title="" loading="lazy" tabindex="-1" aria-hidden="true"></iframe></template></span></a>
-        <div class="demo-text">
-          <p class="demo-meta"><span>Demo</span></p>
-          <h3>Fogen Snickeri</h3>
-          <p>Snickerifirma i Skåne (påhittad)</p>
-          <ul><li>Offertförfrågan</li><li>Fotouppladdning</li><li>ROT-kalkylator</li><li>Arbetsgång</li></ul>
-          <a class="link" href="/demo/fogen-snickeri/">Öppna sidan <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
-        </div>
-      </article>
-      <article class="demo-item" data-category="Bageri">
-        <a class="shot" href="/demo/solkorn/" aria-label="Öppna demosidan Bageri Solkorn"><span class="shot-bar" aria-hidden="true"><i></i><i></i><i></i><b>solkorn</b></span><span class="shot-frame"><img class="poster" src="/assets/img/demo/solkorn.webp" alt="" width="1040" height="650" loading="lazy" decoding="async"><template><iframe src="/demo/solkorn/" title="" loading="lazy" tabindex="-1" aria-hidden="true"></iframe></template></span></a>
-        <div class="demo-text">
-          <p class="demo-meta"><span>Demo</span></p>
-          <h3>Bageri Solkorn</h3>
-          <p>Surdegsbageri och kafé i Malmö (påhittat)</p>
-          <ul><li>Förbeställning</li><li>Swish och kort</li><li>Bordsbokning</li><li>Öppet nu-visning</li></ul>
-          <a class="link" href="/demo/solkorn/">Öppna sidan <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
-        </div>
-      </article>
-      <article class="demo-item" data-category="UF-butik">
-        <a class="shot" href="/demo/havsglas-uf/" aria-label="Öppna demosidan Havsglas UF"><span class="shot-bar" aria-hidden="true"><i></i><i></i><i></i><b>Havsglas UF</b></span><span class="shot-frame"><img class="poster" src="/assets/img/demo/havsglas-uf.webp" alt="" width="1040" height="650" loading="lazy" decoding="async"><template><iframe src="/demo/havsglas-uf/" title="" loading="lazy" tabindex="-1" aria-hidden="true"></iframe></template></span></a>
-        <div class="demo-text">
-          <p class="demo-meta"><span>Demo</span><span>UF-paket</span></p>
-          <h3>Havsglas UF</h3>
-          <p>UF-paketet, smycken (påhittat)</p>
-          <ul><li>Om företaget</li><li>Produkter med pris</li><li>Beställningsförfrågan</li><li>Egen underadress</li></ul>
-          <a class="link" href="/demo/havsglas-uf/">Öppna sidan <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
-        </div>
-      </article>
-    </div>
-    <nav class="trade-links" aria-label="Läs mer för din bransch">
-      <p>Läs mer om hemsidor för</p>
-      <ul>
-        <li><a href="/hemsida-frisor">Frisörer</a></li>
-        <li><a href="/hemsida-hantverkare">Hantverkare</a></li>
-        <li><a href="/hemsida-kafe">Kaféer</a></li>
-        <li><a href="/hemsida-boende">Boenden</a></li>
-        <li><a href="/hemsida-uf-foretag">UF-företag</a></li>
+    <h2 class="sr">Det säger våra kunder</h2>
+    <div class="reel flat" data-reel role="region" aria-roledescription="bildspel" aria-label="Kunder och vad de tyckte">
+      <ul class="reel-track">
+        <li class="slide">
+          <div class="case">
+            <a class="case-bild" href="https://reboard.nordvyuf.se/" target="_blank" rel="noopener" aria-label="Besök sidan för ReBoard UF (öppnas i en ny flik)">
+              <img src="/assets/img/arbete/reboard-dator.webp" alt="" width="1440" height="900" loading="lazy" decoding="async">
+              <img class="case-mobil" src="/assets/img/arbete/reboard-mobil.webp" alt="" width="780" height="1688" loading="lazy" decoding="async">
+            </a>
+            <div>
+              <blockquote>”Den blev mycket bättre än jag hade förväntat mig och de fick verkligen till det precis som jag ville ha det.”</blockquote>
+              <p><b>ReBoard UF</b> säljer skärbrädor av återvunnet trä.</p>
+            </div>
+          </div>
+        </li>
+        <li class="slide">
+          <div class="case">
+            <a class="case-bild" href="https://matochmatt.nordvyuf.se/" target="_blank" rel="noopener" aria-label="Besök sidan för Mät &amp; Mätt UF (öppnas i en ny flik)">
+              <img src="/assets/img/arbete/matochmatt-dator.webp" alt="" width="1440" height="900" loading="lazy" decoding="async">
+              <img class="case-mobil" src="/assets/img/arbete/matochmatt-mobil.webp" alt="" width="780" height="1688" loading="lazy" decoding="async">
+            </a>
+            <div>
+              <blockquote>”Intervjun var också ett bra möte och hemsidan blev exakt som vi ville!”</blockquote>
+              <p><b>Mät &amp; Mätt UF</b> säljer en digital kokbok.</p>
+            </div>
+          </div>
+        </li>
       </ul>
-    </nav>
-  </div>
-</section>
-
-<section id="sa-funkar-det" class="alt">
-  <div class="wrap steps-grid">
-    <div class="sec-head">
-      <p class="eyebrow">Så funkar det</p>
-      <h2>Vi bygger. <em>Du provar.</em></h2>
-      <p><a class="btn btn-g" href="/intervju">Starta självintervjun <svg class="arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
-    </div>
-    <div class="tl-wrap" id="tl">
-      <span class="tl-fill" aria-hidden="true"></span>
-      <ol class="tl">
-        <li><span class="n" aria-hidden="true">01</span><h3>Berätta om ditt företag</h3><p>Prata eller skriv i självintervjun. Det tar ungefär 10 minuter.</p></li>
-        <li><span class="n" aria-hidden="true">02</span><h3>Få ett första förslag</h3><p>Inom 2 vardagar får du ett gratis utkast som vi byggt för hand. Du får ändra fritt före lansering.</p></li>
-        <li><span class="n" aria-hidden="true">03</span><h3>Testa i 7 dagar</h3><p>Du betalar först efter testveckan. Säg till under veckan om du vill avstå, så tar vi ner sidan utan kostnad.</p></li>
-      </ol>
-    </div>
-  </div>
-</section>
-
-<section id="paket">
-  <div class="wrap">
-    <div class="sec-head center">
-      <h2>Vilket paket <em>passar dig?</em></h2>
-      <p class="lead">Välj det som är viktigast för dig så föreslår vi ett paket.</p>
-    </div>
-
-    <div class="choices" hidden role="group" aria-label="Vad behöver du?">
-      <button type="button" aria-pressed="false">Visa UF-produkter</button>
-      <button type="button" aria-pressed="false">Få fler förfrågningar</button>
-      <button type="button" aria-pressed="false">Ta betalt eller boka tider</button>
-    </div>
-    <div class="plans">
-      <article class="plan glow">
-        <svg class="plan-art" viewBox="0 0 240 98" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <g opacity=".22" stroke-width="1"><ellipse cx="120" cy="50" rx="113" ry="33" transform="rotate(-10 120 50)"/><ellipse cx="120" cy="50" rx="105" ry="32" transform="rotate(10 120 50)"/></g>
-          <g class="mini"><rect x="66" y="10" width="114" height="77" rx="9" fill="#fff"/><path d="M66 22h114m-105-6h1m5 0h1m5 0h1"/><path d="M92 49V35a12 12 0 0 1 24 0v14M84 38h40l4 36H80Z"/><path d="M132 45h28m-28 9h20"/><rect x="132" y="62" width="32" height="10" rx="5" fill="currentColor"/></g>
-          <use href="#i-star" x="30" y="48" width="14" height="14" fill="currentColor" stroke="none"/><use href="#i-star" x="192" y="20" width="22" height="22" fill="currentColor" stroke="none"/>
-        </svg>
-        <div class="plan-top"><h3>UF-paket</h3><span class="badge soft">För UF-företag</span></div>
-        <p>En egen sida för ert UF-företag och era produkter.</p>
-        <div class="price"><b>499 <small>kr engångspris</small></b><span>Ingen månadsavgift till 30 juni</span></div>
-        <ul class="feat">
-          <li>1 sida med information om ert UF-företag</li>
-          <li>Era produkter med bild och pris (upp till 10)</li>
-          <li>Beställningsknapp som skickar förfrågan till er</li>
-          <li>Mobilanpassad design</li>
-          <li>Webbadress ert-namn.nordvyuf.se</li>
-          <li>Kontaktformulär och sociala länkar</li>
-          <li>Online till 30 juni</li>
-          <li class="no"><span class="sr">Ingår inte: </span>Egen domän (finns som tillägg)</li>
-          <li class="no"><span class="sr">Ingår inte: </span>Bokningssystem</li>
-          <li class="no"><span class="sr">Ingår inte: </span>Betalning på sidan</li>
-        </ul>
-        <a class="btn btn-g" href="#kontakt" data-pkg="UF-paket">Välj UF-paket</a>
-      </article>
-
-      <article class="plan glow">
-        <svg class="plan-art" viewBox="0 0 240 98" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <g opacity=".22" stroke-width="1"><ellipse cx="120" cy="50" rx="113" ry="33" transform="rotate(-10 120 50)"/><ellipse cx="120" cy="50" rx="105" ry="32" transform="rotate(10 120 50)"/></g>
-          <g class="mini"><rect x="66" y="10" width="114" height="77" rx="9" fill="#fff"/><path d="M66 22h114m-105-6h1m5 0h1m5 0h1"/><path d="M83 47h32v27H83zM80 47l5-16h28l6 16M92 47l2-16m13 16-2-16M94 74V59h10v15M128 34h36m-36 10h24"/><path d="M143 74s-9-9-9-15a9 9 0 0 1 18 0c0 6-9 15-9 15Z" fill="currentColor"/><circle cx="143" cy="59" r="3" fill="white"/></g>
-          <use href="#i-star" x="30" y="48" width="14" height="14" fill="currentColor" stroke="none"/><use href="#i-star" x="192" y="20" width="22" height="22" fill="currentColor" stroke="none"/>
-        </svg>
-        <div class="plan-top"><h3>Bas</h3></div>
-        <p>En stark grund för att bli hittad och kontaktad.</p>
-        <div class="price"><b><s>3 499 kr</s>2 999 <small>kr engångspris</small></b><span><b>149 kr</b> per månad</span><em>Introduktionspris till 31 januari 2027</em></div>
-        <ul class="feat">
-          <li>1 sida med upp till 5 sektioner</li>
-          <li>Mobilanpassad design</li>
-          <li>Kontaktformulär, karta och ring-/mejlknappar</li>
-          <li>Domän och hosting ingår</li>
-          <li>Google-profil (grunduppsättning)</li>
-          <li>Grundläggande synlighet i Google (SEO)</li>
-          <li>1 liten ändring per månad</li>
-          <li>Mejlsupport</li>
-          <li class="no"><span class="sr">Ingår inte: </span>Bokningssystem</li>
-          <li class="no"><span class="sr">Ingår inte: </span>Onlinebetalning och webshop</li>
-          <li class="no"><span class="sr">Ingår inte: </span>Besöksstatistik</li>
-        </ul>
-        <a class="btn btn-g" href="#kontakt" data-pkg="Bas">Välj Bas</a>
-      </article>
-
-      <article class="plan glow hl">
-        <svg class="plan-art" viewBox="0 0 240 98" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <g opacity=".22" stroke-width="1"><ellipse cx="120" cy="50" rx="113" ry="33" transform="rotate(-10 120 50)"/><ellipse cx="120" cy="50" rx="105" ry="32" transform="rotate(10 120 50)"/></g>
-          <g class="mini"><rect x="66" y="10" width="114" height="77" rx="9" fill="#fff"/><path d="M66 22h114m-105-6h1m5 0h1m5 0h1"/><rect x="81" y="30" width="56" height="44" rx="5"/><path d="M81 42h56M93 25v10m31-10v10M91 52h4m10 0h4m10 0h4M91 62h4m10 0h4"/><circle cx="142" cy="60" r="16" fill="currentColor"/><path d="m134 60 6 6 10-12" stroke="white" stroke-width="3"/></g>
-          <use href="#i-star" x="30" y="48" width="14" height="14" fill="currentColor" stroke="none"/><use href="#i-star" x="192" y="20" width="22" height="22" fill="currentColor" stroke="none"/>
-        </svg>
-        <div class="plan-top"><h3>Premium</h3><span class="badge">Med bokning</span></div>
-        <p>Allt du behöver för att ta emot bokningar och betalningar online.</p>
-        <div class="price"><b><s>6 999 kr</s>5 999 <small>kr engångspris</small></b><span><b>299 kr</b> per månad</span><em>Introduktionspris till 31 januari 2027</em></div>
-        <ul class="feat">
-          <li>Allt i Bas</li>
-          <li>Upp till 5 sidor</li>
-          <li>Bokningssystem</li>
-          <li>Betalning med Swish eller på plats, och enkel webshop (ca 20 produkter)</li>
-          <li>Mejlnotiser vid bokning och order</li>
-          <li>Besöksstatistik</li>
-          <li>Utökad SEO</li>
-          <li>Google-profil med recensionslänk</li>
-          <li>Omdömen från besökare, som visas när du godkänt dem</li>
-          <li>3 ändringar per månad</li>
-          <li>Prioriterad support</li>
-        </ul>
-        <a class="btn btn-p" href="#kontakt" data-pkg="Premium">Välj Premium</a>
-      </article>
-    </div>
-
-    <div class="plan-help glow">
-      <p><b>Osäker på vilket?</b> Självintervjun föreslår ett paket utifrån vad din sida behöver kunna. Du kan också boka ett möte, så hjälper vi dig välja.</p>
-      <a class="link" href="/intervju">Gör självintervjun <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
-    </div>
-
-    <details class="addons glow">
-      <summary><div><h3>Tillägg</h3><span>Bygg vidare när det behövs.</span></div><span class="plus" aria-hidden="true"></span></summary>
-      <table>
-        <caption class="sr">Tillägg och priser</caption>
-        <tbody>
-          <tr><td>Texter och copywriting</td><td>595 kr</td></tr>
-          <tr><td>Bildbearbetning (upp till 10 bilder)</td><td>395 kr</td></tr>
-          <tr><td>Enkel logotyp</td><td>995 kr</td></tr>
-          <tr><td>Extra sida</td><td>395 kr <small>per sida</small></td></tr>
-          <tr><td>Engelsk version</td><td>695 kr</td></tr>
-          <tr><td>Nyhetsbrev (uppsättning)</td><td>595 kr</td></tr>
-          <tr><td>Snabbleverans på 3 dagar</td><td>995 kr</td></tr>
-          <tr><td>Extra ändring efter lansering</td><td>195 kr <small>per st</small></td></tr>
-          <tr><td>Uppgradera från Bas till Premium</td><td>mellanskillnaden</td></tr>
-        </tbody>
-      </table>
-    </details>
-    <p class="fine">Priserna är utan moms. Som UF-företag är vi inte momspliktiga.</p>
-  </div>
-</section>
-
-<section id="varfor">
-  <div class="wrap">
-    <h2>Vilka bygger din sida?</h2>
-    <p class="lead">Hej! Vi är fyra gymnasieelever i Malmö. I december vann vi pitchtävlingen Draknästet. Nu bygger vi hemsidor åt företag i Skåne.</p>
-    <a class="link" href="#kontakt">Prata med oss <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
-  </div>
-</section>
-
-<section id="faq" class="alt">
-  <div class="wrap faq-grid">
-    <div class="sec-head">
-      <h2>Vanliga frågor.</h2>
-      <p class="lead">Undrar du något mer? <a href="#kontakt">Fråga oss.</a></p>
-    </div>
-    <div class="faq">
-      <details><summary>Vad är Nordvy och vad gör ni?<span class="plus" aria-hidden="true"></span></summary><p>Nordvy är ett UF-företag i Malmö som bygger hemsidor med bokning och onlinebetalning åt småföretag i Skåne, till exempel bagerier, målare, frisörer, snickare och kaféer. Vi har fast pris, levererar inom 7 dagar och bygger ett gratis utkast av din sida innan du bestämmer dig.</p></details>
-      <details><summary>Vilka områden arbetar ni i?<span class="plus" aria-hidden="true"></span></summary><p>Vi bygger för företag i hela Skåne, bland annat Malmö, Lund, Helsingborg, Kristianstad, Ystad och Trelleborg. Du kan berätta om ditt företag i självintervjun eller i ett kort samtal.</p></details>
-      <details><summary>Vad kostar en hemsida för ett litet företag?<span class="plus" aria-hidden="true"></span></summary><p>En enkel hemsida med kontaktformulär, karta och sökvänlig grund (Bas) kostar 2 999 kr i introduktionspris plus 149 kr/mån. En hemsida med bokning, Swish och webbshop (Premium) kostar 5 999 kr plus 299 kr/mån. UF-företag kan få en egen sida för 499 kr.</p></details>
-      <details data-common><summary>Vad kostar det?<span class="plus" aria-hidden="true"></span></summary><p>Just nu har vi introduktionspris till 31 januari 2027: Bas kostar 2 999 kr (ordinarie 3 499 kr) plus 149 kr/mån, och Premium kostar 5 999 kr (ordinarie 6 999 kr) plus 299 kr/mån. UF-företag får en sida för 499 kr. Priset är fast. Tillägg hittar du under paketen.</p></details>
-      <details data-common><summary>Måste jag betala något innan jag ser sidan?<span class="plus" aria-hidden="true"></span></summary><p>Nej. Utkastet är gratis och utan köpkrav, och du betalar ingen startavgift eller handpenning. Du betalar först efter att sidan har varit live och du har testat den i 7 dagar.</p></details>
-      <details><summary>Hur går det till steg för steg?<span class="plus" aria-hidden="true"></span></summary><p>1. Du gör en intervju på ungefär 10 minuter. 2. Inom 2 vardagar får du ett gratis utkast av din sida. 3. Du ser sidan och svarar på våra frågor, och du kan ändra så mycket du vill innan den går live. 4. Sidan lanseras och du testar den i 7 dagar. 5. Därefter betalar du, till exempel med Swish.</p></details>
-      <details data-common><summary>Vad händer om jag inte vill ha sidan efter testveckan?<span class="plus" aria-hidden="true"></span></summary><p>Säg till innan testveckan är slut, så tar vi ner sidan och du betalar ingenting. Inte engångspriset och inte månadsavgiften.</p></details>
-      <details><summary>Hur betalar jag?<span class="plus" aria-hidden="true"></span></summary><p>Du betalar först efter att du har testat din nya sida i 7 dagar. Du får ett gratis utkast inom 2 vardagar, ändrar så mycket du vill innan sidan går live, testar den en vecka och betalar sedan engångspriset, till exempel med Swish. Månadsavgiften börjar efter testveckan och faktureras varje månad.</p></details>
-      <details data-common><summary>Hur lång tid tar det?<span class="plus" aria-hidden="true"></span></summary><p>Vi levererar inom 7 dagar från att vi har fått ditt material, alltså logga, bilder och det du berättat i intervjun. Vill du ha det snabbare finns snabbleverans som tillägg.</p></details>
-      <details><summary>Vad är självintervjun?<span class="plus" aria-hidden="true"></span></summary><p>En chatt här på sajten där vår assistent ställer frågor om ditt företag, en i taget. Assistenten är en AI. Medan du svarar ser du hur vi planerar din sida. När du är klar bygger vi ett riktigt utkast och skickar en länk inom 2 vardagar. Det är gratis och innebär inget köpkrav.</p></details>
-      <details><summary>Vad ingår i månadsavgiften?<span class="plus" aria-hidden="true"></span></summary><p>Hosting, domän, support och små ändringar. Hur många ändringar som ingår beror på paketet.</p></details>
-      <details><summary>Vem äger sidan?<span class="plus" aria-hidden="true"></span></summary><p>Du. Domänen registreras i ditt företags namn och innehållet är ditt. Vi sköter tekniken så länge du har månadsavgiften. Vill du flytta sidan någon gång hjälper vi dig steg för steg, utan kostnad.</p></details>
-      <details><summary>Kan jag säga upp?<span class="plus" aria-hidden="true"></span></summary><p>Ja. Månadsavgiften har ingen bindningstid och du säger upp med en månads varsel.</p></details>
-      <details data-common><summary>Vad behöver ni av mig?<span class="plus" aria-hidden="true"></span></summary><p>Logga, bilder, öppettider och vilka tjänster du erbjuder. Det går vi igenom i en kort intervju, antingen tillsammans eller i självintervjun här på sajten, så du behöver inte skriva några texter själv.</p></details>
-      <details><summary>Hur betalar mina kunder på sidan?<span class="plus" aria-hidden="true"></span></summary><p>I Premium kan dina kunder betala med Swish till ditt företags Swish-nummer, eller betala på plats. Pengarna går direkt till dig, aldrig via oss. Vill du även ta kortbetalning hjälper vi dig att koppla in det.</p></details>
-      <details><summary>Vilka är ni?<span class="plus" aria-hidden="true"></span></summary><p>Nordvy är ett UF-företag inom Ung Företagsamhet som drivs av fyra gymnasieelever i Skåne.</p></details>
-    </div>
-  </div>
-</section>
-
-<section id="omdomen" class="omdomen">
-  <div class="wrap faq-grid">
-    <div class="sec-head">
-      <h2>Alla omdömen.</h2>
-      <p class="lead">Har vi byggt din sida? Berätta hur det var. Vi läser varje omdöme innan det visas här.</p>
-      <p><a class="btn btn-g" href="https://g.page/r/CRbeWLr7NfXeEBM/review" target="_blank" rel="noopener">Lämna ett omdöme på Google <svg class="arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
-      <!-- TODO(Måns): länken nedan är samma kortlänk som knappen ovan, utan /review. Den leder till vår profil på Google (kontrollerat 15/12). Byt den om Google Företagsprofil (Dela profil) ger en annan. -->
-      <p><a class="link" href="https://g.page/r/CRbeWLr7NfXeEBM" target="_blank" rel="noopener">Se alla omdömen på Google <svg aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
-    </div>
-    <!-- Eget omdömessystem: ett nytt omdöme mejlas till Nordvyuf@gmail.com och läggs i adminsidans kö (/admin/omdomen). Det visas först när någon har tryckt Godkänn.
-         /api/omdomen ger de godkända omdömena plus raderna i /kund/nordvy/omdomen.json (se src/omdomen.js). -->
-    <div class="omdomen-ruta" data-nv-omdomen data-site="nordvy" data-src="/api/omdomen?site=nordvy" data-utan-rubrik></div>
-  </div>
-</section>
-
-<section id="kontakt" class="contact">
-  <div class="wrap contact-grid">
-    <div>
-      <div class="sec-head">
-        <h2>Ska vi prata <em>om din sida?</em></h2>
-        <p class="lead">Skriv eller ring oss. Du behöver inte ha valt paket.</p>
-      </div>
-      <dl class="direct">
-        <div><dt>Telefon</dt><dd><a href="tel:+46763156835">076-315 68 35</a></dd></div>
-        <div><dt>E-post</dt><dd><a href="mailto:Nordvyuf@gmail.com">Nordvyuf@gmail.com</a></dd></div>
-        <div><dt>Ort</dt><dd>Malmö, Skåne</dd></div>
-        <div><dt>Instagram</dt><dd><a href="https://www.instagram.com/nordvy.uf/" target="_blank" rel="noopener">@nordvy.uf</a></dd></div>
-      </dl>
-      <div class="book glow">
-        <h3>Hellre boka direkt?</h3>
-        <p>Välj en tid i kalendern. Mötet sker online.</p>
-        <div class="book-row">
-          <a class="btn btn-g" href="https://cal.com/nordvy-zovyfw/15min" data-cal="nordvy-zovyfw/15min" target="_blank" rel="noopener">15 minuter<small>Snabb fråga</small></a>
-          <a class="btn btn-p" href="https://cal.com/nordvy-zovyfw/30min" data-cal="nordvy-zovyfw/30min" target="_blank" rel="noopener">30 minuter<small>Genomgång</small></a>
-        </div>
+      <div class="reel-ctrl" hidden>
+        <button type="button" class="reel-prev" aria-label="Föregående kund"><svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
+        <div class="reel-dots"></div>
+        <button type="button" class="reel-next" aria-label="Nästa kund"><svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
+        <button type="button" class="reel-play" aria-label="Pausa bildspelet"></button>
       </div>
     </div>
-
-    <div class="form-card glow">
-      <h3>Berätta lite om företaget.</h3>
-      <form id="contact-form" novalidate>
-        <div class="two">
-          <label>Namn *<input name="name" id="f-name" autocomplete="name" required aria-describedby="e-name"><span class="err" id="e-name"></span></label>
-          <label>Företag<input name="company" autocomplete="organization"><span class="err"></span></label>
-        </div>
-        <div class="two">
-          <label>E-post *<input name="email" id="f-email" type="email" autocomplete="email" required aria-describedby="e-email"><span class="err" id="e-email"></span></label>
-          <label>Telefon<input name="phone" type="tel" autocomplete="tel"><span class="err"></span></label>
-        </div>
-        <label>Paket
-          <select name="package" id="f-package">
-            <option>UF-paket</option>
-            <option>Bas</option>
-            <option>Premium</option>
-            <option selected>Vet inte än</option>
-          </select>
-        </label>
-        <label>Meddelande *<textarea name="message" id="f-message" placeholder="Berätta kort om företaget och vad du behöver." aria-describedby="e-message"></textarea><span class="err" id="e-message"></span></label>
-        <div class="hp" aria-hidden="true"><label>Lämna tomt<input name="website" tabindex="-1" autocomplete="off"></label></div>
-        <button class="btn btn-p btn-lg" type="submit">Skicka <svg class="arrow" aria-hidden="true"><use href="#i-arrow"/></svg></button>
-        <div class="status" id="contact-status" role="status" aria-live="polite"></div>
-        <p class="fine">Uppgifterna mejlas till Nordvy och används bara för att svara på din förfrågan. Läs mer i vår <a href="/integritet">integritetspolicy</a>.</p>
-      </form>
-    </div>
+    <a class="link" href="/arbete">Arbete vi gjort <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
   </div>
 </section>
 
+<section class="cost">
+  <div class="wrap">
+    <h2>Fast pris, <em>ingen bindningstid.</em></h2>
+    <ul class="cost-row">
+      <li><a href="/priser?paket=UF-paket#paket"><h3>UF-paket</h3><b>499 kr</b><span>en gång</span><p>En sida för ert UF-företag.</p></a></li>
+      <li><a href="/priser?paket=Bas#paket"><h3>Bas</h3><b>2 999 kr</b><span>+ 149 kr i månaden</span><p>Bli hittad och kontaktad.</p></a></li>
+      <li><a href="/priser?paket=Premium#paket"><h3>Premium</h3><b>5 999 kr</b><span>+ 299 kr i månaden</span><p>Ta emot bokningar och betalningar.</p></a></li>
+    </ul>
+    <a class="link" href="/priser">Jämför paketen och räkna ut ditt pris <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+  </div>
+</section>
+
+<nav class="doors" aria-label="Mer om Nordvy">
+  <a href="/om-oss"><b>Om oss</b><span>Fyra gymnasieelever i Malmö</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+  <a href="/fragor"><b>Frågor och svar</b><span>Vem äger sidan? Kan jag säga upp?</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+  <a href="/kontakt"><b>Kontakt</b><span>Ring, skriv eller boka en tid</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+</nav>
 </main>
 
-<dialog id="viewer" aria-labelledby="viewer-title">
-  <div class="tools">
-    <strong id="viewer-title"></strong>
-    <button class="device" type="button" aria-pressed="false">Mobilvy</button>
-    <a href="#exempel" target="_blank" rel="noopener">Öppna separat ↗</a>
-    <button type="button" class="close" autofocus aria-label="Stäng förhandsvisningen">×</button>
-  </div>
-  <div class="screen"></div>
-</dialog>
+<div class="mbar" id="mbar">
+  <a class="btn btn-p" href="/intervju">Få ett gratis utkast</a>
+  <a class="btn btn-g" href="https://cal.com/nordvy-zovyfw" data-cal="nordvy-zovyfw" target="_blank" rel="noopener">Boka</a>
+</div>
 
 <footer class="foot">
   <div class="wrap">
     <div class="foot-grid">
       <div>
-        <a class="logo" href="#top"><svg class="star" aria-hidden="true"><use href="#i-star"/></svg>Nordvy</a>
+        <a class="logo" href="/"><svg class="star" aria-hidden="true"><use href="#i-star"/></svg>Nordvy</a>
         <p class="tagline">Hemsidor som ger dig fler kunder, klara på en vecka.</p>
         <p>Ett UF-företag inom Ung Företagsamhet, drivet av fyra gymnasieelever i Skåne.</p>
       </div>
@@ -564,23 +247,18 @@
         <ul>
           <li><a href="/intervju">Självintervjun</a></li>
           <li><a href="https://cal.com/nordvy-zovyfw" data-cal="nordvy-zovyfw" target="_blank" rel="noopener">Boka ett möte</a></li>
-          <li><a href="#paket">Paket och priser</a></li>
+          <li><a href="/priser">Paket och priser</a></li>
+          <li><a href="/exempel">Demosidor</a></li>
+          <li><a href="/fragor">Vanliga frågor</a></li>
+          <li><a href="/kontakt">Kontakta oss</a></li>
         </ul>
       </div>
     </div>
     <div class="foot-bottom">
       <span>© 2026 Nordvy UF · <a href="/integritet">Integritetspolicy</a></span>
-      <a href="#top">Till toppen ↑</a>
+      <a href="#main">Till toppen ↑</a>
     </div>
   </div>
-  <div class="signature" aria-hidden="true">Nordvy</div>
 </footer>
-
-<div class="mbar" id="mbar">
-  <a class="btn btn-p" href="/intervju">Få ett gratis utkast</a>
-  <a class="btn btn-g" href="https://cal.com/nordvy-zovyfw" data-cal="nordvy-zovyfw" target="_blank" rel="noopener">Boka</a>
-</div>
-
-
 </body>
 </html>

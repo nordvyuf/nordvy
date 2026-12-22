@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="sv"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<title>VIK Ljud, högtalaren Kust 01 (demo av Nordvy UF)</title><meta name="description" content="Demosida av Nordvy UF: VIK Ljud är ett påhittat företag. Skrolla isär högtalaren, lyssna och välj färg."><link rel="stylesheet" href="style.css">
+<header><a class="brand" href="#start" aria-label="VIK Ljud"><svg viewBox="0 0 102 38"><path d="M0 1H14L21 23 28 1H41L28 37H14ZM44 1H56V37H44ZM62 1H74V15L86 1H101L85 18 102 37H86L74 22V37H62Z"/></svg> LJUD</a><a href="/">Demo av Nordvy UF</a><button id="go">Köp ↗</button></header>
+<main id="start"><div id="stage">
+<canvas id="fx"></canvas>
+<section id="hero"><small>Bärbar stereo　/　Skåne, Sverige</small><h1>KUST 01</h1><footer><div>Två element.<br>En hel strand.</div><button id="discover">Utforska ↓</button></footer></section>
+<section><small>01　/　Konstruktion</small><h2>Under skalet.</h2><footer><div>Fem lager<br>från kort till galler.</div><button id="split">Montera ↗</button></footer></section>
+<section><small>02　/　Reglage</small><h2>Följ räfflorna.</h2><footer><div>96 räfflor i aluminium.<br>Ett grepp om volymen.</div><output id="vol"></output></footer></section>
+<section><small>03　/　Stereoljud</small><h2>Känn basen.</h2><footer><div>Två 68 mm-element.<br>Välj din puls.</div><button id="pulse">▶ Lyssna</button></footer></section>
+<section><small>04　/　Upp till 18 timmars speltid</small><h2 id="clock"></h2><footer><div>Från gryning<br>till midnatt.</div><output id="bat"></output></footer></section>
+<section id="shop"><small>05　/　Välj kulör</small><h2>Kust 01</h2><footer><div id="settings">
+<div class="row" id="colors"><b id="name">Signalröd</b><button aria-label="Signalröd" style="--c:#f54a20" aria-pressed="true"></button><button aria-label="Havsblå" style="--c:#3559e8"></button><button aria-label="Sand" style="--c:#c5b9a2"></button><button aria-label="Grafit" style="--c:#343538"></button></div>
+<button id="buy">Köp Kust 01 <span>2 490 kr　↗</span></button></div>
+</footer></section>
+<div id="view"><canvas id="gl" tabindex="0" aria-label="Kust 01. Dra för att rotera."></canvas></div>
+<nav aria-label="Kapitel"></nav>
+</div></main>
+<p class="nv-demo"><span>Det här är en demosida av Nordvy UF. VIK Ljud är påhittat, och inget du gör här skickas.</span><a href="/intervju" target="_top">Få ett utkast till ditt företag</a></p>
+<dialog><button id="close" aria-label="Stäng">×</button><small>Demo av Nordvy UF</small><h2>Demokassa</h2><div id="order"><div class="row"><strong>Kust 01</strong><span id="finish"></span></div><div class="row"><button id="minus" aria-label="Minska antal">−</button><span id="count"></span><button id="plus" aria-label="Öka antal">+</button><b id="total"></b></div><p>Frakt ingår. Det här är en demo. Ingen betalning görs och ingen vara skickas.</p><button id="confirm">Slutför demoköp →</button></div><p hidden id="thanks">Demoköpet är klart. Ingen betalning har gjorts.</p></dialog>
+<script src="three.min.js"></script><script src="vik.js"></script></html>

@@ -6,7 +6,9 @@ Hemsidan för Nordvy UF, självintervjun och sju demosidor. Rena HTML-, CSS- och
 
 | Sökväg | Innehåll |
 |---|---|
-| `public/index.html` | Nordvys hemsida. All text, alla priser och alla frågor står direkt i filen. |
+| `public/index.html` | Startsidan: kort, med bildspel och länkar vidare. |
+| `public/priser.html`, `fragor.html`, `exempel.html`, `sa-funkar-det.html`, `om-oss.html`, `kontakt.html`, `arbete.html` | En sida per ämne. Meny och sidfot ändras i `arbete.html`, sedan kör du `node scripts/branschsidor.mjs`. |
+| `public/assets/video/demo/` | Korta filmer av demosidorna, till bildspelet och `/exempel`. |
 | `public/intervju.html` | Självintervjun (`/intervju`). |
 | `public/assets/` | Stil, skript, typsnitt och bilder för de två sidorna ovan. |
 | `public/assets/shared/brief.js` | Checklistan för intervjun, paketpriserna och logiken som projektbladet bygger på. Används av både webbläsaren och servern. |
@@ -105,9 +107,9 @@ Efter en publicering: öppna `/api/health`. Den ska svara `"ai": true, "mail": t
 
 ## Ändra innehåll
 
-- **Text, priser, paket och frågor:** `public/index.html`.
+- **Priser och paket:** `public/priser.html` (och i korthet på startsidan). **Frågor:** `public/fragor.html`.
 - **Priser i självintervjuns paketförslag:** `PACKAGES` i `public/assets/shared/brief.js`. Ändrar du ett pris på hemsidan ska det ändras där också.
-- **Bokningslänken:** sök efter `nordvy-zovyfw` (finns i `index.html` och `assets/cal.js`).
+- **Bokningslänken:** sök efter `nordvy-zovyfw` (finns på flera sidor och i `assets/cal.js`).
 
 ## Kvar att göra
 

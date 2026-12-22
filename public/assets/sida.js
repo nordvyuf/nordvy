@@ -1,11 +1,12 @@
-// Sidan "Arbete vi gjort" (/arbete): menyn, sidhuvudet vid scroll, inflygningen och Cal.com-knapparna.
-// Samma beteende som på startsidan (home.js), utan startsidans egna delar.
+// Gemensamt för alla sidor: menyn, sidhuvudet vid scroll, inflygningen, Cal.com-knapparna
+// och [data-go], avsnitt vars animation spelas en gång när de syns.
 
 import { bindBookingLinks } from './cal.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+export const reduced = new URLSearchParams(location.search).has('utan-rorelse') || matchMedia('(prefers-reduced-motion: reduce)').matches;
+document.documentElement.classList.add(reduced ? 'still' : 'moving');
 
 const head = $('#head');
 const nav = $('#nav');
@@ -40,6 +41,17 @@ if (!reduced) {
     { threshold: 0.12, rootMargin: '0px 0px -6% 0px' },
   );
   $$('.rv').forEach((el) => io.observe(el));
+  const go = new IntersectionObserver((entries) => {
+    for (const { target, isIntersecting } of entries) {
+      if (!isIntersecting) continue;
+      target.classList.add('go');
+      go.unobserve(target);
+    }
+  }, { threshold: 0.35 });
+  $$('[data-go]').forEach((el) => {
+    el.classList.add('wait');
+    go.observe(el);
+  });
 }
 
 bindBookingLinks();

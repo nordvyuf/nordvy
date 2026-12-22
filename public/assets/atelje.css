@@ -146,7 +146,7 @@
 .home .facts b { color: var(--blue); }
 .home .eyebrow { font-weight: 500; }
 .home .alt { background: var(--bg); }
-.home main > section:not(.hero,.facts,#sjalvintervju) { padding-block: clamp(4rem,7vw,7.5rem); }
+.home main > section:where(:not(.hero)) { padding-block: clamp(4rem,7vw,7.5rem); }
 .home #kunder { background: #f4f1e9; color: #10253b; }
 .case-head { display: flex; align-items: end; gap: 20px; flex-wrap: wrap; justify-content: space-between; }
 .case-head .link { color: #174e67; padding-bottom: 5px; }
@@ -518,7 +518,7 @@ html:has(#viewer[open]) { overflow: hidden; }
   .home .quiet { margin-top:10px; font-size:.85rem; }
   .home .atelier { margin-top:24px; }
   .home .explain { margin:19px 36px 0; }
-  .home main > section:not(.hero,.facts,#sjalvintervju) { padding-block:40px; }
+  .home main > section:where(:not(.hero)) { padding-block:40px; }
   .home .facts li { padding-block:16px; }
   .home .cases { display:flex; gap:16px; overflow-x:auto; scroll-snap-type:x mandatory; padding:8px 0 14px; margin-top:12px; }
   .home .cases a { flex:0 0 83%; scroll-snap-align:start; }
@@ -545,62 +545,14 @@ html:has(#viewer[open]) { overflow: hidden; }
   .home .head .burger { margin-left:0; }
 }
 
-/* Skriv ditt företagsnamn (prova.js) */
-.tryit { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:8px 14px; padding:12px 12px 10px; border-bottom:1px solid #1528521a; }
-.tryit label { font-weight:600; font-size:.95rem; }
-.tryit input { min-width:0; height:46px; padding:0 16px; font-size:1.05rem; background:white; border:1px solid #7d8db0; border-radius:12px; }
-.tryit input::placeholder { color:#5f6d86; }
-.trades { display:flex; gap:3px; padding:4px; border-radius:24px; background:#e2e9fa; }
-.trades button { min-height:38px; padding:6px 14px; border:0; border-radius:20px; background:none; color:#344769; font-size:.89rem; font-weight:500; cursor:pointer; }
-.trades button:not([aria-pressed=true]):hover { background:#ffffff90; }
+/* Bageriet i ateljén */
 .exchange .reply { gap:0; }
 .reply i { font-style:normal; white-space:pre-wrap; }
 .brand { min-width:0; }
 .brand-name { white-space:nowrap; line-height:1.15; }
-.named .brand svg { display:none; }
-.named .brand-name, .named .slogan em { letter-spacing:-.035em; word-spacing:.09em; }
-.slogan em { font-size:calc(1em * var(--fit,1)); line-height:1.08; white-space:nowrap; }
-.named .slogan em { white-space:normal; text-wrap:balance; max-width:9.4em; }
-.named .slogan span { font-size:.72em; line-height:1.15; letter-spacing:-.035em; word-spacing:.09em; }
+.slogan em { line-height:1.08; white-space:nowrap; }
 .shopbar { gap:14px; }
 .shopbar a { flex:none; }
-[data-trade=salong] .typeset { color:#17382b; }
-[data-trade=salong] .scene { background:#eef2ea; }
-[data-trade=salong] .photo::after { display:none; }
-[data-trade=salong] .photo img { object-position:100% 50%; }
-[data-trade=hantverk] .photo img { object-position:78% 50%; }
-[data-trade=hantverk].split .photo img, [data-trade=boende].split .photo img { object-position:88% 50%; }
-.explain a { display:inline-block; padding:4px 0; }
-@container (max-width: 580px) {
-  .brand-name { font-size:max(.62em, calc(1em * var(--fit,1))); }
-  .named .brand-name { font-size:max(.66em, calc(.86em * var(--fit,1))); white-space:normal; text-wrap:balance; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; }
-  [data-trade=annat] .photo::after { background:linear-gradient(15deg,#10234af0,transparent 70%); }
-  [data-trade=salong] .photo { opacity:.5; }
-  [data-trade=hantverk] .photo::after { background:linear-gradient(15deg,#1b2878f5 0%,#24349699 42%,transparent 80%); }
-}
-@media (max-width:760px) {
-  .tryit { grid-template-columns:1fr; gap:7px; padding:10px 6px 6px; }
-  .trades button { flex:1; padding-inline:4px; min-height:44px; }
-}
 
-/* Kundernas ord intill sidorna */
-.home .cases blockquote { margin:16px 0 0; max-width:34ch; font:400 clamp(1.15rem,1.7vw,1.4rem)/1.4 var(--serif); color:var(--night); text-wrap:pretty; }
-.home .case-head h2 { max-width:15em; }
-.home .case-head .link { color:var(--blue); }
-.shot-frame .poster { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:top; }
-@media screen and (max-width:700px) {
-  .home .cases article { flex:0 0 83%; scroll-snap-align:start; }
-}
-
-/* Vägen vidare till branschsidorna */
-.trade-links { margin-top:26px; text-align:center; color:var(--mut); }
-.trade-links ul { display:flex; flex-wrap:wrap; justify-content:center; gap:0 24px; margin-top:4px; padding:0; list-style:none; }
-.trade-links a { display:inline-block; padding:10px 0; font-weight:600; }
 @media screen and (max-width:700px) { .home .form-card .err:empty { display:none; } }
-
-@media (min-width:761px) and (max-width:1000px) {
-  .tryit { grid-template-columns:auto minmax(0,1fr); }
-  .trades { grid-column:1/-1; }
-  .trades button { flex:1; }
-}
 .workbar { scroll-margin-top:72px; }

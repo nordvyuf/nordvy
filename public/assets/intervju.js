@@ -678,18 +678,6 @@ function showStart() {
     state.askCount = 1;
     save();
     setupComposer();
-    // Skrev kunden sitt namn på startsidan står det redan i rutan. Kunden skickar det själv.
-    let named = '';
-    try {
-      named = String(sessionStorage.getItem('nordvy-namn') || '').replace(/\s+/g, ' ').trim().slice(0, 48);
-    } catch {
-      /* namnet är bara en bekvämlighet */
-    }
-    if (named) {
-      input.value = named;
-      autosize();
-      setHint('Namnet kommer från startsidan. Skicka det eller ändra.');
-    }
   });
 }
 
@@ -830,7 +818,7 @@ function showPackages() {
     showContact();
   });
   const more = node('a', 'textlink', 'Se allt som ingår i paketen');
-  more.href = '/#paket';
+  more.href = '/priser';
   more.target = '_blank';
   more.rel = 'noopener';
   card.append(
@@ -1018,7 +1006,7 @@ function showResult(fresh) {
     book.disabled = false;
   });
   const plans = node('a', 'btn btn-g', 'Se vad som ingår i paketen');
-  plans.href = '/#paket';
+  plans.href = '/priser';
   actions.append(book, plans);
 
   const next = node('p', 'fine');

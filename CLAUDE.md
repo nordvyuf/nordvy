@@ -16,7 +16,7 @@ Nordvy är ett UF-företag (Ung Företagsamhet) som drivs av fyra gymnasieelever
 
 ## Paket och priser
 
-`public/index.html` är facit för priser, paketinnehåll, tillägg och FAQ. Läs där innan du lovar något till en kund. Priserna finns också i `PACKAGES` i `public/assets/shared/brief.js`, och båda ska ändras samtidigt.
+`public/priser.html` är facit för priser, paketinnehåll och tillägg, och `public/fragor.html` för FAQ. Startsidan visar bara priserna i korthet. Läs där innan du lovar något till en kund. Priserna finns också i `PACKAGES` i `public/assets/shared/brief.js`, i `scripts/branschsidor.mjs`, på startsidan och i svaren på `/fragor`. Alla ska ändras samtidigt, och testerna säger till om de skiljer sig.
 
 Kort (2026-11-17):
 - **UF-paket:** 499 kr engångspris, ingen månadsavgift, online till 30 juni. En sida om UF-företaget, upp till 10 produkter med bild och pris, en beställningsknapp som skickar förfrågan till UF-företaget, kontaktformulär och sociala länkar. Adressen blir `ert-namn.nordvyuf.se`. Egen domän, bokning och betalning på sidan ingår inte.

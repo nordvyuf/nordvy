@@ -80,3 +80,23 @@
 .b-who figure { margin:0; }
 .b-who blockquote { margin:0; font:400 clamp(1.3rem,2.1vw,1.75rem)/1.35 var(--serif); color:var(--night); text-wrap:pretty; }
 .b-who figcaption { margin-top:14px; color:var(--mut); }
+
+/* Sidorna glider över i varandra i webbläsare som kan det */
+@media (prefers-reduced-motion:no-preference) {
+  @view-transition { navigation:auto; }
+  ::view-transition-old(root) { animation:sida-ut .16s ease-in both; }
+  ::view-transition-new(root) { animation:sida-in .32s var(--ease) both; }
+  .head { view-transition-name:sidhuvud; }
+}
+@keyframes sida-ut { to { opacity:0; } }
+@keyframes sida-in { from { opacity:0; transform:translateY(14px); } }
+.nav .only-m { display:none; }
+.quick-price { display:none; }
+@media (max-width:900px) {
+  .nav .only-m { display:block; }
+  .head .quick-price { display:grid; align-items:center; min-height:44px; margin-left:auto; color:#284ad7; font-size:.94rem; font-weight:600; text-decoration:none; }
+  .head .burger { margin-left:0; }
+  .head .bar { gap:12px; }
+}
+@media (min-width:901px) and (max-width:1080px) { .nav ul { gap:15px; } .nav a { font-size:.88rem; } .head .bar { gap:14px; } }
+#omdomen { scroll-margin-top:72px; }

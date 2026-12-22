@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<title>FÄLT, ljusdesign för trädgårdar (demo av Nordvy UF)</title>
+<meta name="description" content="Demosida av Nordvy UF: FÄLT är en påhittad ljusstudio i Skåne. Tänd trädgården, rita din ljusplan och se priset.">
+<link rel="stylesheet" href="falt.css">
+<script defer src="falt.js"></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<path id="ray" d="M0 -7V-19"/>
+<g id="quarter"><use href="#ray"/><use href="#ray" transform="rotate(10)"/><use href="#ray" transform="rotate(20)"/><use href="#ray" transform="rotate(30)"/><use href="#ray" transform="rotate(40)"/><use href="#ray" transform="rotate(50)"/><use href="#ray" transform="rotate(60)"/><use href="#ray" transform="rotate(70)"/><use href="#ray" transform="rotate(80)"/></g>
+<symbol id="sun" viewBox="-20 -20 40 40"><g stroke="currentColor" stroke-width="1.25"><use href="#quarter"/><use href="#quarter" transform="rotate(90)"/><use href="#quarter" transform="rotate(180)"/><use href="#quarter" transform="rotate(270)"/></g></symbol>
+<symbol id="arrow" viewBox="0 0 20 20"><path d="M3 17 17 3M4 3H17V16" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+</defs></svg>
+<main>
+<section id="start">
+<div class="land" aria-hidden="true"><img src="dag.webp" alt=""><img id="light" src="natt.webp" alt=""><div id="halo"></div></div>
+<header><a class="brand" href="#start"><svg><use href="#sun"/></svg>FÄLT</a>
+<nav><a href="#studio">Detaljer</a><a href="#plan">Din ljusplan <svg><use href="#arrow"/></svg></a></nav></header>
+<div class="title"><p class="tag">Ljusdesign &nbsp; / &nbsp; Skåne</p><h1>När dagen<br>blir <i>kväll.</i></h1></div>
+<div class="controls"><button id="switch" aria-pressed="false"><svg><use href="#sun"/></svg><span>Tänd trädgården</span></button></div>
+<div class="baseline"><a href="/">Demo av Nordvy UF</a><a href="#studio">Se detaljer <svg><use href="#arrow"/></svg></a></div>
+</section>
+<section id="studio" class="chapter">
+<div class="copy">
+<p class="tag">I &nbsp; / &nbsp; Villa Björkhaga</p>
+<h2>Ljus längs<br><i>stigen.</i></h2>
+<p>En låg ljuskälla i gräset ger stenen struktur. Vi riktar ljuset nedåt och lämnar häcken i mörker.</p>
+</div>
+<figure class="detail"><div class="lens"></div><figcaption>01 &nbsp; Pollare <span>2 700 K</span></figcaption></figure>
+</section>
+<section id="wall" class="chapter">
+<div class="lens"></div>
+<div class="copy">
+<p class="tag">II &nbsp; / &nbsp; Fasaden</p>
+<h2>Värmen<br><i>vid dörren.</i></h2>
+<p>Två smala ljuskäglor följer putsen upp mot takfoten. Ett bredare sken faller över entréns gröna blad.</p>
+</div>
+<a href="#plan" class="round" aria-label="Till ljusplanen">↓</a>
+</section>
+<section id="plan" class="chapter">
+<div class="copy">
+<p class="tag">III &nbsp; / &nbsp; Rita med ljus</p>
+<h2>Din <i>ljusplan.</i></h2>
+<p>Välj zoner i ritningen eller med knapparna. Se hur ljuset och priset förändras.</p>
+</div>
+<div id="map"><canvas width="1200" height="1230"></canvas><canvas id="beams" width="1200" height="1230"></canvas></div>
+<div class="panel">
+<div id="zones"></div>
+<div class="price"><span>Design inkl. moms</span><output aria-live="polite"></output></div>
+<a class="cta" href="#quote">Se offertförslag <span>↘</span></a>
+</div>
+</section>
+<section id="quote" class="chapter">
+<div class="photo"><div class="brand"><svg><use href="#sun"/></svg>FÄLT</div></div>
+<div class="invoice">
+<p class="tag">IV &nbsp; / &nbsp; Villa Björkhaga</p>
+<h2>Offert<i>förslag</i></h2>
+<div id="lines"></div>
+<div class="price"><span>Totalt inkl. moms</span><b id="total"></b></div>
+<p>Grundpriset omfattar platsbesök i Skåne, ritning och armaturförslag. Armaturer och installation tillkommer.</p>
+<button class="cta" id="request">Förhandsvisa förfrågan <span>↗</span></button>
+<a href="#plan" class="edit">Ändra ljusplan</a>
+</div>
+</section>
+</main>
+<footer><a href="#start" class="brand"><svg><use href="#sun"/></svg>FÄLT</a><small>Trädgårdsbilderna är gjorda med AI.</small></footer>
+<p class="nv-demo"><span>Det här är en demosida av Nordvy UF. FÄLT är påhittat, och inget du gör här skickas.</span><a href="/intervju" target="_top">Få ett utkast till ditt företag</a></p>
+<dialog aria-labelledby="preview"><p class="tag">Demo av Nordvy UF</p><h3 id="preview">Din förfrågan</h3><p id="summary"></p><small>Här ser du ett exempel. Inget skickas eller sparas.</small><form method="dialog"><button class="cta">Tillbaka till offerten</button></form></dialog>
+</body></html>

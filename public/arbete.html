@@ -20,7 +20,8 @@
 <link rel="stylesheet" href="/assets/site.css">
 <link rel="stylesheet" href="/assets/undersida.css">
 <script src="/assets/boot.js"></script>
-<script type="module" src="/assets/arbete.js"></script>
+<script type="module" src="/assets/sida.js"></script>
+<script type="module" src="/assets/omdomen.js"></script>
 <style>
   /* Samma komponenter som startsidan (.sec-head, .shot, .demo-text, .demo-meta). Här bara det som är nytt:
      mobilbilden ovanpå datorbilden och kundens omdöme på kortet. */
@@ -55,7 +56,7 @@
 
 <!--
   ARBETE VI GJORT: bara riktiga kunder vars sidor är live. Demosidor (påhittade företag) står aldrig här,
-  de finns på startsidan under #exempel. Skärmbilderna ligger i /assets/img/arbete/ och togs från
+  de finns på /exempel. Skärmbilderna ligger i /assets/img/arbete/ och togs från
   live-sidorna 2026-12-15. Omdömena är kundernas egna ord, samma som i /kund/nordvy/omdomen.json.
 -->
 
@@ -64,15 +65,18 @@
     <a class="logo" href="/" aria-label="Nordvy, till startsidan"><svg class="star" aria-hidden="true"><use href="#i-star"/></svg>Nordvy</a>
     <nav class="nav" id="nav" aria-label="Huvudmeny">
       <ul>
-        <li><a href="/intervju">Självintervjun</a></li>
-        <li><a href="/#sa-funkar-det">Så funkar det</a></li>
-        <li><a href="/#paket">Paket</a></li>
+        <li><a href="/sa-funkar-det">Så funkar det</a></li>
+        <li><a href="/exempel">Exempel</a></li>
         <li><a href="/arbete" aria-current="page" class="on">Arbete vi gjort</a></li>
-        <li><a href="/#exempel">Exempel</a></li>
-        <li><a href="/#faq">Frågor</a></li>
+        <li><a href="/priser">Priser</a></li>
+        <li><a href="/om-oss">Om oss</a></li>
+        <li><a href="/fragor">Frågor</a></li>
+        <li class="only-m"><a href="/kontakt">Kontakt</a></li>
+        <li class="only-m"><a href="/intervju">Självintervjun</a></li>
       </ul>
     </nav>
     <a class="btn btn-p hd-cta" href="https://cal.com/nordvy-zovyfw" data-cal="nordvy-zovyfw" target="_blank" rel="noopener">Boka möte</a>
+    <a class="quick-price" href="/priser">Se priser</a>
     <button class="burger" type="button" aria-expanded="false" aria-controls="nav" aria-label="Meny"><span></span></button>
   </div>
 </header>
@@ -132,8 +136,23 @@
         <h2>Vill du se mer?</h2>
         <p>Våra demosidor visar fler sorters sidor. Företagen där är påhittade.</p>
       </div>
-      <a class="link" href="/#exempel">Våra demosidor <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      <a class="link" href="/exempel">Våra demosidor <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
     </div>
+  </div>
+</section>
+
+<section id="omdomen" class="alt omdomen">
+  <div class="wrap faq-grid">
+    <div class="sec-head">
+      <h2>Alla omdömen.</h2>
+      <p class="lead">Har vi byggt din sida? Berätta hur det var. Vi läser varje omdöme innan det visas här.</p>
+      <p><a class="btn btn-g" href="https://g.page/r/CRbeWLr7NfXeEBM/review" target="_blank" rel="noopener">Lämna ett omdöme på Google <svg class="arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+      <!-- TODO(Måns): länken nedan är samma kortlänk som knappen ovan, utan /review. Den leder till vår profil på Google (kontrollerat 15/12). Byt den om Google Företagsprofil (Dela profil) ger en annan. -->
+      <p><a class="link" href="https://g.page/r/CRbeWLr7NfXeEBM" target="_blank" rel="noopener">Se alla omdömen på Google <svg aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+    </div>
+    <!-- Eget omdömessystem: ett nytt omdöme mejlas till Nordvyuf@gmail.com och läggs i adminsidans kö (/admin/omdomen). Det visas först när någon har tryckt Godkänn.
+         /api/omdomen ger de godkända omdömena plus raderna i /kund/nordvy/omdomen.json (se src/omdomen.js). -->
+    <div class="omdomen-ruta" data-nv-omdomen data-site="nordvy" data-src="/api/omdomen?site=nordvy" data-utan-rubrik></div>
   </div>
 </section>
 
@@ -179,7 +198,10 @@
         <ul>
           <li><a href="/intervju">Självintervjun</a></li>
           <li><a href="https://cal.com/nordvy-zovyfw" data-cal="nordvy-zovyfw" target="_blank" rel="noopener">Boka ett möte</a></li>
-          <li><a href="/#paket">Paket och priser</a></li>
+          <li><a href="/priser">Paket och priser</a></li>
+          <li><a href="/exempel">Demosidor</a></li>
+          <li><a href="/fragor">Vanliga frågor</a></li>
+          <li><a href="/kontakt">Kontakta oss</a></li>
         </ul>
       </div>
     </div>

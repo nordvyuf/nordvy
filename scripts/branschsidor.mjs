@@ -1,6 +1,7 @@
 // Skapar branschsidorna i public/ (till exempel /hemsida-frisor).
 // Ändra texten här och kör: node scripts/branschsidor.mjs
-// Sidhuvud och sidfot hämtas från public/arbete.html, så att de alltid är lika.
+// Sidhuvud och sidfot hämtas från public/arbete.html, så att de alltid är lika. Skriptet lägger också in
+// dem i de handskrivna sidorna (HAND). Ändra alltså menyn i arbete.html och kör skriptet.
 // Testet test/branschsidor.test.mjs säger till om en sida inte stämmer med den här filen.
 
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -10,7 +11,7 @@ import { PACKAGES } from '../public/assets/shared/brief.js';
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8').replaceAll('\r\n', '\n');
 const esc = (s) => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;');
 
-// Priserna är samma som på startsidan. Testet jämför dem med index.html.
+// Priserna är samma som på prissidan. Testet jämför dem med priser.html.
 export const PRICES = {
   uf: { name: 'UF-paketet', once: '499', month: '', tail: 'Ingen månadsavgift. Online till 30 juni.' },
   bas: { name: 'Bas', once: '2 999', month: '149', tail: 'Introduktionspris till 31 januari 2027. Ordinarie 3 499 kr.' },
@@ -24,7 +25,7 @@ export const PAGES = [
     description: 'Hemsida för frisörer och salonger i Skåne, med prislista och bokning på nätet. Fast pris. Se ett gratis utkast innan du bestämmer dig.',
     h1: ['Hemsida för frisörer', 'och salonger.'],
     lead: 'Kunden ser pris, tid och frisör, och bokar själv. Även när du har händerna fulla.',
-    demo: 'salong-ask', demoName: 'Salong Ask', demoText: 'Salong Ask är en påhittad salong. Prova att boka en klippning, inget skickas.',
+    demo: 'salto', demoName: 'Saltö Havsbad', demoText: 'Saltö är ett påhittat havsbad, men bokningen kan fungera likadant i en salong. Välj en tid och se priset. Inget bokas på riktigt.',
     asks: 'Fyra frågor du slipper svara på mitt i en klippning',
     needs: [
       ['Vad kostar en klippning?', 'En prislista med behandling, tid och pris, i stället för en bild på en skylt.'],
@@ -143,10 +144,22 @@ export const QUOTES = {
 
 const arrow = '<svg class="arrow" aria-hidden="true"><use href="#i-arrow"/></svg>';
 
+// De handskrivna sidorna som delar sidhuvud och sidfot med /arbete.
+export const HAND = ['index', 'exempel', 'priser', 'sa-funkar-det', 'om-oss', 'fragor', 'kontakt'];
+const between = (html, from, to) => html.slice(html.indexOf(from), html.indexOf(to) + to.length);
+export function frame(slug, arbete = read('../public/arbete.html')) {
+  const header = between(arbete, '<header class="head"', '</header>').replace(' aria-current="page" class="on"', '')
+    .replace(`<a href="/${slug}">`, `<a href="/${slug}" aria-current="page" class="on">`);
+  return { header, footer: between(arbete, '<footer class="foot">', '</footer>') };
+}
+export function withFrame(slug, html) {
+  const { header, footer } = frame(slug);
+  return html.replace(between(html, '<header class="head"', '</header>'), () => header).replace(between(html, '<footer class="foot">', '</footer>'), () => footer);
+}
+
 export function render(page, arbete = read('../public/arbete.html')) {
-  const cut = (from, to) => arbete.slice(arbete.indexOf(from), arbete.indexOf(to) + to.length);
-  const header = cut('<header class="head"', '</header>').replace(' aria-current="page" class="on"', '');
-  const footer = cut('<footer class="foot">', '</footer>');
+  const cut = (from, to) => between(arbete, from, to);
+  const { header, footer } = frame(page.slug, arbete);
   const symbols = cut('<svg width="0" height="0"', '</symbol>\n</svg>');
   const price = PRICES[page.pkg];
   const quote = QUOTES[['hemsida-kafe', 'hemsida-uf-foretag'].includes(page.slug) ? 'matt' : 'reboard'];
@@ -180,7 +193,7 @@ export function render(page, arbete = read('../public/arbete.html')) {
 <link rel="stylesheet" href="/assets/site.css">
 <link rel="stylesheet" href="/assets/undersida.css">
 <script src="/assets/boot.js"></script>
-<script type="module" src="/assets/arbete.js"></script>
+<script type="module" src="/assets/sida.js"></script>
 <script type="application/ld+json">
 ${JSON.stringify(ld).replaceAll('<', '\\u003c')}
 </script>
@@ -241,7 +254,7 @@ ${page.needs.map(([q, a]) => `      <div><dt>${esc(q)}</dt><dd>${esc(a)}</dd></d
       <p>${esc(price.name)}. ${esc(price.tail)}</p>
       <p>${esc(page.pkgWhy)}</p>
       <p>${ni ? 'Ni betalar först när sidan har varit live i 7 dagar. Vill ni inte behålla den tar vi ner den, och ni betalar ingenting.' : 'Du betalar först när sidan har varit live i 7 dagar. Vill du inte behålla den tar vi ner den, och du betalar ingenting.'}</p>
-      <a class="link" href="/#paket">Jämför paketen <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      <a class="link" href="/priser">Jämför paketen <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
     </div>
     <div class="b-bring">
       <h3>Bra att ha framme</h3>
@@ -285,5 +298,9 @@ ${footer}
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   for (const page of PAGES) writeFileSync(new URL(`../public/${page.slug}.html`, import.meta.url), render(page));
+  for (const slug of HAND) {
+    const file = new URL(`../public/${slug}.html`, import.meta.url);
+    writeFileSync(file, withFrame(slug, read(file)));
+  }
   console.log(`${PAGES.length} sidor skapade. Paket i brief.js: ${Object.keys(PACKAGES).join(', ')}`);
 }
