@@ -238,6 +238,21 @@ Brytare (Kunder → Automatiska mejl):
 6. **Testveckan:** slå på huvudbrytaren med testläget kvar. Skapa en provkund med en egen e-postadress och kryssrutan i, och flytta den genom stegen. Läs varje mejl i Gmail och ändra texterna i `src/admin/mallar.js` om något låter fel.
 7. Stäng av testläget först när teamet har godkänt alla mallar.
 
+## Kunder att följa upp (Översikt → Att göra)
+
+Listan räknas fram ur kundens steg och fungerar även när automatiska mejl och fakturor är av (`src/admin/kundkoll.js`):
+
+| Läge | Visas |
+|---|---|
+| Väntar på material | Efter 7 dagar, med en färdig påminnelse att kopiera |
+| Avtal skickat | Efter 4 dagar utan godkännande, med en färdig påminnelse |
+| Avtal godkänt | Direkt, tills steget byts |
+| Live eller Aktiv, inte betald | När testveckan är slut och ingen riktig faktura finns |
+| Månadsavgift | Månaden efter testveckan, om inget är fakturerat den månaden |
+| Nästa steg med datum på kunden | När datumet är här |
+
+*Vänta en vecka* flyttar fram kundens datum. Inget skickas.
+
 ## Avtalet (kundflödet steg 2)
 
 **Så skickar du:** Kunder → *Skicka avtal* på kunden. Är de automatiska mejlen av, eller pausade för kunden, visar sidan mejlet färdigt att kopiera och skicka från Gmail. Då bockar du själv av uppgiften. Kunden måste ha en e-post. Engångspriset tas från kundens belopp, eller från paketets standardpris om beloppet är tomt. Månadsavgiften tas från paketet (UF 0 kr, Bas 149 kr, Premium 299 kr). Vill du ge ett annat engångspris: ändra beloppet på kunden först.
@@ -248,6 +263,8 @@ Brytare (Kunder → Automatiska mejl):
 - En kopia av avtalet när kunden har godkänt. Premiumkunder får också kontoguiden.
 
 **Kunden** läser avtalet på `nordvyuf.se/avtal/<kod>`, skriver sitt namn, kryssar i och trycker *Godkänn avtalet*. Namnet, tiden och IP-adressen sparas, och steget blir *Avtal godkänt*. Länken är hemlig (128 bitar slump), indexeras inte och skickas inte vidare till andra webbplatser.
+
+**När kunden har godkänt** står det på Översikt under *Att göra*, och uppgiften "Skicka avtal" bockas av.
 
 **Nytt avtal:** ett nytt *Skicka avtal* ersätter det gamla, om det inte redan är godkänt. Den gamla länken visar då "Det här avtalet har ersatts", och kunden får ett nytt mejl.
 

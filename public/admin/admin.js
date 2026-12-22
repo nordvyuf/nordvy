@@ -282,3 +282,24 @@ export function telHref(tel) {
   const d = String(tel || '').replace(/[^\d+]/g, '');
   return d.length >= 6 ? `tel:${d}` : null;
 }
+
+// Ett färdigt mejl att kopiera och skicka från Nordvys Gmail, när inget går av sig självt.
+export function visaMejltext(mejl, titel, forklaring) {
+  const kopiera = async (text, klart) => {
+    try { await navigator.clipboard.writeText(text); toast(klart); } catch { toast('Det gick inte att kopiera. Markera texten i stället.', true); }
+  };
+  const dialog = h('dialog', { 'aria-labelledby': 'm-titel' },
+    h('h2', { id: 'm-titel' }, titel),
+    h('p', { class: 'muted', style: 'margin:.3rem 0 .9rem' }, forklaring),
+    h('div', { class: 'grid' },
+      h('div', {}, h('label', { for: 'm-till' }, 'Till'), h('input', { id: 'm-till', readonly: true, value: mejl.till })),
+      h('div', {}, h('label', { for: 'm-amne' }, 'Ämne'), h('input', { id: 'm-amne', readonly: true, value: mejl.amne })),
+      h('div', {}, h('label', { for: 'm-text' }, 'Mejlet'), h('textarea', { id: 'm-text', readonly: true, rows: 11 }, mejl.text))),
+    h('div', { class: 'dialog-buttons' },
+      h('button', { type: 'button', onclick: () => dialog.close() }, 'Stäng'),
+      h('button', { type: 'button', onclick: () => kopiera(mejl.amne, 'Ämnet är kopierat') }, 'Kopiera ämnet'),
+      h('button', { type: 'button', class: 'primary', onclick: () => kopiera(mejl.text, 'Mejlet är kopierat') }, 'Kopiera mejlet')));
+  dialog.addEventListener('close', () => dialog.remove());
+  document.body.append(dialog);
+  dialog.showModal();
+}

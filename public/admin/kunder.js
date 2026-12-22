@@ -1,5 +1,5 @@
 // Kunder: en rad per kund med steg, paket, betalt, ansvarig, nästa steg, länk till sidan och de automatiska mejlen.
-import { api, h, $, set, fill, shell, fmtDate, fmtTime, isLate, toast, statusTag, webLink } from './admin.js';
+import { api, h, $, set, fill, shell, fmtDate, fmtTime, isLate, toast, statusTag, webLink, visaMejltext } from './admin.js';
 
 const PAKET = ['UF', 'Bas', 'Premium'];
 const STEG = {
@@ -27,32 +27,11 @@ async function skickaAvtal(k) {
   try {
     const { mejlas, mejl } = await api(`kunder/${k.id}/avtal`, { method: 'POST', body: {} });
     if (mejlas) toast('Avtalet är skapat. Mejlet går ut inom 30 minuter, mellan 08 och 20.');
-    else visaAvtalsmejl(mejl);
+    else visaMejltext(mejl, 'Avtalet är klart. Skicka det nu', 'Inget mejl går av sig självt till den här kunden. Kopiera texten och skicka den från Nordvys Gmail. Bocka av uppgiften när det är gjort.');
     load();
   } catch (e) {
     toast(e.message, true);
   }
-}
-
-// De automatiska mejlen är av: visa texten, så att den kan skickas från Nordvys Gmail.
-function visaAvtalsmejl(mejl) {
-  const kopiera = async (text, klart) => {
-    try { await navigator.clipboard.writeText(text); toast(klart); } catch { toast('Det gick inte att kopiera. Markera texten i stället.', true); }
-  };
-  const dialog = h('dialog', { 'aria-labelledby': 'm-titel' },
-    h('h2', { id: 'm-titel' }, 'Avtalet är klart. Skicka det nu'),
-    h('p', { class: 'muted', style: 'margin:.3rem 0 .9rem' }, 'Inget mejl går av sig självt till den här kunden. Kopiera texten och skicka den från Nordvys Gmail. Bocka av uppgiften när det är gjort.'),
-    h('div', { class: 'grid' },
-      h('div', {}, h('label', { for: 'm-till' }, 'Till'), h('input', { id: 'm-till', readonly: true, value: mejl.till })),
-      h('div', {}, h('label', { for: 'm-amne' }, 'Ämne'), h('input', { id: 'm-amne', readonly: true, value: mejl.amne })),
-      h('div', {}, h('label', { for: 'm-text' }, 'Mejlet'), h('textarea', { id: 'm-text', readonly: true, rows: 11 }, mejl.text))),
-    h('div', { class: 'dialog-buttons' },
-      h('button', { type: 'button', onclick: () => dialog.close() }, 'Stäng'),
-      h('button', { type: 'button', onclick: () => kopiera(mejl.amne, 'Ämnet är kopierat') }, 'Kopiera ämnet'),
-      h('button', { type: 'button', class: 'primary', onclick: () => kopiera(mejl.text, 'Mejlet är kopierat') }, 'Kopiera mejlet')));
-  dialog.addEventListener('close', () => dialog.remove());
-  document.body.append(dialog);
-  dialog.showModal();
 }
 
 async function visaAvtal(id, ul) {
@@ -90,7 +69,7 @@ async function visaAvtal(id, ul) {
 function row(k) {
   return h(
     'li',
-    { class: 'item', style: 'align-items:flex-start' },
+    { class: 'item', id: `kund-${k.id}`, style: 'align-items:flex-start' },
     h(
       'div',
       { class: 'main' },
@@ -208,6 +187,7 @@ async function load() {
     const { kunder } = await api('kunder');
     $('#count').textContent = kunder.length === 1 ? '1 kund' : `${kunder.length} kunder`;
     set($('#list'), kunder.length ? kunder.map(row) : h('li', { class: 'empty' }, 'Inga kunder än. Lägg till den första med Ny kund.'));
+    if (/^#kund-\d+$/.test(location.hash)) $(location.hash)?.scrollIntoView({ block: 'center' });
   } catch (e) {
     set($('#list'), h('li', { class: 'note-bad' }, e.message));
   }

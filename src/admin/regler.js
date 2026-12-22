@@ -60,6 +60,12 @@ export async function lasAutomatik(db) {
   return { utskick: m.auto_utskick === 'pa' ? 'pa' : 'av', testlage: m.auto_testlage === 'av' ? 'av' : 'pa' };
 }
 
+// Går mejlen till den här kunden i väg av sig själva? Bara när allt är påslaget och inkopplat.
+export async function mejlGar(db, env, kundAuto) {
+  const a = await lasAutomatik(db);
+  return Boolean(kundAuto && a.utskick === 'pa' && a.testlage === 'av' && env.RESEND_API_KEY && env.MAIL_FROM);
+}
+
 // Skickar ett mejl (eller provar igen) och loggar resultatet. Ger 'skickad', 'fel', 'gav_upp' eller 'klar' (redan hanterat).
 export async function skickaEtt(env, kund, nyckel, mallId, testlage, now, fetchImpl) {
   const db = env.ADMIN_DB;
