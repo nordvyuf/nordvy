@@ -56,6 +56,7 @@ export function text(value, max) {
 const LABEL = {
   foretag: 'Företaget', bolagsform: 'Bolagsformen', bransch: 'Branschen', ort: 'Orten', telefon: 'Telefonnumret', epost: 'E-postadressen',
   webb_social: 'Webbadressen', kalla: 'Källan', tipsad_av: 'Tipsad av', poang: 'Poängen', agare: 'Ägaren', status: 'Statusen',
+  url: 'Länken', omdomen: 'Omdömena', krok: 'Texten om förslaget', hej: 'Förnamnet', visar: 'Beskrivningen', fragor: 'Frågorna', tips: 'Tipset', tider: 'Ringtiderna', sms: 'Smstexten',
   nasta_steg: 'Nästa steg', faktura_adress: 'Fakturaadressen', sida: 'Kundsidans mapp', formular_epost: 'Formulärets e-post', nasta_datum: 'Nästa datum', anteckning: 'Anteckningen', namn: 'Namnet', paket: 'Paketet',
   adress_sida: 'Adressen till sidan', ansvarig: 'Ansvarig', betalt: 'Betalt', belopp: 'Beloppet', titel: 'Titeln', klart_senast: 'Datumet', veckomal: 'Veckomålet',
   steg: 'Steget', kontakt_namn: 'Kontaktpersonen', saknas: 'Det som saknas', auto: 'Automatiska mejl',
@@ -116,14 +117,33 @@ export function todayStockholm(now = new Date()) {
   return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Stockholm', year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
 }
 
-// Lägger till n vardagar (mån–fre) till ett datum. Helgdagar räknas inte bort.
+// Svenska helgdagar och aftnar då företag oftast har stängt (påskdagen med Butchers metod).
+export function helgdag(date) {
+  const [y, m, day] = date.split('-').map(Number);
+  if (['01-01', '01-06', '05-01', '06-06', '12-24', '12-25', '12-26', '12-31'].includes(date.slice(5))) return true;
+  const d = Date.UTC(y, m - 1, day);
+  if (m === 6 && day >= 19 && day <= 25 && new Date(d).getUTCDay() === 5) return true; // midsommarafton
+  const a = y % 19;
+  const b = Math.floor(y / 100);
+  const c = y % 100;
+  const g = Math.floor((8 * b + 13) / 25);
+  const h = (19 * a + b - Math.floor(b / 4) - g + 15) % 30;
+  const l = (32 + 2 * (b % 4) + 2 * Math.floor(c / 4) - h - (c % 4)) % 7;
+  const k = Math.floor((a + 11 * h + 22 * l) / 451);
+  const n = h + l - 7 * k + 114;
+  const pask = Date.UTC(y, Math.floor(n / 31) - 1, (n % 31) + 1);
+  // Långfredag, annandag påsk och Kristi himmelsfärd.
+  return [-2, 1, 39].includes(Math.round((d - pask) / 86_400_000));
+}
+
+// Lägger till n vardagar till ett datum. Helger och helgdagar hoppas över.
 export function addWeekdays(date, n) {
   const d = new Date(`${date}T12:00:00Z`);
   let left = n;
   while (left > 0) {
     d.setUTCDate(d.getUTCDate() + 1);
     const day = d.getUTCDay();
-    if (day !== 0 && day !== 6) left -= 1;
+    if (day !== 0 && day !== 6 && !helgdag(d.toISOString().slice(0, 10))) left -= 1;
   }
   return d.toISOString().slice(0, 10);
 }

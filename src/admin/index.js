@@ -87,7 +87,8 @@ export async function handleAdmin(request, env, url, { secure }) {
     return done(adminJson({ error: 'Fel metod.' }, 405));
   }
 
-  const key = who.kind === 'user' ? `admin:${who.email}` : `ingest:${who.id}`;
+  // Alla fyra delar konto, så gränsen räknas per person. Annars stoppar ni varandra när flera ringer samtidigt.
+  const key = who.kind === 'user' ? `admin:${who.email}${who.som ? `:${who.namn}` : ''}` : `ingest:${who.id}`;
   if (await rateLimited(env, key)) return done(adminJson({ error: 'För många anrop. Vänta en minut.' }, 429));
 
   try {

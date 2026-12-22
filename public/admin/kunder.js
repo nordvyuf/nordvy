@@ -161,7 +161,7 @@ async function visaAutomatik() {
       box,
       h('h2', { style: 'font-size:1rem' }, 'Automatiska mejl'),
       h('p', {}, a.utskick === 'pa' ? (a.testlage === 'pa' ? 'På, i testläge: allt går till vår egen adress.' : 'På: mejlen går till kunderna.') : 'Av: inga automatiska mejl skickas.'),
-      !a.resend ? h('p', { class: 'note-warn' }, 'Resend är inte inställt än (RESEND_API_KEY och MAIL_FROM). Se docs/admin.md.') : null,
+      !a.resend ? h('p', { class: 'note-warn' }, 'Mejlen är inte inkopplade än. Måns behöver skapa ett konto hos Resend, se guiden i docs/admin.md under Automatiska mejl.') : null,
       h(
         'div',
         { class: 'dialog-buttons', style: 'justify-content:flex-start' },

@@ -1,6 +1,7 @@
 // JSON-API:t för adminsidan, /api/admin/*. Anropen är redan inloggade och kontrollerade i index.js.
 
 import { dokument } from './dokument.js';
+import { MAX_UTKAST, medTabell, listUtkast, bildUtkast, sparaUtkast, taBortUtkast, samtal } from './utkast.js';
 import { pipeline, sparaMal } from './salj.js';
 import { resultat, kostnad, stryk } from './resultat.js';
 import { todayStockholm, adminJson, fel, readBody, teamNamn } from './util.js';
@@ -73,6 +74,24 @@ export async function routeApi(request, env, url, who) {
     m = path.match(/^\/api\/admin\/leads\/(\d{1,9})\/events$/);
     if (m && method === 'POST') return leadAction(db, Number(m[1]), await body(), who);
     if (m && method === 'GET') return showLead(db, Number(m[1]));
+
+    if (path === '/api/admin/utkast') {
+      if (method === 'GET') return await medTabell(() => listUtkast(db, who));
+      if (method === 'POST') {
+        const data = await body(MAX_UTKAST);
+        return await medTabell(() => sparaUtkast(db, data, who));
+      }
+    }
+    m = path.match(/^\/api\/admin\/utkast\/(\d{1,9})(?:\/(bild|samtal))?$/);
+    if (m) {
+      const id = Number(m[1]);
+      if (!m[2] && method === 'DELETE') return await medTabell(() => taBortUtkast(db, id));
+      if (m[2] === 'bild' && method === 'GET') return await medTabell(() => bildUtkast(db, id));
+      if (m[2] === 'samtal' && method === 'POST') {
+        const data = await body();
+        return await medTabell(() => samtal(db, id, data, who));
+      }
+    }
 
     if (path === '/api/admin/kunder') {
       if (method === 'GET') return listKunder(db);

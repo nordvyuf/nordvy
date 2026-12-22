@@ -79,7 +79,16 @@ export async function idag(db, who, now = new Date()) {
       .bind(who.namn, who.namn)
       .all()
   ).results;
-  const medTelefon = ringNasta.filter(l => (l.telefon || '').replace(/\D/g,'').length >= 6);
+  // Företag med ett färdigt förslag rings från sidan Ring, med ett eget manus. Tabellen saknas innan migration 0013.
+  let forslag = [];
+  try {
+    forslag = (await db.prepare(`SELECT u.id, u.lead_id, l.status, l.nasta_datum, l.nasta_steg, ${SPARR_SQL} AS sparr_datum FROM utkast u JOIN leads l ON l.id = u.lead_id`).all()).results;
+  } catch (error) {
+    if (!/no such table/i.test(String(error?.message || error))) throw error;
+  }
+  const forslagId = new Map(forslag.map((f) => [f.lead_id, f.id]));
+  const forslagRing = forslag.filter((f) => !f.sparr_datum && !['nej_tack', 'inte_aktuell', 'kund'].includes(f.status) && f.nasta_steg !== 'Skicka avtalet' && (!f.nasta_datum || f.nasta_datum <= datum)).length;
+  const medTelefon = ringNasta.filter(l => !forslagId.has(l.id) && (l.telefon || '').replace(/\D/g,'').length >= 6);
   const egna = medTelefon.filter(l => l.agare === who.namn);
   const attRinga = (await db.prepare(`SELECT COUNT(*) AS n ${ringBas}`).first('n')) || 0;
 
@@ -98,7 +107,8 @@ export async function idag(db, who, now = new Date()) {
     osanda_utkast: utkast,
     att_godkanna: { uppgifter: forslagUppgifter, leads: forslagLeads },
     mina_uppgifter: minaUppgifter,
-    folj_upp: foljUpp,
+    folj_upp: foljUpp.map((l) => ({ ...l, utkast_id: forslagId.get(l.id) ?? null })),
+    forslag_att_ringa: forslagRing,
     mejl_fel: await mejlFel(db),
     // Obetalda fakturor tio dagar efter förfallodagen: någon ringer kunden.
     fakturor_sena: (

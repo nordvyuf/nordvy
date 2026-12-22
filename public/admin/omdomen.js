@@ -46,7 +46,7 @@ async function load() {
     const { omdomen } = await api('omdomen');
     const vantar = omdomen.filter((o) => o.status === 'vantar').length;
     $('#count').textContent = vantar === 1 ? '1 väntar på svar' : `${vantar} väntar på svar`;
-    set($('#list'), omdomen.length ? omdomen.map(row) : h('li', { class: 'empty' }, 'Inga omdömen i kön. De som redan syns på sidan ligger i public/kund/nordvy/omdomen.json.'));
+    set($('#list'), omdomen.length ? omdomen.map(row) : h('li', { class: 'empty' }, 'Inga omdömen väntar på svar.'));
   } catch (e) {
     set($('#list'), h('li', { class: 'note-bad' }, e.message));
   }

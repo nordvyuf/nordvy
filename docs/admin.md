@@ -1,6 +1,6 @@
 # Adminsidan – så sätter du upp den
 
-Adminsidan finns på https://nordvyuf.se/admin och är bara till för oss fyra i teamet. Den har fem sidor: Idag, Leads, Kunder, Uppgifter och Veckan. Det finns också en importsida för leads.
+Adminsidan finns på https://nordvyuf.se/admin och är bara till för oss fyra i teamet. Den har åtta sidor: Översikt, Ring, Leads, Kunder, Ekonomi, Uppgifter, Veckan och Omdömen. Säljpipeline och importen når du från Leads. I mobilen ligger de fyra sista sidorna under Mer.
 
 Inga e-postadresser, nycklar eller AUD-värden ska in i repot. De läggs in med kommandon i din egen terminal eller i Cloudflare-panelen.
 
@@ -126,6 +126,31 @@ ADMIN_DEV=1 ADMIN_TESTDATA=1 npm run preview
 Med `wrangler dev` behövs inloggning hos Cloudflare, eftersom AI-bindningen alltid körs på distans. Lägg då `ADMIN_DEV=1` i `.dev.vars` (filen committas inte) och kör `npx wrangler d1 migrations apply nordvy-admin --local`.
 
 `npm test` kör alla tester. Testerna för adminsidan heter `test/admin-*.test.mjs` och `test/morgonkoll.test.mjs`.
+
+## Ring (förslagen vi redan har byggt)
+
+`/admin/ring` visar varje företag som har ett färdigt förslag: en mobilbild att bläddra i, manus, svar på vanliga invändningar, ett färdigt sms och knappar för hur samtalet gick.
+
+**Före publiceringen** körs migrationen `0013_utkast.sql`:
+
+```
+npx wrangler d1 migrations apply nordvy-admin --remote
+```
+
+Utan den fungerar resten av adminsidan, men Ring säger att tabellen saknas.
+
+**Lägga in förslag:** *Lägg till förslag* för ett i taget, eller *Läs in fil* med en JSON-fil: `{ "utkast": [{ "foretag", "ort", "telefon", "bransch", "url", "omdomen", "krok", "hej", "tider", "tips", "fragor", "visar", "sms", "bild" }] }`. Filen ska aldrig in i repot. Finns företaget redan som lead (samma telefon, eller samma namn och ort) kopplas förslaget dit. Att läsa in samma fil igen uppdaterar bara. Har företaget sagt nej tack stoppas det.
+
+| Knapp | Vad som händer |
+|---|---|
+| Inget svar, Ring igen senare | Nytt datum. Standard är nästa vardag, och helgdagar hoppas över |
+| Vill se förslaget | Status *Utkast*, och manuset byts till andra samtalet |
+| Ja, de vill ha sidan | Måns får uppgiften att skicka avtalet |
+| Nej tack | Spärras, ingen kan ringa igen |
+
+Har någon annan hunnit spara på samma företag stoppas ditt, så att två inte ringer samma. Sms skickas aldrig av sidan, knappen öppnar bara telefonens egen sms-app.
+
+Texterna finns i `public/admin/ring-data.js`. Ändras priserna på nordvyuf.se säger testerna till.
 
 ## Omdömen (sidan Omdömen)
 

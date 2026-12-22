@@ -70,6 +70,8 @@ export function fill(select, list, selected = '') {
 const ICONS = {
   idag: ['M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0', 'M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4'],
   ring: ['M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2'],
+  leads: ['M8 6h12M8 12h12M8 18h12', 'M4 6h.01M4 12h.01M4 18h.01'],
+  mer: ['M5 12h.01M12 12h.01M19 12h.01'],
   kunder: ['M3 10l9-6 9 6', 'M5 9v11h14V9', 'M10 20v-6h4v6'],
   ekonomi: ['M6 3h12v18l-3-2-3 2-3-2-3 2z', 'M9 8h6', 'M9 12h6'],
   uppgifter: ['M4 4h16v16H4z', 'M8 12l3 3 5-6'],
@@ -200,9 +202,12 @@ function askWho(names, current) {
   });
 }
 
+// De fyra första syns alltid i mobilen. Resten ligger under Mer där, och i raden på datorn.
+const SYNLIGA = 4;
 const MENU = [
   ['/admin/', 'Översikt', 'idag'],
-  ['/admin/leads', 'Leads', 'ring'],
+  ['/admin/ring', 'Ring', 'ring'],
+  ['/admin/leads', 'Leads', 'leads'],
   ['/admin/kunder', 'Kunder', 'kunder'],
   ['/admin/ekonomi', 'Ekonomi', 'ekonomi'],
   ['/admin/uppgifter', 'Uppgifter', 'uppgifter'],
@@ -214,11 +219,31 @@ const MENU = [
 // Ger { team, jag } när man har valt vem man är.
 export async function shell(active) {
   const who = h('button', { type: 'button', class: 'who', 'aria-label': 'Byt person' });
+  const lank = ([href, label, ic]) => h('a', { href, 'aria-current': href === active ? 'page' : null }, icon(ic), h('span', {}, label));
+  const merKnapp = h(
+    'button',
+    { type: 'button', class: `mer-knapp${MENU.slice(SYNLIGA).some(([href]) => href === active) ? ' har-aktiv' : ''}`, 'aria-expanded': 'false', 'aria-controls': 'mer' },
+    icon('mer'),
+    h('span', {}, 'Mer'),
+  );
   const nav = h(
     'nav',
     { class: 'nav', 'aria-label': 'Meny' },
-    MENU.map(([href, label, ic]) => h('a', { href, 'aria-current': href === active ? 'page' : null }, icon(ic), h('span', {}, label))),
+    MENU.slice(0, SYNLIGA).map(lank),
+    merKnapp,
+    h('div', { class: 'mer', id: 'mer' }, MENU.slice(SYNLIGA).map(lank)),
   );
+  const oppna = (ja) => {
+    nav.classList.toggle('oppen', ja);
+    merKnapp.setAttribute('aria-expanded', String(ja));
+  };
+  merKnapp.addEventListener('click', () => oppna(!nav.classList.contains('oppen')));
+  document.addEventListener('click', (e) => !nav.contains(e.target) && oppna(false));
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !nav.classList.contains('oppen')) return;
+    oppna(false);
+    merKnapp.focus();
+  });
   document.body.prepend(h('header', { class: 'top' }, h('a', { class: 'brand', href: '/admin/' }, 'Nordvy'), nav, who));
   let t;
   try {

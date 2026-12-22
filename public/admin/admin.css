@@ -106,7 +106,7 @@ h3 {
   gap: 1rem;
   height: 52px;
   padding: 0 1rem;
-  background: rgba(10, 20, 36, 0.94);
+  background: var(--natt);
   border-bottom: 1px solid var(--linje);
 }
 .brand {
@@ -136,14 +136,15 @@ h3 {
   inset: auto 0 0 0;
   z-index: 10;
   display: grid;
-  /* En kolumn per menyknapp, hur många de än är (sju sedan Ekonomi kom till). */
+  /* Fyra länkar och Mer. */
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
   background: var(--yta);
   border-top: 1px solid var(--linje-2);
   padding-bottom: env(safe-area-inset-bottom);
 }
-.nav a {
+.nav a,
+.mer-knapp {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -151,8 +152,7 @@ h3 {
   gap: 2px;
   min-height: 60px;
   min-width: 0;
-  font-size: 0.66rem;
-  letter-spacing: -0.01em;
+  font-size: 0.75rem;
   font-weight: 600;
   color: var(--svag);
   text-decoration: none;
@@ -161,11 +161,47 @@ h3 {
   width: 22px;
   height: 22px;
 }
-.nav a[aria-current="page"] {
+.nav a[aria-current="page"],
+.mer-knapp.har-aktiv {
   color: var(--text);
 }
-.nav a[aria-current="page"] svg {
+.nav a[aria-current="page"] svg,
+.mer-knapp.har-aktiv svg {
   color: var(--is);
+}
+.mer-knapp {
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+}
+.mer-knapp svg {
+  stroke-width: 3.2;
+}
+.mer {
+  display: none;
+}
+@media (max-width: 899px) {
+  .nav.oppen .mer {
+    display: grid;
+    position: absolute;
+    right: 0.6rem;
+    bottom: calc(100% + 0.5rem);
+    width: 13rem;
+    padding: 0.4rem;
+    background: var(--yta-2);
+    border: 1px solid var(--linje-2);
+    border-radius: var(--r);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+  }
+  .mer a {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 0.75rem;
+    min-height: 48px;
+    padding: 0 0.75rem;
+    font-size: 1rem;
+    color: var(--text);
+  }
 }
 
 main {
@@ -1018,6 +1054,12 @@ tr.t-ogiltig td {
     background: none;
     padding: 0;
   }
+  .mer {
+    display: contents;
+  }
+  .mer-knapp {
+    display: none;
+  }
   .nav a {
     flex-direction: row;
     gap: 0.45rem;
@@ -1029,6 +1071,14 @@ tr.t-ogiltig td {
   .nav svg {
     width: 18px;
     height: 18px;
+  }
+  @media (max-width: 1159px) {
+    .nav svg {
+      display: none;
+    }
+    .nav a {
+      padding: 0 0.6rem;
+    }
   }
   .nav a[aria-current="page"] {
     background: var(--yta-2);
@@ -1222,7 +1272,13 @@ tr.t-ogiltig td {
 .money-row{gap:.42rem;padding:.75rem;flex-wrap:wrap}
 }
 
+/* Förslagen att ringa om, överst på Översikt */
+.till-ring { display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap; margin-bottom:1.2rem; padding:1rem 1.2rem; background:var(--yta-2); border-radius:var(--r); }
+.till-ring p { color:var(--dampad); font-size:.92rem; margin-top:.15rem; }
+
 /* Systemstatus: vad som inte fungerar, öppnas med ett klick */
+.sys-fel { margin-bottom:1.2rem; padding-block:.1rem; }
+.panel .note-warn { margin:.6rem 0; }
 .sys-fel summary { cursor: pointer; font-weight: 600; }
 .sys-fel ul { margin: .6rem 0 0; padding-left: 1.2rem; }
 .sys-fel li { margin: .25rem 0; }

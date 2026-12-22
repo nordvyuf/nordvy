@@ -65,7 +65,7 @@ function nextPanel(list) {
       if (handling==='nej_tack' && !confirm('Spärra fortsatt kontakt med '+l.foretag+'?')) return;
       const buttons=ev.currentTarget.parentElement.querySelectorAll('button');
       buttons.forEach(b=>b.disabled=true);
-      const ok=await post(`leads/${l.id}/events`, { handling, kanal: 'ring' }, handling === 'ringde' ? 'Sparat. Följ upp om två vardagar.' : 'Sparat');
+      const ok=await post(`leads/${l.id}/events`, { handling, kanal: 'ring' }, handling === 'ringde' ? 'Sparat. Följ upp om två vardagar.' : handling === 'svarat' ? 'Sparat. Den ligger under Att göra om två vardagar.' : 'Sparat');
       if(!ok) buttons.forEach(b=>b.disabled=false);
     } }, label);
   return h(
@@ -249,7 +249,13 @@ function render(d) {
     sys.ok===false ? h('details',{class:'note-bad sys-fel'},h('summary',{},sysText),
       h('ul',{},(sys.fel||[]).map(f=>h('li',{},h('b',{},f.mal),f.http?' (HTTP '+f.http+')':'',f.detalj?': '+f.detalj:'')))) : null,
     d.mejl_fel.length && view!=='todo' ? h('button',{onclick:()=>{view='todo';render(d);}},'Mejl som inte gick fram · '+d.mejl_fel.length) : null);
-  if(view==='calls') { main.append(calls(d)); return; }
+  if(view==='calls') {
+    if(d.forslag_att_ringa) main.append(h('div',{class:'till-ring'},
+      h('div',{},h('h2',{},d.forslag_att_ringa===1?'1 företag har ett färdigt förslag':d.forslag_att_ringa+' företag har ett färdigt förslag'),h('p',{},'Ring dem först. Manus och svar finns på ringsidan.')),
+      h('a',{class:'btn primary',href:'/admin/ring'},'Öppna ringsidan')));
+    main.append(calls(d));
+    return;
+  }
   const panel=h('div');
   main.append(panel);
   if(view==='company') panel.append(dashboard(d));
@@ -292,7 +298,7 @@ function render(d) {
                 { class: 'item' },
                 h(
                   'a',
-                  { class: 'main', href: `/admin/leads#${l.id}` },
+                  { class: 'main', href: l.utkast_id ? `/admin/ring#${l.utkast_id}` : `/admin/leads#${l.id}` },
                   h('div', { class: 'title' }, l.foretag),
                   h('div', { class: 'meta' }, statusTag(l.status), h('span', { class: isLate(l.nasta_datum) ? 'late' : '' }, fmtDate(l.nasta_datum)), h('span', {}, l.agare || 'Ingen ägare'), l.ort ? h('span', {}, l.ort) : null),
                   l.nasta_steg ? h('div', { class: 'muted', style: 'font-size:.9rem;margin-top:.15rem' }, l.nasta_steg) : null,

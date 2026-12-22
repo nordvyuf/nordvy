@@ -1,0 +1,94 @@
+/* Sidan Ring. Det man säger högt är störst på sidan, allt annat är mindre och dämpat.
+   Grön är fortfarande bara "ring". */
+main.ringsida { max-width: 1320px; }
+.ringsida h2 { font-size: 1.05rem; }
+.ringsida section { margin-top: 2.25rem; }
+
+/* Listan */
+.lista h2 { display: flex; justify-content: space-between; margin: 1.4rem 0 .4rem; font-size: .95rem; }
+.lista h2 span { color: var(--svag); font-weight: 500; }
+.lista ul { list-style: none; padding: 0; }
+.val { display: grid; grid-template-columns: 1fr auto; gap: .1rem .75rem; padding: .7rem .75rem; min-height: 56px; border-radius: var(--r-s); color: var(--text); text-decoration: none; }
+.val:hover { background: var(--yta); }
+.val[aria-current] { background: var(--yta-2); }
+.val b { font-weight: 600; grid-column: 1 / -1; overflow-wrap: anywhere; line-height: 1.3; }
+.val-ort, .val-lage { font-size: .87rem; color: var(--dampad); }
+.val-lage { text-align: right; }
+.val-lage.nu { color: var(--ring); font-weight: 600; }
+.val-lage.folj { color: var(--sen); font-weight: 600; }
+.val-lage.ja { color: var(--ok); }
+.val-lage.nej { color: var(--fel); }
+.list-fot { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: 1.5rem; }
+
+/* Företaget */
+.fhuvud h1 { overflow-wrap: anywhere; }
+.fhuvud .meta { margin-top: .35rem; font-size: .95rem; }
+.fhuvud .muted { margin-top: .5rem; font-size: .92rem; }
+.tillbaka { margin: -.4rem 0 .4rem -.7rem; }
+.notering { margin-top: .5rem; padding: .6rem .8rem; background: var(--yta); border-radius: var(--r-s); white-space: pre-line; }
+.ringblock { margin-top: 1.1rem; }
+.tid { margin-top: .5rem; font-size: .92rem; color: var(--dampad); }
+.tid.nu { color: var(--ring); }
+.fore p { margin-top: .3rem; max-width: 62ch; }
+
+/* Manuset */
+.manus { list-style: none; counter-reset: steg; padding: 0; margin-top: .9rem; display: grid; gap: 1.5rem; }
+.manus li { counter-increment: steg; display: grid; grid-template-columns: 1.9rem 1fr; }
+.manus li::before { content: counter(steg); color: var(--svag); font-weight: 600; font-size: .92rem; }
+.gor { color: var(--dampad); font-size: .92rem; }
+.sag { font-size: 1.28rem; line-height: 1.45; letter-spacing: -.005em; max-width: 46ch; }
+.manus .sag { grid-column: 2; margin-top: .2rem; }
+
+/* Svar */
+.fraser { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .7rem; }
+.fras { min-height: 44px; font-weight: 500; font-size: .95rem; padding: .4rem .8rem; background: var(--yta); text-align: left; }
+.fras.tyst { color: var(--dampad); background: none; }
+.fras[aria-pressed="true"] { background: var(--is); border-color: var(--is); color: var(--is-ink); font-weight: 600; }
+.svar { margin: 1rem 0 1.4rem; min-height: 5.2rem; padding: 1rem 1.1rem; background: var(--yta-2); border-radius: var(--r); scroll-margin: 90px 0 160px; }
+.sager h3 { color: var(--dampad); }
+
+.fragor ul { margin: .5rem 0 0; padding-left: 1.2rem; display: grid; gap: .35rem; }
+.sms-text { margin: .7rem 0; padding: .85rem 1rem; background: var(--yta); border-radius: 18px 18px 18px 4px; max-width: 52ch; overflow-wrap: anywhere; }
+
+.utfall { padding: 1.1rem; border: 1px solid var(--linje-2); border-radius: var(--r); scroll-margin-top: 70px; }
+.utfall .grid-2 { grid-template-columns: 1fr; margin-top: .8rem; }
+.utfall textarea { min-height: 44px; height: 72px; }
+.utfall-knappar { display: grid; grid-template-columns: 1fr 1fr; gap: .45rem; margin-top: .8rem; }
+.utfall-knappar .danger:last-child:nth-child(odd) { grid-column: 1 / -1; }
+
+/* Telefonen med förslaget */
+.telefon { width: 268px; padding: 9px; border-radius: 40px; background: #02070f; border: 1px solid var(--linje-2); margin: 0 auto; }
+.skarm { height: 540px; border-radius: 31px; overflow: hidden auto; background: var(--yta); scrollbar-width: none; overscroll-behavior: contain; }
+.skarm::-webkit-scrollbar { display: none; }
+.skarm img { display: block; width: 100%; }
+.skarm p { padding: 40% 1.5rem 0; text-align: center; }
+.visning > .btn { display: flex; width: 268px; margin: .8rem auto 0; }
+.visar { width: 268px; margin: .8rem auto 0; font-size: .9rem; color: var(--dampad); }
+
+@media (max-width: 899px) {
+  .ett .lista { display: none; }
+  .lista ul { margin-inline: -.75rem; }
+  .visning { margin-top: 2.5rem; scroll-margin-top: 66px; }
+  .se-mobil { margin-top: .8rem; }
+  /* Ring-knappen följer med längst ner, ovanför menyn. */
+  .ringrad { position: fixed; z-index: 9; left: 0; right: 0; bottom: calc(60px + env(safe-area-inset-bottom)); padding: .6rem 1rem; background: rgba(10, 20, 36, .96); border-top: 1px solid var(--linje); }
+  main.ett { padding-bottom: 6rem; }
+  .ett ~ .toast { bottom: calc(150px + env(safe-area-inset-bottom)); }
+}
+@media (min-width: 900px) {
+  main.ringsida { display: grid; grid-template-columns: 250px minmax(0, 1fr); column-gap: 2.5rem; align-items: start; }
+  main.ringsida > :not(.lista):not(.samtal):not(.visning) { grid-column: 1 / -1; }
+  .lista { position: sticky; top: 76px; max-height: calc(100vh - 92px); overflow: auto; margin-left: -.75rem; padding: 3px; }
+  .lista h2, .lista .seg, .lista .empty { padding-inline: .75rem; }
+  .tillbaka, .se-mobil { display: none; }
+  .visning { grid-column: 2; margin-top: 2.5rem; }
+  .utfall .grid-2 { grid-template-columns: 11rem 1fr; }
+  .utfall-knappar { grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); }
+  .utfall-knappar .danger:last-child:nth-child(odd) { grid-column: auto; }
+  .ringrad { max-width: 24rem; }
+}
+@media (min-width: 1160px) {
+  main.ringsida { grid-template-columns: 250px minmax(0, 1fr) 290px; }
+  .visning { grid-column: 3; margin-top: 0; position: sticky; top: 84px; max-height: calc(100vh - 100px); overflow: auto; scrollbar-width: none; }
+  .skarm { height: min(540px, calc(100vh - 260px)); }
+}

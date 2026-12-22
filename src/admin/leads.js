@@ -79,13 +79,13 @@ async function sparrStatements(db, lead, now) {
   ];
 }
 
-function eventStatement(db, { lead_id, typ, fran = null, till = null, kanal = null, text: t = null, vem, tid }) {
+export function eventStatement(db, { lead_id, typ, fran = null, till = null, kanal = null, text: t = null, vem, tid }) {
   return db.prepare('INSERT INTO lead_events (lead_id, typ, fran, till, kanal, text, vem, tid) VALUES (?, ?, ?, ?, ?, ?, ?, ?)').bind(lead_id, typ, fran, till, kanal, t, vem, tid);
 }
 
 // Byter status: loggar händelsen, lägger nej tack i spärren och tömmer nästa datum för avslutade.
 // Ger { error } eller { statements }.
-async function statusChange(db, lead, till, { vem, kanal = null, now }) {
+export async function statusChange(db, lead, till, { vem, kanal = null, now }) {
   if (lead.status === till) return { statements: [] };
   if (KONTAKT_STATUS.includes(till) && lead.sparr_datum) return { error: spärrFel(lead.sparr_datum), status: 409 };
   const out = [eventStatement(db, { lead_id: lead.id, typ: 'status', fran: lead.status, till, kanal, vem, tid: now })];
@@ -247,6 +247,11 @@ export async function leadAction(db, id, input, who) {
     sets.push('status = ?');
     args.push(h.till);
     if (AVSLUTADE.includes(h.till)) sets.push('nasta_datum = NULL');
+    // Den som svarat men saknar datum hade annars försvunnit ur både ringlistan och uppföljningen.
+    else if (h.till === 'svarat' && (!lead.nasta_datum || lead.nasta_datum < todayStockholm())) {
+      sets.push('nasta_datum = ?');
+      args.push(addWeekdays(todayStockholm(), 2));
+    }
   }
   statements.unshift(db.prepare(`UPDATE leads SET ${sets.join(', ')} WHERE id = ?`).bind(...args, id));
   await db.batch(statements);

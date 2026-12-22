@@ -1,4 +1,5 @@
 import { h } from './admin.js';
+import { PRIS } from './ring-data.js';
 
 export function webStatus(lead) {
   return lead.anteckning?.match(/^Webbkoll · ([^\n]+)/m)?.[1] || '';
@@ -61,6 +62,6 @@ export function callGuide(lead, name='[namn]') {
       para('Vi har redan en sida.','Bra, då behöver ni kanske inget nytt. Är det något ni önskar att besökarna kunde göra där idag?'),
       para('Vi kör Instagram.','Då kan vi behålla det. Vad skulle ni vilja att kunden hittar med ett enda klick från er profil?'),
       para('Vi har fullt upp.','Då är fler kunder kanske fel mål. Är det någon återkommande fråga ni gärna skulle slippa svara på?'),
-      para('Vad kostar det?','Utkastet är gratis. Läs upp aktuellt startpris och månadsavgift från prislistan innan ni går vidare.'),
+      para('Vad kostar det?','Utkastet är gratis. '+PRIS+' Ni betalar först när sidan har varit live i 7 dagar.'),
       para('Nej tack.','Tack för att du tog dig tid. Ha en fin dag! Avsluta och markera Nej tack.')));
 }
