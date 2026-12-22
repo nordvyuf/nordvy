@@ -71,7 +71,7 @@ export const PAGES = [
     description: 'Hemsida för kaféer, bagerier och restauranger i Skåne. Meny, öppettider, bordsbokning och förbeställning. Fast pris och gratis utkast.',
     h1: ['Hemsida för kaféer', 'och restauranger.'],
     lead: 'Meny, öppettider och bord på samma ställe, så att gästen hittar rätt innan hen har gått hemifrån.',
-    demo: 'solkorn', demoName: 'Bageri Solkorn', demoText: 'Solkorn är ett påhittat bageri. Prova att beställa bröd eller boka ett bord, inget skickas.',
+    demo: 'korn', demoName: 'KORN', demoText: 'KORN är ett påhittat hamburgerställe. Plocka isär burgaren och fyll påsen, inget skickas. Animationen är specialbyggd och ingår inte i paketen.',
     asks: 'Fyra frågor du slipper ta mitt i lunchen',
     needs: [
       ['Har ni öppet nu?', 'Öppettiderna överst, och sidan säger själv om det är öppet just nu.'],
