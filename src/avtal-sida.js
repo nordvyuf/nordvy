@@ -3,6 +3,7 @@
 // (länken går aldrig vidare till andra webbplatser). Inte no-referrer: då skickar webbläsaren Origin: null med formuläret.
 // Finns bara där databasen finns (den riktiga sidan). Se src/admin/avtal.js och docs/admin.md.
 import { hittaAvtal, godkannAvtal } from './admin/avtal.js';
+import { mejlGar } from './admin/regler.js';
 
 const MAX_FORM = 4_000;
 
@@ -40,10 +41,10 @@ function sida(titel, innehall, status = 200) {
   return new Response(html, { status, headers: { 'content-type': 'text/html; charset=utf-8' } });
 }
 
-function avtalsSida(a, fel = '') {
+function avtalsSida(a, { fel = '', kopia = false } = {}) {
   if (a.status === 'godkänt') {
     return sida('Avtalet är godkänt', `<h1>Avtalet är godkänt</h1>
-<p class="ok">Avtalet godkändes av ${esc(a.godkand_namn)} den ${esc(svTid(a.godkand_tid))}. En kopia kommer till din e-post.</p>
+<p class="ok">Avtalet godkändes av ${esc(a.godkand_namn)} den ${esc(svTid(a.godkand_tid))}. ${kopia ? 'En kopia kommer till din e-post.' : 'Spara eller skriv ut den här sidan om du vill ha en egen kopia.'}</p>
 <h2>Avtalet</h2><div class="avtal">${esc(a.text)}</div>`);
   }
   if (a.status === 'ersatt') {
@@ -72,13 +73,15 @@ export async function handleAvtalSida(request, env, url, { secure, limited }) {
     return out;
   };
   const db = env.ADMIN_DB;
+  // Lova bara en kopia när mejlen verkligen går i väg.
+  const visa = async (a, fel = '') => avtalsSida(a, { fel, kopia: a.status === 'godkänt' && (await mejlGar(db, env, a.kund_auto)) });
   const token = url.pathname.replace(/^\/avtal\//, '').replace(/\/$/, '');
   if (!db) return klar(saknas());
   if (await limited(request, env, 'avtal')) return klar(sida('För många försök', '<h1>För många försök</h1><p>Vänta en minut och försök igen.</p>', 429));
 
   if (request.method === 'GET' || request.method === 'HEAD') {
     const a = await hittaAvtal(db, token);
-    return klar(a ? avtalsSida(a) : saknas());
+    return klar(a ? await visa(a) : saknas());
   }
   if (request.method !== 'POST') return klar(new Response('Fel metod', { status: 405 }));
 
@@ -88,9 +91,9 @@ export async function handleAvtalSida(request, env, url, { secure, limited }) {
   const form = await request.formData().catch(() => null);
   const a = await hittaAvtal(db, token);
   if (!a) return klar(saknas());
-  if (!form || form.get('godkanner') !== 'ja') return klar(avtalsSida(a, 'Kryssa i att du har läst avtalet och godkänner det.'));
+  if (!form || form.get('godkanner') !== 'ja') return klar(await visa(a, 'Kryssa i att du har läst avtalet och godkänner det.'));
   const r = await godkannAvtal(db, token, { namn: form.get('namn'), ip: request.headers.get('cf-connecting-ip') });
-  if (r.ok || r.status === 409) return klar(avtalsSida(r.avtal));
-  if (r.status === 400) return klar(avtalsSida(a, r.error));
+  if (r.ok || r.status === 409) return klar(await visa(r.avtal));
+  if (r.status === 400) return klar(await visa(a, r.error));
   return klar(saknas());
 }

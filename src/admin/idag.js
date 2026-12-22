@@ -5,6 +5,7 @@ import { fakturaNr } from './fakturor.js';
 import { setLeadStatus } from './leads.js';
 import { mejlFel } from './automatik.js';
 import { lasAutomatik } from './regler.js';
+import { kunderAttGora } from './kundkoll.js';
 
 export const MEJLGRANS = 30;
 // Statuskollen körs var 30:e minut. Har den inte kört på 90 minuter säger sidan det.
@@ -110,6 +111,7 @@ export async function idag(db, who, now = new Date()) {
     utan_person: (await db.prepare("SELECT COUNT(*) AS n FROM uppgifter WHERE status = 'öppen' AND (ansvarig IS NULL OR ansvarig NOT IN (SELECT value FROM json_each(?)))").bind(JSON.stringify([...(await teamNamn(db)), who.namn])).first('n')) || 0,
     folj_upp: foljUpp.map((l) => ({ ...l, utkast_id: forslagId.get(l.id) ?? null })),
     forslag_att_ringa: forslagRing,
+    kunder_att_gora: await kunderAttGora(db, who, now),
     mejl_fel: await mejlFel(db),
     // Obetalda fakturor tio dagar efter förfallodagen: någon ringer kunden.
     fakturor_sena: (

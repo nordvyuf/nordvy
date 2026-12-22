@@ -1,6 +1,6 @@
 // Avtalen: teamet skickar (adminsidan), kunden godkänner (src/avtal-sida.js). Mejlen skickas av regelmotorn (regler.js).
 import { adminJson, fel, readFields, todayStockholm } from './util.js';
-import { lasAutomatik } from './regler.js';
+import { mejlGar } from './regler.js';
 import { renderMall, mallVarden } from './mallar.js';
 import { avtalText, standardPris, AVTAL_VERSION } from './avtal-text.js';
 
@@ -26,8 +26,7 @@ export async function skapaAvtal(db, kundId, input, who, now = new Date(), env =
   const text = avtalText({ foretag: kund.namn, paket: kund.paket, belopp, manadsavgift, datum: todayStockholm(now) });
   const token = nyToken();
   // Mejlet går bara av sig självt när allt är påslaget. Annars får den inloggade texten och skickar den själv.
-  const auto = await lasAutomatik(db);
-  const mejlas = Boolean(kund.auto && auto.utskick === 'pa' && auto.testlage === 'av' && env.RESEND_API_KEY && env.MAIL_FROM);
+  const mejlas = await mejlGar(db, env, kund.auto);
   // Ett gammalt avtal som inte är godkänt ersätts. Steget sätts om även om kunden redan stod i Avtal skickat,
   // så att mejlet om det nya avtalet och påminnelsen räknas från nu.
   await db.batch([
@@ -53,7 +52,7 @@ export async function listAvtal(db, kundId) {
 
 export async function hittaAvtal(db, token) {
   if (!/^[a-f0-9]{32}$/.test(String(token || ''))) return null;
-  return db.prepare('SELECT a.*, k.namn AS foretag FROM avtal a JOIN kunder k ON k.id = a.kund_id WHERE a.token = ?').bind(token).first();
+  return db.prepare('SELECT a.*, k.namn AS foretag, k.auto AS kund_auto FROM avtal a JOIN kunder k ON k.id = a.kund_id WHERE a.token = ?').bind(token).first();
 }
 
 export async function godkannAvtal(db, token, { namn, ip }, now = new Date()) {
@@ -66,6 +65,8 @@ export async function godkannAvtal(db, token, { namn, ip }, now = new Date()) {
   const [upd] = await db.batch([
     db.prepare("UPDATE avtal SET status = 'godkänt', godkand_tid = ?, godkand_namn = ?, godkand_ip = ? WHERE id = ? AND status = 'skickat'").bind(tid, n, String(ip || '').slice(0, 64) || null, a.id),
     db.prepare("UPDATE kunder SET steg = 'avtal_godkänt', steg_sedan = ?, uppdaterad = ? WHERE id = ? AND steg = 'avtal_skickat'").bind(tid, tid, a.kund_id),
+    // Ett godkänt avtal har bevisligen skickats.
+    db.prepare("UPDATE uppgifter SET status = 'klar', klar_tid = ? WHERE kund_id = ? AND status = 'öppen' AND titel LIKE 'Skicka avtal till %' AND EXISTS (SELECT 1 FROM avtal WHERE id = ? AND status = 'godkänt')").bind(tid, a.kund_id, a.id),
   ]);
   if (!upd?.meta?.changes) return { ok: false, status: 409, avtal: await hittaAvtal(db, token) };
   return { ok: true, avtal: await hittaAvtal(db, token) };

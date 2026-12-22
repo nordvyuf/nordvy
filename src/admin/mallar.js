@@ -71,7 +71,7 @@ Vi har inte sett att avtalet för {foretag} är godkänt än. Du hittar det här
 
 {avtal_lank}
 
-När det är godkänt skickar vi fakturan och gör klart sidan.`,
+När det är godkänt gör vi klart sidan. Du betalar först när du har testat den i en vecka.`,
   },
   'avtal-kopia': {
     amne: 'Kopia på avtalet för {foretag}',
@@ -119,12 +119,12 @@ Hör gärna av er om ni behöver komplettera underlaget.`,
 Vi har fått din betalning på {faktura_belopp} för faktura {faktura_nr}. Tack! Den betalda fakturan bifogas som PDF till er bokföring.`,
   },
   'kvitto-start': {
-    amne: 'Tack för betalningen, nu bygger vi klart',
+    amne: 'Tack för betalningen för hemsidan',
     text: `Hej {fornamn}!
 
 Vi har fått din betalning på {faktura_belopp} för faktura {faktura_nr}. Tack! Den betalda fakturan bifogas som PDF till er bokföring.
 
-Nu bygger vi klart sidan till {foretag}. Vi hör av oss när den är redo att granska.`,
+Vill du ändra något på sidan till {foretag} svarar du bara på det här mejlet.`,
   },
   'paminn-faktura': {
     amne: 'Påminnelse: faktura {faktura_nr}',

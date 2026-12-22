@@ -2,7 +2,7 @@
 // osända utkast och längst ner systemstatus och mejlkvot.
 import { callGuide, webStatus } from './samtal.js';
 import { diagram } from './diagram.js';
-import { api, h, $, set, fill, shell, icon, fmtDate, fmtTime, isLate, toast, statusTag, STATUS_TEXT, splitNote, telHref } from './admin.js';
+import { api, h, $, set, fill, shell, icon, fmtDate, fmtTime, isLate, toast, statusTag, STATUS_TEXT, splitNote, telHref, addDays, visaMejltext } from './admin.js';
 
 let team = [];
 let nextIndex = 0;
@@ -173,6 +173,28 @@ async function done(u) {
   }
 }
 
+// En kund att följa upp. "Vänta en vecka" flyttar bara fram datumet, inget skickas.
+function kundRad(k, datum) {
+  const spara = async (body, text) => {
+    try {
+      await api(`kunder/${k.id}`, { method: 'PATCH', body });
+      toast(text);
+      load();
+    } catch (e) {
+      toast(e.message, true);
+    }
+  };
+  return h('li', { class: 'item' }, h('div', { class: 'main' },
+    h('div', { class: 'title' }, h('a', { href: `/admin/kunder#kund-${k.id}` }, k.namn)),
+    h('p', { style: 'margin-top:.2rem' }, k.text),
+    h('div', { class: 'meta' }, h('span', {}, k.ansvarig || 'Ingen ansvarig'), k.epost_saknas ? h('span', { class: 'late' }, 'E-post saknas') : null),
+    h('div', { class: 'row-btns', style: 'margin-top:.5rem' },
+      k.mejl ? h('button', { type: 'button', class: 'small', onclick: () => visaMejltext(k.mejl, `Påminn ${k.namn}`, 'Kopiera texten och skicka den från Nordvys Gmail. Tryck sedan på Vänta en vecka.') }, 'Visa mejl') : null,
+      k.typ === 'faktura' ? h('a', { class: 'btn small', href: '/admin/ekonomi#fakturor' }, 'Till fakturorna') : null,
+      k.typ === 'planerat' ? h('button', { type: 'button', class: 'small', onclick: () => spara({ nasta_steg: '', nasta_datum: '' }, 'Klar') }, 'Klar') : null,
+      k.typ === 'godkant' ? null : h('button', { type: 'button', class: 'quiet small', onclick: () => spara({ nasta_datum: addDays(datum, 7) }, 'Kunden kommer tillbaka hit om en vecka') }, 'Vänta en vecka'))));
+}
+
 const secHead = (title, count) => h('div', { class: 'sec-head' }, h('h2', {}, title), count ? h('span', { class: 'count' }, String(count)) : null);
 
 function dashboard(d) {
@@ -238,7 +260,7 @@ function render(d) {
   const kvot = d.mejlkvot;
   const sysText = sys.ok === true ? 'Systemstatus: allt fungerar' : `Systemstatus: ${sys.text}`;
 
-  const pending = antalForslag+d.mina_uppgifter.length+d.folj_upp.length+d.mejl_fel.length+d.fakturor_sena.length+d.att_granska+d.osanda_utkast.length;
+  const pending = antalForslag+d.mina_uppgifter.length+d.folj_upp.length+d.mejl_fel.length+d.fakturor_sena.length+d.att_granska+d.kunder_att_gora.length+d.osanda_utkast.length;
   const tab=(v,title)=>h('button',{type:'button','aria-pressed':String(view===v),onclick:()=>{view=v;render(d);}},title);
   const main=$('#main');
   set(main,
@@ -262,6 +284,8 @@ function render(d) {
   if(view==='todo') set(panel,
     d.morgon ? h('details',{class:'uf-details'},h('summary',{},'Morgonkollen'),h('p',{class:'pre'},d.morgon.sammanfattning)) : null,
     antalForslag ? h('section', {}, secHead('Att godkänna', antalForslag), h('ul', { class: 'rows' }, approvals(att))) : null,
+
+    d.kunder_att_gora.length ? h('section', {}, secHead('Kunder att följa upp', d.kunder_att_gora.length), h('ul', { class: 'rows' }, d.kunder_att_gora.map((k) => kundRad(k, d.datum)))) : null,
 
     h(
       'section',
