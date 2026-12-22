@@ -276,7 +276,7 @@ export default function App() {
           <div className="flex flex-col justify-end gap-2 text-[15px] text-span/75 md:col-span-5 md:col-start-8">
             <Logga light lazy className="w-[150px]" />
             <p>Ett UF-företag i Malmö.</p>
-            <p><a href="https://nordvyuf.se/" target="_blank" rel="nofollow noopener" className="inline-block py-2 underline underline-offset-4">Hemsida av Nordvy</a></p>
+            <p>Sidan är gjord av Nordvy UF.</p>
           </div>
         </div>
       </footer>
