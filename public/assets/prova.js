@@ -125,5 +125,4 @@ export function setupTryIt({ finishBuild, motion, paintColor }) {
     show();
     describe();
   });
-  form.hidden = false;
 }

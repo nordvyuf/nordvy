@@ -22,6 +22,7 @@
 <link rel="preload" href="/assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css">
 <link rel="stylesheet" href="/assets/atelje.css">
+<link rel="modulepreload" href="/assets/prova.js">
 <script type="module" src="/assets/home.js"></script>
 <script type="module" src="/assets/omdomen.js"></script>
 <script type="application/ld+json">
@@ -29,7 +30,7 @@
 </script>
 <noscript>
   <style>
-    .workbar, .burger, .mbar, .form-card, .demo-item .shot { display: none; }
+    .tryit, .workbar, .burger, .mbar, .form-card, .demo-item .shot { display: none; }
     @media (max-width: 900px) {
       .head { position: static; }
       .bar { height: auto; display: block; }
@@ -90,7 +91,7 @@
     </div>
     <p class="quiet">Inom 2 vardagar, utan köpkrav.</p>
     <div class="atelier" id="sjalvintervju" aria-label="Interaktivt exempel med ett påhittat bageri" role="region">
-      <form class="tryit" hidden>
+      <form class="tryit">
         <label for="try-name">Skriv ditt företagsnamn</label>
         <input id="try-name" name="namn" maxlength="40" autocomplete="organization" enterkeyhint="done" placeholder="Till exempel Salong Anna">
         <div class="trades" role="group" aria-label="Välj bransch">

@@ -546,7 +546,7 @@ html:has(#viewer[open]) { overflow: hidden; }
 }
 
 /* Skriv ditt företagsnamn (prova.js) */
-.tryit:not([hidden]) { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:8px 14px; padding:12px 12px 10px; border-bottom:1px solid #1528521a; }
+.tryit { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:8px 14px; padding:12px 12px 10px; border-bottom:1px solid #1528521a; }
 .tryit label { font-weight:600; font-size:.95rem; }
 .tryit input { min-width:0; height:46px; padding:0 16px; font-size:1.05rem; background:white; border:1px solid #7d8db0; border-radius:12px; }
 .tryit input::placeholder { color:#5f6d86; }
@@ -575,7 +575,7 @@ html:has(#viewer[open]) { overflow: hidden; }
   [data-trade=hantverk] .photo::after { background:linear-gradient(15deg,#1b2878f5 0%,#24349699 42%,transparent 80%); }
 }
 @media (max-width:760px) {
-  .tryit:not([hidden]) { grid-template-columns:1fr; gap:7px; padding:10px 6px 6px; }
+  .tryit { grid-template-columns:1fr; gap:7px; padding:10px 6px 6px; }
   .trades button { flex:1; padding-inline:4px; min-height:44px; }
 }
 
