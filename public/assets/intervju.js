@@ -678,6 +678,18 @@ function showStart() {
     state.askCount = 1;
     save();
     setupComposer();
+    // Skrev kunden sitt namn på startsidan står det redan i rutan. Kunden skickar det själv.
+    let named = '';
+    try {
+      named = String(sessionStorage.getItem('nordvy-namn') || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+    } catch {
+      /* namnet är bara en bekvämlighet */
+    }
+    if (named) {
+      input.value = named;
+      autosize();
+      setHint('Namnet kommer från startsidan. Skicka det eller ändra.');
+    }
   });
 }
 

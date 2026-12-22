@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Arbete vi gjort | Nordvy</title>
 <meta name="description" content="Hemsidor som Nordvy UF har byggt åt riktiga kunder. Sidorna är live, så du kan klicka runt på dem själv.">
-<meta name="theme-color" content="#071428">
+<meta name="theme-color" content="#faf9f5">
 <link rel="canonical" href="__ORIGIN__/arbete">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="sv_SE">
@@ -18,13 +18,12 @@
 <link rel="preload" href="/assets/fonts/fraunces-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/undersida.css">
 <script src="/assets/boot.js"></script>
 <script type="module" src="/assets/arbete.js"></script>
 <style>
   /* Samma komponenter som startsidan (.sec-head, .shot, .demo-text, .demo-meta). Här bara det som är nytt:
      mobilbilden ovanpå datorbilden och kundens omdöme på kortet. */
-  .arbete-top { padding-top: calc(var(--head) + clamp(2.5rem, 6vw, 4.5rem)); }
-  .arbete-top h1 { font-size: clamp(2.2rem, 5vw, 3.9rem); }
   .kunder { display: grid; gap: clamp(3.5rem, 7vw, 6rem); margin-top: 3.5rem; }
   .kund { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(1.75rem, 4vw, 3.5rem); align-items: start; }
   .kund:nth-child(even) .kund-bild { order: 2; }
@@ -46,7 +45,7 @@
   }
 </style>
 </head>
-<body>
+<body class="under">
 <a class="skip" href="#main">Hoppa till innehållet</a>
 
 <svg width="0" height="0" class="sr" aria-hidden="true">
@@ -82,8 +81,7 @@
 <section class="arbete-top">
   <div class="wrap">
     <div class="sec-head rv">
-      <p class="eyebrow">Arbete vi gjort</p>
-      <h1>Sidor vi har byggt åt riktiga kunder.</h1>
+      <h1>Sidor vi har byggt <em>åt riktiga kunder.</em></h1>
       <p class="lead">Sidorna är live, så du kan klicka runt på dem själv. Under varje sida står vad kunden själv tyckte.</p>
     </div>
 
@@ -138,6 +136,14 @@
     </div>
   </div>
 </section>
+
+<section class="b-end solo">
+  <div class="wrap">
+    <h2>Vill du ha en <em>egen sida?</em></h2>
+    <p class="lead">Svara på frågorna på ungefär 10 minuter, så får du ett gratis utkast inom 2 vardagar.</p>
+    <a class="btn btn-p btn-lg" href="/intervju">Få ett gratis utkast <svg class="arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+  </div>
+</section>
 </main>
 
 <footer class="foot">
@@ -156,6 +162,16 @@
           <li>Malmö, Skåne</li>
           <li><a href="https://www.instagram.com/nordvy.uf/" target="_blank" rel="noopener">Instagram</a></li>
           <li><a href="https://g.page/r/CRbeWLr7NfXeEBM/review" target="_blank" rel="noopener">Lämna ett omdöme på Google</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Hemsida för</h4>
+        <ul>
+          <li><a href="/hemsida-frisor">Frisörer och salonger</a></li>
+          <li><a href="/hemsida-hantverkare">Hantverkare</a></li>
+          <li><a href="/hemsida-kafe">Kaféer och restauranger</a></li>
+          <li><a href="/hemsida-boende">Boenden och upplevelser</a></li>
+          <li><a href="/hemsida-uf-foretag">UF-företag</a></li>
         </ul>
       </div>
       <div>

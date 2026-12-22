@@ -1,5 +1,7 @@
 // Startsidan: meny, animationer, demon i toppen, demominiatyrerna och kontaktformuläret.
 
+import { setupTryIt } from './prova.js';
+
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const root = document.documentElement;
@@ -190,11 +192,14 @@ window.addEventListener('resize', () => {
   if (innerWidth !== sceneWidth && atelier.classList.contains('building')) finishBuild();
   sceneWidth = innerWidth;
 });
+function paintColor(color) {
+  bakery.dataset.color = color;
+  $$('.swatches button').forEach(el => el.setAttribute('aria-pressed', String(el.dataset.color === color)));
+}
 for (const swatch of $$('.swatches button')) {
   swatch.addEventListener('click', () => {
     finishBuild();
-    bakery.dataset.color = swatch.dataset.color;
-    $$('.swatches button').forEach(el => el.setAttribute('aria-pressed', String(el === swatch)));
+    paintColor(swatch.dataset.color);
     motion($('.order'), { transform: ['scale(.94)', 'scale(1.04)', 'scale(1)'] }, 300);
     motion($('.brand svg'), { transform: ['rotate(-20deg)','rotate(0)'] }, 330);
   });
@@ -210,6 +215,7 @@ for (const control of [$('#letter'), $('#split'), $('#phone')]) {
   });
 }
 
+setupTryIt({ finishBuild, motion, paintColor });
 
 const tl = $('#tl');
 const steps = $$('.tl li');
@@ -317,7 +323,8 @@ if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
 
 /* ------------------------------------------------------ demominiatyrer */
 
-// Vänta med hela dokumentet i varje miniatyr tills galleriet närmar sig.
+// En stillbild syns direkt. På större skärmar byts den mot den levande sidan när galleriet närmar sig.
+// Mobilen behåller stillbilden: en hel sida i miniatyr drar batteri och data utan att synas bättre.
 const loadShots = new IntersectionObserver(entries => {
   for (const { target, isIntersecting } of entries) {
     if (!isIntersecting) continue;
@@ -325,22 +332,16 @@ const loadShots = new IntersectionObserver(entries => {
     const template = $('template', target);
     const iframe = template.content.querySelector('iframe');
     if (forced) iframe.src = iframe.getAttribute('src') + '?utan-rorelse';
-    const title = $('h3', target.closest('.demo-item')).textContent;
-    const pending = element('span', 'Öppnar ' + title + '…');
-    pending.className = 'loading-site';
-    pending.setAttribute('aria-hidden', 'true');
-    target.append(pending);
     // Vänta in en målad bildruta så att inget tomt fönster blinkar till.
     iframe.addEventListener('load', () => {
       requestAnimationFrame(() => requestAnimationFrame(() => {
-        pending.remove();
         target.classList.add('loaded');
       }));
     }, { once: true });
     template.replaceWith(iframe);
   }
 }, { rootMargin: '700px 0px' });
-$$('.shot-frame').forEach(frame => loadShots.observe(frame));
+if (matchMedia('(min-width: 701px)').matches) $$('.shot-frame').forEach(frame => loadShots.observe(frame));
 
 // Demosidorna visas i förminskade fönster. De ritas i 1280 px bredd och skalas ner.
 const fit = new ResizeObserver((entries) => {

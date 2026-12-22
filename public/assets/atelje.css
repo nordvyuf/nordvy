@@ -454,11 +454,6 @@ html:has(#viewer[open]) { overflow: hidden; }
 .home .shopbar a:focus-visible, .home .order:focus-visible { outline:3px solid white; box-shadow:0 0 0 6px var(--blue); }
 
 .home .demo-item .shot-frame { background:#e9efff; }
-.home .loading-site {
-  position:absolute; inset:0; display:grid; place-content:center;
-  text-align:center; font-size:.95rem; font-weight:500; color:var(--blue);
-}
-.home .loading-site::before { content:"✦"; font-size:2rem; }
 .home .shot-frame iframe { opacity:0; transition:opacity .24s var(--ease); }
 .home .shot-frame.loaded iframe { opacity:1; }
 
@@ -549,3 +544,52 @@ html:has(#viewer[open]) { overflow: hidden; }
   .quick-price { display:grid; align-items:center; min-height:44px; margin-left:auto; color:var(--blue); font-size:.94rem; font-weight:600; text-decoration:none; }
   .home .head .burger { margin-left:0; }
 }
+
+/* Skriv ditt företagsnamn (prova.js) */
+.tryit:not([hidden]) { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:8px 14px; padding:12px 12px 10px; border-bottom:1px solid #1528521a; }
+.tryit label { font-weight:600; font-size:.95rem; }
+.tryit input { min-width:0; height:46px; padding:0 16px; font-size:1.05rem; background:white; border:1px solid #7d8db0; border-radius:12px; }
+.tryit input::placeholder { color:#5f6d86; }
+.trades { display:flex; gap:3px; padding:4px; border-radius:24px; background:#e2e9fa; }
+.trades button { min-height:38px; padding:6px 14px; border:0; border-radius:20px; background:none; color:#344769; font-size:.89rem; font-weight:500; cursor:pointer; }
+.trades button:not([aria-pressed=true]):hover { background:#ffffff90; }
+.exchange .reply { gap:0; }
+.reply i { font-style:normal; white-space:pre-wrap; }
+.brand { min-width:0; }
+.brand-name { white-space:nowrap; line-height:1.15; }
+.named .brand svg { display:none; }
+.named .brand-name, .named .slogan em { letter-spacing:-.035em; word-spacing:.09em; }
+.slogan em { font-size:calc(1em * var(--fit,1)); line-height:1.08; white-space:nowrap; }
+.shopbar { gap:14px; }
+.shopbar a { flex:none; }
+[data-trade=salong] .typeset { color:#17382b; }
+[data-trade=salong] .scene { background:#eef2ea; }
+[data-trade=salong] .photo::after { display:none; }
+[data-trade=salong] .photo img { object-position:100% 50%; }
+[data-trade=hantverk] .photo img { object-position:78% 50%; }
+[data-trade=hantverk].split .photo img, [data-trade=boende].split .photo img { object-position:88% 50%; }
+.explain a { display:inline-block; padding:4px 0; }
+@container (max-width: 580px) {
+  .brand-name { font-size:max(.62em, calc(1em * var(--fit,1))); overflow:hidden; text-overflow:ellipsis; }
+  [data-trade=salong] .photo { opacity:.5; }
+  [data-trade=hantverk] .photo::after { background:linear-gradient(15deg,#1b2878f5 0%,#24349699 42%,transparent 80%); }
+}
+@media (max-width:760px) {
+  .tryit:not([hidden]) { grid-template-columns:1fr; gap:7px; padding:10px 6px 6px; }
+  .trades button { flex:1; padding-inline:4px; min-height:44px; }
+}
+
+/* Kundernas ord intill sidorna */
+.home .cases blockquote { margin:16px 0 0; max-width:34ch; font:400 clamp(1.15rem,1.7vw,1.4rem)/1.4 var(--serif); color:var(--night); text-wrap:pretty; }
+.home .case-head h2 { max-width:15em; }
+.home .case-head .link { color:var(--blue); }
+.shot-frame .poster { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:top; }
+@media screen and (max-width:700px) {
+  .home .cases article { flex:0 0 83%; scroll-snap-align:start; }
+}
+
+/* Vägen vidare till branschsidorna */
+.trade-links { margin-top:26px; text-align:center; color:var(--mut); }
+.trade-links ul { display:flex; flex-wrap:wrap; justify-content:center; gap:0 24px; margin-top:4px; padding:0; list-style:none; }
+.trade-links a { display:inline-block; padding:10px 0; font-weight:600; }
+@media screen and (max-width:700px) { .home .form-card .err:empty { display:none; } }

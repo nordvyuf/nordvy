@@ -1410,3 +1410,5 @@ body .foot { color:var(--ink); }
 body .foot h4 { color:var(--ink); }
 body .foot a:hover { color:var(--ice); }
 body .signature { color:#284ad7; }
+
+@media (min-width: 1000px) { .foot-grid:has(> :nth-child(4)) { grid-template-columns: 1.5fr 1fr 1fr 0.8fr; } }

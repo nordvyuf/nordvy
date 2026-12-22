@@ -90,6 +90,16 @@
     </div>
     <p class="quiet">Inom 2 vardagar, utan köpkrav.</p>
     <div class="atelier" id="sjalvintervju" aria-label="Interaktivt exempel med ett påhittat bageri" role="region">
+      <form class="tryit" hidden>
+        <label for="try-name">Skriv ditt företagsnamn</label>
+        <input id="try-name" name="namn" maxlength="40" autocomplete="organization" enterkeyhint="done" placeholder="Till exempel Salong Anna">
+        <div class="trades" role="group" aria-label="Välj bransch">
+          <button type="button" data-trade="kafe" aria-pressed="true">Kafé</button>
+          <button type="button" data-trade="salong" aria-pressed="false">Salong</button>
+          <button type="button" data-trade="hantverk" aria-pressed="false">Hantverk</button>
+          <button type="button" data-trade="boende" aria-pressed="false">Boende</button>
+        </div>
+      </form>
       <div class="workbar">
         <span class="worktitle"><svg class="star" aria-hidden="true"><use href="#i-star"/></svg>Från intervju till hemsida</span>
         <div class="swatches" role="group" aria-label="Välj färg på exempelsidan">
@@ -115,14 +125,14 @@
         <div class="brief-scene" aria-hidden="true">
           <div class="exchange">
             <div class="ask"><svg class="star"><use href="#i-star"/></svg>Vad heter ditt företag?</div>
-            <div class="reply"><span>Solkorn</span>, ett bageri i Malmö.</div>
+            <div class="reply"><span>Solkorn</span><i>, ett bageri i Malmö.</i></div>
             <div class="ask"><svg class="star"><use href="#i-star"/></svg>Vad ska kunderna kunna göra?</div>
-            <div class="reply"><span>Boka bord</span> och se sortimentet.</div>
+            <div class="reply"><span>Boka bord</span><i> och se sortimentet.</i></div>
           </div>
         </div>
         <div class="bakery" data-color="0">
           <div class="shopbar">
-            <span class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M1 30h38M5 35h30M20 2v24M11 4l9 22 9-22M4 10l16 16 16-16M1 19l19 7 19-7" fill="none" stroke="currentColor" stroke-width="2.6"/></svg>Solkorn</span>
+            <span class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M1 30h38M5 35h30M20 2v24M11 4l9 22 9-22M4 10l16 16 16-16M1 19l19 7 19-7" fill="none" stroke="currentColor" stroke-width="2.6"/></svg><span class="brand-name">Solkorn</span></span>
             <span class="shoptype">Hantverksbageri i Malmö</span>
             <a href="/demo/solkorn/#boka">Boka bord ↗</a>
           </div>
@@ -140,7 +150,7 @@
         </div>
       </div>
     </div>
-    <p class="explain">Prova en ny färg på bageriet Solkorn.</p>
+    <p class="explain" aria-live="polite">Solkorn är ett påhittat bageri. Skriv ditt eget namn och se hur det blir.</p>
   </div>
 </section>
 
@@ -148,9 +158,9 @@
 <section class="facts" aria-label="Kort om Nordvy">
   <div class="wrap">
     <ul>
-      <li><b>2 999<small>kr</small></b><span>Bas till 31 januari 2027</span></li>
+      <li><b>2 999<small>kr</small></b><span>Bas, engångspris till 31 januari 2027</span></li>
       <li><b>7<small>dagar</small></b><span>Från material till färdig sida</span></li>
-      <li><b>7<small>dagar</small></b><span>Prova gratis efter lansering</span></li>
+      <li><b>0<small>kr</small></b><span>Tills du har testat sidan i 7 dagar</span></li>
       <li><b>0<small>mån</small></b><span>Bindningstid</span></li>
     </ul>
   </div>
@@ -159,20 +169,26 @@
 <section id="kunder">
   <div class="wrap">
     <div class="case-head">
-      <h2>Byggt för företag i Skåne.</h2>
-      <a class="link" href="/arbete">Läs kundernas omdömen <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      <h2>Sidor vi har byggt, <em>med kundernas egna ord.</em></h2>
+      <a class="link" href="/arbete">Se hela arbetet <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
     </div>
     <div class="cases">
-      <a href="https://reboard.nordvyuf.se/" target="_blank" rel="noopener">
-        <img src="/assets/img/arbete/reboard-dator.webp" alt="" width="1440" height="900" loading="lazy">
-        <h3>ReBoard UF <span aria-hidden="true">↗</span></h3>
-        <p>Beställ en skärbräda i valfri storlek.</p>
-      </a>
-      <a href="https://matochmatt.nordvyuf.se/" target="_blank" rel="noopener">
-        <img src="/assets/img/arbete/matochmatt-dator.webp" alt="" width="1440" height="900" loading="lazy">
-        <h3>Mät &amp; Mätt UF <span aria-hidden="true">↗</span></h3>
-        <p>En digital kokbok för mobilen.</p>
-      </a>
+      <article>
+        <a href="https://reboard.nordvyuf.se/" target="_blank" rel="noopener">
+          <img src="/assets/img/arbete/reboard-dator.webp" alt="" width="1440" height="900" loading="lazy">
+          <h3>ReBoard UF <span aria-hidden="true">↗</span></h3>
+        </a>
+        <p>Skärbrädor av återvunnet trä. Man väljer storlek och beställer på sidan.</p>
+        <blockquote>”Den blev mycket bättre än jag hade förväntat mig och de fick verkligen till det precis som jag ville ha det.”</blockquote>
+      </article>
+      <article>
+        <a href="https://matochmatt.nordvyuf.se/" target="_blank" rel="noopener">
+          <img src="/assets/img/arbete/matochmatt-dator.webp" alt="" width="1440" height="900" loading="lazy">
+          <h3>Mät &amp; Mätt UF <span aria-hidden="true">↗</span></h3>
+        </a>
+        <p>En digital kokbok. Man köper med Swish och läser recepten i mobilen.</p>
+        <blockquote>”Intervjun var också ett bra möte och hemsidan blev exakt som vi ville!”</blockquote>
+      </article>
     </div>
   </div>
 </section>
@@ -185,7 +201,7 @@
     </div>
     <div class="demos">
       <article class="demo-item" data-category="Kafé">
-        <a class="shot" href="/demo/sump/" aria-label="Öppna demosidan Sump"><span class="shot-bar" aria-hidden="true"><i></i><i></i><i></i><b>sump</b></span><span class="shot-frame"><template><iframe src="/demo/sump/" title="" loading="lazy" tabindex="-1" aria-hidden="true"></iframe></template></span></a>
+        <a class="shot" href="/demo/sump/" aria-label="Öppna demosidan Sump"><span class="shot-bar" aria-hidden="true"><i></i><i></i><i></i><b>sump</b></span><span class="shot-frame"><img class="poster" src="/assets/img/demo/sump.webp" alt="" width="1040" height="650" loading="lazy" decoding="async"><template><iframe src="/demo/sump/" title="" loading="lazy" tabindex="-1" aria-hidden="true"></iframe></template></span></a>
         <div class="demo-text">
           <p class="demo-meta"><span>Demo</span></p>
           <h3>Sump</h3>
@@ -195,7 +211,7 @@
         </div>
       </article>
       <article class="demo-item" data-category="Måleri">
-        <a class="shot" href="/demo/tvastryk/" aria-label="Öppna demosidan Tvåstryk"><span class="shot-bar" aria-hidden="true"><i></i><i></i><i></i><b>Tvåstryk</b></span><span class="shot-frame"><template><iframe src="/demo/tvastryk/" title="" loading="lazy" tabindex="-1" aria-hidden="true"></iframe></template></span></a>
+        <a class="shot" href="/demo/tvastryk/" aria-label="Öppna demosidan Tvåstryk"><span class="shot-bar" aria-hidden="true"><i></i><i></i><i></i><b>Tvåstryk</b></span><span class="shot-frame"><img class="poster" src="/assets/img/demo/tvastryk.webp" alt="" width="1040" height="650" loading="lazy" decoding="async"><template><iframe src="/demo/tvastryk/" title="" loading="lazy" tabindex="-1" aria-hidden="true"></iframe></template></span></a>
         <div class="demo-text">
           <p class="demo-meta"><span>Demo</span></p>
           <h3>Tvåstryk</h3>
@@ -205,7 +221,7 @@
         </div>
       </article>
       <article class="demo-item" data-category="Havsbad">
-        <a class="shot" href="/demo/salto/" aria-label="Öppna demosidan Saltö Havsbad"><span class="shot-bar" aria-hidden="true"><i></i><i></i><i></i><b>Saltö</b></span><span class="shot-frame"><template><iframe src="/demo/salto/" title="" loading="lazy" tabindex="-1" aria-hidden="true"></iframe></template></span></a>
+        <a class="shot" href="/demo/salto/" aria-label="Öppna demosidan Saltö Havsbad"><span class="shot-bar" aria-hidden="true"><i></i><i></i><i></i><b>Saltö</b></span><span class="shot-frame"><img class="poster" src="/assets/img/demo/salto.webp" alt="" width="1040" height="650" loading="lazy" decoding="async"><template><iframe src="/demo/salto/" title="" loading="lazy" tabindex="-1" aria-hidden="true"></iframe></template></span></a>
         <div class="demo-text">
           <p class="demo-meta"><span>Demo</span></p>
           <h3>Saltö Havsbad</h3>
@@ -215,7 +231,7 @@
         </div>
       </article>
       <article class="demo-item" data-category="Salong">
-        <a class="shot" href="/demo/salong-ask/" aria-label="Öppna demosidan Salong Ask"><span class="shot-bar" aria-hidden="true"><i></i><i></i><i></i><b>Salong Ask</b></span><span class="shot-frame"><template><iframe src="/demo/salong-ask/" title="" loading="lazy" tabindex="-1" aria-hidden="true"></iframe></template></span></a>
+        <a class="shot" href="/demo/salong-ask/" aria-label="Öppna demosidan Salong Ask"><span class="shot-bar" aria-hidden="true"><i></i><i></i><i></i><b>Salong Ask</b></span><span class="shot-frame"><img class="poster" src="/assets/img/demo/salong-ask.webp" alt="" width="1040" height="650" loading="lazy" decoding="async"><template><iframe src="/demo/salong-ask/" title="" loading="lazy" tabindex="-1" aria-hidden="true"></iframe></template></span></a>
         <div class="demo-text">
           <p class="demo-meta"><span>Demo</span></p>
           <h3>Salong Ask</h3>
@@ -225,7 +241,7 @@
         </div>
       </article>
       <article class="demo-item" data-category="Snickeri">
-        <a class="shot" href="/demo/fogen-snickeri/" aria-label="Öppna demosidan Fogen Snickeri"><span class="shot-bar" aria-hidden="true"><i></i><i></i><i></i><b>Fogen Snickeri</b></span><span class="shot-frame"><template><iframe src="/demo/fogen-snickeri/" title="" loading="lazy" tabindex="-1" aria-hidden="true"></iframe></template></span></a>
+        <a class="shot" href="/demo/fogen-snickeri/" aria-label="Öppna demosidan Fogen Snickeri"><span class="shot-bar" aria-hidden="true"><i></i><i></i><i></i><b>Fogen Snickeri</b></span><span class="shot-frame"><img class="poster" src="/assets/img/demo/fogen-snickeri.webp" alt="" width="1040" height="650" loading="lazy" decoding="async"><template><iframe src="/demo/fogen-snickeri/" title="" loading="lazy" tabindex="-1" aria-hidden="true"></iframe></template></span></a>
         <div class="demo-text">
           <p class="demo-meta"><span>Demo</span></p>
           <h3>Fogen Snickeri</h3>
@@ -235,7 +251,7 @@
         </div>
       </article>
       <article class="demo-item" data-category="Bageri">
-        <a class="shot" href="/demo/solkorn/" aria-label="Öppna demosidan Bageri Solkorn"><span class="shot-bar" aria-hidden="true"><i></i><i></i><i></i><b>solkorn</b></span><span class="shot-frame"><template><iframe src="/demo/solkorn/" title="" loading="lazy" tabindex="-1" aria-hidden="true"></iframe></template></span></a>
+        <a class="shot" href="/demo/solkorn/" aria-label="Öppna demosidan Bageri Solkorn"><span class="shot-bar" aria-hidden="true"><i></i><i></i><i></i><b>solkorn</b></span><span class="shot-frame"><img class="poster" src="/assets/img/demo/solkorn.webp" alt="" width="1040" height="650" loading="lazy" decoding="async"><template><iframe src="/demo/solkorn/" title="" loading="lazy" tabindex="-1" aria-hidden="true"></iframe></template></span></a>
         <div class="demo-text">
           <p class="demo-meta"><span>Demo</span></p>
           <h3>Bageri Solkorn</h3>
@@ -245,7 +261,7 @@
         </div>
       </article>
       <article class="demo-item" data-category="UF-butik">
-        <a class="shot" href="/demo/havsglas-uf/" aria-label="Öppna demosidan Havsglas UF"><span class="shot-bar" aria-hidden="true"><i></i><i></i><i></i><b>Havsglas UF</b></span><span class="shot-frame"><template><iframe src="/demo/havsglas-uf/" title="" loading="lazy" tabindex="-1" aria-hidden="true"></iframe></template></span></a>
+        <a class="shot" href="/demo/havsglas-uf/" aria-label="Öppna demosidan Havsglas UF"><span class="shot-bar" aria-hidden="true"><i></i><i></i><i></i><b>Havsglas UF</b></span><span class="shot-frame"><img class="poster" src="/assets/img/demo/havsglas-uf.webp" alt="" width="1040" height="650" loading="lazy" decoding="async"><template><iframe src="/demo/havsglas-uf/" title="" loading="lazy" tabindex="-1" aria-hidden="true"></iframe></template></span></a>
         <div class="demo-text">
           <p class="demo-meta"><span>Demo</span><span>UF-paket</span></p>
           <h3>Havsglas UF</h3>
@@ -255,6 +271,16 @@
         </div>
       </article>
     </div>
+    <nav class="trade-links" aria-label="Läs mer för din bransch">
+      <p>Läs mer om hemsidor för</p>
+      <ul>
+        <li><a href="/hemsida-frisor">Frisörer</a></li>
+        <li><a href="/hemsida-hantverkare">Hantverkare</a></li>
+        <li><a href="/hemsida-kafe">Kaféer</a></li>
+        <li><a href="/hemsida-boende">Boenden</a></li>
+        <li><a href="/hemsida-uf-foretag">UF-företag</a></li>
+      </ul>
+    </nav>
   </div>
 </section>
 
@@ -393,7 +419,7 @@
 <section id="varfor">
   <div class="wrap">
     <h2>Vilka bygger din sida?</h2>
-    <p class="lead">Hej! Vi är fyra gymnasieelever i Malmö. Vi hjälper dig hela vägen, från första texten till en färdig hemsida.</p>
+    <p class="lead">Hej! Vi är fyra gymnasieelever i Malmö. I december vann vi pitchtävlingen Draknästet. Nu bygger vi hemsidor åt företag i Skåne.</p>
     <a class="link" href="#kontakt">Prata med oss <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
   </div>
 </section>
@@ -428,8 +454,8 @@
 <section id="omdomen" class="omdomen">
   <div class="wrap faq-grid">
     <div class="sec-head">
-      <h2>Vad tycker du om Nordvy?</h2>
-      <p class="lead">Vi läser varje omdöme innan det visas här.</p>
+      <h2>Alla omdömen.</h2>
+      <p class="lead">Har vi byggt din sida? Berätta hur det var. Vi läser varje omdöme innan det visas här.</p>
       <p><a class="btn btn-g" href="https://g.page/r/CRbeWLr7NfXeEBM/review" target="_blank" rel="noopener">Lämna ett omdöme på Google <svg class="arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
       <!-- TODO(Måns): länken nedan är samma kortlänk som knappen ovan, utan /review. Den leder till vår profil på Google (kontrollerat 15/12). Byt den om Google Företagsprofil (Dela profil) ger en annan. -->
       <p><a class="link" href="https://g.page/r/CRbeWLr7NfXeEBM" target="_blank" rel="noopener">Se alla omdömen på Google <svg aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
@@ -520,6 +546,16 @@
           <li>Malmö, Skåne</li>
           <li><a href="https://www.instagram.com/nordvy.uf/" target="_blank" rel="noopener">Instagram</a></li>
           <li><a href="https://g.page/r/CRbeWLr7NfXeEBM/review" target="_blank" rel="noopener">Lämna ett omdöme på Google</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Hemsida för</h4>
+        <ul>
+          <li><a href="/hemsida-frisor">Frisörer och salonger</a></li>
+          <li><a href="/hemsida-hantverkare">Hantverkare</a></li>
+          <li><a href="/hemsida-kafe">Kaféer och restauranger</a></li>
+          <li><a href="/hemsida-boende">Boenden och upplevelser</a></li>
+          <li><a href="/hemsida-uf-foretag">UF-företag</a></li>
         </ul>
       </div>
       <div>
