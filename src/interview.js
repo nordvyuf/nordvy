@@ -258,11 +258,11 @@ const ABOUT = {
   leverans: /leverans|levereras|frakt|hämta|skickar (ni|varan|varorna|produkt)|får kunde(n|rna) |får man varan/i,
   swish: /swish-?nummer|nummer.{0,30}swish|swish.{0,30}nummer/i,
   bransch: /gör ni|^vad gör |verksamhet|bransch|vad är ni|beskriv/i,
-  ort_omrade: /^(och )?var(?! för sig)\b|\bvar (finns|ligger|är|har|håller|säljer|jobbar|verkar|tar|bor|någonstans)\b|\bort\b|område|stad|ligger|finns ni|verksam|online|sverige|hela landet|lokalt/i,
+  ort_omrade: /^(och )?var(?! för sig)\b|\bvar (finns|ligger|är|har|håller|säljer|jobbar|verkar|tar|bor|någonstans)\b|\bort\b|område|(?<!verk)stad|ligger|finns ni|verksam|online|sverige|hela landet|lokalt/i,
   // "Säljer ni bara online?" handlar inte om vilka produkter det är. Svaret hamnade annars som en produkt (22 december).
-  tjanster_produkter: /^(?!.*(privatpersoner|andra företag))(?!(och )?hur (säljer|gör|görs|tillverkas|levereras|skickar|beställ))(?!(och )?(säljer|har|kan|finns) (ni|kunderna|man)[^?]*(online|på nätet|hämta|butik|lokal)).*(tjänst|produkt|erbjud|behandling|sälj|meny|bakar|lagar|sortiment|fler (böcker|saker|varor))/i,
+  tjanster_produkter: /^(?!(har|är|ska|säljer|gör) (ni|du|kunderna)(?![a-zåäö]))(?!.*(försäljningsplats|komma förbi))(?!.*(privatpersoner|andra företag))(?!(och )?hur (säljer|gör|görs|tillverkas|levereras|skickar|beställ))(?!(och )?(säljer|har|kan|finns) (ni|kunderna|man)[^?]*(online|på nätet|hämta|butik|lokal)).*(tjänst|produkt|erbjud|behandling|sälj|meny|bakar|lagar|sortiment|fler (böcker|saker|varor))/i,
   mal_med_sidan: /mål|viktigaste|besökare|kunna göra|syfte|sidan ska/i,
-  stil: /stil|känsla|känn|färg|utseende|ser ut|design|ton\b|uttryck/i,
+  stil: /stil(?![a-zåäö])|känsla|kännas|färg|utseende|ser ut|design|ton\b|uttryck/i,
   varfor_valja_oss: /varför|unik|bättre|bästa|skiljer|väljer|speciell|särskil|annorlunda|sticker ut/i,
   erfarenhet: /hur länge|sedan när|funnits|erfarenhet|år\b|startade|verksamma|hur gammal/i,
   malgrupp: /målgrupp|vilka är era kunder|vem är (era kund|er kund|er målgrupp|din kund|kunde|det för)|kunder är|vilka kunder|vem vänder|vem köper|vilka köper|nå ut till|riktar/i,
@@ -284,7 +284,8 @@ const ABOUT = {
 // Det fält AI:n angav vinner om frågan passar det, annars det första saknade fältet som frågan
 // passar. Passar frågan inget saknat fält används den inte.
 // Fält där frågan alltid ska vara exakt checklistans, eftersom svaret är ett samtycke.
-const FIXED_QUESTION = new Set(['referens_ok']);
+// Kontaktfrågan är också fast: "Ska kunderna kunna boka tid, eller räcker det med telefon?" gav fel sorts svar (22 december).
+const FIXED_QUESTION = new Set(['referens_ok', 'kontakt']);
 
 // "naturnära och lugnt / naturnära och lugnt" blir "naturnära och lugnt".
 export const joinAnswers = (before, now) => {

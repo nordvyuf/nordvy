@@ -1,7 +1,7 @@
 // Fel som åtta nya testkunder hittade den 22 december.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { applyTurn, sameQuestion, swapOf } from '../src/interview.js';
+import { applyTurn, questionFits, sameQuestion, swapOf } from '../src/interview.js';
 import { profileOf, plan, questionFor, fallbackQuestion, altQuestion, isUnsure, siteOf, FIELD } from '../public/assets/shared/brief.js';
 
 const tur = (field, message, ai = null, brief = {}, extra = {}) => applyTurn({ brief, asked: [field], askCount: 1, message, ...extra }, ai);
@@ -100,6 +100,17 @@ test('en fråga om "den" byts, och prisfrågan behåller att priser är frivilli
   assert.equal(tur('mal_med_sidan', 'Ringa', { saves: [], reply: 'Hur vill ni att den ska kännas? Nämn gärna färger.', asked: 'stil' }, b).reply, FIELD.stil.question);
   const { tjanster_produkter: _, priser: __, ...c } = b;
   assert.match(tur('tjanster_produkter', 'kaffe, bullar', { saves: [], reply: 'Vad kostar ett kaffe och en bulle hos er? Vill ni inte visa priser går det också bra.', asked: 'priser' }, c).reply, /hos er\? Vill ni inte visa priser går det också bra\.$/);
+});
+
+test('frågan måste passa fältet som svaret sparas på', () => {
+  assert.equal(questionFits('ort_omrade', 'Vad gör ni i verkstaden?'), false);
+  assert.equal(questionFits('ort_omrade', 'I vilken stad finns ni?'), true);
+  assert.equal(questionFits('tjanster_produkter', 'Har ni en försäljningsplats i ladan där kunderna kan komma förbi?'), false);
+  assert.equal(questionFits('tjanster_produkter', 'Vilka tjänster ska synas på sidan?'), true);
+  assert.equal(questionFits('stil', 'Vad känns bäst?'), false);
+  const b = { foretagsnamn: 'A', foretagstyp: 'verkstad', bransch: 'lagar bilar', ort_omrade: 'Eslöv', tjanster_produkter: 'däck', priser: 'nej', mal_med_sidan: 'ringa', stil: 'rött', varfor_valja_oss: 'x', erfarenhet: '2', om_oss: 'x', befintlig_sida: 'nej' };
+  const r = tur('funktioner', 'Karta', { saves: [], reply: 'Ska kunderna kunna boka tid hos er, eller räcker det med telefon och adress?', asked: 'kontakt' }, b);
+  assert.equal(r.reply, fallbackQuestion('kontakt', 0, b));
 });
 
 test('ett villkorat ja till att visas som exempel följs upp', () => {
