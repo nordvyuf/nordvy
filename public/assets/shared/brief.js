@@ -199,6 +199,9 @@ export function profileOf(brief) {
   }
   if (isUF(b)) return 'uf';
   if (!hasAnswer(b, 'bransch')) return 'tjanst';
+  // En snickare med "villaägare och bostadsrättsföreningar" som kunder är fortfarande hantverkare. Annars bytte
+  // intervjun spår mitt i och frågade efter "skärmbilder som visar produkterna" (riktiga Claude, 22 december).
+  if (detectIndustry(b.bransch) === 'hantverk' && !isB2B({ ...b, malgrupp: '' })) return 'hantverk';
   if (isB2B(b)) return 'b2b';
   const industry = detectIndustry(`${b.bransch} ${hasAnswer(b, 'tjanster_produkter') ? b.tjanster_produkter : ''}`);
   if (industry === 'hantverk') return 'hantverk';
@@ -396,7 +399,7 @@ export function cleanBrief(raw) {
 export function cleanIssues(raw) {
   const out = [];
   if (!Array.isArray(raw)) return out;
-  for (const item of raw.slice(0, 12)) {
+  for (const item of raw.slice(0, 20)) {
     const topic = TOPICS.includes(item?.topic) ? item.topic : 'annat';
     const text = oneLine(item?.text, 240);
     if (!text) continue;

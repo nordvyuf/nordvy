@@ -266,7 +266,7 @@ function setHint(text, bad = false) {
   hint.classList.toggle('bad', bad);
 }
 function hideComposer() {
-  mic?.stop();
+  mic?.cancel();
   composer.hidden = true;
   legal.hidden = true;
 }
@@ -386,13 +386,15 @@ async function uploadAnswer(kind) {
   if (!chosen.length) return;
   sendBtn.disabled = true;
   setHint(kind === 'logo' ? 'Förbereder loggan …' : 'Förbereder bilderna …');
-  const { added, failed } = await uploads.addFiles(chosen, kind);
+  const { added, failed, over } = await uploads.addFiles(chosen, kind);
   sendBtn.disabled = false;
+  if (!added && over) return setHint(`Du har redan ${uploads.MAX_PHOTOS} bilder. Mejla resten till oss senare.`, true);
   if (!added) return setHint('Det gick inte att läsa filen. Prova en JPG- eller PNG-bild.', true);
   const list = kind === 'logo' ? [uploads.logo()] : uploads.photos();
   const what = kind === 'logo' ? `Laddade upp loggan (${list[0].name})` : `Laddade upp ${list.length} ${list.length === 1 ? 'bild' : 'bilder'}`;
   input.value = failed ? `${what}. ${failed} fil${failed === 1 ? '' : 'er'} gick inte att läsa.` : what;
   submitAnswer({ thumbs: list });
+  if (over) noteLine(`Vi tar emot ${uploads.MAX_PHOTOS} bilder här, så ${over} kom inte med. Mejla gärna resten till ${MAIL_TO}.`);
 }
 
 async function submitAnswer({ thumbs } = {}) {
@@ -920,12 +922,12 @@ function showContact() {
 // Logga och bilder på sista steget: det som laddats upp syns, och kunden kan lägga till eller ta bort.
 function filesBox() {
   const box = node('div', 'files');
-  const render = () => {
+  const render = (problem = '') => {
     box.replaceChildren();
     const list = uploads.all();
     const has = { logo: Boolean(uploads.logo()), photo: uploads.photos().length };
     box.append(node('p', 'files-title', list.length ? `Följer med: ${[has.logo && 'loggan', has.photo && `${has.photo} ${has.photo === 1 ? 'bild' : 'bilder'}`].filter(Boolean).join(' och ')}` : 'Logga och bilder (valfritt)'));
-    if (list.length) box.append(uploads.thumbStrip(list, { onRemove: (f) => uploads.removeFile(f.id).then(render) }));
+    if (list.length) box.append(uploads.thumbStrip(list, { onRemove: (f) => uploads.removeFile(f.id).then(() => render()) }));
     const row = node('div', 'files-add');
     for (const [kind, label] of [['logo', has.logo ? 'Byt logga' : 'Lägg till logga'], ['photo', has.photo ? 'Lägg till fler bilder' : 'Lägg till bilder']]) {
       if (kind === 'photo' && has.photo >= uploads.MAX_PHOTOS) continue;
@@ -936,12 +938,20 @@ function filesBox() {
         if (!chosen.length) return;
         b.disabled = true;
         b.textContent = 'Förbereder …';
-        await uploads.addFiles(chosen, kind);
-        render();
+        const { failed, over } = await uploads.addFiles(chosen, kind);
+        render([
+          failed && `${failed} ${failed === 1 ? 'fil' : 'filer'} gick inte att läsa. Prova JPG eller PNG.`,
+          over && `${over} ${over === 1 ? 'bild' : 'bilder'} fick inte plats, vi tar emot ${uploads.MAX_PHOTOS}.`,
+        ].filter(Boolean).join(' '));
       });
       row.append(b);
     }
     box.append(row);
+    if (problem) {
+      const p = node('p', 'err', problem);
+      p.setAttribute('role', 'alert');
+      box.append(p);
+    }
   };
   render();
   return box;

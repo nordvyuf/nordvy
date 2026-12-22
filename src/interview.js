@@ -255,12 +255,12 @@ const ABOUT = {
   bestallning: /beställer|betalar|betala|swish(?!-?nummer)/i,
   produktdetaljer: /mått|storlek|hur stor|material|gjord|tillverk|skötsel|ta hand om|mer om produkt/i,
   om_oss: /vilka är ni|vem gör|vem som gör|driver företaget|ni som driver|teamet|vilka ni är/i,
-  leverans: /leverans|levereras|frakt|hämta|skickar (ni|varan|varorna|produkt)|får kunden (varan|produkt)|får man varan/i,
+  leverans: /leverans|levereras|frakt|hämta|skickar (ni|varan|varorna|produkt)|får kunde(n|rna) |får man varan/i,
   swish: /swish-?nummer|nummer.{0,30}swish|swish.{0,30}nummer/i,
   bransch: /gör ni|^vad gör |verksamhet|bransch|vad är ni|beskriv/i,
   ort_omrade: /^(och )?var(?! för sig)\b|\bvar (finns|ligger|är|har|håller|säljer|jobbar|verkar|tar|bor|någonstans)\b|\bort\b|område|stad|ligger|finns ni|verksam|online|sverige|hela landet|lokalt/i,
   // "Säljer ni bara online?" handlar inte om vilka produkter det är. Svaret hamnade annars som en produkt (22 december).
-  tjanster_produkter: /^(?!.*(privatpersoner|andra företag))(?!(och )?(säljer|har|kan|finns) (ni|kunderna|man)[^?]*(online|på nätet|hämta|butik|lokal)).*(tjänst|produkt|erbjud|behandling|sälj|meny|bakar|lagar|sortiment|fler (böcker|saker|varor))/i,
+  tjanster_produkter: /^(?!.*(privatpersoner|andra företag))(?!(och )?hur (säljer|gör|görs|tillverkas|levereras|skickar|beställ))(?!(och )?(säljer|har|kan|finns) (ni|kunderna|man)[^?]*(online|på nätet|hämta|butik|lokal)).*(tjänst|produkt|erbjud|behandling|sälj|meny|bakar|lagar|sortiment|fler (böcker|saker|varor))/i,
   mal_med_sidan: /mål|viktigaste|besökare|kunna göra|syfte|sidan ska/i,
   stil: /stil|känsla|känn|färg|utseende|ser ut|design|ton\b|uttryck/i,
   varfor_valja_oss: /varför|unik|bättre|bästa|skiljer|väljer|speciell|särskil|annorlunda|sticker ut/i,
@@ -340,6 +340,8 @@ export function tidyReply(raw, message = '') {
     .replace(/[*_#`]/g, '')
     .replace(/^["'«»“”\s]+|["'«»“”\s]+$/g, '')
     .replace(/!+/g, '.')
+    // Dubbel första bokstav är alltid ett stavfel på svenska ("ddem"). Namn med stor bokstav rörs inte.
+    .replace(/(^|\s)([bcdfghjkmnpqrstv])\2(?=[aeiouyåäö])/g, '$1$2')
     .replace(/\s+/g, ' ')
     .trim();
   if (text.length < 8 || text.length > 560) return '';
@@ -740,6 +742,17 @@ const EVERYTHING = /^(ja[, ]+)?(alla|allt|allihop|allihopa|samtliga|allt (du|ni)
  * state: { brief, issues, asked: [fält], askCount, message, carry, edit }
  * ai:    { saves, issue, reply, asked } eller null
  */
+// Allt kunden inte visste samlas på en rad, så att teamet får en kort lista att ta upp i samtalet.
+const UNKNOWN_NOTE = /^Kunden visste inte: (.+)\. Ta det i samtalet\.$/;
+export function noteUnknown(issues, label) {
+  const at = issues.findIndex((i) => UNKNOWN_NOTE.test(i.text));
+  const known = at >= 0 ? issues[at].text.match(UNKNOWN_NOTE)[1].split(', ') : [];
+  if (known.includes(label)) return issues;
+  const text = `Kunden visste inte: ${[...known, label].join(', ')}. Ta det i samtalet.`;
+  if (at < 0 || text.length > 235) return cleanIssues([...issues, { topic: 'annat', text: `Kunden visste inte: ${label}. Ta det i samtalet.` }]);
+  return issues.map((i, n) => (n === at ? { ...i, text } : i));
+}
+
 export function applyTurn(state, ai) {
   const { asked: lastAsked = [], askCount = 1, edit = false } = state;
   const message = lastAsked[0] === 'kontakt' ? plainEmail(state.message || '') : state.message || '';
@@ -866,7 +879,7 @@ export function applyTurn(state, ai) {
         accept(field, field === 'referens_ok' ? 'Nej' : field === 'undvik' && NOTHING.test(message) ? 'Inget särskilt' : field === 'priser' && !unsure ? 'Vi visar inga priser' : guess && guess !== 'uf' ? PROFILES[guess].label : 'saknas');
         // "Nej, men vi vill ha en" på en ja/nej-fråga: resten av svaret ska inte försvinna.
         if (yesNoField && saysMore(message, 1) && field !== 'referens_ok') issues = cleanIssues([...issues, { topic: 'annat', text: `${FIELD[field].label}: kunden svarade "${message.slice(0, 160)}"` }]);
-        if (unsure && !guess) issues = cleanIssues([...issues, { topic: 'annat', text: `Kunden visste inte: ${FIELD[field].label.toLocaleLowerCase('sv-SE')}. Ta det i samtalet.` }]);
+        if (unsure && !guess) issues = noteUnknown(issues, FIELD[field].label.toLocaleLowerCase('sv-SE'));
       }
       else if (kind && field === lastAsked[0]) {
         // Tredje gången utan svar: fältet sparas som "saknas" och teamet tar det i samtalet. Rå chattext sparas aldrig.
@@ -879,6 +892,14 @@ export function applyTurn(state, ai) {
         else if (said) accept(field, field === 'referens_ok' ? yesNo(message) || said : normalized(field, said, ai, brief));
       }
     }
+  }
+
+  // Sparade AI:n själv "saknas" hoppades raderna ovan över, och teamet fick aldrig veta att till exempel priserna
+  // saknas (riktiga Claude, 22 december). Tolkade AI:n ett riktigt svar som "saknas" följer kundens ord med.
+  if (!edit && !helping && !already && asks && ai?.saves?.some?.((x) => x?.field === asks && isSaknas(cleanText(x?.value))) && isSaknas(brief[asks])) {
+    const label = FIELD[asks].label;
+    if (unsure) issues = noteUnknown(issues, label.toLocaleLowerCase('sv-SE'));
+    else if (!negative && !kind && !asksUsAgain) issues = cleanIssues([...issues, { topic: 'annat', text: `${label}: kunden svarade "${message.slice(0, 160)}"` }]);
   }
 
   // Uppgifter som kunden gav fast vi frågade om något annat sparas också, även när AI:n missar dem
@@ -1008,8 +1029,11 @@ export function applyTurn(state, ai) {
   // Två frågor på rad blir en: den som handlar om fältet AI:n angav, annars den sista.
   const asksFor = reply.slice(0, reply.lastIndexOf('?') + 1).split(/(?<=[.?])\s+/).filter((s) => s.endsWith('?'));
   const question = asksFor.length > 1 ? asksFor.find((s) => ABOUT[ai.asked]?.test(s)) || asksFor.at(-1) : asksFor[0] || '';
-  if (asksFor.length > 1) reply = question.replace(/^och\s+(.)/i, (_, c) => c.toLocaleUpperCase('sv-SE'));
-  let asked = question ? fieldForQuestion(question, ai.asked, left, NEED.filter((k) => !plan(brief).includes(k) && !hasValue(brief, k))) : '';
+  // "Kan de hämta dem någonstans?" går inte att förstå utan frågan före. Då ställs checklistans fråga.
+  const loose = asksFor.length > 1 && question !== asksFor[0] && /(^|\s)(de|dem|dom|den|det)(?=[\s,?])/i.test(question);
+  if (loose) reply = '';
+  else if (asksFor.length > 1) reply = question.replace(/^och\s+(.)/i, (_, c) => c.toLocaleUpperCase('sv-SE'));
+  let asked = question && !loose ? fieldForQuestion(question, ai.asked, left, NEED.filter((k) => !plan(brief).includes(k) && !hasValue(brief, k))) : '';
   // Frågorna kommer i checklistans ordning. AI:n hoppade annars från målet till öppettiderna och tillbaka till stilen
   // (testkunden kafé 22 december). Näst i tur går bra, resten får vänta.
   if (asked && left.indexOf(asked) > 1) asked = '';

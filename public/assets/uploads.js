@@ -10,6 +10,10 @@ const PHOTO_PX = 1600;
 const LOGO_PX = 1000;
 const THUMB_PX = 160;
 const SVG_MAX = 300_000;
+// Högsta storlek per fil (tecken base64). Tio bilder och en logga blir då högst 7,5 miljoner tecken och ryms
+// alltid i det servern tar emot (FILE_RULES i src/worker.js). Annars nekas hela underlaget, inte bara bilden.
+export const PHOTO_CHARS = 650_000;
+export const LOGO_CHARS = 1_000_000;
 const DB = 'nordvy-intervju';
 const STORE = 'filer';
 
@@ -101,6 +105,18 @@ function draw(bitmap, max) {
   return canvas;
 }
 
+// Gör bilden mindre i steg tills den ryms: först lägre kvalitet (JPEG), sedan färre pixlar.
+export function fitted(render, px, limit, qualities) {
+  let data = '';
+  for (let size = px; size >= 300; size = Math.round(size * 0.8)) {
+    for (const q of qualities) {
+      data = render(size, q);
+      if (data.length <= limit) return data;
+    }
+  }
+  throw new Error('för stor');
+}
+
 const base64Of = (dataUrl) => String(dataUrl).slice(String(dataUrl).indexOf(',') + 1);
 const safeName = (name, ext) => `${String(name || 'bild').replace(/\.[a-z0-9]+$/i, '').replace(/[^a-zA-Z0-9åäöÅÄÖ_-]+/g, '-').slice(0, 50) || 'bild'}.${ext}`;
 
@@ -114,21 +130,31 @@ async function prepare(file, kind) {
   if (!/^image\//.test(file.type)) throw new Error('inte en bild');
   const bitmap = await bitmapOf(file);
   const logoPng = kind === 'logo';
-  const big = draw(bitmap, logoPng ? LOGO_PX : PHOTO_PX);
   const type = logoPng ? 'image/png' : 'image/jpeg';
-  const data = base64Of(big.toDataURL(type, 0.82));
+  let canvas = null;
+  let drawn = 0;
+  const data = fitted((size, q) => {
+    if (size !== drawn) canvas = draw(bitmap, size);
+    drawn = size;
+    return base64Of(canvas.toDataURL(type, q));
+  }, logoPng ? LOGO_PX : PHOTO_PX, logoPng ? LOGO_CHARS : PHOTO_CHARS, logoPng ? [1] : [0.82, 0.7]);
   const thumb = draw(bitmap, THUMB_PX).toDataURL('image/jpeg', 0.7);
   bitmap.close?.();
   return { kind, name: safeName(file.name, logoPng ? 'png' : 'jpg'), type, data, thumb };
 }
 
-// Lägger till filer av ett slag. En ny logga ersätter den gamla. Ger { added, failed }.
+// Lägger till filer av ett slag. En ny logga ersätter den gamla. Ger { added, failed, over }, där over är
+// bilder som inte fick plats (högst MAX_PHOTOS).
 export async function addFiles(list, kind) {
   const chosen = [...(list || [])];
   let added = 0;
   let failed = 0;
+  let over = 0;
   for (const file of kind === 'logo' ? chosen.slice(0, 1) : chosen) {
-    if (kind === 'photo' && photos().length >= MAX_PHOTOS) break;
+    if (kind === 'photo' && photos().length >= MAX_PHOTOS) {
+      over += 1;
+      continue;
+    }
     try {
       const prepared = await prepare(file, kind);
       const entry = { id: `${kind}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, ...prepared };
@@ -144,7 +170,7 @@ export async function addFiles(list, kind) {
     }
   }
   changed();
-  return { added, failed };
+  return { added, failed, over };
 }
 
 // Det som skickas med underlaget.

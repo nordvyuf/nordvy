@@ -70,6 +70,8 @@ export function createMic({ button, input, onText, onState }) {
   let timer = null;
   let ticker = null;
   let busy = false;
+  let started = 0; // vilken omgång den pågående inspelningen hör till
+  let round = 0; // räknas upp när svaret skickas, så att en gammal inspelning inte hamnar på nästa fråga
 
   const say = (text, bad = false) => onState?.(text, bad);
   const stopTracks = () => {
@@ -78,16 +80,24 @@ export function createMic({ button, input, onText, onState }) {
   };
 
   async function start() {
+    const mine = round;
+    busy = true; // medan webbläsaren frågar om lov: ett tryck till ska inte starta två inspelningar
+    let got = null;
     try {
-      stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true } });
+      got = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true } });
     } catch {
-      say('Mikrofonen gick inte att använda. Tillåt mikrofonen i webbläsaren, eller skriv ditt svar.', true);
+      if (mine === round) say('Mikrofonen gick inte att använda. Tillåt mikrofonen i webbläsaren, eller skriv ditt svar.', true);
       return;
+    } finally {
+      busy = false;
     }
+    if (mine !== round) return got.getTracks().forEach((t) => t.stop());
+    stream = got;
     chunks = [];
     recorder = new MediaRecorder(stream);
     recorder.addEventListener('dataavailable', (e) => e.data.size && chunks.push(e.data));
     recorder.addEventListener('stop', finish, { once: true });
+    started = round;
     recorder.start();
     button.setAttribute('aria-pressed', 'true');
     button.setAttribute('aria-label', 'Sluta spela in');
@@ -108,10 +118,18 @@ export function createMic({ button, input, onText, onState }) {
     button.setAttribute('aria-label', 'Prata in ditt svar');
   }
 
+  // Svaret skickades eller frågan byttes: släng det som spelas in eller håller på att bli text.
+  function cancel() {
+    round += 1;
+    stop();
+  }
+
   async function finish() {
+    const mine = round;
     stopTracks();
     const blob = new Blob(chunks, { type: recorder?.mimeType || 'audio/webm' });
     recorder = null;
+    if (mine !== started) return;
     if (blob.size < 2000) return say('Jag hörde inget. Prova igen, eller skriv ditt svar.', true);
     busy = true;
     button.classList.add('busy');
@@ -124,6 +142,7 @@ export function createMic({ button, input, onText, onState }) {
         body: JSON.stringify({ audio: base64(wav) }),
       });
       const data = await response.json().catch(() => null);
+      if (mine !== round) return;
       const text = String(data?.text || '').trim();
       if (!response.ok || !data?.ok) throw new Error(data?.error || 'fel');
       if (!text) return say('Jag hörde inget. Prova igen, eller skriv ditt svar.', true);
@@ -132,7 +151,7 @@ export function createMic({ button, input, onText, onState }) {
       input.focus({ preventScroll: true });
       say('Läs igenom texten, rätta om något blev fel och tryck på pilen.');
     } catch {
-      say('Det gick inte att göra om talet till text just nu. Skriv ditt svar i stället.', true);
+      if (mine === round) say('Det gick inte att göra om talet till text just nu. Skriv ditt svar i stället.', true);
     } finally {
       busy = false;
       button.classList.remove('busy');
@@ -144,5 +163,5 @@ export function createMic({ button, input, onText, onState }) {
     if (recorder) stop();
     else start();
   });
-  return { stop };
+  return { stop, cancel };
 }
