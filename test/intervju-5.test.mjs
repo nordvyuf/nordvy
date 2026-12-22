@@ -95,6 +95,13 @@ test('frågan om lärare är ingen fråga om målgruppen', () => {
   assert.doesNotMatch(r.reply, /lärare/);
 });
 
+test('en fråga om "den" byts, och prisfrågan behåller att priser är frivilliga', () => {
+  const b = { foretagsnamn: 'A', foretagstyp: 'Butik, café eller salong', bransch: 'kafé', ort_omrade: 'Ystad', tjanster_produkter: 'kaffe', priser: '35 kr' };
+  assert.equal(tur('mal_med_sidan', 'Ringa', { saves: [], reply: 'Hur vill ni att den ska kännas? Nämn gärna färger.', asked: 'stil' }, b).reply, FIELD.stil.question);
+  const { tjanster_produkter: _, priser: __, ...c } = b;
+  assert.match(tur('tjanster_produkter', 'kaffe, bullar', { saves: [], reply: 'Vad kostar ett kaffe och en bulle hos er? Vill ni inte visa priser går det också bra.', asked: 'priser' }, c).reply, /hos er\? Vill ni inte visa priser går det också bra\.$/);
+});
+
 test('ett villkorat ja till att visas som exempel följs upp', () => {
   assert.match(texts(tur('referens_ok', 'Måste ta det med styrelsen', null, { foretagsnamn: 'A' })), /innan det är ett klart ja/);
   assert.doesNotMatch(texts(tur('referens_ok', 'Ja', null, { foretagsnamn: 'A' })), /som exempel/);

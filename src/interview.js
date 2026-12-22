@@ -1100,7 +1100,7 @@ export function applyTurn(state, ai) {
     // Ett kort exempel efter frågan får vara kvar ("Till exempel ’Doftljus 149 kr’."), annat tas bort.
     const end = reply.lastIndexOf('?') + 1;
     const tail = reply.slice(end).trim();
-    reply = reply.slice(0, end) + (/^(till exempel|t\.ex\.|som|skriv|säg|nämn|välj)\s/i.test(tail) && tail.length <= 90 && !tail.includes('?') ? ` ${tail}` : '');
+    reply = reply.slice(0, end) + (/^(till exempel|t\.ex\.|som|skriv|säg|nämn|välj|vill ni inte visa priser)\s/i.test(tail) && tail.length <= 90 && !tail.includes('?') ? ` ${tail}` : '');
   }
   // Fält där knapparna är själva valen får checklistans fråga, så att frågan passar knapparna.
   // AI:n frågade annars "Ska kunderna kunna boka tid?" medan knapparna gällde alla funktioner.
@@ -1108,7 +1108,8 @@ export function applyTurn(state, ai) {
   // Säger AI:n nästan samma sak som checklistan används checklistans fråga. Då följer hjälpen med ("Förnamn räcker."),
   // och stavfel som "Hur långe har ni funnits?" försvinner (testkunder 22 december).
   const standard = fallbackQuestion(asked, NEED.length - left.length, brief);
-  if (sameQuestion(whole, standard)) reply = standard;
+  // "Hur vill ni att den ska kännas?" går inte att förstå utan frågan före.
+  if (sameQuestion(whole, standard) || /(?<![a-zåäö])den ska(?![a-zåäö])/i.test(reply)) reply = standard;
   const view = questionFor(asked, brief);
   if (view?.pick || view?.fixed) reply = fallbackQuestion(asked, NEED.length - left.length, brief);
   return { brief, issues, saves, reply, asked: [asked], done: false, missing: left };

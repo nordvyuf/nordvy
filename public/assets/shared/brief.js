@@ -133,7 +133,7 @@ const VIEW = {
     forening: { question: 'Vad gör er förening? Beskriv det gärna i en mening.' },
   },
   ort_omrade: {
-    uf: { question: 'I vilken stad finns ni?' },
+    uf: { question: 'I vilken stad finns ni?', fixed: true },
     hantverk: { question: 'I vilka orter eller områden tar ni jobb?' },
     webshop: { question: 'Var finns ni, och skickar ni till hela Sverige?' },
     // En städfirma i Malmö fick frågan "i vilka länder har ni kunder?" (testkund 22 december).
