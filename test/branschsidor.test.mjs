@@ -51,5 +51,5 @@ test('branschsidorna lovar inget som paketet saknar', () => {
   assert.match(page('hemsida-boende'), /eget konto hos Smoobu/);
   for (const s of ['hemsida-frisor', 'hemsida-kafe']) assert.match(page(s), /Cal\.com/);
   for (const p of PAGES) assert.doesNotMatch(page(p.slug), /#sjalvintervju/);
-  for (const d of ['fogen-snickeri', 'solkorn', 'havsglas-uf', 'korn', 'vik', 'falt']) assert.match(read(`demo/${d}/index.html`), /href="\/intervju" target="_top"/);
+  for (const d of ['fogen-snickeri', 'solkorn', 'havsglas-uf', 'korn', 'vik', 'falt', 'svallrum', 'morgonapplet', 'blinkflock-uf']) assert.match(read(`demo/${d}/index.html`), /href="\/intervju" target="_top"/);
 });

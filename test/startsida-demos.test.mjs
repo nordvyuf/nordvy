@@ -8,9 +8,9 @@ import { HAND, PRICES, withFrame } from '../scripts/branschsidor.mjs';
 const read = (p) => readFileSync(new URL(`../public/${p}`, import.meta.url), 'utf8');
 const plain = (s) => s.replaceAll('\u00a0', ' ').replaceAll('&nbsp;', ' ');
 const index = read('index.html');
-const DEMOS = ['korn', 'vik', 'falt', 'sump', 'tvastryk', 'salto', 'fogen-snickeri', 'solkorn', 'havsglas-uf'];
+const DEMOS = ['korn', 'svallrum', 'vik', 'morgonapplet', 'falt', 'blinkflock-uf', 'sump', 'tvastryk', 'salto', 'fogen-snickeri'];
 
-test('exempelsidan har alla nio demosidor med bild, film och påhittad-text', () => {
+test('exempelsidan har alla tio demosidor med bild, film och påhittad-text', () => {
   const items = [...read('exempel.html').matchAll(/<article class="demo-item"[^>]*>([\s\S]*?)<\/article>/g)].map((m) => m[1]);
   assert.deepEqual(items.map((i) => i.match(/class="shot" href="\/demo\/([^/]+)\/"/)[1]), DEMOS);
   for (const [i, d] of DEMOS.entries()) {

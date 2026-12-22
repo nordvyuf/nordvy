@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<title>Svallrum, Malmö (demo av Nordvy UF)</title>
+<meta name="description" content="Svallrum är en påhittad frisörsalong i Malmö. Prova hårfärger, se priser och testa att boka en tid.">
+<link rel="preload" href="dm.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script src="main.js" defer></script>
+</head>
+<body>
+<header>
+<a class="logo" href="#start" aria-label="Svallrum, startsida"><svg viewBox="0 0 56 40" aria-hidden="true"><path d="M2 14Q13 1 27 10T54 6M2 24Q13 11 27 20T54 16M2 34Q13 21 27 30T54 26" fill="none" stroke="currentColor" stroke-width="5.8"/></svg>Svallrum</a>
+<nav><a href="#priser">Priser</a><a href="#team">Frisörer</a><a href="#oppet">Öppettider</a></nav>
+<a class="pill" href="#boka">Boka tid</a>
+</header>
+<main>
+<section id="start">
+<div class="intro">
+<p>Frisörsalong i Malmö</p>
+<h1>Hitta din <br>nyans.</h1>
+</div>
+<div class="strand">
+<canvas width="1950" height="1130" role="img" aria-label="En vågig hårslinga i vald nyans"></canvas>
+<button class="drag" aria-label="Rör hårslingan med ett tryck eller dra i sidled"><svg viewBox="0 0 60 42" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M13 18H2l5-5m-5 5 5 5m40-5h11l-5-5m5 5-5 5M24 23V7a3 3 0 0 1 6 0v12-5a3 3 0 0 1 6 0v6-4a3 3 0 0 1 6 0v6-3a3 3 0 0 1 6 0v7q0 7-5 12H27L16 25c-3-4 1-7 4-5l4 3Z"/></g></svg>Dra i håret</button>
+</div>
+<div class="try">
+<div class="shades" role="group" aria-label="Prova en hårfärg"></div>
+<p aria-live="polite" id="shade"></p>
+</div>
+</section>
+<section id="priser" class="block">
+<h2>Priser</h2>
+<div class="list"></div>
+</section>
+<section id="team" class="block">
+<div><h2>Frisörer</h2><div class="people"></div></div>
+<div class="gallery">
+<img src="snitt0.webp" alt="Mörk, skarp bob med kort lugg">
+<img src="snitt1.webp" alt="Kopparrött hår med långa uppklippta vågor">
+<img src="snitt2.webp" alt="Kortklippta lockar med ljusa slingor">
+</div>
+</section>
+<section id="boka" class="block">
+<div><h2>Boka tid</h2>
+<div id="oppet"><h3>Öppettider</h3><p>Måndag till fredag 09–18<br>Lördag 10–15<br>Söndag stängt<br>Stängt 24–26 och 31 december samt 1 och 6 januari.</p></div></div>
+<div class="booking">
+<p class="sample"><i></i><span></span> <a href="#start">Byt färg</a></p>
+<form>
+<label>Behandling<select id="service"></select></label>
+<label>Frisör<select id="stylist"></select></label>
+<fieldset><legend>Dag</legend><div id="day"></div></fieldset>
+<fieldset><legend>Tid <small>Överstrukna tider är upptagna</small></legend><div class="times"></div></fieldset>
+<button class="pill">Bekräfta bokning</button>
+</form>
+<div id="done" hidden><h3>Klart!</h3><p></p><p>Det här är en demo. Ingen tid har bokats och inget har skickats.</p><button class="pill">Boka igen</button></div>
+</div>
+</section>
+</main>
+<p class="nv-demo"><span>Det här är en demosida av Nordvy UF. Svallrum är påhittat, och inget du gör här skickas. Bilderna är gjorda med AI.</span><a href="/intervju" target="_top">Få ett utkast till ditt företag</a></p>
+</body></html>

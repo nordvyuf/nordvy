@@ -25,7 +25,7 @@ export const PAGES = [
     description: 'Hemsida för frisörer och salonger i Skåne, med prislista och bokning på nätet. Fast pris. Se ett gratis utkast innan du bestämmer dig.',
     h1: ['Hemsida för frisörer', 'och salonger.'],
     lead: 'Kunden ser pris, tid och frisör, och bokar själv. Även när du har händerna fulla.',
-    demo: 'salto', demoName: 'Saltö Havsbad', demoText: 'Saltö är ett påhittat havsbad, men bokningen kan fungera likadant i en salong. Välj en tid och se priset. Inget bokas på riktigt.',
+    demo: 'svallrum', demoName: 'Svallrum', demoText: 'Svallrum är en påhittad salong. Dra i håret, byt färg och testa att boka, inget skickas. Håranimationen är specialbyggd och ingår inte i paketen.',
     asks: 'Fyra frågor du slipper svara på mitt i en klippning',
     needs: [
       ['Vad kostar en klippning?', 'En prislista med behandling, tid och pris, i stället för en bild på en skylt.'],
@@ -94,7 +94,7 @@ export const PAGES = [
     description: 'Hemsida för B&B, stugor, gårdar och upplevelser i Skåne. Bilder på rummen, priser och bokning. Fast pris och gratis utkast.',
     h1: ['Hemsida för boenden', 'och upplevelser.'],
     lead: 'Visa rummen och priserna, och ta emot bokningen själv.',
-    demo: 'salto', demoName: 'Saltö Havsbad', demoText: 'Saltö är ett påhittat havsbad som säljer bastutider, inte rum. Välj en tid och se hur en bokning känns. Inget bokas på riktigt.',
+    demo: 'morgonapplet', demoName: 'Morgonäpplet', demoText: 'Morgonäpplet är ett påhittat gårdsboende med AI-gjorda bilder. Din sida får dina egna foton. Rullgardinen är specialbyggd och ingår inte i paketen.',
     asks: 'Det gästen vill veta före bokningen',
     needs: [
       ['Hur ser rummet ut på riktigt?', 'Dina egna bilder, stora, med ett rum i taget och vad som ingår.'],
@@ -117,7 +117,7 @@ export const PAGES = [
     description: 'Hemsida för UF-företag med produkter, priser och beställning. 499 kr en gång, ingen månadsavgift, online till 30 juni. Byggd av ett UF-företag.',
     h1: ['Hemsida för', 'UF-företag.'],
     lead: 'Vi driver själva ett UF-företag. Därför kostar sidan 499 kr en gång, utan månadsavgift, och är online till 30 juni.',
-    demo: 'havsglas-uf', demoName: 'Havsglas UF', demoText: 'Havsglas UF är påhittat, men så här kan UF-paketet se ut.',
+    demo: 'blinkflock-uf', demoName: 'Blinkflock UF', demoText: 'Blinkflock UF är påhittat. Produkter, priser och beställningsförfrågan ingår i UF-paketet. Ficklampan är specialbyggd och ingår inte.',
     asks: 'Det kunder och jury frågar er',
     needs: [
       ['Vad säljer ni?', 'Upp till tio produkter med bild, pris och en kort beskrivning.'],

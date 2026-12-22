@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="sv"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<title>Blinkflock UF, Malmö (demo av Nordvy UF)</title>
+<meta name="description" content="Blinkflock UF är ett påhittat UF-företag som gör reflexer. En demo av Nordvy UF.">
+<link rel="stylesheet" href="style.css">
+<script src="main.js" defer></script></head>
+<body>
+<main>
+<header><strong><svg viewBox="0 0 42 46" aria-hidden="true"><path fill="currentColor" d="M17 0h8l-1 16 12-11 5 7-14 9 15 3-2 8-14-6 7 15-8 3-4-16-5 16-8-3 8-15-15 6-1-8 15-3L1 12l5-7 12 11Z"/></svg>Blinkflock UF</strong><nav><a href="#shop">Reflexer</a><a href="#vi">Om oss</a></nav><a href="#pase" class="bag">Påse (<span aria-live="polite">0</span>)</a></header>
+<section class="hero"><div><h1>LYS PÅ<br><em>OSS!</em></h1><p>Flytta ljuset över reflexerna.</p><a class="btn" href="#shop">Välj reflex</a></div>
+<div class="light" tabindex="0" role="group" aria-label="Ficklampa över sex reflexer. Flytta med piltangenterna."><img src="reflexer.webp" alt="Reflexer i form av en stjärna, ett hjärta, en blixt, en blomma, en måne och en smiley"><div class="bright"></div><canvas width="500" height="500"></canvas></div></section>
+<section id="shop"><div><h2>VÄLJ DIN<br>REFLEX</h2><p>Fäst kedjan i jackan, på väskan eller i cykelkorgen.</p><a href="#pase" class="bag">Till påsen (<span>0</span>)</a></div><div id="list"></div></section>
+<section id="vi"><img src="vaska.webp" alt="Rosa hjärtreflex på svart ryggsäck"><div><h2>FRÅN<br>SKOLAN<br>OCH HEM.</h2><p>Vi är Amina, Elin, Max och Leo. Vi går på gymnasiet i Malmö och cyklar ofta hem i mörker. Vi ville ha reflexer som vi faktiskt låter sitta kvar på väskan.</p><p>Vi ritar formerna, skär ut dem i reflexmaterial och pressar ihop kanterna. Till sist trär vi i en kulkedja.</p></div></section>
+<section id="pase"><h2>DIN PÅSE</h2><div><div id="items"></div><p id="total" aria-live="polite"></p><a id="empty" href="#shop">Välj en reflex</a>
+<form hidden><label>Ditt namn<input required maxlength="70" pattern=".*\S.*" autocomplete="given-name"></label><fieldset><legend>Hur vill du få reflexerna?</legend><label><input type="radio" name="way" checked value="Hämtning på skolan">Hämta på skolan</label><label><input type="radio" name="way" value="Frakt">Frakt</label></fieldset><p>Vi stämmer av eventuell frakt med dig. Du betalar inget här.</p><button class="btn">Skicka förfrågan</button></form>
+<div role="status" hidden><h3></h3><p></p><p>Det här är en demo. Ingen beställningsförfrågan har skickats och ingen betalning har gjorts.</p><button class="btn">Börja om</button></div></div></section>
+
+
+
+</main>
+<p class="nv-demo"><span>Det här är en demosida av Nordvy UF. Blinkflock UF är påhittat, och inget du gör här skickas. Bilderna är gjorda med AI.</span><a href="/intervju" target="_top">Få ett utkast till ditt företag</a></p>
+</body></html>
