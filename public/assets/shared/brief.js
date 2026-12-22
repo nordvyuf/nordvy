@@ -25,7 +25,7 @@ export const INDUSTRIES = {
 // pick: svarsknapparna är själva valen, så frågan måste alltid vara checklistans (inte AI:ns ord).
 export const FIELDS = [
   { key: 'foretagsnamn', label: 'Företagsnamn', level: 1, about: 'Företagets namn.', question: 'Vad heter ditt företag?' },
-  { key: 'foretagstyp', label: 'Typ av företag', level: 1, about: 'Vilken sorts företag det är. Styr vilka frågor som ställs.', question: 'Vilket av de här passar bäst in på er?', chips: ['UF-företag', 'Butik, café eller salong', 'Hantverk eller tjänster hos kunden', 'Säljer på nätet', 'Säljer till andra företag', 'Annat'], pick: true },
+  { key: 'foretagstyp', label: 'Typ av företag', level: 1, about: 'Vilken sorts företag det är. Styr vilka frågor som ställs.', question: 'Vilket av de här passar bäst in på er?', chips: ['UF-företag', 'Butik, café eller salong', 'Hantverk eller tjänster hos kunden', 'Säljer på nätet', 'Säljer till andra företag', 'Förening', 'Annat'], pick: true },
   { key: 'bransch', label: 'Bransch', level: 1, about: 'Vad de gör, i en mening.', question: 'Vad gör ni? Beskriv det gärna i en mening.' },
   { key: 'ort_omrade', label: 'Ort / område', level: 1, about: 'Var de verkar och var de vill synas.', question: 'Var finns ni, och i vilket område vill ni synas?' },
   { key: 'tjanster_produkter', label: 'Tjänster / produkter', level: 1, about: 'Lista VARJE tjänst eller produkt separat: namn och kort beskrivning. Pris bara om kunden själv anger det.', question: 'Vilka tjänster eller produkter erbjuder ni? Skriv dem som en lista.' },
@@ -36,7 +36,7 @@ export const FIELDS = [
   { key: 'stil', label: 'Stil', level: 1, about: 'Känsla, färger och gärna sidor de gillar.', question: 'Vilken känsla ska sidan ha? Nämn gärna färger eller en sida du gillar.', chips: ['Varm och personlig', 'Ren och modern', 'Exklusiv', 'Lekfull', 'Naturnära'] },
   { key: 'varfor_valja_oss', label: 'Varför välja er', level: 2, about: 'Vad som gör dem bättre eller annorlunda, med kundens egna ord.', question: 'Varför väljer kunder just er?' },
   { key: 'erfarenhet', label: 'Erfarenhet', level: 2, about: 'Hur länge de funnits eller hållit på.', question: 'Hur länge har ni funnits eller hållit på?' },
-  { key: 'om_oss', label: 'Vilka ni är', level: 2, about: 'Vilka som driver företaget och vem som gör vad. Förnamn räcker.', question: 'Vilka är ni som driver företaget, och vem gör vad? Förnamn räcker.' },
+  { key: 'om_oss', label: 'Vilka ni är', level: 2, about: 'Vilka som driver företaget och vem som gör vad. Förnamn räcker.', question: 'Vem eller vilka driver företaget, och vem gör vad? Förnamn räcker.' },
   { key: 'malgrupp', label: 'Målgrupp', level: 2, about: 'Vilka kunderna är, t.ex. privatpersoner eller företag, ålder, närområde.', question: 'Vilka är era kunder? Till exempel privatpersoner eller företag.' },
   { key: 'befintlig_sida', label: 'Hemsida i dag', level: 2, about: 'Adressen till en hemsida de redan har, eller att de inte har någon.', question: 'Har ni en hemsida i dag? Skriv adressen i så fall.', chips: ['Nej, ingen hemsida'] },
   { key: 'sprak', label: 'Språk', level: 2, about: 'Svenska, engelska eller båda.', question: 'Ska sidan vara på svenska, engelska eller båda?', chips: ['Svenska', 'Engelska', 'Båda'], pick: true },
@@ -91,6 +91,10 @@ export const PROFILES = {
     label: 'Säljer till andra företag',
     hint: 'Kunderna är företag eller organisationer. Vad besökaren ska göra (boka demo, begära offert), språk och en befintlig hemsida är det viktigaste.',
   },
+  forening: {
+    label: 'Förening',
+    hint: 'En förening eller klubb, inget företag. Säg "föreningen", aldrig "företaget", och "medlemmar" eller "de som är med" i stället för "kunder". Vad man kan vara med på, vad det kostar, hur man anmäler sig och vem man kontaktar är det viktigaste.',
+  },
   tjanst: { label: 'Annat', hint: '' },
 };
 
@@ -101,6 +105,7 @@ const SKIP = {
   hantverk: ['sprak', 'bestallning'],
   webshop: ['sprak', 'oppettider'],
   b2b: ['oppettider', 'bestallning', 'priser'],
+  forening: ['sprak', 'bestallning', 'omdomen'],
   tjanst: ['sprak', 'bestallning'],
 };
 
@@ -120,48 +125,65 @@ export const UPLOAD_CHIPS = { 'Ladda upp loggan': 'logo', 'Ladda upp bilder': 'p
 const VIEW = {
   om_oss: {
     uf: { question: 'Vilka är ni i UF-företaget, och vem gör vad? Förnamn räcker.' },
+    forening: { question: 'Vilka leder föreningen, och vem gör vad? Förnamn räcker.' },
   },
   bransch: {
     // fixed: frågan ställs exakt så här. Exemplet hjälper gymnasieelever, och AI:n kortade bort det.
     uf: { question: 'Vad säljer eller gör ni? En mening räcker, till exempel "Vi gör doftljus av gamla glasburkar".', fixed: true },
+    forening: { question: 'Vad gör er förening? Beskriv det gärna i en mening.' },
   },
   ort_omrade: {
     uf: { question: 'I vilken stad finns ni?' },
     hantverk: { question: 'I vilka orter eller områden tar ni jobb?' },
     webshop: { question: 'Var finns ni, och skickar ni till hela Sverige?' },
-    b2b: { question: 'Var finns ni, och i vilka länder har ni kunder?' },
+    // En städfirma i Malmö fick frågan "i vilka länder har ni kunder?" (testkund 22 december).
+    b2b: { question: 'Var finns ni, och var har ni era kunder? Till exempel i Skåne, i hela Sverige eller i flera länder.' },
+    forening: { question: 'Var håller föreningen till?' },
   },
   tjanster_produkter: {
     uf: { question: 'Vilka produkter säljer ni? Skriv dem som en lista.' },
     webshop: { question: 'Vilka produkter säljer ni? Skriv dem som en lista.' },
     lokal: { question: 'Vilka tjänster eller varor ska synas på sidan? Skriv dem som en lista.' },
+    forening: { question: 'Vad kan man vara med på hos er? Skriv det som en lista, till exempel träningar, kurser och evenemang.' },
   },
   priser: {
     uf: { question: 'Vad kostar produkterna? Till exempel "Doftljus 149 kr".', fixed: true },
     webshop: { question: 'Vad kostar produkterna? Skriv priset efter varje produkt.' },
     hantverk: { question: 'Vill ni visa priser, till exempel timpris, eller ska kunderna begära offert?', chips: ['Kunderna begär offert'] },
+    forening: { question: 'Vad kostar det att vara med? Till exempel medlemsavgift eller träningsavgift.', chips: ['Det är gratis', 'Vi visar inga priser'] },
   },
   mal_med_sidan: {
     uf: { question: 'Vad vill ni helst att folk gör när de kommer in på sidan?', chips: ['Beställa något', 'Hitta vår Instagram', 'Se vad vi gör', 'Kontakta oss'] },
     hantverk: { chips: ['Begära offert', 'Ringa eller mejla', 'Se våra arbeten', 'Boka tid'] },
     webshop: { chips: ['Köpa direkt på sidan', 'Se sortimentet', 'Kontakta oss'] },
     b2b: { chips: ['Boka en demo', 'Begära offert', 'Kontakta oss', 'Läsa om produkterna'] },
+    forening: { chips: ['Bli medlem', 'Anmäla sig', 'Se kalendern', 'Läsa nyheter', 'Kontakta oss'] },
   },
   varfor_valja_oss: {
     uf: { question: 'Vad är det bästa med er produkt?' },
+    forening: { question: 'Vad är det bästa med er förening?' },
+  },
+  erfarenhet: {
+    forening: { question: 'När startade föreningen?' },
+  },
+  egna_texter: {
+    forening: { question: 'Har ni texter som redan är skrivna, till exempel en presentation av föreningen?' },
   },
   malgrupp: {
     uf: { question: 'Vilka tror ni köper mest av er?', chips: ['Elever och lärare', 'Familj och vänner', 'Alla i stan'], multi: true },
+    forening: { question: 'Vilka vänder ni er till? Till exempel barn, vuxna eller alla i kommunen.' },
   },
   funktioner: {
     lokal: { chips: ['Bokning', 'Meny eller prislista', 'Karta', 'Kontaktformulär', 'Betalning med Swish'] },
     hantverk: { chips: ['Offertformulär', 'Bilder på jobb', 'Kontaktformulär', 'Bokning'] },
     webshop: { chips: ['Webshop', 'Betalning med Swish', 'Kontaktformulär'] },
     b2b: { chips: ['Boka demo', 'Offertformulär', 'Kontaktformulär', 'Nyhetsbrev'] },
+    forening: { chips: ['Anmälan', 'Kalender', 'Nyheter', 'Kontaktformulär', 'Karta', 'Bilder'] },
   },
   bestallning: {
     uf: { chips: ['Swish', 'Kontant', 'Via Instagram', 'Vet inte än'] },
-    webshop: { question: 'Hur ska kunderna betala, och hur får de varorna?', chips: ['Kort', 'Swish', 'Faktura', 'Hemleverans', 'Hämta själv'] },
+    // Leveransen har en egen fråga direkt efter. Förut frågade vi om den två gånger.
+    webshop: { question: 'Hur ska kunderna kunna betala?', chips: ['Kort', 'Swish', 'Faktura', 'Vet inte än'] },
   },
   kontakt: {
     uf: { question: 'Vilken mejl eller vilket nummer ska kunderna kontakta er på?' },
@@ -173,16 +195,23 @@ const VIEW = {
   bilder: {
     uf: { question: 'Har ni bilder på produkterna? Bra mobilbilder räcker.' },
     hantverk: { question: 'Har ni bilder på jobb ni har gjort?' },
-    b2b: { question: 'Har ni bilder, skärmbilder eller filmer som visar produkterna?' },
+    b2b: { question: 'Har ni bilder på det ni gör eller på teamet? Skärmbilder och filmer går också bra.' },
+    forening: { question: 'Har ni bilder från föreningen? Tänk på att de som syns ska ha sagt ja.' },
   },
   oppettider: {
     lokal: { question: 'Vilka öppettider har ni? Till exempel "tis–fre 10–18, lör 10–14".', chips: ['Bara tidsbokning'] },
     hantverk: { question: 'När går det att nå er? Till exempel "vardagar 7–16".', chips: ['Vi har inga fasta tider'] },
+    tjanst: { question: 'Har ni fasta tider då kunderna kan nå er? Till exempel "vardagar 9–17".', chips: ['Vi har inga fasta tider'] },
+    forening: { question: 'Har ni fasta tider, till exempel för träningar eller ett kansli?', chips: ['Vi har inga fasta tider'] },
   },
 };
 
 // Företaget verkar utanför Sverige. Då frågas det om språk även om typen annars inte gör det.
 export const INTERNATIONAL = /(hela världen|världen över|internationell|globalt|global\b|europa|norden|utomlands|worldwide|international)/i;
+
+const WORKSHOP = /bilverkstad|cykelverkstad|däckverkstad|^(en |vi är en |vi har en )?(liten )?verkstad/;
+// En nattklubb är ingen förening, och en konsult som hjälper föreningar är ett företag.
+const IS_CLUB = /(?<!natt)(förening|klubb|ideell)/;
 
 // Vilken typ av företag det är: först kundens eget val, sedan det de berättat.
 export function profileOf(brief) {
@@ -190,17 +219,23 @@ export function profileOf(brief) {
   const t = lower(b.foretagstyp);
   if (t && !isSaknas(t)) {
     if (/(^|[^a-zåäö])uf([^a-zåäö]|$)|ung företagsamhet/.test(t)) return 'uf';
-    if (/andra företag|b2b|organisation|förening|klubb/.test(t)) return 'b2b';
+    if (/andra företag|b2b/.test(t)) return 'b2b';
+    if (IS_CLUB.test(t)) return 'forening';
+    if (/organisation/.test(t)) return 'b2b';
     // "Både butik och webshop": lokalen avgör, annars frågas det aldrig om adress och öppettider.
     if (/(butik|affär|lokal|café|kafé|salong)/.test(t.replace(/nätbutik|webbutik|webbbutik/g, '')) && /(både|och|\+|&)/.test(t) && /nätet|online|webb?shop/.test(t)) return 'lokal';
     if (/nätet|online|webshop|webbshop|e-handel/.test(t)) return 'webshop';
+    // Till en verkstad kommer kunden med bilen: adress och öppettider behövs, inte "vilka orter tar ni jobb i".
+    if (WORKSHOP.test(t)) return 'lokal';
     if (/hantverk|hos kunden|bygg|städ|flytt/.test(t)) return 'hantverk';
     if (/butik|café|kafé|cafe|kafe|fik(?![a-zåäö])|bageri|kondit|salong|frisör|restaurang|pizzeria|lokal|klinik|gym|hotell|vandrarhem|pensionat|bed (and|&) breakfast|b&b|camping|hundtrim|hunddagis/.test(t)) return 'lokal';
   }
   if (isUF(b)) return 'uf';
   if (!hasAnswer(b, 'bransch')) return 'tjanst';
+  if (/^(vi är |det är |är )?(en |ett )?(liten |lokal )?(ideell|[a-zåäö]*(?<!natt)(förening|klubb)(?![a-zåäö]))/.test(lower(b.bransch))) return 'forening';
   // En snickare med "villaägare och bostadsrättsföreningar" som kunder är fortfarande hantverkare. Annars bytte
   // intervjun spår mitt i och frågade efter "skärmbilder som visar produkterna" (riktiga Claude, 22 december).
+  if (WORKSHOP.test(lower(b.bransch))) return 'lokal';
   if (detectIndustry(b.bransch) === 'hantverk' && !isB2B({ ...b, malgrupp: '' })) return 'hantverk';
   if (isB2B(b)) return 'b2b';
   const industry = detectIndustry(`${b.bransch} ${hasAnswer(b, 'tjanster_produkter') ? b.tjanster_produkter : ''}`);
@@ -242,7 +277,7 @@ export function progressOf(brief) {
 
 // Svar som betyder "jag vet inte" (inte "nej, vi har inget").
 // Engelska och "du bestämmer" räknas också: "idk man, whatever you think is best" sparades annars ordagrant som priser.
-const UNSURE = /(vet (inte|ej)|ingen aning|osäker|kommer inte på|har inte bestämt|inte bestämt|svår(t)? fråga|förstår inte|vad menas|hmm+|\?\s*$|(?<![a-zåäö])idk(?![a-zåäö])|i don'?t know|dunno|no idea|not sure|whatever|(du|ni) (får |kan )?bestämm|bestäm (du|ni)|gör som (du|ni) (vill|tycker)|spelar ingen roll|vad som helst)/i;
+const UNSURE = /(vet (inte|ej)|vet (jag|vi) (inte|ej)|(förstår|fattar|begriper) (jag|vi) (inte|ej)|ingen aning|osäker|kommer inte på|har inte bestämt|inte bestämt|svår(t)? fråga|förstår inte|vad menas|hmm+|\?\s*$|(?<![a-zåäö])idk(?![a-zåäö])|i don'?t know|dunno|no idea|not sure|whatever|(du|ni) (får |kan )?bestämm|bestäm (du|ni)|gör som (du|ni) (vill|tycker)|spelar ingen roll|(skit|strunt) ?samma|vad som helst)/i;
 const ASKING = /^(och |men |så |jaha,? |okej,? )?(vad|hur|varför|när|var|vart|vilk|vem|kan|ska|är|har|finns|får|måste|behöver|går|menar|what|how|why|can|do|is)(?![a-zåäö])|^vilk/i;
 export function isUnsure(text) {
   const t = String(text || '').trim();
@@ -252,6 +287,9 @@ export function isUnsure(text) {
   // "Vet inte riktigt, men kanske mörkblått" är ett svar. Det som står efter "kanske" räknas.
   const tail = said.match(/(?<![a-zåäö])(?:men|kanske|typ|gissar(?: på)?|tror|troligen|ungefär|eventuellt)(?![a-zåäö])\s+(.+)$/i);
   if (tail && !/\?\s*$/.test(tail[1]) && !UNSURE.test(tail[1]) && contentWords(tail[1]).length) return false;
+  // "Vet inte, de tycker väl att det är fint": det som står efter kommat är svaret (testkund 22 december).
+  const after = said.match(/^(?:nej[, ]+)?(?:det )?(?:vet (?:jag |vi )?(?:inte|ej)(?: riktigt| säkert)?|ingen aning)\s*[,.–-]+\s*(.+)$/i);
+  if (after && !UNSURE.test(after[1]) && !ASKING.test(after[1]) && !NEGATIVE.test(after[1]) && contentWords(after[1]).length >= 2) return false;
   // "Beige och brunt?" är ett försiktigt svar, inte en fråga till oss.
   const bare = said.replace(/[\s?]+$/, '');
   if (/\?\s*$/.test(said) && bare && !ASKING.test(said) && !UNSURE.test(bare) && !said.includes('? ') && contentWords(bare).length && bare.split(/\s+/).length <= 8 && !/(förslag|menar|exempel)/i.test(bare)) return false;
@@ -293,13 +331,16 @@ export const wantsToStop = (text) => STOP.test(String(text || '').trim());
 export const MAX_ANSWERS = 36;
 
 // Adressen till hemsidan de redan har, till exempel "gerdasfik.se".
-export const siteOf = (brief) => String(brief?.befintlig_sida || '').match(/(?:www\.)?[a-zåäöéü0-9-]{2,}\.(?:se|com|nu|net|org|io|eu)(?![a-zåäö0-9-])/i)?.[0] || '';
+// Laget.se, Etsy och Instagram är inte kundens egen adress, så "Ska sidan ligga på laget.se?" är ingen vettig fråga.
+const PLATFORM = /(?:www\.)?(?:[a-z0-9-]+\.)?(?:laget|svenskalag|sportadmin|facebook|instagram|etsy|tradera|blocket|linktr|bokadirekt|tiktok|youtube|linkedin|google|hitta|eniro|gmail|hotmail|outlook)\.(?:se|com|nu|ee)/gi;
+export const siteOf = (brief) => String(brief?.befintlig_sida || '').replace(PLATFORM, ' ').match(/(?:www\.)?[a-zåäöéü0-9-]{2,}\.(?:se|com|nu|net|org|io|eu)(?![a-zåäö0-9-])/i)?.[0] || '';
 
 // Frågan och svarsknapparna för ett fält, anpassade efter typen av företag.
 export function questionFor(key, brief) {
   const f = FIELD[key];
   if (!f) return null;
-  const own = VIEW[key]?.[profileOf(brief)] || {};
+  const own = { ...(VIEW[key]?.[profileOf(brief)] || {}) };
+  if (key === 'priser' && ['lokal', 'tjanst'].includes(profileOf(brief))) own.question = priceQuestion(brief);
   let chips = own.chips || f.chips || null;
   // "Bara tidsbokning" passar en salong, inte ett café (test november). Knapparna följer branschen.
   if (key === 'oppettider' && chips) {
@@ -585,8 +626,14 @@ export function typeFromText(text) {
 export function priceExample(b = {}) {
   if (profileOf(b) === 'uf') return '"Doftljus 149 kr"';
   const industry = detectIndustry(`${b.bransch || ''} ${hasAnswer(b, 'tjanster_produkter') ? b.tjanster_produkter : ''} ${Object.values(PROFILES).some((p) => p.label === b.foretagstyp) ? b.foretagsnamn || '' : b.foretagstyp || ''}`);
-  return { cafe: '"Kaffe 35 kr, kanelbulle 30 kr"', frisor: '"Klippning 450 kr"', hantverk: '"Timpris 650 kr"', halsa: '"Massage 60 min 650 kr"', butik: '"Halsband 299 kr"' }[industry] || '"Konsultation 500 kr"';
+  return { cafe: '"Kaffe 35 kr, kanelbulle 30 kr"', frisor: '"Klippning 450 kr"', hantverk: '"Timpris 650 kr"', halsa: '"Massage 60 min 650 kr"', butik: '"Halsband 299 kr"' }[industry] || ownPrice(b) || '"Konsultation 500 kr"';
 }
+// Känner vi inte igen branschen används kundens egen vara. En keramiker fick annars "Konsultation 500 kr".
+function ownPrice(b) {
+  const first = hasAnswer(b, 'tjanster_produkter') ? parseServices(b.tjanster_produkter)[0] : '';
+  return first && first.length <= 24 && first.split(/\s+/).length <= 2 && !/\d/.test(first) ? `"${first} från 200 kr"` : '';
+}
+const priceQuestion = (b) => `Vilka priser ska stå på sidan? Till exempel ${priceExample(b)}. Vill ni inte visa priser går det också bra.`;
 
 // Rekommendationen läser alla svar där kunden kan ha sagt att något ska beställas, bokas eller betalas,
 // inte bara målet och funktionerna. Ett café som vill ta emot tårtbeställningar fick annars Bas.
@@ -883,9 +930,10 @@ export function fallbackQuestion(key, seed = 0, brief = {}) {
   // Står gatuadressen redan i svaret om orten frågar vi inte om den igen.
   if (key === 'kontakt' && profileOf(brief) === 'lokal' && hasStreet(brief?.ort_omrade)) return 'Adressen har jag redan. Vilket telefonnummer och vilken mejladress ska stå på sidan?';
   // Har typen av företag en egen fråga för fältet används den.
-  const own = VIEW[key]?.[profileOf(brief)]?.question;
-  if (own) return own;
+  const own = key === 'priser' && ['lokal', 'tjanst'].includes(profileOf(brief)) ? priceQuestion(brief) : VIEW[key]?.[profileOf(brief)]?.question;
   const said = ['foretagsnamn', 'bransch', 'ort_omrade', 'tjanster_produkter', 'mal_med_sidan'].map((k) => brief?.[k] || '').join(' ');
+  const onlineOnly = key === 'oppettider' && profileOf(brief) === 'tjanst' && ONLINE.test(said);
+  if (own && !onlineOnly) return own;
   if (key === 'tjanster_produkter' && SELLS.test(said)) return 'Vilka produkter säljer ni? Skriv dem som en lista, gärna med pris om ni vill att det syns.';
   if (key === 'oppettider' && ONLINE.test(said)) return 'Säljer ni bara online, eller finns det också tider då man kan komma förbi?';
   if (key === 'bilder' && SELLS.test(said)) return 'Har ni bilder på produkterna?';

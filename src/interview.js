@@ -267,7 +267,8 @@ const ABOUT = {
   erfarenhet: /hur länge|sedan när|funnits|erfarenhet|år\b|startade|verksamma|hur gammal/i,
   malgrupp: /målgrupp|vilka är era kunder|vem är (era?|din|kunde|det för)|kunder är|vilka kunder|vem vänder|vem köper|vilka köper|nå ut till|riktar/i,
   funktioner: /funktion|bokning|boka|kontaktformulär|karta|webshop|ska finnas|på sidan|beställa|köpa direkt|betala/i,
-  kontakt: /telefon|mejl|e-post|adress|kontakt|nå er|nummer/i,
+  // "Vad är adressen till er hemsida?" gäller hemsidan. Svaret hamnade annars bland kontaktuppgifterna (22 december).
+  kontakt: /^(?!.*adress[a-z]* (till|på|för) (er |den )?(nuvarande |gamla )?(hemsida|sida|webb))(?!.*webbadress).*(telefon|mejl|e-post|adress|kontakt|nå er|nummer)/i,
   oppettider: /öppettid|öppet|öppnar|tider/i,
   sociala_lankar: /instagram|insta(?![a-zåäö])|facebook|tiktok|linkedin|youtube|sociala medie|sociala kanal/i,
   logga: /logga|logotyp/i,
@@ -302,6 +303,13 @@ export function fieldForQuestion(question, aiField, left, skipped = []) {
   if (aiField !== left[0] && skipped.some((f) => ABOUT[f]?.test(q))) return '';
   if (left.includes(aiField) && ABOUT[aiField]?.test(q)) return aiField;
   return left.find((f) => !FIXED_QUESTION.has(f) && ABOUT[f]?.test(q)) || '';
+}
+
+// Är minst fyra av fem ord i AI:ns fråga desamma som i checklistans?
+export function sameQuestion(question, standard) {
+  const std = new Set(String(standard).split(/\s+/).map(STEM).filter(Boolean));
+  const own = String(question).split(/\s+/).map(STEM).filter(Boolean);
+  return own.length >= std.size * 0.55 && own.filter((w) => std.has(w)).length / own.length >= 0.8;
 }
 
 export function questionFits(field, question) {
@@ -460,7 +468,7 @@ const FOLLOW_UPS = {
   stil: {
     // En knapp som "Exklusiv" säger inget om färgerna. Fråga en gång, så att kunden får säga dem här
     // och inte behöver klämma in dem på slutet (det hände i ett test 19 november).
-    needs: (t) => !detectAccent(t) && !/färg|logga|instagram|(?<![a-zåäö])(vit|vitt|vita|grå|grått)(?![a-zåäö])/i.test(String(t || '')),
+    needs: (t) => !detectAccent(t) && !/färg|logga|instagram|(?<![a-zåäö])(vit|vitt|vita|grå|grått|white|black|gr[ae]y|green|blue|red|pink|purple|yellow|brown|gold)(?![a-zåäö])/i.test(String(t || '')),
     question: 'Har ni några färger ni vill ha? Till exempel färgerna i loggan eller på Instagram.',
     keep: () => true,
   },
@@ -559,6 +567,8 @@ export function editContact(old, message) {
   if (phone) swap(PHONE, phone);
   return v;
 }
+// "Nej sånt håller jag inte på med" är ett nej, även om det är långt. Nämns ett konto är det ett svar.
+const SOCIAL = /@|https?:|www\.|\.(com|se|nu)\b|insta|facebook|\bfb\b|linkedin|tiktok|youtube|twitter|snapchat|pinterest/i;
 const YES_NO = new Set(['logga', 'bilder', 'egna_texter', 'omdomen', 'befintlig_sida', 'referens_ok']);
 const LISTS_AVOIDED = /^(inga|ingen|inget)\s+(?!(särskilt|speciellt|alls|direkt|än|tyvärr|egentligen|aning|koll)(?![a-zåäö]))[a-zåäö]/i;
 // Svaret som intervjun skriver när kunden laddat upp filer, till exempel "Laddade upp loggan (logga.png)".
@@ -569,7 +579,7 @@ const LOGO_HELP = /^(nej|nä|inte än|ingen).{0,30}(vill (gärna )?ha en|behöve
 
 // Kunden frågar vad vi menar, förstår inte eller undrar vad en hemsida är bra för.
 // Tidigare räknades det som "vet inte" (eller sparades som svar), och frågan fick inget svar.
-const CONFUSED = /(vad menar (du|ni)|hur menar (du|ni)|vad (betyder|innebär)|förstår (inte|ej)|fattar (inte|ej)|begriper inte|kan (du|ni) förklara|förklara (vad|det)|inte (så )?(bra|duktig|van) (på|med|vid) (data|datorer|teknik|internet)|förstår mig inte på|vad (ska|är) (en |ett )?[a-zåäö ]{0,25}bra för|vad ska jag (svara|skriva)|kan (du|ni) hjälpa mig|^vad är (det|det här|detta|den|en (domän|webbadress|logga|logotyp|funktion)[a-z]*)( för något)?\s*\??$|what do you mean|i don'?t understand|what does .{1,30} mean)/i;
+const CONFUSED = /(vad menar (du|ni)|hur menar (du|ni)|vad (betyder|innebär)|(förstår|fattar|begriper) ((jag|vi) )?(inte|ej)|kan (du|ni) förklara|förklara (vad|det)|inte (så )?(bra|duktig|van) (på|med|vid) (data|datorer|teknik|internet)|förstår mig inte på|vad (ska|är) (en |ett )?[a-zåäö ]{0,25}bra för|vad ska jag (svara|skriva)|kan (du|ni) hjälpa mig|^vad är (det|det här|detta|den|en (domän|webbadress|logga|logotyp|funktion)[a-z]*)( för något)?\s*\??$|what do you mean|i don'?t understand|what does .{1,30} mean)/i;
 const RUDE = /(idiot|korkad|dum(ma)? (robot|maskin|ai|bot)|(jävla|vilket|det här är|är bara) skräp|jävel|helvete|håll käften|stupid|useless|fuck|shit|crap)/i;
 // "Jävligt gott kaffe" och "vi hämtar skräp" är riktiga svar. En svordom räknas som otrevlig bara när svaret är kort
 // eller riktar sig mot oss.
@@ -598,6 +608,13 @@ const ALREADY_SAID = /((sa|skrev|svarade|nämnde|berättade) (jag|vi) (ju |preci
 
 // "Oj, jag menade Lund": kunden rättar något i stället för att svara.
 const CORRECTION = /^(nej[,.]? |oj[,.]? |förlåt[,.]? |vänta[,.]? |ursäkta[,.]? |förresten[,.]? )*(jag|vi) (menade|skrev fel|sa fel)|(det|jag) (blev|skrev|var) fel|^(förresten|rättelse|ändra(?! förra))(?![a-zåäö])/i;
+export function swapOf(text) {
+  const t = String(text || '').trim().replace(/[.!]+$/, '');
+  const a = t.match(/(?:menade|ska vara|är)\s+(.{2,60}?),?\s+(?:och )?inte\s+(.{2,60})$/i);
+  if (a) return { to: a[1].trim(), from: a[2].trim() };
+  const b = t.match(/inte\s+(.{2,60}?),?\s+utan\s+(.{2,60})$/i);
+  return b ? { from: b[1].trim(), to: b[2].trim() } : null;
+}
 const ENGLISH_REQUEST = /(in english|answer in english|speak english|english,? please|please,? english|på engelska)/i;
 const WEBSITE_Q = /(hemsida|webbsida|sida)[^?.]{0,30}(bra för|till för|behövs|nytta)|varför (ska|behöver) (jag|vi) (ha )?(en )?(hemsida|sida)/i;
 const KEYBOARD = /(asdf|sdfg|dfgh|qwer|wert|zxcv|xcvb|hjkl|jklö|ölkj|fdsa|lkjh)/i;
@@ -626,6 +643,8 @@ export function kindOf(message, field, ai) {
   if (isRude(t, field)) return 'rude';
   if (WEBSITE_Q.test(t)) return 'confused';
   if (CONFUSED.test(t) && !asksUs(t)) return 'confused';
+  // "Vad är ett kontaktformulär?" ska förklaras även när AI:n inte svarar.
+  if (/^(vad|förstår|what)(?![a-zåäö])/i.test(t) && t.split(/\s+/).length <= 10 && ASKS_TERM.test(t) && TERMS.some(([re]) => re.test(t))) return 'confused';
   if (field && isNonsense(t, field)) return 'nonsense';
   if (ai?.kind === 'question' && /\?/.test(t) && !asksUs(t)) return 'confused';
   if (ai?.kind === 'nonsense' && t.length < 40 && !SHORT_OK.has(field)) return 'nonsense';
@@ -664,8 +683,23 @@ const HELP = {
 };
 const WEBSITE_HELP = 'En hemsida gör att nya kunder hittar er när de söker på Google, och att de ser vad ni erbjuder, när ni har öppet och hur de når er. Vi bygger den åt er, ni behöver bara berätta om företaget.';
 
+// Frågar kunden vad ett visst ord betyder får de svar på just det, inte på hela frågan.
+const TERMS = [
+  [/kontaktformulär/i, 'Ett kontaktformulär är några rutor på sidan där besökaren skriver sitt namn och en fråga. Den kommer sedan till din mejl.'],
+  [/offertformulär|offert/i, 'En offert är ett prisförslag. Med ett offertformulär beskriver kunden jobbet på sidan, och du svarar med ett pris.'],
+  [/web+shop|nätbutik/i, 'En webshop är en butik på sidan, där kunden lägger varor i en korg och betalar direkt.'],
+  [/dom[äa]n|webbadress/i, 'Webbadressen är det man skriver för att hitta sidan, till exempel "annascafe.se". Vet du inte går det bra.'],
+  [/logga|logotyp/i, 'En logga är företagets märke, bilden eller texten som står på skylten.'],
+  [/nyhetsbrev/i, 'Ett nyhetsbrev är ett mejl som du skickar till alla som har anmält sig, till exempel med nyheter och erbjudanden.'],
+  [/\bdemo\b/i, 'En demo är en kort visning där ni visar kunden hur produkten fungerar.'],
+  [/målgrupp/i, 'Målgruppen är de som brukar köpa av er, till exempel "pensionärer och barnfamiljer i närheten".'],
+];
+const ASKS_TERM = /(vad (är|betyder|innebär|menas med)|vad för|förstår inte (ordet|vad)|what (is|does))/i;
+
 function helpFor(field, brief, message) {
   if (WEBSITE_Q.test(message)) return WEBSITE_HELP;
+  const term = ASKS_TERM.test(message) && TERMS.find(([re]) => re.test(message));
+  if (term) return term[1];
   const h = HELP[field];
   return (typeof h === 'function' ? h(brief) : h) || 'Ingen fara, det finns inga fel svar. Svara med egna ord, eller skriv "vet inte".';
 }
@@ -701,7 +735,8 @@ function normalized(field, said, ai, brief = {}) {
     if (/förening|klubb/i.test(said)) return said;
     if (p) return PROFILES[p].label;
   }
-  if (field === 'ort_omrade' && said.length > 40) {
+  // "Jag bor i Lund men åker gärna i hela Skåne": området är halva svaret och får inte kortas bort.
+  if (field === 'ort_omrade' && said.length > 40 && !/(hela|även|också|runt|omnejd|åker|skicka|online|kommer (gärna )?(till|ut)|skåne|sverige|\bmil\b)/i.test(said)) {
     const city = detectCity(said);
     if (city) return city;
   }
@@ -768,7 +803,7 @@ export function applyTurn(state, ai) {
   const yesNoField = YES_NO.has(asks) && !(asks === 'befintlig_sida' && DOMAIN.test(message));
   // "Ingen Aning AB" är ett företagsnamn.
   const more = (asks === 'foretagsnamn' && /\s(AB|HB|KB|UF)\s*$/.test(message)) || saysMore(message, ['stil', 'foretagsnamn'].includes(asks) ? 1 : 2);
-  const negative = startsWithNo(message) && (yesNoField || !more) && !(asks === 'undvik' && LISTS_AVOIDED.test(message.trim())) && !(asks === 'referens_ok' && yesNo(message) !== 'Nej');
+  const negative = startsWithNo(message) && (yesNoField || !more || (asks === 'sociala_lankar' && !SOCIAL.test(message))) && !(asks === 'undvik' && LISTS_AVOIDED.test(message.trim())) && !(asks === 'referens_ok' && yesNo(message) !== 'Nej');
   // En fråga till oss, förvirring, nonsens, ett otrevligt svar eller en önskan om engelska är inget svar.
   // Då svarar vi kort och ställer samma fråga igen (högst två gånger), och inget sparas på fältet.
   const kind = !edit && lastAsked[0] ? kindOf(message, lastAsked[0], ai) : '';
@@ -844,6 +879,15 @@ export function applyTurn(state, ai) {
 
   // Rättelsen är inget svar på frågan. Förstod AI:n vad som skulle ändras säger vi det, annars visar vi hur man gör.
   if (correcting && !hasValue(brief, asks)) {
+    // Missade AI:n rättelsen byter koden själv: "jag menade Helsingborg, inte Landskrona".
+    if (!saves.length) {
+      const swap = swapOf(message);
+      const field = swap && ASKABLE.find((k) => k !== asks && String(brief[k] || '').toLocaleLowerCase('sv-SE').includes(swap.from.toLocaleLowerCase('sv-SE')));
+      if (field) {
+        const at = brief[field].toLocaleLowerCase('sv-SE').indexOf(swap.from.toLocaleLowerCase('sv-SE'));
+        accept(field, brief[field].slice(0, at) + swap.to + brief[field].slice(at + swap.from.length));
+      }
+    }
     const changed = saves.map((s) => FIELD[s.field].label.toLocaleLowerCase('sv-SE'));
     if (!changed.length) issues = cleanIssues([...issues, { topic: 'annat', text: `Kunden ville rätta ett svar: ${message.slice(0, 160)}` }]);
     const lead = changed.length ? `Tack, jag har ändrat det (${changed.join(', ')}).` : 'Jag har noterat det till teamet. Du kan också ändra alla svar på slutet, innan du skickar in.';
@@ -864,8 +908,9 @@ export function applyTurn(state, ai) {
     for (const field of lastAsked) {
       if (!ASKABLE.includes(field) || hasValue(brief, field) || field === vagueField || field === altField) continue;
       // AI:n får be om mer på samma fält, men inte på fält där koden själv avgör följdfrågan.
+      // Fält med färdiga val frågas aldrig om: kunden tryckte "Butik, café eller salong" och fick samma fråga igen (22 december).
       // Annars kom "Vilka tjänster erbjuder ni?" två gånger fast kunden redan svarat med en lista.
-      const followUp = ai && ai.asked === field && askCount < 2 && !negative && !FOLLOW_UPS[field];
+      const followUp = ai && ai.asked === field && askCount < 2 && !negative && !FOLLOW_UPS[field] && !FIELD[field].pick;
       if (followUp) continue;
       if (field !== lastAsked[0] && !negative) continue;
       if (asksUsAgain) {
@@ -975,6 +1020,10 @@ export function applyTurn(state, ai) {
       const noSite = hasValue(brief, 'befintlig_sida') && (isSaknas(brief.befintlig_sida) || isNegative(brief.befintlig_sida));
       addIssue('annat', noSite ? `Kunden vill ha adressen ${domain}. Kolla att den är ledig.` : `Kunden nämner ${domain}. Kolla om de redan har en sida där, och vad som ska hända med den och domänen.`);
     }
+    if (s.field === 'befintlig_sida' && !DOMAIN.test(s.value) && /^(ja|japp|jo|jadå|yes|absolut|visst)(?![a-zåäö])/i.test(s.value)) {
+      addIssue('annat', 'Kunden har en hemsida i dag men skrev inte adressen. Fråga efter den.');
+    }
+    if (s.field === 'referens_ok' && !/^(ja|nej)$/i.test(s.value)) addIssue('annat', `Får vi visa sidan som exempel? Kunden svarade "${s.value.slice(0, 120)}". Visa den inte innan det är ett klart ja.`);
     if (s.field === 'befintlig_sida' && DOMAIN.test(s.value)) {
       addIssue('annat', `Kunden har en hemsida i dag: ${s.value.match(DOMAIN)[0]}. Titta på den innan ni bygger, och fråga vad som ska hända med den.`);
     }
@@ -1027,6 +1076,7 @@ export function applyTurn(state, ai) {
   // AI:ns fråga används om den handlar om något som fortfarande saknas. Fältet bestäms av vad frågan
   // faktiskt frågar om, så att kundens svar sparas på rätt plats.
   let reply = ai ? tidyReply(ai.reply, message) : '';
+  const whole = reply;
   // Själva frågan är meningen som slutar med frågetecken, inte ett exempel efter den.
   // Två frågor på rad blir en: den som handlar om fältet AI:n angav, annars den sista.
   const asksFor = reply.slice(0, reply.lastIndexOf('?') + 1).split(/(?<=[.?])\s+/).filter((s) => s.endsWith('?'));
@@ -1053,6 +1103,10 @@ export function applyTurn(state, ai) {
   // Fält där knapparna är själva valen får checklistans fråga, så att frågan passar knapparna.
   // AI:n frågade annars "Ska kunderna kunna boka tid?" medan knapparna gällde alla funktioner.
   // Frågor med en fast formulering (till exempel UF-frågan med ett exempel) ställs också exakt.
+  // Säger AI:n nästan samma sak som checklistan används checklistans fråga. Då följer hjälpen med ("Förnamn räcker."),
+  // och stavfel som "Hur långe har ni funnits?" försvinner (testkunder 22 december).
+  const standard = fallbackQuestion(asked, NEED.length - left.length, brief);
+  if (sameQuestion(whole, standard)) reply = standard;
   const view = questionFor(asked, brief);
   if (view?.pick || view?.fixed) reply = fallbackQuestion(asked, NEED.length - left.length, brief);
   return { brief, issues, saves, reply, asked: [asked], done: false, missing: left };
