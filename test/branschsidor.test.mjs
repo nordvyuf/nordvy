@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
-import { PAGES, PRICES, render } from '../scripts/branschsidor.mjs';
+import { PAGES, PRICES, QUOTES, render } from '../scripts/branschsidor.mjs';
 
 const read = (p) => readFileSync(new URL(`../public/${p}`, import.meta.url), 'utf8').replaceAll('\r\n', '\n');
 const index = read('index.html');
@@ -48,4 +48,31 @@ test('namnet från startsidan fylls i men skickas inte av sig självt', () => {
   assert.match(intervju, /sessionStorage\.getItem\('nordvy-namn'\)/);
   const block = intervju.slice(intervju.indexOf("getItem('nordvy-namn')"), intervju.indexOf('Namnet kommer från startsidan'));
   assert.doesNotMatch(block, /submitAnswer/);
+});
+
+test('namnet avgör branschen, och blir neutralt när det inte går att veta', async () => {
+  const { guessTrade, fitName, photoFits } = await import('../public/assets/prova.js');
+  const want = {
+    salong: ['Åsas Hår', 'Salong Anna', 'Hårstudion Östra', 'Klipp & Kamm', 'Frisör Lina'],
+    kafe: ['Kafé Gården', 'Klippans Bageri', 'Pizzeria Napoli', 'Café Lund'],
+    hantverk: ['Svenssons Rör', 'Perssons Måleri & Bygg', 'Lunds El', 'Nilssons Tak AB'],
+    boende: ['Österlens B&B', 'Hotell Havet', 'Stugorna i Åhus'],
+    annat: ['Å', 'Nordvy', 'Nygårds Bil', 'Kontakt Lund', 'Elins Blommor', 'Hårdaste Gymmet', 'Bärörelsen'],
+  };
+  for (const [trade, names] of Object.entries(want)) for (const n of names) assert.equal(guessTrade(n), trade, n);
+  for (const [tr, n, ok] of [['kafe', 'Pizzeria Napoli', false], ['kafe', 'Klippans Bageri', true], ['hantverk', 'Svenssons Rör', false], ['hantverk', 'Perssons Måleri', true], ['boende', 'Hotell Havet', false], ['salong', 'Åsas Hår', true]]) assert.equal(photoFits(tr, n), ok, n);
+  assert.equal(fitName('Åsas Hår'), 1);
+  assert.ok(fitName('Hårstudion Östra Förstadsgatan i Malmö') > 0.7);
+});
+
+test('branschsidorna lovar inget som paketet saknar', () => {
+  const arbete = read('arbete.html');
+  for (const q of Object.values(QUOTES)) assert.ok(arbete.includes(q.text), q.who);
+  const page = (slug) => read(`${slug}.html`);
+  assert.match(page('hemsida-hantverkare'), /ingår inte i Bas/);
+  assert.match(page('hemsida-boende'), /eget konto hos Smoobu/);
+  for (const s of ['hemsida-frisor', 'hemsida-kafe']) assert.match(page(s), /Cal\.com/);
+  for (const p of PAGES) assert.doesNotMatch(page(p.slug), /#sjalvintervju/);
+  assert.doesNotMatch(read('demo/salong-ask/index.html'), /ett sms/);
+  for (const d of ['fogen-snickeri', 'salong-ask', 'solkorn', 'havsglas-uf']) assert.match(read(`demo/${d}/index.html`), /href="\/intervju" target="_top"/);
 });

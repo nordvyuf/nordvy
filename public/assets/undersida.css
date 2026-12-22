@@ -73,3 +73,10 @@
   .b-demo .btn { position:static; display:flex; margin:8px 3px 3px; }
   .b-cta .btn { padding:12px 18px; min-height:50px; font-size:.98rem; }
 }
+
+/* Vilka vi är, direkt efter demon */
+.under .b-who { padding-bottom:0; }
+.b-who p { margin:16px 0 22px; max-width:32em; color:var(--mut); }
+.b-who figure { margin:0; }
+.b-who blockquote { margin:0; font:400 clamp(1.3rem,2.1vw,1.75rem)/1.35 var(--serif); color:var(--night); text-wrap:pretty; }
+.b-who figcaption { margin-top:14px; color:var(--mut); }

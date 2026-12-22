@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Skapad av scripts/branschsidor.mjs. Ändra texten där, inte här. -->
-<title>Hemsida för hantverkare med offertförfrågan | Nordvy</title>
-<meta name="description" content="Hemsida för målare, snickare och andra hantverkare i Skåne. Offertförfrågan med bilder, före och efter. Fast pris och gratis utkast.">
+<title>Hemsida för hantverkare i Skåne | Nordvy</title>
+<meta name="description" content="Hemsida för målare, snickare och andra hantverkare i Skåne. Visa dina jobb och få förfrågningar till mejlen. Fast pris och gratis utkast.">
 <meta name="theme-color" content="#faf9f5">
 <link rel="canonical" href="__ORIGIN__/hemsida-hantverkare">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="sv_SE">
 <meta property="og:site_name" content="Nordvy">
 <meta property="og:url" content="__ORIGIN__/hemsida-hantverkare">
-<meta property="og:title" content="Hemsida för hantverkare med offertförfrågan | Nordvy">
-<meta property="og:description" content="Hemsida för målare, snickare och andra hantverkare i Skåne. Offertförfrågan med bilder, före och efter. Fast pris och gratis utkast.">
+<meta property="og:title" content="Hemsida för hantverkare i Skåne | Nordvy">
+<meta property="og:description" content="Hemsida för målare, snickare och andra hantverkare i Skåne. Visa dina jobb och få förfrågningar till mejlen. Fast pris och gratis utkast.">
 <meta property="og:image" content="__ORIGIN__/assets/img/og.jpg">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -22,7 +22,7 @@
 <script src="/assets/boot.js"></script>
 <script type="module" src="/assets/arbete.js"></script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Service","name":"Hemsida för hantverkare","description":"Hemsida för målare, snickare och andra hantverkare i Skåne. Offertförfrågan med bilder, före och efter. Fast pris och gratis utkast.","url":"__ORIGIN__/hemsida-hantverkare","areaServed":{"@type":"AdministrativeArea","name":"Skåne"},"provider":{"@type":"ProfessionalService","name":"Nordvy UF","url":"__ORIGIN__/"},"offers":{"@type":"Offer","name":"Bas","price":"2999","priceCurrency":"SEK"}}
+{"@context":"https://schema.org","@type":"Service","name":"Hemsida för hantverkare","description":"Hemsida för målare, snickare och andra hantverkare i Skåne. Visa dina jobb och få förfrågningar till mejlen. Fast pris och gratis utkast.","url":"__ORIGIN__/hemsida-hantverkare","areaServed":{"@type":"AdministrativeArea","name":"Skåne"},"provider":{"@type":"ProfessionalService","name":"Nordvy UF","url":"__ORIGIN__/"},"offers":{"@type":"Offer","name":"Bas","price":"2999","priceCurrency":"SEK"}}
 </script>
 </head>
 <body class="under">
@@ -38,7 +38,7 @@
     <a class="logo" href="/" aria-label="Nordvy, till startsidan"><svg class="star" aria-hidden="true"><use href="#i-star"/></svg>Nordvy</a>
     <nav class="nav" id="nav" aria-label="Huvudmeny">
       <ul>
-        <li><a href="/#sjalvintervju">Självintervjun</a></li>
+        <li><a href="/intervju">Självintervjun</a></li>
         <li><a href="/#sa-funkar-det">Så funkar det</a></li>
         <li><a href="/#paket">Paket</a></li>
         <li><a href="/arbete">Arbete vi gjort</a></li>
@@ -55,28 +55,42 @@
 <section class="b-top">
   <div class="wrap">
     <h1>Hemsida för <em>hantverkare.</em></h1>
-    <p class="lead">Visa vad du har gjort och få förfrågningar som går att svara på, med mått, bilder och telefonnummer.</p>
+    <p class="lead">Visa jobben du är stolt över och få förfrågningar direkt till mejlen.</p>
     <div class="b-cta">
       <a class="btn btn-p btn-lg" href="/intervju">Få ett gratis utkast <svg class="arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a>
       <a class="btn btn-g btn-lg" href="https://cal.com/nordvy-zovyfw" data-cal="nordvy-zovyfw" target="_blank" rel="noopener">Boka möte</a>
     </div>
-    <p class="b-quiet">Inom 2 vardagar, utan köpkrav.</p>
+    <p class="b-quiet">Gratis utkast inom 2 vardagar. 2 999 kr + 149 kr i månaden, och du betalar först efter 7 dagars test.</p>
     <a class="b-demo" href="/demo/tvastryk/" aria-label="Prova demosidan Tvåstryk">
       <img src="/assets/img/demo/tvastryk.webp" alt="Demosidan Tvåstryk på en dator" width="1040" height="650" decoding="async">
       <span class="btn btn-p">Prova Tvåstryk</span>
     </a>
-    <p class="b-quiet">Tvåstryk är en påhittad målerifirma. Prova kulörerna och skicka en låtsasförfrågan.</p>
+    <p class="b-quiet">Tvåstryk är en påhittad målerifirma. Prova kulörerna och skicka en låtsasförfrågan. Offerten i steg och ROT-räknaren är specialbyggda och ingår inte i Bas.</p>
+  </div>
+</section>
+
+<section class="b-who">
+  <div class="wrap b-two">
+    <div>
+      <h2>Vilka är vi?</h2>
+      <p>Fyra gymnasieelever i Malmö som driver Nordvy UF. Vi bygger sidan för hand, och du pratar alltid direkt med någon av oss.</p>
+      <a class="btn btn-g" href="tel:+46763156835">Ring 076-315 68 35</a>
+    </div>
+    <figure>
+      <blockquote>”Den blev mycket bättre än jag hade förväntat mig och de fick verkligen till det precis som jag ville ha det.”</blockquote>
+      <figcaption>ReBoard UF, kund hos oss. <a href="https://reboard.nordvyuf.se/" target="_blank" rel="noopener">Se deras sida</a></figcaption>
+    </figure>
   </div>
 </section>
 
 <section class="b-asks">
   <div class="wrap">
-    <h2>Det dina kunder undrar, och var de får svaret.</h2>
+    <h2>Det kunden vill veta innan hen ringer.</h2>
     <dl>
       <div><dt>Har de gjort sådant här förut?</dt><dd>Dina egna jobb, gärna med en bild före och en bild efter.</dd></div>
-      <div><dt>Tar de jobb där jag bor?</dt><dd>Orterna du åker till står tydligt, så att du slipper samtal från fel håll.</dd></div>
-      <div><dt>Vad kommer det att kosta?</dt><dd>Kunden beskriver jobbet i några steg och kan skicka med bilder. Du får underlag till en offert.</dd></div>
-      <div><dt>Går de att lita på?</dt><dd>Uppgifter om F-skatt och försäkring, om du har det, och omdömen från riktiga kunder.</dd></div>
+      <div><dt>Tar de jobb där jag bor?</dt><dd>Orterna du åker till står tydligt, så att du slipper samtal om jobb som ligger för långt bort.</dd></div>
+      <div><dt>Vad kommer det att kosta?</dt><dd>Kunden skriver vad som ska göras och lämnar sitt nummer. Sedan ringer du upp och ger ett pris.</dd></div>
+      <div><dt>Går de att lita på?</dt><dd>Uppgifter om F-skatt och försäkring, om du har det, och omdömen som du redan har fått.</dd></div>
     </dl>
   </div>
 </section>
@@ -87,7 +101,7 @@
       <h2>Vad det kostar.</h2>
       <p class="b-sum"><b>2 999 kr</b> en gång, sedan 149 kr i månaden</p>
       <p>Bas. Introduktionspris till 31 januari 2027. Ordinarie 3 499 kr.</p>
-      <p>Bas räcker långt för den som vill bli hittad och få förfrågningar. Vill du att kunden ska boka hembesök direkt på sidan passar Premium.</p>
+      <p>I Bas ingår ett enkelt kontaktformulär. Vill du ha en offertförfrågan i steg där kunden skickar bilder, säg till så får du ett pris först. Vill du att kunden ska boka hembesök direkt på sidan passar Premium.</p>
       <p>Du betalar först när sidan har varit live i 7 dagar. Vill du inte behålla den tar vi ner den, och du betalar ingenting.</p>
       <a class="link" href="/#paket">Jämför paketen <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
     </div>
@@ -109,7 +123,7 @@
     <h2>Vanliga frågor.</h2>
     <div class="faq">
       <details><summary>Mina bilder är tagna med mobilen. Går det?<span class="plus" aria-hidden="true"></span></summary><p>Ja, riktiga bilder från dina jobb är bättre än köpta bilder. Ta dem i dagsljus och torka av linsen först.</p></details>
-      <details><summary>Kan ni visa priser med ROT-avdrag?<span class="plus" aria-hidden="true"></span></summary><p>Vi kan visa hur ROT fungerar för kunden. Vill du ha en räknare som i vår demosida, säg till i intervjun så tar vi med det i förslaget.</p></details>
+      <details><summary>Kan ni visa priser med ROT-avdrag?<span class="plus" aria-hidden="true"></span></summary><p>Vi kan visa hur ROT fungerar för kunden. En räknare som i vår demosida ingår inte i Bas. Säg till i intervjun om du vill ha en, så får du ett pris.</p></details>
       <details><summary>Jag hinner inte skriva några texter.<span class="plus" aria-hidden="true"></span></summary><p>Det behöver du inte. Du pratar in dina svar i intervjun, till exempel i bilen när du har parkerat, och vi skriver texterna.</p></details>
     </div>
   </div>

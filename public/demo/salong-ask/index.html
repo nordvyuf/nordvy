@@ -168,7 +168,7 @@ footer strong{color:#fff;display:block;margin-bottom:6px;font-weight:600}
 <style>[hidden]{display:none!important}img{max-width:100%}</style>
 </head>
 <body>
-<div class="demo gut">Demosida byggd av Nordvy UF · Salongen är påhittad och inga bokningar skickas</div>
+<div class="demo gut">Demosida byggd av Nordvy UF · Salongen är påhittad och inga bokningar skickas <a href="/intervju" target="_top" style="margin-left:.5em;color:inherit;font-weight:700;text-decoration:underline;display:inline-block;padding:4px 0">Få ett utkast till ditt företag</a></div>
 <header><div class="wrap hbar gut">
   <a class="brand" href="#top">Salong Ask</a>
   <nav aria-label="Huvudmeny"><ul><li><a href="#priser">Priser</a></li><li><a href="#boka">Boka</a></li><li><a href="#om">Om oss</a></li><li><a href="#hitta">Hitta hit</a></li></ul></nav>
@@ -321,7 +321,7 @@ function stage(){
   if(B.done){
     const fmt = new Intl.DateTimeFormat("sv-SE",{weekday:"long",day:"numeric",month:"long"});
     el.innerHTML = '<div class="done"><span class="tick" aria-hidden="true">✓</span><h3>Du är bokad</h3><p>'+esc(fmt.format(DAYS[B.day]))+' kl. '+hhmm(B.time)+' hos '+esc(PROS.find(p=>p.id===B.pro).n)+'.</p>'+
-      '<p class="note">Demo: på en riktig sida får du ett sms och ett mejl med bekräftelse och en länk för att avboka, och salongen ser bokningen i sin kalender. Här skickas ingenting.</p>'+
+      '<p class="note">Demo: på en riktig sida får du ett mejl med bekräftelse och en länk för att avboka, och salongen ser bokningen i sin kalender. Här skickas ingenting.</p>'+
       '<button class="btn btn-g btn-sm" id="again">Gör en ny bokning</button></div>';
     $("#again").onclick = ()=>{ Object.assign(B,{step:0,sel:[],pro:"any",day:null,time:null,done:false}); stage(); };
     return;
