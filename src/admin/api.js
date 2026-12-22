@@ -104,7 +104,7 @@ export async function routeApi(request, env, url, who) {
     if (m && method === 'GET') return listMejl(db, Number(m[1]));
     m = path.match(/^\/api\/admin\/kunder\/(\d{1,9})\/avtal$/);
     if (m && method === 'GET') return listAvtal(db, Number(m[1]));
-    if (m && method === 'POST') return skapaAvtal(db, Number(m[1]), await body(), who);
+    if (m && method === 'POST') return skapaAvtal(db, Number(m[1]), await body(), who, new Date(), env);
     m = path.match(/^\/api\/admin\/(intakter|fakturor)\/(\d{1,9})\/(utkast|skicka|underlag|eml)$/);
     if (m && (m[3]==='skicka'?method==='POST':method==='GET')) return await dokument(env,m[1],Number(m[2]),m[3],method==='POST'?await body():{});
     if (path === '/api/admin/resultat' && method === 'GET') return adminJson(await resultat(db,todayStockholm(),true));

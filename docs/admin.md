@@ -145,7 +145,7 @@ Utan den fungerar resten av adminsidan, men Ring säger att tabellen saknas.
 |---|---|
 | Inget svar, Ring igen senare | Nytt datum. Standard är nästa vardag, och helgdagar hoppas över |
 | Vill se förslaget | Status *Utkast*, och manuset byts till andra samtalet |
-| Ja, de vill ha sidan | Måns får uppgiften att skicka avtalet. *Lägg in som kund* öppnar kundformuläret ifyllt, och uppgiften bockas av när avtalet skickas |
+| Ja, de vill ha sidan | Måns får uppgiften att skicka avtalet. *Lägg in som kund* öppnar kundformuläret ifyllt, och uppgiften bockas av när avtalet mejlas automatiskt |
 | Nej tack | Spärras, ingen kan ringa igen |
 
 Har någon annan hunnit spara på samma företag stoppas ditt, så att två inte ringer samma. Sms skickas aldrig av sidan, knappen öppnar bara telefonens egen sms-app.
@@ -240,7 +240,7 @@ Brytare (Kunder → Automatiska mejl):
 
 ## Avtalet (kundflödet steg 2)
 
-**Så skickar du:** Kunder → *Skicka avtal* på kunden. Kunden måste ha en e-post. Engångspriset tas från kundens belopp, eller från paketets standardpris om beloppet är tomt. Månadsavgiften tas från paketet (UF 0 kr, Bas 149 kr, Premium 299 kr). Vill du ge ett annat engångspris: ändra beloppet på kunden först.
+**Så skickar du:** Kunder → *Skicka avtal* på kunden. Är de automatiska mejlen av, eller pausade för kunden, visar sidan mejlet färdigt att kopiera och skicka från Gmail. Då bockar du själv av uppgiften. Kunden måste ha en e-post. Engångspriset tas från kundens belopp, eller från paketets standardpris om beloppet är tomt. Månadsavgiften tas från paketet (UF 0 kr, Bas 149 kr, Premium 299 kr). Vill du ge ett annat engångspris: ändra beloppet på kunden först.
 
 **Mejlen** (går ut som de andra automatiska mejlen, vid nästa körning 08–20):
 - Avtalet med länken, samma dag.

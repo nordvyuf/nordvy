@@ -16,7 +16,7 @@ const kr = (n) => `${new Intl.NumberFormat('sv-SE').format(n)} kr`;
 
 // Standardpriser per paket (samma som public/assets/shared/brief.js). Visas när avtalet skickas.
 const PRIS = { UF: [499, 0], Bas: [2999, 149], Premium: [5999, 299] };
-const AVTAL_STATUS = { skickat: 'Skickat, väntar på kunden', godkänt: 'Godkänt', ersatt: 'Ersatt av ett nyare' };
+const AVTAL_STATUS = { skickat: 'Väntar på kunden', godkänt: 'Godkänt', ersatt: 'Ersatt av ett nyare' };
 
 async function skickaAvtal(k) {
   if (!k.epost) return toast('Fyll i kundens e-post först (Ändra).', true);
@@ -25,12 +25,34 @@ async function skickaAvtal(k) {
   const text = `Skicka avtal till ${k.namn} (${k.epost})?\n\nPaket: ${k.paket}\nEngångspris: ${kr(belopp)}\nMånadsavgift: ${manad ? kr(manad) : 'ingen'}\n\nVill du ändra engångspriset: avbryt, ändra beloppet på kunden och skicka igen. Ett tidigare avtal som inte är godkänt ersätts.`;
   if (!confirm(text)) return;
   try {
-    await api(`kunder/${k.id}/avtal`, { method: 'POST', body: {} });
-    toast('Avtalet är skapat. Mejlet går ut vid nästa körning (inom 30 minuter, 08–20).');
+    const { mejlas, mejl } = await api(`kunder/${k.id}/avtal`, { method: 'POST', body: {} });
+    if (mejlas) toast('Avtalet är skapat. Mejlet går ut inom 30 minuter, mellan 08 och 20.');
+    else visaAvtalsmejl(mejl);
     load();
   } catch (e) {
     toast(e.message, true);
   }
+}
+
+// De automatiska mejlen är av: visa texten, så att den kan skickas från Nordvys Gmail.
+function visaAvtalsmejl(mejl) {
+  const kopiera = async (text, klart) => {
+    try { await navigator.clipboard.writeText(text); toast(klart); } catch { toast('Det gick inte att kopiera. Markera texten i stället.', true); }
+  };
+  const dialog = h('dialog', { 'aria-labelledby': 'm-titel' },
+    h('h2', { id: 'm-titel' }, 'Avtalet är klart. Skicka det nu'),
+    h('p', { class: 'muted', style: 'margin:.3rem 0 .9rem' }, 'Inget mejl går av sig självt till den här kunden. Kopiera texten och skicka den från Nordvys Gmail. Bocka av uppgiften när det är gjort.'),
+    h('div', { class: 'grid' },
+      h('div', {}, h('label', { for: 'm-till' }, 'Till'), h('input', { id: 'm-till', readonly: true, value: mejl.till })),
+      h('div', {}, h('label', { for: 'm-amne' }, 'Ämne'), h('input', { id: 'm-amne', readonly: true, value: mejl.amne })),
+      h('div', {}, h('label', { for: 'm-text' }, 'Mejlet'), h('textarea', { id: 'm-text', readonly: true, rows: 11 }, mejl.text))),
+    h('div', { class: 'dialog-buttons' },
+      h('button', { type: 'button', onclick: () => dialog.close() }, 'Stäng'),
+      h('button', { type: 'button', onclick: () => kopiera(mejl.amne, 'Ämnet är kopierat') }, 'Kopiera ämnet'),
+      h('button', { type: 'button', class: 'primary', onclick: () => kopiera(mejl.text, 'Mejlet är kopierat') }, 'Kopiera mejlet')));
+  dialog.addEventListener('close', () => dialog.remove());
+  document.body.append(dialog);
+  dialog.showModal();
 }
 
 async function visaAvtal(id, ul) {
@@ -51,7 +73,7 @@ async function visaAvtal(id, ul) {
                   'div',
                   { class: 'meta' },
                   statusTag(`avtal-${a.status}`, AVTAL_STATUS[a.status]),
-                  h('span', {}, `Skickat ${fmtTime(a.skapad)}`),
+                  h('span', {}, `Skapat ${fmtTime(a.skapad)}`),
                   a.godkand_namn ? h('span', {}, `av ${a.godkand_namn}, ${fmtTime(a.godkand_tid)}`) : null,
                   h('a', { href: a.url, target: '_blank', rel: 'noopener noreferrer' }, 'Öppna'),
                 ),

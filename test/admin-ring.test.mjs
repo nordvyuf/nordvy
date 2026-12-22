@@ -183,7 +183,19 @@ test('från ja till avtal: kunden skapas från leaden och uppgiften bockas av', 
   assert.equal((await c.call('kunder', 'POST', kund)).status, 409);
   assert.equal((await c.call('kunder')).data.kunder.length, 1);
   assert.equal((await c.call('uppgifter?vy=alla')).data.uppgifter.length, 1);
-  assert.equal((await c.call(`kunder/${r.data.kund.id}/avtal`, 'POST', {})).status, 201);
+  // Mejlen är av: avtalet skapas, texten visas och uppgiften står kvar.
+  const av = await c.call(`kunder/${r.data.kund.id}/avtal`, 'POST', {});
+  assert.equal(av.status, 201);
+  assert.equal(av.data.mejlas, false);
+  assert.equal(av.data.mejl.till, 'test@example.com');
+  assert.ok(av.data.mejl.text.includes(av.data.avtal.url));
+  assert.equal((await c.call('uppgifter?vy=alla')).data.uppgifter.length, 1);
+  // Allt påslaget: mejlet går av sig självt och uppgiften bockas av.
+  Object.assign(c.env, { RESEND_API_KEY: 'test', MAIL_FROM: 'test@example.com' });
+  await c.call('automatik', 'PATCH', { utskick: 'pa', testlage: 'av' });
+  await c.call(`kunder/${r.data.kund.id}`, 'PATCH', { auto: 1 });
+  const pa = await c.call(`kunder/${r.data.kund.id}/avtal`, 'POST', {});
+  assert.deepEqual([pa.data.mejlas, pa.data.mejl], [true, null]);
   assert.equal((await c.call('uppgifter?vy=alla')).data.uppgifter.length, 0);
 });
 
